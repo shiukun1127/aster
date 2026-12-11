@@ -294,6 +294,28 @@ background-repeat:no-repeat;background-size:100% 100%,100% 100%,300% 100%;backgr
 .profile-sheet blockquote{border:1px solid #8c744e;border-left:3px solid #d9b96e;border-radius:12px;background:linear-gradient(110deg,#4c3c6244,#ffffff08);padding:14px 16px}
 .profile-detail{border-color:#6e5d80;background:linear-gradient(145deg,#272943,#171f31)}
 @media(min-width:560px){.profile-portrait{height:340px}}
+
+/* LILIA PROFILE — official ASTER character dossier */
+.profile-sheet{width:min(100%,620px);max-height:94dvh;padding:0 18px 20px;border:1px solid #c9a66b;border-radius:22px 22px 16px 16px;background:radial-gradient(ellipse at 50% 0%,#684e91 0%,transparent 47%),linear-gradient(155deg,#24203c 0%,#171a30 62%,#211a36 100%);box-shadow:0 24px 80px #000d,inset 0 0 0 1px #f2d79b22}
+.profile-sheet:before{content:"✦  ASTER  /  CHARACTER ARCHIVE  ✦";display:block;text-align:center;padding:15px 0 11px;color:#e8d19c;font:10px Georgia,serif;letter-spacing:.2em;border-bottom:1px solid #b99a634d}
+.profile-close{margin-top:8px;background:#17172dbb;border-color:#d9bd7b;color:#f4e3bf}
+.profile-portrait{height:clamp(245px,54vw,355px);margin:0 -18px;place-items:stretch;background:radial-gradient(ellipse at 50% 32%,#9274bf 0%,#392c59 52%,#17182d 100%);border-bottom:1px solid #d0ad715c}
+.profile-portrait:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#15162b66,transparent 24%,transparent 76%,#15162b66);z-index:2;pointer-events:none}
+.profile-portrait:after{inset:65% 0 0;background:linear-gradient(transparent,#211a36);z-index:2}
+.profile-portrait .character-art-image{width:100%;height:100%;max-width:none;object-fit:contain;object-position:center 28%;filter:drop-shadow(0 10px 25px #09081799)}
+.profile-identity{margin:0 -2px;padding:14px 3px 4px;text-align:center}
+.profile-identity small{display:inline-block;padding:5px 12px;border:1px solid #b99a67;border-radius:99px;color:#f0d69d;background:#3c3153;font-size:9px;letter-spacing:.18em}
+.profile-identity h2{font:700 30px Georgia,"Yu Mincho",serif;letter-spacing:.1em;color:#fff0d0;margin:8px 0 3px;text-shadow:0 2px 15px #d2a76a55}
+.profile-identity b{font-size:11px;color:#d8c18f;letter-spacing:.08em}
+.profile-sheet blockquote{margin:13px 0 15px;padding:13px 16px;border:1px solid #9d80554d;border-left:3px solid #d5b575;border-radius:0 12px 12px 0;background:linear-gradient(100deg,#a78bd51c,#ffffff08);color:#f3e4c5;font:italic 13px/1.9 Georgia,"Yu Mincho",serif;text-align:center}
+.profile-detail-grid{gap:8px}
+.profile-detail{border-color:#76618d80;background:linear-gradient(145deg,#302744cc,#191d32cc);border-radius:11px;padding:11px}
+.profile-detail small{color:#e4c786;letter-spacing:.12em}
+.profile-detail p{color:#e4e0ec;line-height:1.8}
+.profile-sheet #profileStoryButton{width:100%;margin-top:14px;border-color:#9d8055;background:linear-gradient(100deg,#392f4b,#242b42);color:#f1dcae}
+.profile-sheet .primary{background:linear-gradient(100deg,#7652a3,#4b4f89);border-color:#d1b278;color:#fff4db}
+@media(min-width:560px){.profile-sheet{max-height:92vh}.profile-portrait{height:340px}}
+
 </style></head>
 <body><main class="shell">
 <header class="top"><div><div class="brand">ASTER</div><div class="eyebrow">受験の旅路 / 2027</div></div><button class="iconbtn" onclick="go('settings')" aria-label="設定">⚙</button></header>
