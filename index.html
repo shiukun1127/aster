@@ -109,6 +109,48 @@ body{background:radial-gradient(ellipse at 50% -10%,#34466a 0,transparent 38%),l
 
 .character-art-image{display:block;width:100%;height:100%;max-width:100%;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 10px 16px #070d20a8)}.home-hero-character.leader .character-art-image{max-width:340px;object-fit:cover;object-position:center 30%;border-radius:16px 16px 0 0;mask-image:linear-gradient(to bottom,#000 0%,#000 82%,transparent 100%)}.home-hero-character.side .character-art-image{object-fit:cover;object-position:center 24%;border-radius:12px 12px 0 0;mask-image:linear-gradient(to bottom,#000 0%,#000 84%,transparent 100%)}.party-portrait .character-art-image{width:100%;height:100%;object-fit:cover;object-position:center 22%;border-radius:14px}
 @media(max-width:620px){.home-hero-character.leader .character-art-image{max-width:190px}.home-hero-character.side .character-art-image{max-width:105px}}
+
+body{padding:0!important;overflow-x:hidden}
+.shell{width:100%;max-width:none;height:100dvh;min-height:100dvh;overflow-y:auto;padding:12px 22px 22px}
+.nav{display:none!important}
+.aster-home{max-width:1600px;margin:0 auto}
+.home-topbar{min-height:54px;padding:4px 8px 10px}
+.home-main-visual{min-height:calc(100dvh - 108px);height:calc(100dvh - 108px);max-height:920px}
+.home-side-menu{left:16px;top:22%;bottom:auto}
+.home-party-stage{left:15%;right:24%;top:13%;bottom:13%}
+.home-side-panels{right:16px;top:12%;width:22%;max-width:300px}
+.home-dialogue-card{left:24%;bottom:18px;width:min(42%,500px)}
+.home-start-adventure{right:18px;bottom:18px;width:min(25%,330px)}
+.home-lower-grid,.home-event,.home-companion,.home-log,.home-album,.home-bottomline{display:none!important}
+.home-hero-copy{left:17%;top:8%}
+.aster-menu{position:fixed;inset:0;z-index:100;background:#030817c9;backdrop-filter:blur(12px);display:none;align-items:center;justify-content:center;padding:20px}
+.aster-menu.open{display:flex}
+.aster-menu-panel{width:min(640px,92vw);border:1px solid #b99a62;border-radius:20px;padding:20px;background:linear-gradient(145deg,#172541f7,#0b1223f7);box-shadow:0 25px 90px #000c}
+.aster-menu-head{display:flex;align-items:center;justify-content:space-between;color:#f3dca9;letter-spacing:.18em;margin-bottom:16px}
+.aster-menu-head button{border:1px solid #8b744f;border-radius:10px;background:#1b2942;padding:7px 12px}
+.aster-menu-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.aster-menu-grid button{min-height:84px;border:1px solid #586a8d;border-radius:13px;background:linear-gradient(145deg,#273a60,#141e36);font-size:23px;color:#f4d99e}
+.aster-menu-grid button span{display:block;font-size:11px;color:#e7e9f1;margin-top:6px}
+.orientation-lock{display:none}
+@media(orientation:portrait) and (max-width:900px){
+.orientation-lock{position:fixed;inset:0;z-index:9999;background:radial-gradient(ellipse at 50% 25%,#273d68,#080e1d 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:30px}
+.orientation-lock b{font:700 20px Georgia,serif;color:#f4dfb7;margin-top:25px}
+.orientation-lock p{font-size:12px;color:#b7c5dc;line-height:1.8}
+.rotate-symbol{font-size:62px;color:#e9ca86;position:relative;transform:rotate(90deg);border:2px solid #e9ca86;border-radius:12px;width:88px;height:58px;display:grid;place-items:center}
+.rotate-symbol span{position:absolute;font-size:24px;right:-18px;top:-23px}
+}
+@media(orientation:landscape) and (max-height:520px){
+.shell{padding:5px 12px 12px}
+.home-topbar{min-height:40px;padding-bottom:4px}
+.home-main-visual{height:calc(100dvh - 58px);min-height:350px}
+.home-side-menu{top:17%;gap:4px}
+.home-side-menu button{padding:5px 8px}
+.home-party-stage{top:10%;bottom:12%}
+.home-side-panels{top:8%}
+.home-dialogue-card{bottom:9px}
+.home-start-adventure{bottom:9px}
+}
+@media(min-width:900px){.shell{padding-left:30px;padding-right:30px}.home-main-visual{min-height:650px}}
 </style></head>
 <body><main class="shell">
 <header class="top"><div><div class="brand">ASTER</div><div class="eyebrow">受験の旅路 / 2027</div></div><button class="iconbtn" onclick="go('settings')" aria-label="設定">⚙</button></header>
@@ -117,7 +159,7 @@ body{background:radial-gradient(ellipse at 50% -10%,#34466a 0,transparent 38%),l
   <div class="home-topbar">
     <div class="home-brand"><span class="brand-star">✧</span><div><b>ASTER</b><small>STUDY × ADVENTURE</small></div></div>
     <div class="home-resource-strip"><span>✦ <b id="homeResourceExp">0</b><small>EXP</small></span><span>◈ <b id="homeResourceCoins">0</b><small>COIN</small></span><button onclick="go('status')">LV <b id="homeResourceLevel">01</b></button></div>
-    <div class="home-top-actions"><button onclick="go('quest')" aria-label="お知らせ">✉</button><button onclick="go('settings')" aria-label="設定">⚙</button><button onclick="go('settings')" aria-label="メニュー">☰</button></div>
+    <div class="home-top-actions"><button onclick="go('quest')" aria-label="お知らせ">✉</button><button onclick="go('settings')" aria-label="設定">⚙</button><button onclick="go('settings')" aria-label="メニュー" onclick="toggleMenu(true)">☰</button></div>
   </div>
   <div class="home-main-visual">
     <div class="home-visual-backdrop"><span class="home-castle">✦ ASTER CHRONICLE ✦</span><span class="home-stars">✧　·　✦　　✧　·　✦　　✧</span></div>
@@ -180,7 +222,7 @@ body{background:radial-gradient(ellipse at 50% -10%,#34466a 0,transparent 38%),l
 <section id="settings" class="page"><div class="section"><h2>設定</h2></div><div class="panel" style="margin-top:12px"><h3>冒険のお知らせ 🔔</h3><p class="notice">通知を許可すると、ASTERを開いている間のレベルアップやクエスト達成をお知らせできるよ。ブラウザを閉じている間の定時通知・プッシュ通知には対応していないよ。</p><div class="setting-inline"><span class="small" id="notificationStatus">通知：未設定</span><button class="secondary" type="button" onclick="enableNotifications()">通知を有効にする</button><button class="secondary" type="button" onclick="testNotification()">テスト通知</button></div></div><div class="panel"><h3>1日の勉強目標</h3><div class="field"><label>目標勉強時間（分）</label><input id="dailyGoal" type="number" min="15" max="1440" step="15"></div><button class="primary" onclick="saveGoal()">設定を保存</button></div><div class="panel" style="margin-top:12px"><h3>はじめてガイド</h3><p class="notice">ASTERの使い方をいつでも確認できるよ。</p><button class="secondary" type="button" onclick="startTutorial()">チュートリアルをもう一度見る</button></div><div class="panel" style="margin-top:12px"><h3>データ管理</h3><p class="notice">記録はこのiPhoneのブラウザ内（localStorage）に自動保存される。Safariの履歴・Webサイトデータ削除や端末変更で失われる可能性があるため、定期的にバックアップしてね。</p><button class="primary" onclick="exportData()">バックアップを書き出す</button><div class="field"><label>バックアップを読み込む</label><input type="file" id="importFile" accept="application/json"></div><button class="secondary danger" onclick="clearData()">すべてのデータを削除</button></div><div class="panel" style="margin-top:12px"><h3>PHOTO ARCHIVE — 写真をまとめて追加</h3><p class="notice">写真.zipを選ぶと、中の画像をまとめて取り込んでASTERのホームに表示するよ。画像はこの端末のブラウザ内に保存。動画やMacの管理ファイルは自動で除外するよ。</p><div class="field"><label>写真ZIPファイル</label><input type="file" id="photoZip" accept=".zip,application/zip"></div><button class="primary" id="importPhotos" type="button" onclick="importPhotoZip()">ZIPから写真を取り込む ✦</button><div class="small" id="photoImportStatus" style="margin-top:8px">まだ写真は読み込まれていないよ。</div><button class="secondary danger" type="button" onclick="clearPhotos()" style="margin-top:10px">写真アーカイブを削除</button></div><div class="panel" style="margin-top:12px"><h3>ASTERについて</h3><div class="small">ASTER v1.0 · 受験の旅路</div><p class="notice">勉強記録・編集削除・EXP/コイン・日次/週次クエスト・日報分析・模試アーカイブ・科目別得点率・カレンダー・実績・進行マップ・JSONバックアップを搭載。データはこのブラウザ内に保存。</p></div></section>
 <div class="footer">ASTER / 受験の旅路 ✦ 自分のペースで、進み続けよう。</div>
 </main>
-<nav class="nav"><button class="active" data-page="home" onclick="go('home')"><b>⌂</b>ホーム</button><button data-page="record" onclick="go('record')"><b>＋</b>記録</button><button data-page="quest" onclick="go('quest')"><b>⚔</b>クエスト</button><button data-page="status" onclick="go('status')"><b>◈</b>ステータス</button><button data-page="calendar" onclick="go('calendar')"><b>▦</b>カレンダー</button><button data-page="party" onclick="go('party')"><b>♙</b>なかま</button><button data-page="map" onclick="go('map')"><b>✧</b>マップ</button><button data-page="settings" onclick="go('settings')"><b>⚙</b>設定</button></nav>
+<nav class="nav" aria-hidden="true"></nav><div id="asterMenu" class="aster-menu" onclick="if(event.target===this)toggleMenu(false)"><div class="aster-menu-panel"><div class="aster-menu-head"><b>ASTER MENU</b><button onclick="toggleMenu(false)">✕</button></div><div class="aster-menu-grid"><button onclick="menuGo('home')">⌂<span>ホーム</span></button><button onclick="menuGo('record')">✦<span>勉強記録</span></button><button onclick="menuGo('quest')">⚑<span>クエスト</span></button><button onclick="menuGo('status')">◈<span>ステータス</span></button><button onclick="menuGo('calendar')">▦<span>カレンダー</span></button><button onclick="menuGo('party')">♙<span>仲間</span></button><button onclick="menuGo('map')">✧<span>冒険マップ</span></button><button onclick="menuGo('shop')">♧<span>ショップ</span></button><button onclick="menuGo('settings')">⚙<span>設定</span></button></div></div></div><div class="orientation-lock" id="orientationLock"><div class="rotate-symbol">▱<span>↻</span></div><b>ASTERは横画面で冒険しよう</b><p>端末を横向きにすると、星の世界が広がるよ。</p></div>
 <div class="toast" id="toast"></div><div class="tutorial-backdrop" id="tutorialModal"><article class="tutorial-card"><div class="tutorial-top"><span>✦ ASTER FIELD GUIDE</span><span id="tutorialCount">01 / 05</span></div><h2 id="tutorialTitle">ようこそ、冒険者！</h2><p id="tutorialText"></p><div class="tutorial-step" id="tutorialHint"></div><div class="tutorial-actions"><button class="skip" onclick="closeTutorial(true)">あとで</button><button id="tutorialPrev" onclick="moveTutorial(-1)">戻る</button><button id="tutorialNext" onclick="moveTutorial(1)">次へ →</button></div></article></div><div class="profile-backdrop" id="profileModal" onclick="closeProfile(event)"><article class="profile-sheet"><button class="profile-close" onclick="closeProfile()">×</button><div class="profile-portrait" id="profilePortrait"></div><div class="profile-identity"><small id="profileRole"></small><h2 id="profileName"></h2><b id="profileJob"></b></div><blockquote id="profileQuote"></blockquote><div class="profile-detail-grid" id="profileDetails"></div><button class="secondary" id="profileStoryButton" onclick="openCompanionStory(&quot;lilia&quot;)">個別ストーリーを読む ✦</button><button class="primary" id="profileAction">この仲間をお気に入りにする</button></article></div><div class="story-backdrop" id="storyModal" onclick="closeStory(event)"><article class="story-book"><div class="eyebrow" id="storyEyebrow">ASTER CHRONICLE</div><h2 id="storyTitle">星を辿る旅</h2><div class="story-divider">✦　✧　✦</div><p id="storyText"></p><button onclick="closeStory()">本を閉じる</button></article></div><div class="levelup-backdrop" id="levelupModal" onclick="closeLevelUp(event)"><div class="levelup-card"><div class="levelup-spark">✦</div><div class="eyebrow">LEVEL UP</div><h2>LEVEL <span id="levelupNumber">02</span></h2><p>新しい力が目覚めた！<br>ここまでの積み重ねが、君を強くした。</p><button onclick="closeLevelUp()">冒険を続ける</button></div></div>
 <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
 <script>
@@ -212,6 +254,7 @@ function shufflePhotos(){if(photoItems.length<2)return toast('写真を2枚以�
 async function importPhotoZip(inputId='photoZip'){let input=document.getElementById(inputId),file=input&&input.files&&input.files[0],status=document.getElementById('photoImportStatus'),btn=document.getElementById('importPhotos');if(!file)return toast('先に写真.zipを選んでね');if(!window.JSZip){let msg='ZIP読み込み機能を読み込めていないよ。通信状態を確認して再読み込みしてね。';if(status)status.textContent=msg;return toast(msg)}if(btn){btn.disabled=true;btn.textContent='写真を読み込み中…'}if(status)status.textContent='ZIPを展開しているよ…';try{await openPhotoDB();let zip=await JSZip.loadAsync(file,{checkCRC32:false}),entries=Object.values(zip.files).filter(f=>!f.dir&&!f.name.startsWith('__MACOSX/')&&!f.name.split('/').pop().startsWith('._')&&/\.(jpe?g|png|webp|gif)$/i.test(f.name));let added=0,failed=0;for(let i=0;i<entries.length;i++){let f=entries[i];try{let blob=await f.async('blob');if(blob.size>18*1024*1024){failed++;continue}let name=f.name.split('/').pop();let record={name,blob,type:blob.type||'image/jpeg',addedAt:Date.now()};await new Promise((resolve,reject)=>{let q=photoTransaction('readwrite').put(record);q.onsuccess=resolve;q.onerror=()=>reject(q.error)});added++;if(status)status.textContent='写真を保存中… '+(i+1)+' / '+entries.length}catch(e){failed++}}let all=await new Promise((resolve,reject)=>{let q=photoTransaction().getAll();q.onsuccess=()=>resolve(q.result||[]);q.onerror=()=>reject(q.error)});photoItems=all;photoOffset=0;renderPhotos();if(status)status.textContent=added+'枚を追加したよ'+(failed?'（'+failed+'枚は読み込み対象外）':'')+'。合計 '+all.length+'枚';toast(added+'枚の写真を追加したよ ✦')}catch(e){console.error(e);if(status)status.textContent='読み込みに失敗したよ：'+(e&&e.message?e.message:'ZIPファイルを確認してね');toast('ZIPを読み込めなかったよ')}finally{if(btn){btn.disabled=false;btn.textContent='ZIPから写真を取り込む ✦'}if(input)input.value=''}}
 async function clearPhotos(){if(!confirm('ASTERに取り込んだ写真をすべて削除する？'))return;try{await openPhotoDB();await new Promise((resolve,reject)=>{let q=photoTransaction('readwrite').clear();q.onsuccess=resolve;q.onerror=()=>reject(q.error)});photoItems=[];renderPhotos();document.getElementById('photoImportStatus').textContent='写真アーカイブを削除したよ。';toast('写真を削除したよ')}catch(e){toast('削除できなかったよ')}}
 function toast(t){let el=document.getElementById('toast');el.textContent=t;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),2200)}
+function toggleMenu(open){let m=document.getElementById('asterMenu');if(m)m.classList.toggle('open',!!open)}function menuGo(id){toggleMenu(false);go(id)}
 function go(id){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===id));document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===id));if(['report','boss','settings'].includes(id)){}render();window.scrollTo({top:0,behavior:'smooth'})}
 function dayDiff(s){let a=new Date();a.setHours(0,0,0,0);let b=new Date(s+'T00:00:00');return Math.ceil((b-a)/86400000)}
 
