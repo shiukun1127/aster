@@ -151,6 +151,66 @@ body{padding:0!important;overflow-x:hidden}
 .home-start-adventure{bottom:9px}
 }
 @media(min-width:900px){.shell{padding-left:30px;padding-right:30px}.home-main-visual{min-height:650px}}
+
+/* HOMEPAGE ART-DIRECTION PASS */
+body:has(#home.active)>.shell>.top{display:none!important}
+body:has(#home.active)>.shell{padding-top:8px!important}
+.aster-home{width:100%;max-width:1800px;margin:0 auto}
+.home-topbar{min-height:58px;padding:5px 8px 9px}
+.home-brand b{font-size:clamp(27px,3vw,42px)}
+.home-brand small{font-size:9px}
+.home-resource-strip span,.home-resource-strip button{padding:7px 12px;font-size:12px}
+.home-resource-strip small{font-size:9px}
+.home-top-actions button{width:38px;height:38px;font-size:17px}
+.home-main-visual{height:calc(100dvh - 82px);min-height:500px;max-height:none;border-radius:16px;background:radial-gradient(ellipse at 50% 25%,#7776b4 0%,#344878 43%,#172744 78%,#101a30 100%)}
+.home-visual-backdrop{background:linear-gradient(90deg,#081329e8 0%,#08132955 18%,#10152b12 42%,#10152b12 72%,#081329d9 100%),linear-gradient(0deg,#07142ce8 0%,transparent 33%,#08132922 100%),radial-gradient(ellipse at 50% 48%,#a58acb44,transparent 58%)}
+.home-castle{top:20px;font-size:11px;letter-spacing:.32em}
+.home-side-menu{left:22px;top:23%;gap:10px}
+.home-side-menu button{min-width:150px;min-height:54px;padding:10px 14px;border-radius:15px;background:linear-gradient(110deg,#111e38ed,#172746d9);box-shadow:0 5px 16px #0005}
+.home-side-menu b{font-size:20px;width:24px}
+.home-side-menu span{font-size:12px}
+.home-hero-copy{left:20%;top:10%;z-index:3}
+.home-hero-copy small{font-size:10px}
+.home-hero-copy h1{font-size:clamp(30px,3.4vw,52px);line-height:1.28}
+.home-hero-copy>span{font-size:11px}
+.home-party-stage{left:20%;right:25%;top:18%;bottom:5%;padding:0}
+.stage-topline{display:none}
+.home-party-scene{height:100%;align-items:flex-end;justify-content:center}
+.home-hero-character.leader{width:48%;height:100%;z-index:2}
+.home-hero-character.side{width:32%;height:78%;margin:0 -3%}
+.hero-character-art{height:100%;overflow:visible}
+.home-hero-character.leader .character-art-image{max-width:440px;width:100%;height:100%;object-fit:cover;object-position:center 22%;border-radius:0;mask-image:linear-gradient(to bottom,#000 0%,#000 78%,transparent 100%)}
+.home-hero-character.side .character-art-image{max-width:260px;width:100%;height:100%;object-fit:cover;object-position:center 22%;border-radius:0;mask-image:linear-gradient(to bottom,#000 0%,#000 78%,transparent 100%)}
+.hero-character-art svg{max-width:260px}
+.home-hero-character.leader .hero-character-art svg{max-width:420px}
+.home-hero-character{background:transparent!important}
+.home-hero-character:hover{filter:brightness(1.08)}
+.home-hero-character .hero-character-name{background:#101a35e8;border:1px solid #b99a68;border-radius:20px;font-size:12px;padding:6px 14px}
+.home-side-panels{right:22px;top:12%;width:22%;max-width:340px;gap:14px}
+.home-side-card{padding:16px;border-radius:17px;background:linear-gradient(145deg,#172641f5,#101a30f2);box-shadow:0 8px 24px #0007}
+.home-side-card>b{font-size:15px;margin-bottom:12px}
+.home-party-mini span{width:42px;height:48px;font-size:19px}
+.home-side-card>button{font-size:11px;padding:9px}
+.goal-check-row{font-size:11px}
+.goal-side-progress strong{font-size:24px}
+.goal-side-progress .bar{height:8px}
+.goal-side-progress small,.goal-side-count span{font-size:9px}
+.goal-side-count b{font-size:17px}
+.home-dialogue-card{left:24%;bottom:18px;width:min(46%,620px);padding:14px 42px 14px 18px;border-radius:18px}
+.home-dialogue-card .dialogue-name{font-size:15px}
+.home-dialogue-card p{font-size:13px}
+.home-start-adventure{right:22px;bottom:18px;width:25%;max-width:380px;padding:16px 18px;border-radius:20px}
+.home-start-adventure b{font-size:18px}
+.home-start-adventure small{font-size:9px}
+@media(orientation:landscape) and (max-height:520px){
+.home-main-visual{height:calc(100dvh - 62px);min-height:340px}
+.home-side-menu{top:18%;gap:5px}
+.home-side-menu button{min-height:38px;min-width:120px;padding:5px 9px}
+.home-side-panels{top:8%;gap:7px}
+.home-side-card{padding:8px}
+.home-dialogue-card{bottom:8px;padding:8px 34px 8px 12px}
+.home-start-adventure{bottom:8px;padding:9px}
+}
 </style></head>
 <body><main class="shell">
 <header class="top"><div><div class="brand">ASTER</div><div class="eyebrow">受験の旅路 / 2027</div></div><button class="iconbtn" onclick="go('settings')" aria-label="設定">⚙</button></header>
@@ -378,7 +438,7 @@ function togglePartyMember(id){let ch=PARTY.find(x=>x.id===id);if(!ch||total()<c
 function renderParty(){let el=document.getElementById('partyGrid');if(!el)return;let fav=db.favoriteCompanion||'lilia',members=partyMembers(),available=PARTY.filter(ch=>total()>=ch.unlock).length;el.innerHTML=PARTY.map(ch=>{let open=total()>=ch.unlock,chosen=fav===ch.id,joined=members.includes(ch.id),lock=open?'':'<div class="party-lock">✦ あと'+fmt(ch.unlock-total())+'で出会える</div>';return '<article class="party-card '+(joined?'favorite':'')+'"><div class="party-portrait" style="--portrait:'+ch.cloth+'">'+portraitSvg(ch)+lock+'<span class="portrait-mark">'+ch.mark+'</span></div><div class="party-info"><span class="role">'+ch.role+'</span><b>'+ch.name+'</b><small class="party-job">'+ch.job+'</small><p>'+ch.desc+'</p><button class="profile-button" onclick="openCompanionProfile(&quot;'+ch.id+'&quot;)">プロフィールを見る ↗</button><button class="'+(joined?'selected':'')+'" '+(!open?'disabled':'')+' onclick="togglePartyMember(&quot;'+ch.id+'&quot;)">'+(joined?'✓ パーティーから外す':'＋ パーティーに加える')+'</button><button class="talk-button" style="margin-top:6px" '+(!open?'disabled':'')+' onclick="talkCompanion(&quot;'+ch.id+'&quot;)">話しかける</button>'+(chosen?' <small class="party-leader-label">★ リーダー</small>':'<button class="talk-button" style="margin-top:6px" '+(!joined?'disabled':'')+' onclick="chooseCompanion(&quot;'+ch.id+'&quot;)">リーダーにする</button>')+'</div></article>'}).join('');let ch=PARTY.find(x=>x.id===fav)||PARTY[0];document.getElementById('partyGreeting').textContent='編成中 '+members.length+' / 3 人　｜　リーダー：'+ch.name;let roster=document.getElementById('partyRoster');if(roster)roster.innerHTML=members.map(id=>{let p=PARTY.find(x=>x.id===id);return '<button class="party-roster-chip" onclick="openCompanionProfile(&quot;'+id+'&quot;)"><span>'+p.mark+'</span>'+p.name+(id===fav?' ★':'')+'</button>'}).join('')}
 function chooseCompanion(id){let ch=PARTY.find(x=>x.id===id);if(!ch||total()<ch.unlock)return;db.favoriteCompanion=id;let m=partyMembers();if(!m.includes(id)){if(m.length>=3)m=[...m.slice(1),id];else m.push(id);db.partyMembers=m}save();renderParty();toast(ch.name+'がパーティーのリーダーになったよ ✦')}
 function talkCompanion(id){let ch=PARTY.find(x=>x.id===id);if(!ch||total()<ch.unlock)return;let n=(db.companionTalks||{})[id]||0;toast(ch.name+'「'+ch.lines[n%ch.lines.length]+'」');db.companionTalks=db.companionTalks||{};db.companionTalks[id]=n+1;save()}
-function characterArt(ch){return ch.id==='lilia'?'<img class="character-art-image" src="./assets/lilia.webp" alt="リリア" loading="eager">':portraitSvg(ch)}
+function characterArt(ch){return ch.id==='lilia'?'<img class="character-art-image" src="/aster/assets/lilia.webp" alt="リリア" loading="eager">':portraitSvg(ch)}
 function renderHomeParty(){let el=document.getElementById('homePartyScene');if(!el)return;let ids=partyMembers(),lead=PARTY.find(x=>x.id===(db.favoriteCompanion||ids[0]))||PARTY.find(x=>x.id===ids[0])||PARTY[0];let others=ids.filter(id=>id!==lead.id).map(id=>PARTY.find(x=>x.id===id)).filter(Boolean);el.innerHTML='<button class="home-hero-character leader" onclick="openCompanionProfile(&quot;'+lead.id+'&quot;)"><span class="hero-character-art">'+characterArt(lead)+'</span><span class="hero-character-name">'+lead.name+' <small>LEADER</small></span></button>'+others.map((ch,i)=>'<button class="home-hero-character side side-'+i+'" onclick="openCompanionProfile(&quot;'+ch.id+'&quot;)"><span class="hero-character-art">'+characterArt(ch)+'</span><span class="hero-character-name">'+ch.name+'</span></button>').join('')+(ids.length<3?'<button class="home-add-member" onclick="go(\'party\')"><b>＋</b><span>仲間を<br>編成する</span></button>':'');let speaker=document.getElementById('homeSpeaker');if(speaker)speaker.textContent=lead.name;let d=document.getElementById('homeDialogue');if(d){let lines=homeDialogueLines(lead);let n=(db.homeDialogueIndex||0)%lines.length;d.textContent='「'+lines[n]+'」'} }
 function homeDialogueLines(ch){let tm=mins(iso(new Date())),goal=Number(db.goal)||180;if(tm>=goal)return ['今日の目標達成！ここまでの努力、ちゃんと見届けたよ。','すごい一日だったね。今夜は胸を張って休もう！','積み重ねた時間が、ちゃんと力になっているよ。'];if(tm>0)return ['いい調子！今日の一歩が、地図の先を照らしているよ。','ここまで進めたね。次はどの景色を見に行こう？','焦らず一問ずつ。私たちはちゃんと前に進んでるよ。'];return ['おかえり！今日はどんな冒険にする？','小さな一歩からで大丈夫。私たちも一緒だよ。','準備はできてるよ。君のペースで出発しよう！']}
 function homePartyTalk(){let ids=partyMembers(),lead=PARTY.find(x=>x.id===(db.favoriteCompanion||ids[0]))||PARTY[0];db.homeDialogueIndex=(db.homeDialogueIndex||0)+1;let lines=homeDialogueLines(lead);document.getElementById('homeSpeaker').textContent=lead.name;document.getElementById('homeDialogue').textContent='「'+lines[db.homeDialogueIndex%lines.length]+'」';save()}
