@@ -260,6 +260,19 @@ body:has(#home.active)>.shell{padding-top:8px!important}
 .home-party-stage{pointer-events:none}
 .home-party-stage .home-hero-character,.home-party-stage .home-add-member,.home-party-stage .stage-topline button{pointer-events:auto}
 @media(orientation:landscape) and (max-height:520px){.home-side-menu{gap:5px}.home-side-menu button{min-height:39px;padding:4px 8px}.home-side-menu button b{height:25px}.home-side-menu button i{display:none}.home-party-mini button{height:39px;width:34px}}
+
+/* Real illustrated home scenes — three panels in one optimized WebP strip */
+.home-main-visual[data-home-bg="royal"] .home-visual-backdrop,
+.home-main-visual[data-home-bg="academy"] .home-visual-backdrop,
+.home-main-visual[data-home-bg="garden"] .home-visual-backdrop{
+background-image:linear-gradient(90deg,#071329d9 0%,#07132955 22%,#07132912 46%,#07132918 70%,#071329d9 100%),linear-gradient(0deg,#071329ed 0%,transparent 38%,#07132925 100%),url('./assets/home-scenes.webp');
+background-repeat:no-repeat;background-size:100% 100%,100% 100%,300% 100%;background-position:center,center,0% 50%;opacity:1}
+.home-main-visual[data-home-bg="academy"] .home-visual-backdrop{background-position:center,center,100% 50%}
+.home-main-visual[data-home-bg="garden"] .home-visual-backdrop{background-position:center,center,50% 50%}
+.bg-royal{background-image:url('./assets/home-scenes.webp');background-size:300% 100%;background-position:0% 50%}
+.bg-academy{background-image:url('./assets/home-scenes.webp');background-size:300% 100%;background-position:100% 50%}
+.bg-garden{background-image:url('./assets/home-scenes.webp');background-size:300% 100%;background-position:50% 50%}
+.home-main-visual[data-home-bg] .home-visual-backdrop{transition:background-position .45s ease,opacity .3s ease}
 </style></head>
 <body><main class="shell">
 <header class="top"><div><div class="brand">ASTER</div><div class="eyebrow">受験の旅路 / 2027</div></div><button class="iconbtn" onclick="go('settings')" aria-label="設定">⚙</button></header>
