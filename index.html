@@ -336,6 +336,14 @@ background-repeat:no-repeat;background-size:100% 100%,100% 100%,300% 100%;backgr
 .shell{padding-bottom:calc(100px + env(safe-area-inset-bottom))!important}
 @media(max-width:560px){.nav.aster-image-nav{gap:0;padding-left:3px;padding-right:3px}.nav.aster-image-nav button{flex:1 1 0;width:0;height:58px;background-size:320px 213.333px}.nav.aster-image-nav button:nth-child(1){background-position:-9px -1px}.nav.aster-image-nav button:nth-child(2){background-position:-8px -95px}.nav.aster-image-nav button:nth-child(3){background-position:-89px -1px}.nav.aster-image-nav button:nth-child(4){background-position:-164px -1px}.nav.aster-image-nav button:nth-child(5){background-position:-88px -95px}.nav.aster-image-nav button:nth-child(6){background-position:-8px -54px}.home-start-adventure{width:clamp(205px,55vw,270px);height:clamp(100px,26vw,132px);background-size:403.2px 268.8px;background-position:-11.6px -170.6px}}
 @media(min-width:561px){.shell{padding-bottom:calc(112px + env(safe-area-inset-bottom))!important}}
+
+/* ASTER header utility icons use the second transparent icon sheet */
+.home-top-actions button{width:clamp(28px,3.6vw,42px);height:clamp(28px,3.6vw,42px);padding:0;border:0;border-radius:8px;background-color:transparent;background-image:var(--aster-ui-sheet-2);background-repeat:no-repeat;background-size:384px 256px;color:transparent;font-size:0;filter:drop-shadow(0 2px 4px #050817aa)}
+.home-top-actions button:nth-child(1){background-position:-292px -5px}
+.home-top-actions button:nth-child(2){background-position:-322px -5px}
+.home-top-actions button:nth-child(3){background-position:-351px -5px}
+.home-top-actions button:nth-child(4){background-position:-378px -5px}
+@media(max-width:560px){.home-top-actions button{width:30px;height:30px;background-size:256px 170.67px}.home-top-actions button:nth-child(1){background-position:-195px -3px}.home-top-actions button:nth-child(2){background-position:-215px -3px}.home-top-actions button:nth-child(3){background-position:-234px -3px}.home-top-actions button:nth-child(4){background-position:-252px -3px}}
 </style></head>
 <body><main class="shell">
 <header class="top"><div><div class="brand">ASTER</div><div class="eyebrow">受験の旅路 / 2027</div></div><button class="iconbtn" onclick="go('settings')" aria-label="設定">⚙</button></header>
