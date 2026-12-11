@@ -169,7 +169,7 @@ function mins(date){return db.records.filter(r=>r.date===date).reduce((a,r)=>a+r
 function total(){return db.records.reduce((a,r)=>a+r.minutes,0)}
 function expOf(r){return Math.round(r.minutes*(r.difficulty==='hard'?1.5:r.difficulty==='easy'?.9:1))}
 function totalExp(){return db.records.reduce((a,r)=>a+expOf(r),0)+Object.values(db.claimed).reduce((a,v)=>a+(v.exp||0),0)}
-function coins(){return Math.floor(total()/30)+Object.values(db.claimed).reduce((a,v)=>a+(v.coins||0),0)}
+function coins(){let earned=Math.floor(total()/30)+Object.values(db.claimed).reduce((a,v)=>a+(v.coins||0),0),spent=(db.inventory||[]).reduce((a,id)=>a+((SHOP_ITEMS.find(x=>x.id===id)||{}).price||0),0);return Math.max(0,earned-spent)}
 function levelInfo(){let e=totalExp(),lv=1,need=100;while(e>=need){e-=need;lv++;need=100+(lv-1)*25}return {lv,e,need}}
 function datesWithStudy(){return [...new Set(db.records.map(r=>r.date))].sort()}
 function streak(){let days=datesWithStudy(),set=new Set(days),d=new Date(),n=0;if(!set.has(iso(d)))d.setDate(d.getDate()-1);while(set.has(iso(d))){n++;d.setDate(d.getDate()-1)}let best=0,run=0,prev=null;for(let s of days){let x=new Date(s+'T12:00:00');if(prev){let diff=(x-prev)/86400000;run=diff===1?run+1:1}else run=1;best=Math.max(best,run);prev=x}return {now:n,best}}
