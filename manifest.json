@@ -1,0 +1,12 @@
+{
+  "name": "ASTER — Your Exam Odyssey",
+  "short_name": "ASTER",
+  "description": "受験という長い旅を、自分だけのRPGに。",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#070a16",
+  "theme_color": "#080b18",
+  "orientation": "portrait",
+  "icons": [{"src":"./icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]
+}
