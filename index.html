@@ -938,7 +938,8 @@ let db=load(),calDate=new Date(),selectedDate=iso(new Date()),photoDB=null,photo
 function load(){try{let data={...blank(),...JSON.parse(localStorage.getItem(KEY)||'{}')};delete data.created;return data}catch(e){return blank()}}
 function persistAsterData(storage,key,data){try{storage.setItem(key,JSON.stringify(data));return true}catch(e){return false}}
 function formatAsterTime(date){return date?date.toLocaleString('ja-JP',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}):'未記録'}
-function updatePersistenceStatus(message){let el=document.getElementById('persistenceStatus');if(!el)return;el.textContent=message||('保存状態：正常'+(lastSavedAt?' ／ 最終保存 '+formatAsterTime(lastSavedAt):' ／ 起動後の変更はまだなし')+(lastBackupAt?' ／ バックアップ '+formatAsterTime(lastBackupAt):''))}
+function updatePersistenceStatus(message){let el=document.getElementById('persistenceStatus');if(!el)return;el.textContent=message||('保存状態：正常'+(lastSavedAt?' ／ この起動中の最終保存 '+formatAsterTime(lastSavedAt):' ／ 起動後の変更はまだなし')+(lastBackupAt?' ／ この起動中のバックアップ '+formatAsterTime(lastBackupAt):''))}
+updatePersistenceStatus('保存状態：端末内のデータを読み込み済み。変更は自動保存されるよ。')
 function save(){let data={...db};delete data.created;if(!persistAsterData(localStorage,KEY,data)){updatePersistenceStatus('保存に失敗！変更は端末に保存されていない可能性があるよ。すぐにバックアップや操作を繰り返さず、空き容量を確認してね。');toast('保存できなかった。空き容量を確認してね');return false}lastSavedAt=new Date();updatePersistenceStatus();return true}
 function iso(d){return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
