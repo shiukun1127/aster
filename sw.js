@@ -1,4 +1,4 @@
-const CACHE='aster-shell-v74';
+const CACHE='aster-shell-v75';
 const FILES=['./','./index.html','./manifest.json','./icon.svg','./assets/home-scenes.webp','./assets/lilia.webp'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES))));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==CACHE).map(k=>caches.delete(k))))));
