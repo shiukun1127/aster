@@ -988,7 +988,9 @@ const STORY_CHAPTERS=[
 {id:'plains',icon:'🌌',name:'第三章 星明かりの平原',unlock:1800,requirement:'累計30時間',eyebrow:'STARLIGHT PLAINS',text:'森を抜けると、空いっぱいの星が地上に降りたような平原が広がっていた。\n\n星々は、これまで君が積み重ねた時間の数だけ瞬いている。うまくいかなかった日も、遠回りした日も、その光の中にあった。\n\n「強さは、迷わなかったことじゃない。迷っても歩みを続けたことだよ」\n\n遠くには、大きな門の輪郭が見え始めていた。'},
 {id:'summit',icon:'🏔️',name:'第四章 北天の山脈',unlock:3600,requirement:'累計60時間',eyebrow:'MOUNTAIN OF THE NORTH',text:'険しい山道の先に、北の空へ続く白い峰がそびえている。\n\n頂上へ向かう道は一本ではない。立ち止まって地図を読み直すことも、仲間の言葉に耳を傾けることも、旅を進める大切な力になる。\n\n「急がなくていい。君の歩幅で、確かに登ろう」\n\n山頂の向こうには、まだ名前のない景色が待っている。'}
 ];
-function renderStory(){let el=document.getElementById('storyChapters');if(!el)return;el.innerHTML=STORY_CHAPTERS.map(c=>{let open=total()>=c.unlock,read=(db.storyRead||[]).includes(c.id);return '<div class="story-chapter '+(open?'':'locked')+'"><div class="chapter-art">'+(open?c.icon:'🔒')+'</div><div><b>'+c.name+'</b><small>'+(open?(read?'読了 · '+c.requirement:'解放済み · '+c.requirement):c.requirement+'で解放')+'</small></div><button '+(!open?'disabled':'')+' onclick="openStory(&quot;'+c.id+'&quot;)">'+(read?'読み返す':open?'読む':'未解放')+'</button></div>'}).join('')}
+function storyReadIds(){if(Array.isArray(db.storyRead))return db.storyRead;if(db.storyRead&&typeof db.storyRead==='object')return Object.keys(db.storyRead).filter(id=>db.storyRead[id]);return []}
+function isStoryRead(id){return storyReadIds().includes(id)}
+function renderStory(){let el=document.getElementById('storyChapters');if(!el)return;el.innerHTML=STORY_CHAPTERS.map(c=>{let open=total()>=c.unlock,read=isStoryRead(c.id);return '<div class="story-chapter '+(open?'':'locked')+'"><div class="chapter-art">'+(open?c.icon:'🔒')+'</div><div><b>'+c.name+'</b><small>'+(open?(read?'読了 · '+c.requirement:'解放済み · '+c.requirement):c.requirement+'で解放')+'</small></div><button '+(!open?'disabled':'')+' onclick="openStory(&quot;'+c.id+'&quot;)">'+(read?'読み返す':open?'読む':'未解放')+'</button></div>'}).join('')}
 function playStoryEpisode(episode){
   if(!episode||typeof episode!=='object')return false;
   let modal=document.getElementById('storyModal'),eyebrow=document.getElementById('storyEyebrow'),title=document.getElementById('storyTitle'),body=document.getElementById('storyText');
@@ -1003,7 +1005,7 @@ function openStory(id){
   let c=STORY_CHAPTERS.find(x=>x.id===id);
   if(!c||total()<c.unlock||!playStoryEpisode({eyebrow:c.eyebrow,title:c.name,text:c.text}))return;
   let previous=db.storyRead;
-  db.storyRead=Array.isArray(db.storyRead)?db.storyRead.slice():[];
+  db.storyRead=storyReadIds().slice();
   if(!db.storyRead.includes(id)){db.storyRead.push(id);if(!save()){db.storyRead=previous;return}renderStory()}
 }
 function closeStory(e){if(e&&e.target!==e.currentTarget)return;let m=document.getElementById('storyModal');if(m)m.classList.remove('show')}
@@ -1096,13 +1098,13 @@ akari:[
 {id:'akari-1',title:'星竜が降ってきた夜',unlock:0,eyebrow:'AKARI — EPISODE 01',text:'風見竜牧場の屋根に、小さな星が落ちてきた。駆けつけたアカリが見つけたのは、翼をすぼめて震える白銀の竜だった。\n\n「大丈夫。ここは怖い場所じゃないよ」\n\nアカリは手を伸ばしかけて、途中で止めた。相手が近づいてくるまで、地面に座って待つ。\n\nやがて竜は鼻先を彼女の手に寄せた。アカリはその額にそっと触れ、「ルクス」と名付けた。\n\n「この子がどこから来たのかは、まだわからない。でも、帰る場所を見つけるまでは、ここを居場所にしていい」\n\nその夜から、牧場には小さな星明かりが灯るようになった。'},
 {id:'akari-2',title:'飛べない日の約束',unlock:180,eyebrow:'AKARI — EPISODE 02',text:'ルクスの翼が成長し、初めての長距離飛行に挑む日。ところが強い風にあおられ、ルクスは途中で地面に降りてしまった。\n\n「もう一回いけるよ！」とアカリは言いかけ、ルクスの不安そうな目に気づいて口を閉じた。\n\n「ごめん。飛びたいかどうかは、ルクスが決めていいんだった」\n\n彼女は風が弱まるまで、隣で草を編みながら待った。\n\n夕方、ルクスは自分から翼を広げた。短い距離を飛んで、アカリの肩に戻ってくる。\n\n「今日はここまで。すごい一歩だったね」\n\nアカリは笑った。遠くへ飛ぶことだけが、成長じゃないと知ったから。'},
 {id:'akari-3',title:'空を分け合う仲間たち',unlock:600,eyebrow:'AKARI — EPISODE 03',text:'竜たちを集めて軍の輸送に使おうとする領主が、風見竜牧場を訪れた。竜たちの力を示せば、牧場を守れるかもしれない。けれどアカリは、その条件を受け入れなかった。\n\n「この子たちは誰かの持ち物じゃない。飛ぶことも、休むことも、自分で選ぶんだ」\n\n一人では守りきれないと気づいた彼女は、仲間たちに助けを求めた。牧場の人々は竜の世話を分担し、町の職人は安全な休息地を整え、旅人たちは各地に竜の保護区をつくる計画を広めた。\n\n夜、ルクスは仲間たちの頭上をゆっくり旋回した。\n\n「守るって、ひとりで抱えることじゃなかったんだね」\n\nアカリは星空を見上げる。\n\n「いつか、どの竜も自分の空を選べるようにしよう。私たちなら、きっとできるよ」'}
-]};function renderStoryArchive(){let root=document.getElementById('storyArchive');if(!root)return;root.innerHTML=PARTY.map(ch=>{let episodes=COMPANION_EPISODES[ch.id]||[],open=total()>=ch.unlock;return '<article class="archive-character"><div class="archive-character-head"><div class="archive-avatar">'+(ch.id==='lilia'?characterArt(ch,'card'):portraitSvg(ch))+'</div><div><b>'+esc(ch.name)+'</b><small>'+esc(ch.job)+' · '+(open?'出会い済み':'未発見の仲間')+'</small></div></div>'+episodes.map((ep,i)=>{let unlocked=open&&total()>=ep.unlock,read=!!(db.storyRead&&db.storyRead[ep.id]);return '<div class="archive-episode '+(unlocked?'':'locked')+'"><div><b>'+esc(ep.title)+'</b><div class="episode-state">'+(unlocked?(read?'✓ 読了':'✦ 解放済み'):'🔒 累計 '+fmt(ep.unlock)+' で解放')+'</div></div><button type="button" class="secondary" '+(!unlocked?'disabled':'')+' onclick="openArchiveEpisode(&quot;'+ch.id+'&quot;,'+i+')">'+(unlocked?(read?'読み返す':'読む'):'未解放')+'</button></div>'}).join('')+'</article>'}).join('')}
+]};function renderStoryArchive(){let root=document.getElementById('storyArchive');if(!root)return;root.innerHTML=PARTY.map(ch=>{let episodes=COMPANION_EPISODES[ch.id]||[],open=total()>=ch.unlock;return '<article class="archive-character"><div class="archive-character-head"><div class="archive-avatar">'+(ch.id==='lilia'?characterArt(ch,'card'):portraitSvg(ch))+'</div><div><b>'+esc(ch.name)+'</b><small>'+esc(ch.job)+' · '+(open?'出会い済み':'未発見の仲間')+'</small></div></div>'+episodes.map((ep,i)=>{let unlocked=open&&total()>=ep.unlock,read=isStoryRead(ep.id);return '<div class="archive-episode '+(unlocked?'':'locked')+'"><div><b>'+esc(ep.title)+'</b><div class="episode-state">'+(unlocked?(read?'✓ 読了':'✦ 解放済み'):'🔒 累計 '+fmt(ep.unlock)+' で解放')+'</div></div><button type="button" class="secondary" '+(!unlocked?'disabled':'')+' onclick="openArchiveEpisode(&quot;'+ch.id+'&quot;,'+i+')">'+(unlocked?(read?'読み返す':'読む'):'未解放')+'</button></div>'}).join('')+'</article>'}).join('')}
 function openArchiveEpisode(id,index){
   let ch=PARTY.find(x=>x.id===id),ep=(COMPANION_EPISODES[id]||[])[index];
   if(!ch||!ep||total()<ch.unlock||total()<ep.unlock||!playStoryEpisode(ep))return;
   let previous=db.storyRead;
-  db.storyRead={...(db.storyRead||{})};
-  db.storyRead[ep.id]=true;
+  db.storyRead=storyReadIds().slice();
+  if(!db.storyRead.includes(ep.id))db.storyRead.push(ep.id);
   if(!save()){db.storyRead=previous;return}
   renderStoryArchive();
 }
@@ -1114,10 +1116,13 @@ function openCompanionStory(id){
   if(!unlocked.length){toast('この子の物語は準備中だよ');return}
   let ep=unlocked[Math.min(unlocked.length-1,(db.companionEpisodeIndex||{})[id]||0)];
   if(!playStoryEpisode(ep))return;
-  let previous=db.companionEpisodeIndex;
+  let previousIndex=db.companionEpisodeIndex,previousRead=db.storyRead;
   db.companionEpisodeIndex={...(db.companionEpisodeIndex||{})};
   db.companionEpisodeIndex[id]=((db.companionEpisodeIndex[id]||0)+1)%unlocked.length;
-  if(!save()){db.companionEpisodeIndex=previous;return}
+  db.storyRead=storyReadIds().slice();
+  if(!db.storyRead.includes(ep.id))db.storyRead.push(ep.id);
+  if(!save()){db.companionEpisodeIndex=previousIndex;db.storyRead=previousRead;return}
+  renderStoryArchive();
 }
 function closeProfile(e){if(e&&e.target!==e.currentTarget)return;document.getElementById('profileModal').classList.remove('show')}
 function partyMembers(){if(!Array.isArray(db.partyMembers))db.partyMembers=[db.favoriteCompanion||'lilia'];db.partyMembers=db.partyMembers.filter((id,i,a)=>PARTY.some(ch=>ch.id===id)&&a.indexOf(id)===i).slice(0,3);if(!db.partyMembers.length)db.partyMembers=['lilia'];return db.partyMembers}
