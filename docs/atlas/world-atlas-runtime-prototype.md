@@ -71,6 +71,9 @@ The detailed specifications are maintained separately:
 - [Resident Identity Dossier Framework](resident-identity-dossier-framework.md): individuality, independent lives, reciprocal relationships, knowledge boundaries, and canon gates for future residents.
 - [Resident Dialogue & Knowledge Boundaries](resident-dialogue-and-knowledge-boundaries.md): character-scoped knowledge retrieval, privacy, uncertainty, read-only dialogue generation, and safe fallback behavior.
 - [Character Interiority & Voice Bible](character-interiority-and-voice-bible.md): twelve distinct provisional inner-life profiles, voice principles, emotional continuity, and dialogue quality review.
+- [Companion Episodic Memory & Perspective](companion-episodic-memory-and-perspective.md): personal memory provenance, subjective interpretation, uncertainty, privacy, and non-destructive reinterpretation.
+- `schemas/companion-memory-card.schema.json` and `data/characters/memory-cards.provisional.json`: six source-bounded memory fixtures with owner, evidence, perspective, interpretation, and disclosure boundaries.
+- `scripts/validate-companion-memory.mjs`: checks memory ownership, provenance, uncertainty, and privacy.
 - `schemas/character-interiority.schema.json` and `data/characters/interiority.provisional.json`: twelve structured profiles with values, contradictions, blind spots, stress/recovery patterns, humor, speech, boundaries, and 36 voice-calibration lines.
 - `schemas/character-pair-scene.schema.json` and `data/characters/pair-scenes.provisional.json`: twelve nuanced scene seeds using existing profile links only, with differing perspectives and unresolved boundaries.
 - `scripts/validate-character-interiority.mjs` and `scripts/validate-character-pair-scenes.mjs`: coverage and non-canon relationship-boundary checks.
