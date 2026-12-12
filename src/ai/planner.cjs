@@ -27,7 +27,7 @@ function draftStudyPlan(input) {
     if (!Number.isInteger(value) || value < 0 || value > 480) throw new RangeError('daily availability must be between 0 and 480 minutes');
     return value;
   });
-  const effectiveCapacity = availability.reduce((sum, value) => sum + Math.min(value, 240), 0);
+  const effectiveCapacity = availability.reduce((sum, value) => sum + Math.floor(Math.min(value, 240) / 15) * 15, 0);
   if (effectiveCapacity === 0) throw new RangeError('at least one usable study period of 15 minutes is required');
 
   const priorities = normalizePriorities(input.priorities);
@@ -59,7 +59,7 @@ function draftStudyPlan(input) {
 
   const remainingBySubject = slots.map(slot => ({ subject: slot.subject, remaining: slot.minutes }));
   for (const day of days) {
-    let capacity = Math.min(day.available_minutes, 240);
+    let capacity = Math.floor(Math.min(day.available_minutes, 240) / 15) * 15;
     while (capacity >= 15) {
       const next = remainingBySubject
         .filter(item => item.remaining >= 15)
