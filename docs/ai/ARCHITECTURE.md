@@ -169,3 +169,8 @@ The control tower keeps a bounded, in-memory operational telemetry window. It re
 ### Learning outcome evaluation
 
 The outcome evaluator compares two chronological, non-overlapping seven-day read-model windows. It reports descriptive changes in total study minutes, active days, and subject coverage, with optional bounded categorical user feedback. It does not attribute changes to AI recommendations, infer mastery from time spent, or compare mock-exam scores across potentially different assessments. Evaluation is computed on demand and is not persisted automatically.
+
+
+### Proposal lifecycle
+
+The proposal lifecycle module tracks explicit user decisions using a bounded, in-memory state machine: `proposed → accepted / partially_adopted / rejected`, with accepted or partially adopted proposals optionally moving to `completed`. Unreviewed proposals expire after 30 days by default (maximum configured lifetime: 90 days). Records contain only proposal ID, action type, state, and timestamps; descriptions and payloads are deliberately not retained. The tracker is not connected to persistence or the action executor: accepting a proposal does not execute it, and any data mutation still requires the separate approval boundary. Terminal records may be evicted to respect the memory cap; active records are never evicted to make room.
