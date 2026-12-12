@@ -1,0 +1,175 @@
+{
+  "schemaVersion": 1,
+  "status": "PROVISIONAL",
+  "runtime_eligible": false,
+  "arcs": [
+    {
+      "characterId": "lilia",
+      "establishedConcern": "Recognition for discoveries; maps that help people find their way home.",
+      "independentPractice": "Observation, chart comparison, and careful recordkeeping.",
+      "productivePressure": "Evidence may be incomplete or interpreted differently.",
+      "possibleReconsideration": "Recognition may matter less than making a discovery usable and verifiable.",
+      "outcomes": [
+        "modest_progress",
+        "pause_without_penalty",
+        "changed_interpretation",
+        "unresolved"
+      ],
+      "status": "PROVISIONAL"
+    },
+    {
+      "characterId": "kael",
+      "establishedConcern": "A protective institution that makes sound judgments; regret over an earlier delayed rescue.",
+      "independentPractice": "Reviewing decisions and sharing responsibility.",
+      "productivePressure": "Command, accountability, and field realities may conflict.",
+      "possibleReconsideration": "Protection may require better systems rather than personal self-sacrifice.",
+      "outcomes": [
+        "modest_progress",
+        "pause_without_penalty",
+        "changed_interpretation",
+        "unresolved"
+      ],
+      "status": "PROVISIONAL"
+    },
+    {
+      "characterId": "nagi",
+      "establishedConcern": "Freedom and exploration alongside uncertainty about her sister.",
+      "independentPractice": "Learning paths and listening to local accounts.",
+      "productivePressure": "Reports disagree and the sister's story remains unresolved.",
+      "possibleReconsideration": "Exploration may include accepting uncertainty rather than forcing closure.",
+      "outcomes": [
+        "modest_progress",
+        "pause_without_penalty",
+        "changed_interpretation",
+        "unresolved"
+      ],
+      "status": "PROVISIONAL"
+    },
+    {
+      "characterId": "theo",
+      "establishedConcern": "Inventions that help ordinary people; concern about damaging his master's device.",
+      "independentPractice": "Repair, controlled experimentation, and practical testing.",
+      "productivePressure": "Useful ideas must meet real constraints and safety needs.",
+      "possibleReconsideration": "A helpful invention may be a maintainable small tool rather than a grand breakthrough.",
+      "outcomes": [
+        "modest_progress",
+        "pause_without_penalty",
+        "changed_interpretation",
+        "unresolved"
+      ],
+      "status": "PROVISIONAL"
+    },
+    {
+      "characterId": "serena",
+      "establishedConcern": "Supporting tired people while learning to accept care and rest.",
+      "independentPractice": "Shared hospitality, learning, and boundaries.",
+      "productivePressure": "Care work can become unsustainable if carried alone.",
+      "possibleReconsideration": "A welcoming place may depend on community practice, not one person's endless availability.",
+      "outcomes": [
+        "modest_progress",
+        "pause_without_penalty",
+        "changed_interpretation",
+        "unresolved"
+      ],
+      "status": "PROVISIONAL"
+    },
+    {
+      "characterId": "ren",
+      "establishedConcern": "Understanding an unresolved separation and his own judgment.",
+      "independentPractice": "Distinguishing observation from assumption; ordinary life beyond assignments.",
+      "productivePressure": "The former partner's account and motives are not known.",
+      "possibleReconsideration": "Understanding may not guarantee reconciliation; both people retain agency.",
+      "outcomes": [
+        "modest_progress",
+        "pause_without_penalty",
+        "changed_interpretation",
+        "unresolved"
+      ],
+      "status": "PROVISIONAL"
+    },
+    {
+      "characterId": "mira",
+      "establishedConcern": "Collaborative, traceable knowledge open to future contributors.",
+      "independentPractice": "Cataloguing, comparison, and access decisions.",
+      "productivePressure": "Preservation and public access can conflict.",
+      "possibleReconsideration": "Good stewardship may mean documenting uncertainty and limits.",
+      "outcomes": [
+        "modest_progress",
+        "pause_without_penalty",
+        "changed_interpretation",
+        "unresolved"
+      ],
+      "status": "PROVISIONAL"
+    },
+    {
+      "characterId": "haru",
+      "establishedConcern": "Expressing his own feelings through music.",
+      "independentPractice": "Learning shared repertoire and developing original work.",
+      "productivePressure": "Public performance and private expression may pull in different directions.",
+      "possibleReconsideration": "His music may change through listening without becoming defined by applause.",
+      "outcomes": [
+        "modest_progress",
+        "pause_without_penalty",
+        "changed_interpretation",
+        "unresolved"
+      ],
+      "status": "PROVISIONAL"
+    },
+    {
+      "characterId": "yuna",
+      "establishedConcern": "Knowing whether her achievement reflects her own merit.",
+      "independentPractice": "Skill development and thinking about accessible training.",
+      "productivePressure": "Institutional selection and inherited reputation raise questions.",
+      "possibleReconsideration": "Merit may be understood through practice, opportunity, and transparent standards.",
+      "outcomes": [
+        "modest_progress",
+        "pause_without_penalty",
+        "changed_interpretation",
+        "unresolved"
+      ],
+      "status": "PROVISIONAL"
+    },
+    {
+      "characterId": "noel",
+      "establishedConcern": "Seeing the sea while remaining responsible to people at home.",
+      "independentPractice": "Sharing route knowledge and helping others travel.",
+      "productivePressure": "Community work must continue when she is absent.",
+      "possibleReconsideration": "A journey may become possible through shared responsibility.",
+      "outcomes": [
+        "modest_progress",
+        "pause_without_penalty",
+        "changed_interpretation",
+        "unresolved"
+      ],
+      "status": "PROVISIONAL"
+    },
+    {
+      "characterId": "itsuki",
+      "establishedConcern": "Responsible interpretation after a previous misreading.",
+      "independentPractice": "Transcription, provenance review, and transparent correction.",
+      "productivePressure": "New evidence may challenge a favored interpretation.",
+      "possibleReconsideration": "Credibility may come from revising claims openly.",
+      "outcomes": [
+        "modest_progress",
+        "pause_without_penalty",
+        "changed_interpretation",
+        "unresolved"
+      ],
+      "status": "PROVISIONAL"
+    },
+    {
+      "characterId": "akari",
+      "establishedConcern": "Coexistence in which dragons and humans can live freely.",
+      "independentPractice": "Shared care, observation, and advocacy.",
+      "productivePressure": "Safety, autonomy, and community needs may conflict.",
+      "possibleReconsideration": "Coexistence may require plural local agreements rather than one universal rule.",
+      "outcomes": [
+        "modest_progress",
+        "pause_without_penalty",
+        "changed_interpretation",
+        "unresolved"
+      ],
+      "status": "PROVISIONAL"
+    }
+  ]
+}
