@@ -3,14 +3,22 @@ name: ASTER story playback tests
 on:
   push:
     branches:
+      - 'feature/story-*'
+  pull_request:
+    branches:
+      - main
       - feature/story-playback-foundation
 
 permissions:
   contents: read
 
+concurrency:
+  group: aster-story-${{ github.event.pull_request.head.ref || github.ref_name }}
+  cancel-in-progress: true
+
 jobs:
   story-regression:
-    name: Story playback regression tests
+    name: Story playback and scene model regression tests
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -20,5 +28,5 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Run story playback tests
-        run: node --test tests/story-playback.test.cjs
+      - name: Run story regression tests
+        run: node --test tests/story-*.test.cjs
