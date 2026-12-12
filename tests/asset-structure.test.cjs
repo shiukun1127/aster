@@ -168,6 +168,6 @@ test('a failed pending-timer write preserves the previous timer state', () => {
   h.api.finishStudyTimer();
   const state = h.api.getState();
   assert.equal(state.status, 'paused');
-  assert.equal(state.pendingRecord, undefined);
+  assert.equal(state.pendingRecord, false);
   assert.equal(h.elements.rMinutes.value, '');
 });
