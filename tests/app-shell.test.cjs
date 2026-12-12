@@ -238,3 +238,12 @@ test('companion dialogue progress rolls back when persistence fails', () => {
   assert.match(body, /if\(!save\(\)\)\{if\(previousScenes===undefined\)delete db\.companionBondScenes/);
   assert.match(body, /else db\.companionTalks=previousTalks;return\}/);
 });
+
+
+test('photo ZIP import loads the locally bundled pinned JSZip build', () => {
+  const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  assert.match(html, /<script src="\\.\\/vendor\\/jszip-3\\.10\\.1\\.min\\.js"><\\/script>/);
+  assert.doesNotMatch(html, /cdn\\.jsdelivr\\.net\\/npm\\/jszip/);
+  const worker = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
+  assert.match(worker, /'\\.\\/vendor\\/jszip-3\\.10\\.1\\.min\\.js'/);
+});
