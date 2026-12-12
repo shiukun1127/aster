@@ -1,0 +1,34 @@
+# ASTER AI Backend Gateway
+
+Status: isolated backend foundation; no production model provider is enabled yet.
+
+## Runtime contract
+
+- Node.js 22 or later.
+- Create the HTTP server with \`createAiGateway({ accessToken, adapters, allowedOrigins, audit })\`.
+- The only application route is \`POST /v1/ai/run\`.
+- Send a bearer access token and a version-1 ASTER AI request envelope.
+- The gateway validates the request through the shared runner and validates the provider response before returning it.
+
+## Security controls
+
+- The access token must be at least 32 characters and is compared with a constant-time comparison.
+- Request bodies are limited to 64 KiB by default.
+- Per-IP request rate limiting is enabled (30 requests per 60 seconds by default).
+- Browser origins are denied unless explicitly allowlisted. An empty allowlist permits non-browser clients only.
+- Responses are marked \`no-store\`; unknown routes and methods are rejected.
+- Provider exceptions are replaced with generic errors. Internal exception messages are never returned.
+- Audit events contain only request ID, agent, task, outcome, and proposal count. Request context and generated content are not logged.
+
+## Provider integration boundary
+
+Adapters are injected into the gateway and must implement the shared runner contract. Keep provider credentials in server-side environment variables or a secret manager. Never put provider keys or the gateway access token in \`index.html\`, service-worker assets, local storage, or public repository files.
+
+The gateway deliberately does not select a provider or model. Add a provider adapter only after its API contract, data-processing consent, timeout, retry policy, output format, and cost controls have been reviewed.
+
+## Current limitations
+
+- The module is an integration boundary, not a deployed server.
+- No production authentication identity system, persistent rate-limit store, TLS termination, or provider adapter is included.
+- The in-memory rate limiter is suitable only for a single process; production deployments need a shared store and infrastructure-level abuse protection.
+- Configure an explicit origin allowlist before browser integration.
