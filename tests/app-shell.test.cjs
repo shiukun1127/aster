@@ -179,7 +179,7 @@ test('record identifiers are restricted to safe characters before entering inlin
   const helper = html.split('\n').find(line => line.startsWith('function isSafeRecordId('));
   assert.ok(helper, 'Expected safe record identifier helper');
   assert.equal(vm.runInNewContext(helper + '; isSafeRecordId("safe-id_123")'), true);
-  assert.equal(vm.runInNewContext(helper + '; isSafeRecordId("bad\\' + 'x")'), false);
+  assert.equal(vm.runInNewContext(helper + '; isSafeRecordId(attack)', { attack: "bad');globalThis.pwned=true;//" }), false);
   assert.equal(vm.runInNewContext(helper + '; isSafeRecordId("<img src=x>")'), false);
   for (const key of ['r.id', 'm.id', 'v.id', 'c.id', 'u.id', 'b.id']) {
     assert.ok(html.includes('!isSafeRecordId(' + key + ')'), 'Expected safe validation for ' + key);
