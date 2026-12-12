@@ -55,3 +55,11 @@ test('five logical agents are registered with bounded tasks and access levels', 
   assert.equal(getAgent('PLANNER').access, 'proposal_only');
   assert.equal(getAgent('UNKNOWN'), null);
 });
+
+test('response rejects oversized, deeply nested, and prototype-sensitive payloads', () => {
+  const tooDeep = { a: { b: { c: { d: { e: { f: { g: 'no' } } } } } } };
+  const prototypeKey = JSON.parse('{"__proto__":{"polluted":true}}');
+  assert.equal(validateResponse({ ...response, proposals: [{ ...response.proposals[0], payload: tooDeep }] }, 'req_001').valid, false);
+  assert.equal(validateResponse({ ...response, proposals: [{ ...response.proposals[0], payload: prototypeKey }] }, 'req_001').valid, false);
+  assert.equal(validateResponse({ ...response, proposals: [{ ...response.proposals[0], payload: { note: 'x'.repeat(2001) } }] }, 'req_001').valid, false);
+});
