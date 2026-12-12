@@ -18,7 +18,7 @@ test('application styles are loaded from an external stylesheet', () => {
 });
 
 test('service worker precaches the extracted stylesheet under a new cache version', () => {
-  assert.match(sw, /const CACHE='aster-shell-v98'/);
+  assert.match(sw, /const CACHE='aster-shell-v99'/);
   assert.match(sw, /'\.\/styles\.css'/);
   assert.match(sw, /const IMAGE_CACHE='aster-images-v1'/);
   assert.match(sw, /MAX_RUNTIME_IMAGES=30/);
@@ -90,4 +90,15 @@ test('cross-tab storage changes are surfaced without silently reloading local st
   assert.ok(html.includes("window.addEventListener('storage'"));
   assert.ok(html.includes('別のタブで保存データが更新されたよ'));
   assert.ok(html.includes('保存時に競合確認するね'));
+});
+
+test('JSZip is vendored, version-pinned, licensed, and available offline', () => {
+  const localPath = './vendor/jszip/jszip.min.js';
+  const library = fs.readFileSync(path.join(root, 'vendor/jszip/jszip.min.js'), 'utf8');
+  const license = fs.readFileSync(path.join(root, 'vendor/jszip/LICENSE.md'), 'utf8');
+  assert.ok(html.includes('<script src="' + localPath + '"></script>'));
+  assert.doesNotMatch(html, /cdn\.jsdelivr\.net\/npm\/jszip/i);
+  assert.ok(sw.includes(localPath));
+  assert.match(library, /JSZip v3\.10\.1/);
+  assert.match(license, /The MIT License/);
 });
