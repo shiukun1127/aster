@@ -278,3 +278,20 @@ test('home and non-home navigation share the six supplied button images and equa
   assert.match(fixCss, /object-fit:contain/);
   assert.match(fixCss, /flex:1 1 0!important/);
 });
+
+
+test('JSZip is loaded from the local vendor file and does not depend on a CDN', () => {
+  const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  assert.ok(html.includes('<script src="./vendor/jszip.min.js"></script>'));
+  assert.ok(!html.includes('cdn.jsdelivr.net/npm/jszip'));
+  assert.ok(fs.existsSync(path.join(root, 'vendor', 'jszip.min.js')));
+});
+
+test('vendored JSZip can create and read a ZIP archive without network access', async () => {
+  const JSZip = require('../vendor/jszip.min.js');
+  const zip = new JSZip();
+  zip.file('aster-offline-check.txt', 'ASTER offline ZIP check');
+  const bytes = await zip.generateAsync({ type: 'nodebuffer' });
+  const restored = await JSZip.loadAsync(bytes);
+  assert.equal(await restored.file('aster-offline-check.txt').async('string'), 'ASTER offline ZIP check');
+});
