@@ -1,0 +1,156 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aster.invalid/schemas/character-interiority.schema.json",
+  "title": "ASTER Provisional Character Interiority Profile",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "status",
+    "runtime_eligible",
+    "characters"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "status": {
+      "const": "PROVISIONAL"
+    },
+    "runtime_eligible": {
+      "const": false
+    },
+    "characters": {
+      "type": "array",
+      "minItems": 12,
+      "maxItems": 12,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "characterId",
+          "status",
+          "runtime_eligible",
+          "coreTension",
+          "values",
+          "strengths",
+          "blindSpots",
+          "stressPattern",
+          "recovery",
+          "humor",
+          "speech",
+          "boundary",
+          "growth",
+          "privateNeed",
+          "voiceRules",
+          "dialogueSeeds"
+        ],
+        "properties": {
+          "characterId": {
+            "enum": [
+              "lilia",
+              "kael",
+              "nagi",
+              "theo",
+              "serena",
+              "ren",
+              "mira",
+              "haru",
+              "yuna",
+              "noel",
+              "itsuki",
+              "akari"
+            ]
+          },
+          "status": {
+            "const": "PROVISIONAL"
+          },
+          "runtime_eligible": {
+            "const": false
+          },
+          "coreTension": {
+            "type": "string",
+            "minLength": 10
+          },
+          "values": {
+            "type": "array",
+            "minItems": 3,
+            "items": {
+              "type": "string"
+            }
+          },
+          "strengths": {
+            "type": "array",
+            "minItems": 2,
+            "items": {
+              "type": "string"
+            }
+          },
+          "blindSpots": {
+            "type": "array",
+            "minItems": 2,
+            "items": {
+              "type": "string"
+            }
+          },
+          "stressPattern": {
+            "type": "string"
+          },
+          "recovery": {
+            "type": "string"
+          },
+          "humor": {
+            "type": "string"
+          },
+          "speech": {
+            "type": "string"
+          },
+          "boundary": {
+            "type": "string"
+          },
+          "growth": {
+            "type": "string"
+          },
+          "privateNeed": {
+            "type": "string"
+          },
+          "voiceRules": {
+            "type": "array",
+            "minItems": 3,
+            "items": {
+              "type": "string"
+            }
+          },
+          "dialogueSeeds": {
+            "type": "array",
+            "minItems": 3,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "status",
+                "text",
+                "usage"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "status": {
+                  "const": "PROVISIONAL"
+                },
+                "text": {
+                  "type": "string"
+                },
+                "usage": {
+                  "const": "voice calibration sample only; not canon dialogue"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
