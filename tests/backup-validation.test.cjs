@@ -600,7 +600,8 @@ test('learning quests ignore invalid practice and activity from other dates', ()
 });
 
 
-const weeklyLearningStats = new Function('db','iso','weekStart',extractFunctionSource('weeklyLearningStats')+'; return weeklyLearningStats;');
+const summarizeLearningActionsFn = new Function(extractFunctionSource('summarizeLearningActions')+'; return summarizeLearningActions;')();
+const weeklyLearningStats = new Function('db','iso','weekStart','summarizeLearningActions',extractFunctionSource('weeklyLearningStats')+'; return weeklyLearningStats;');
 test('weekly learning stats include practice, review, and resolved mistakes only within the current week through today', () => {
   const db = {
     records: [
@@ -618,7 +619,7 @@ test('weekly learning stats include practice, review, and resolved mistakes only
     ]
   };
   const weekStart = date => { const d = new Date(date); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return iso(d); };
-  const stats = weeklyLearningStats(db, iso, weekStart)('2026-12-12');
+  const stats = weeklyLearningStats(db, iso, weekStart, summarizeLearningActionsFn)('2026-12-12');
   assert.equal(stats.start, '2026-12-07');
   assert.equal(stats.minutes, 65);
   assert.equal(stats.days, 3);
@@ -629,7 +630,7 @@ test('weekly learning stats include practice, review, and resolved mistakes only
 });
 test('weekly stats handle empty history and never count future-dated records', () => {
   const weekStart = () => '2026-12-07';
-  const stats = weeklyLearningStats({ records: [{ date: '2026-12-13', minutes: 99, subject: '英語' }], reviews: [], mistakes: [] }, iso, weekStart)('2026-12-12');
+  const stats = weeklyLearningStats({ records: [{ date: '2026-12-13', minutes: 99, subject: '英語' }], reviews: [], mistakes: [] }, iso, weekStart, summarizeLearningActionsFn)('2026-12-12');
   assert.equal(stats.minutes, 0);
   assert.equal(stats.practiceQuestions, 0);
   assert.equal(stats.reviewSteps, 0);
@@ -637,7 +638,6 @@ test('weekly stats handle empty history and never count future-dated records', (
 });
 
 
-const summarizeLearningActions = new Function(extractFunctionSource('summarizeLearningActions')+'; return summarizeLearningActions;')();
 test('learning action summary counts review history and completed mistakes within the requested date window', () => {
   const summary = summarizeLearningActions(
     [{ history: [{ date: '2026-12-06' }, { date: '2026-12-07' }, { date: '2026-12-12' }, { date: '2026-12-13' }] }],
@@ -658,7 +658,7 @@ test('weekly event can rotate to a learning challenge and calculate its progress
   };
   const iso = d => [d.getFullYear(), String(d.getMonth()+1).padStart(2,'0'), String(d.getDate()).padStart(2,'0')].join('-');
   const weekStart = d => { const x = new Date(d); x.setDate(x.getDate() - ((x.getDay()+6)%7)); return iso(x); };
-  const statsFn = new Function('db','iso','weekStart',extractFunctionSource('weeklyLearningStats')+'; return weeklyLearningStats;')(db,iso,weekStart);
+  const statsFn = weeklyLearningStats(db,iso,weekStart,summarizeLearningActionsFn);
   const eventFn = new Function('db','iso','weekStart','weeklyLearningStats',extractFunctionSource('weeklyEvent')+'; return weeklyEvent;')(db,iso,weekStart,statsFn);
   const event = eventFn('2026-12-30');
   assert.equal(event.name, '演習の旅人');
