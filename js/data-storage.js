@@ -99,9 +99,12 @@ function createAsterThreeWayMerge(base,local,remote){
   };
   const isPlainObject=value=>value!==null&&typeof value==='object'&&!Array.isArray(value);
   const collectionKey=(path)=>{
-    const match=path.match(/^\$\.(records|studyTasks|reports)$/);
-    if(!match)return null;
-    return match[1]==='reports'?'date':'id';
+    const topLevel=path.match(/^\$\.(records|studyTasks|reports|bosses|mistakes|reviews|curricula)$/);
+    if(topLevel)return topLevel[1]==='reports'?'date':'id';
+    // Curriculum units are independently addressable and can be edited on
+    // separate tabs/devices without treating the entire units array as a conflict.
+    if(/^\$\.curricula\.\d+\.units$/.test(path))return 'id';
+    return null;
   };
   const keyedArray=(value,key)=>{
     if(!Array.isArray(value))return null;
