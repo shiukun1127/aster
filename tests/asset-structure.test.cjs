@@ -83,3 +83,9 @@ test('repair history UI is read-only and offers an explicit export', () => {
   assert.ok(html.includes('readAsterRepairHistory(localStorage,ASTER_REPAIR_HISTORY_KEY)'));
   assert.ok(html.includes("ASTER_REPAIR_HISTORY_KEY='aster-data-repair-history-v1'"));
 });
+
+test('cross-tab storage changes are surfaced without silently reloading local state', () => {
+  assert.ok(html.includes("window.addEventListener('storage'"));
+  assert.ok(html.includes('別のタブで保存データが更新されたよ'));
+  assert.ok(html.includes('保存時に競合確認するね'));
+});
