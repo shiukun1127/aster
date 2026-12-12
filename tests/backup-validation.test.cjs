@@ -5,7 +5,7 @@ const path = require('node:path');
 
 const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
 const start = html.indexOf('function validateBackup(x){');
-const endMarker = '\\nreturn true}';
+const endMarker = 'return true}';
 const end = html.indexOf(endMarker, start);
 assert.notEqual(start, -1, 'validateBackup must exist in index.html');
 assert.notEqual(end, -1, 'validateBackup must have its expected end marker');
