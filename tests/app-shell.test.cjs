@@ -91,3 +91,24 @@ test('focus timer is retained until its study record is successfully saved', () 
   assert.ok(submit.indexOf('if(!save())') < submit.indexOf('localStorage.removeItem(TIMER_KEY)'));
   assert.match(submit, /if\(focusTimer\.pendingRecord\)/);
 });
+
+test('backup validation rejects malformed daily reports and mock exam records', () => {
+  const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  const validator = html.split('\n').find(line => line.startsWith('function validateBackup('));
+  assert.ok(validator, 'Expected backup validator in the application');
+  const context = {
+    SUBJECTS: [['国語'], ['数学'], ['英語'], ['日本史'], ['倫理'], ['理科基礎'], ['情報']],
+    SHOP_ITEMS: [], PARTY: [],
+    iso: date => date.toISOString().slice(0, 10)
+  };
+  const run = input => { context.input = input; return vm.runInNewContext(validator + '; validateBackup(input)', context); };
+  const base = { records: [], reports: [], bosses: [] };
+  const report = { date: '2026-12-12', sleep: '7.5', focus: '4', condition: '良い', motivation: '3', review: '順調', tomorrow: '数学' };
+  assert.equal(run({ ...base, reports: [report] }), true);
+  assert.throws(() => run({ ...base, reports: [{ ...report, date: '2026-02-30' }] }));
+  assert.throws(() => run({ ...base, reports: [{ ...report, focus: '9' }] }));
+  const boss = { id: 'b1', name: '12月模試', date: '2026-12-12', judge: 'D判定', score: 738, full: 1000, subjectScores: { 英語: 76 }, memo: '' };
+  assert.equal(run({ ...base, bosses: [boss] }), true);
+  assert.throws(() => run({ ...base, bosses: [{ ...boss, subjectScores: { 英語: 140 } }] }));
+  assert.throws(() => run({ ...base, bosses: [{ ...boss, score: 1200 }] }));
+});
