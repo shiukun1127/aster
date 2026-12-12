@@ -67,6 +67,95 @@ function photoStoreRequest(method,mode='readonly',value){
   tx.onerror=()=>{};
  });
 }
+
+// Full-backup ZIP contract. Paths are generated internally and never trusted from user filenames.
+const ASTER_FULL_BACKUP_MAX_PHOTOS=500;
+const ASTER_FULL_BACKUP_MAX_BYTES=100*1024*1024;
+const ASTER_FULL_BACKUP_MAX_PHOTO_BYTES=18*1024*1024;
+function validateAsterFullBackupManifest(manifest,zipFiles){
+ if(!manifest||typeof manifest!=='object'||Array.isArray(manifest)||manifest.format!=='ASTER_FULL_BACKUP'||manifest.version!==1||!Array.isArray(manifest.photos)||manifest.photos.length>ASTER_FULL_BACKUP_MAX_PHOTOS)return {ok:false,error:'manifest'};
+ const ids=new Set(),paths=new Set();let total=0;
+ for(const item of manifest.photos){
+  if(!item||typeof item!=='object'||typeof item.id!=='string'||!/^[A-Za-z0-9:_-]{1,120}$/.test(item.id)||ids.has(item.id)||typeof item.name!=='string'||!item.name.trim()||item.name.length>180||/[\\x00-\\x1f]/.test(item.name)||item.name.includes('/')||item.name.includes('\\\\')||typeof item.path!=='string'||!/^photos\\/\\d{6}\\.bin$/.test(item.path)||paths.has(item.path)||!['image/jpeg','image/png','image/webp','image/gif'].includes(item.type)||!Number.isInteger(item.size)||item.size<1||item.size>ASTER_FULL_BACKUP_MAX_PHOTO_BYTES)return {ok:false,error:'photo-entry'};
+  ids.add(item.id);paths.add(item.path);total+=item.size;
+  if(total>ASTER_FULL_BACKUP_MAX_BYTES)return {ok:false,error:'total-size'};
+ }
+ if(manifest.photoCount!==manifest.photos.length)return {ok:false,error:'photo-count'};
+ if(zipFiles){
+  const actual=new Set(Object.keys(zipFiles).filter(name=>!zipFiles[name].dir));
+  if(!actual.has('manifest.json')||!actual.has('backup.json'))return {ok:false,error:'required-file'};
+  if(actual.size!==manifest.photos.length+2)return {ok:false,error:'unexpected-file'};
+  for(const path of paths)if(!actual.has(path))return {ok:false,error:'missing-photo'};
+ }
+ return {ok:true,error:null,totalBytes:total};
+}
+async function createAsterFullBackupZip(envelope,photos){
+ if(!window.JSZip)throw new Error('ZIP機能を読み込めていないよ');
+ if(!envelope||envelope.format!=='ASTER_BACKUP'||envelope.version!==2)throw new Error('invalid backup envelope');
+ const items=Array.isArray(photos)?photos:[];
+ if(items.length>ASTER_FULL_BACKUP_MAX_PHOTOS)throw new Error('too many photos');
+ const zip=new JSZip(),manifest={format:'ASTER_FULL_BACKUP',version:1,exportedAt:new Date().toISOString(),photoCount:items.length,photos:[]};
+ let total=0;
+ for(let i=0;i<items.length;i++){
+  const item=items[i],blob=item&&item.blob;
+  if(!item||typeof item.id!=='string'||!(blob instanceof Blob)||!['image/jpeg','image/png','image/webp','image/gif'].includes(item.type||blob.type)||!Number.isInteger(blob.size)||blob.size<1||blob.size>ASTER_FULL_BACKUP_MAX_PHOTO_BYTES)throw new Error('invalid photo');
+  total+=blob.size;if(total>ASTER_FULL_BACKUP_MAX_BYTES)throw new Error('photo archive too large');
+  const path='photos/'+String(i+1).padStart(6,'0')+'.bin',type=item.type||blob.type;
+  manifest.photos.push({id:item.id,name:String(item.name||'photo').split('/').pop().split('\\\\').pop().slice(0,180)||'photo',path,type,size:blob.size});
+  zip.file(path,blob,{compression:'STORE'});
+ }
+ const checked=validateAsterFullBackupManifest(manifest);
+ if(!checked.ok)throw new Error('invalid photo manifest');
+ zip.file('manifest.json',JSON.stringify(manifest));
+ zip.file('backup.json',JSON.stringify(envelope,null,2));
+ return zip.generateAsync({type:'blob'});
+}
+async function readAsterFullBackupZip(file){
+ if(!window.JSZip)throw new Error('ZIP機能を読み込めていないよ');
+ if(!file||!Number.isFinite(file.size)||file.size>110*1024*1024)throw new Error('archive too large');
+ const zip=await JSZip.loadAsync(file,{checkCRC32:true}),manifestEntry=zip.file('manifest.json'),backupEntry=zip.file('backup.json');
+ if(!manifestEntry||!backupEntry)throw new Error('required file missing');
+ const manifestText=await manifestEntry.async('string');
+ if(manifestText.length>1024*1024)throw new Error('manifest too large');
+ const manifest=JSON.parse(manifestText),checked=validateAsterFullBackupManifest(manifest,zip.files);
+ if(!checked.ok)throw new Error('invalid manifest: '+checked.error);
+ const backupText=await backupEntry.async('string');
+ if(backupText.length>10*1024*1024)throw new Error('backup data too large');
+ const backup=JSON.parse(backupText),photos=[];
+ for(const item of manifest.photos){
+  const entry=zip.file(item.path);
+  if(!entry)throw new Error('photo missing');
+  const declared=entry._data&&entry._data.uncompressedSize;
+  if(Number.isFinite(declared)&&declared!==item.size)throw new Error('photo size mismatch');
+  const blob=await entry.async('blob');
+  if(blob.size!==item.size||blob.size>ASTER_FULL_BACKUP_MAX_PHOTO_BYTES)throw new Error('photo size mismatch');
+  const detected=blob.type||item.type;
+  if(detected!==item.type)throw new Error('photo type mismatch');
+  photos.push({id:item.id,name:item.name,blob,type:item.type,addedAt:Date.now()});
+ }
+ return {backup,photos};
+}
+async function readPhotoArchiveSnapshot(){
+ await openPhotoDB();
+ const all=await photoStoreRequest('getAll');
+ return Array.isArray(all)?all:[];
+}
+async function replacePhotoArchive(records){
+ await openPhotoDB();
+ if(!Array.isArray(records)||records.length>ASTER_FULL_BACKUP_MAX_PHOTOS)throw new Error('invalid photo replacement');
+ return new Promise((resolve,reject)=>{
+  let tx;
+  try{
+   tx=photoDB.transaction('photosById','readwrite');
+   const store=tx.objectStore('photosById');store.clear();
+   for(const record of records)store.put(record);
+  }catch(error){reject(error);return}
+  tx.oncomplete=()=>resolve(true);
+  tx.onabort=()=>reject(tx.error||new Error('photo archive transaction aborted'));
+  tx.onerror=()=>{};
+ });
+}
+
 function photoStatus(message){let el=document.getElementById('photoImportStatus');if(el)el.textContent=message}
 async function loadPhotos(){try{await openPhotoDB();let all=await photoStoreRequest('getAll');photoItems=Array.isArray(all)?all:[];renderPhotos();photoStatus('写真アーカイブ：'+photoItems.length+'枚を読み込み済み（JSONバックアップとは別管理）')}catch(e){console.warn('photo archive unavailable',e);photoStatus('写真アーカイブを開けなかったよ。ブラウザの保存領域を確認してね。')}}
 function renderPhotos(){for(let u of photoUrls.values())URL.revokeObjectURL(u);photoUrls.clear();let wall=document.getElementById('photoWall'),count=document.getElementById('photoCount');if(!wall)return;if(count)count.textContent=photoItems.length+' PHOTOS';if(!photoItems.length){wall.innerHTML='<div class="photo-empty">写真を読み込むと、ここがASTERのアルバムになる ✦<br>設定から写真.zipを選んでね。</div>';return}let n=Math.min(3,photoItems.length),tiles=[];for(let i=0;i<n;i++){let item=photoItems[(photoOffset+i)%photoItems.length],url=URL.createObjectURL(item.blob);photoUrls.set(item.id||item.name,url);tiles.push('<div class="photo-tile"><img loading="lazy" src="'+url+'" alt="ASTER photo"></div>')}wall.innerHTML=tiles.join('')}
