@@ -188,3 +188,8 @@ The proposal lifecycle module tracks explicit user decisions using a bounded, in
 ### AI usage budgets
 
 `src/ai/usage-budget.cjs` provides process-local daily request and token budgets, per-agent request caps, bounded outstanding reservations, estimated-token reservation before provider execution, and settlement using actual token usage. Failed pre-provider requests may release reserved tokens, but request quota remains consumed to resist repeated probing. Counters reset at UTC day boundaries. This is a guardrail primitive, not durable or distributed billing; production enforcement must also exist at the shared gateway/provider account layer.
+
+
+### TUTOR evidence validation
+
+TUTOR output is constrained to a strict field allowlist. Each explanation and generated question must cite one or more references from the trusted source list supplied by ASTER; duplicate, unknown, missing, or unbounded references are rejected. Nested question objects reject unknown fields and unsafe object keys. The result remains a confirmation-required content proposal and is never applied by the tutor adapter.

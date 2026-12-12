@@ -52,11 +52,19 @@ function cloneJson(value) {
   return JSON.parse(JSON.stringify(value));
 }
 
+function deepFreeze(value) {
+  if (value && typeof value === 'object' && !Object.isFrozen(value)) {
+    for (const child of Object.values(value)) deepFreeze(child);
+    Object.freeze(value);
+  }
+  return value;
+}
+
 function createBackupEnvelope(database, options = {}) {
   if (!isPlainObject(database)) throw new TypeError('database must be a plain object');
   const createdAt = options.createdAt === undefined ? new Date().toISOString() : options.createdAt;
   if (!validTimestamp(createdAt)) throw new TypeError('createdAt must be a canonical UTC timestamp');
-  const payload = canonicalize(database);
+  const payload = deepFreeze(canonicalize(database));
   const payloadJson = JSON.stringify(payload);
   const bytes = Buffer.byteLength(payloadJson, 'utf8');
   if (bytes > MAX_BACKUP_BYTES) throw new TypeError('backup payload exceeds the 5 MiB limit');
@@ -79,6 +87,7 @@ function validateBackupEnvelope(envelope) {
   if (Object.keys(envelope).some(key => !allowed.includes(key)) ||
       Object.keys(envelope).length !== allowed.length) return fail('invalid_envelope_fields');
   if (envelope.format !== FORMAT || envelope.version !== VERSION) return fail('unsupported_backup_version');
+  if (!isPlainObject(envelope.payload)) return fail('invalid_payload_root');
   if (!validTimestamp(envelope.created_at)) return fail('invalid_created_at');
   if (!Number.isInteger(envelope.payload_bytes) || envelope.payload_bytes < 0 || envelope.payload_bytes > MAX_BACKUP_BYTES) {
     return fail('invalid_payload_size');
@@ -95,7 +104,7 @@ function validateBackupEnvelope(envelope) {
   const expected = Buffer.from(envelope.sha256, 'hex');
   const actual = Buffer.from(sha256(payloadJson), 'hex');
   if (!crypto.timingSafeEqual(expected, actual)) return fail('checksum_mismatch');
-  return { valid: true, payload: cloneJson(envelope.payload), checksum: envelope.sha256 };
+  return { valid: true, payload: deepFreeze(cloneJson(envelope.payload)), checksum: envelope.sha256 };
 }
 
 function serializeBackup(envelope) {

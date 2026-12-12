@@ -5,8 +5,18 @@ function boundedText(value, max, min = 1) {
 }
 
 function validateTutorDraft(draft, allowedSourceRefs) {
-  if (!draft || typeof draft !== 'object' || Array.isArray(draft)) throw new TypeError('draft must be an object');
-  if (!Array.isArray(allowedSourceRefs) || allowedSourceRefs.length === 0) throw new TypeError('at least one trusted source reference is required');
+  const plain = value => value && typeof value === 'object' && !Array.isArray(value) &&
+    (Object.getPrototypeOf(value) === Object.prototype || Object.getPrototypeOf(value) === null);
+  const safeKeys = value => plain(value) &&
+    Object.keys(value).every(key => !['__proto__', 'prototype', 'constructor'].includes(key));
+  if (!safeKeys(draft)) throw new TypeError('draft must be a safe plain object');
+  if (Object.keys(draft).some(key => !['topic', 'explanation', 'evidenceRefs', 'questions'].includes(key))) {
+    throw new TypeError('draft contains an unknown field');
+  }
+  if (!Array.isArray(allowedSourceRefs) || allowedSourceRefs.length === 0 || allowedSourceRefs.length > 100 ||
+      allowedSourceRefs.some(ref => !boundedText(ref, 100)) || new Set(allowedSourceRefs).size !== allowedSourceRefs.length) {
+    throw new TypeError('trusted source references must be a bounded unique list');
+  }
   const allowed = new Set(allowedSourceRefs);
   if (!boundedText(draft.topic, 160)) throw new TypeError('topic is required');
   if (!boundedText(draft.explanation, 3000)) throw new TypeError('explanation is required');
@@ -19,7 +29,9 @@ function validateTutorDraft(draft, allowedSourceRefs) {
   }
   if (!Array.isArray(draft.questions) || draft.questions.length > 10) throw new TypeError('questions must be an array of at most ten items');
   const questions = draft.questions.map((question, index) => {
-    if (!question || typeof question !== 'object' || Array.isArray(question)) throw new TypeError('question ' + index + ' must be an object');
+    if (!safeKeys(question) || Object.keys(question).some(key => !['prompt', 'answer', 'rationale', 'evidenceRefs'].includes(key))) {
+      throw new TypeError('question ' + index + ' must be a safe object with known fields');
+    }
     if (!boundedText(question.prompt, 500) || !boundedText(question.answer, 500) || !boundedText(question.rationale, 800)) {
       throw new TypeError('question ' + index + ' is incomplete');
     }

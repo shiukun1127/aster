@@ -63,3 +63,14 @@ test('canonical fingerprint ignores object key order but includes all database v
   assert.equal(fingerprintDatabase({ a: 1, b: 2 }), fingerprintDatabase({ b: 2, a: 1 }));
   assert.notEqual(fingerprintDatabase({ a: 1 }), fingerprintDatabase({ a: 2 }));
 });
+
+ 
+test('deep-freezes backup payloads and rejects non-object payload roots', () => {
+  const envelope = createBackupEnvelope(fixture(), { createdAt: '2026-12-12T09:00:00.000Z' });
+  assert.equal(Object.isFrozen(envelope.payload), true);
+  assert.equal(Object.isFrozen(envelope.payload.records), true);
+  assert.equal(Object.isFrozen(envelope.payload.records[0]), true);
+  assert.equal(Object.isFrozen(validateBackupEnvelope(envelope).payload), true);
+  const arrayPayload = { ...envelope, payload: [], payload_bytes: 2, sha256: require('node:crypto').createHash('sha256').update('[]').digest('hex') };
+  assert.equal(validateBackupEnvelope(arrayPayload).reason, 'invalid_payload_root');
+});
