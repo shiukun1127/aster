@@ -21,6 +21,19 @@ test('the main application contains at least one parseable inline script', () =>
   });
 });
 
+test('weekly date helper has one deterministic implementation', () => {
+  const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  const definitions = [...html.matchAll(/function\\s+weekStart\\s*\\(/g)];
+  assert.equal(definitions.length, 1, 'Expected exactly one weekStart implementation');
+  const start = html.indexOf('function weekStart(');
+  const end = html.indexOf('\\nfunction ', start);
+  const helper = html.slice(start, end);
+  const context = { iso: date => date.getFullYear() + '-' + String(date.getMonth() + 1).padStart(2, '0') + '-' + String(date.getDate()).padStart(2, '0') };
+  vm.runInNewContext(helper + '; globalThis.weekStart = weekStart', context);
+  assert.equal(context.weekStart(new Date(2026, 11, 13, 12)), '2026-12-07');
+  assert.equal(context.weekStart(new Date(2026, 11, 14, 12)), '2026-12-14');
+});
+
 test('the PWA manifest is valid JSON and its declared local icon exists', () => {
   const manifest = JSON.parse(fs.readFileSync(path.join(root, 'manifest.json'), 'utf8'));
   assert.equal(manifest.start_url, './');
