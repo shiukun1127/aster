@@ -61,6 +61,10 @@ test('the shared renderer writes story text as textContent and opens the existin
   assert.equal(nodes.storyText.textContent, '<b>literal</b>');
   assert.equal(modal.opened, true);
   assert.equal(document.activeElement, closeButton);
+  let tabPrevented = false;
+  modal.onkeydown({ key: 'Tab', shiftKey: true, preventDefault() { tabPrevented = true; } });
+  assert.equal(tabPrevented, true);
+  assert.equal(document.activeElement, closeButton);
   let prevented = false;
   modal.onkeydown({ key: 'Escape', preventDefault() { prevented = true; } });
   assert.equal(prevented, true);
@@ -104,4 +108,14 @@ test('legacy story read-state arrays and objects resolve to the same stable ID l
 
 test('the story dialog exposes both its title and readable description to assistive technology', () => {
   assert.match(html, /aria-labelledby="storyTitle" aria-describedby="storyText"/);
+});
+
+test('all inline JavaScript blocks in index.html parse successfully', () => {
+  const scripts = Array.from(html.matchAll(/<script\\b[^>]*>([\\s\\S]*?)<\\/script>/gi))
+    .map(match => match[1])
+    .filter(source => source.trim().length > 0);
+  assert.ok(scripts.length > 0, 'Expected at least one inline script block');
+  scripts.forEach((source, index) => {
+    assert.doesNotThrow(() => new vm.Script(source, { filename: 'index.html:inline-script-' + (index + 1) }));
+  });
 });
