@@ -119,3 +119,38 @@ test('returns empty but structurally complete aggregates for a new account', () 
   assert.equal(snapshot.latest_mock_exam, null);
   assert.equal(snapshot.planning.upcoming_7_day_task_count, 0);
 });
+
+
+test('exposes the real ASTER daily and weekly quest/event progress with claim states', () => {
+  const today = '2026-12-12';
+  const db = baseDatabase({
+    records: [
+      { id: 'q1', date: '2026-12-08', subject: '国語', content: 'private', minutes: 60 },
+      { id: 'q2', date: '2026-12-09', subject: '数学', content: 'private', minutes: 60 },
+      { id: 'q3', date: '2026-12-10', subject: '英語', content: 'private', minutes: 60 },
+      { id: 'q4', date: '2026-12-11', subject: '日本史', content: 'private', minutes: 60 },
+      { id: 'q5', date: '2026-12-11', subject: '倫理', content: 'private', minutes: 60 },
+      { id: 'q6', date: today, subject: '英語', content: 'private', minutes: 60, difficulty: 'hard' },
+      { id: 'q7', date: today, subject: '日本史', content: 'private', minutes: 60 },
+      { id: 'q8', date: today, subject: '数学', content: 'private', minutes: 60 },
+      { id: 'q9', date: today, subject: '理科基礎', content: 'private', minutes: 60 },
+      { id: 'q10', date: today, subject: '情報', content: 'private', minutes: 60 }
+    ],
+    claimed: {
+      [today + ':first']: { exp: 20, coins: 5 },
+      ['2026-12-07:weekly2']: { exp: 100, coins: 40 },
+      ['2026-12-07:weekly-event']: { exp: 100, coins: 40 },
+      [today + ':daily-event']: { exp: 25, coins: 8 }
+    }
+  });
+  const snapshot = buildReadOnlySnapshot(db, { today });
+  assert.equal(snapshot.game.daily_quests.find(item => item.id === 'first').claimed, true);
+  assert.equal(snapshot.game.daily_quests.find(item => item.id === 'study120').completed, true);
+  assert.equal(snapshot.game.weekly_quests.find(item => item.id === 'weekly2').completed, true);
+  assert.equal(snapshot.game.weekly_quests.find(item => item.id === 'weekly2').claimed, true);
+  assert.equal(snapshot.game.weekly_event.completed, true);
+  assert.equal(snapshot.game.weekly_event.claimed, true);
+  assert.equal(snapshot.game.daily_event.completed, true);
+  assert.equal(snapshot.game.daily_event.claimed, true);
+  assert.equal(snapshot.game.weekly_quests.find(item => item.id === 'weekly0').current, 600);
+});
