@@ -12,7 +12,7 @@ function createPhotoArchiveId(){
  return 'photo-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,12);
 }
 function createUniquePhotoExportName(name,usedNames){
- let safe=String(name||'photo').split('/').pop().split('\\').pop()||'photo';
+ let safe=String(name||'photo').replace(/\\/g,'/').split('/').pop()||'photo';
  let dot=safe.lastIndexOf('.'),base=dot>0?safe.slice(0,dot):safe,ext=dot>0?safe.slice(dot):'';
  let candidate=safe,index=2;
  while(usedNames.has(candidate.toLocaleLowerCase())){
@@ -101,7 +101,7 @@ async function createAsterFullBackupZip(envelope,photos){
   if(!item||typeof item.id!=='string'||!(blob instanceof Blob)||!['image/jpeg','image/png','image/webp','image/gif'].includes(item.type||blob.type||'image/jpeg')||!Number.isInteger(blob.size)||blob.size<1||blob.size>ASTER_FULL_BACKUP_MAX_PHOTO_BYTES)throw new Error('invalid photo');
   total+=blob.size;if(total>ASTER_FULL_BACKUP_MAX_BYTES)throw new Error('photo archive too large');
   const path='photos/'+String(i+1).padStart(6,'0')+'.bin',type=item.type||blob.type||'image/jpeg';
-  manifest.photos.push({id:item.id,name:String(item.name||'photo').split('/').pop().split('\\\\').pop().slice(0,180)||'photo',path,type,size:blob.size});
+  manifest.photos.push({id:item.id,name:String(item.name||'photo').replace(/\\/g,'/').split('/').pop().slice(0,180)||'photo',path,type,size:blob.size});
   zip.file(path,blob,{compression:'STORE'});
  }
  const checked=validateAsterFullBackupManifest(manifest);
@@ -112,7 +112,7 @@ async function createAsterFullBackupZip(envelope,photos){
 }
 async function readAsterFullBackupZip(file){
  if(!window.JSZip)throw new Error('ZIP機能を読み込めていないよ');
- if(!file||!Number.isFinite(file.size)||file.size>110*1024*1024)throw new Error('archive too large');
+ if(!file||!Number.isFinite(file.size)||file.size>112*1024*1024)throw new Error('archive too large');
  const zip=await JSZip.loadAsync(file,{checkCRC32:false}),manifestEntry=zip.file('manifest.json'),backupEntry=zip.file('backup.json');
  if(!manifestEntry||!backupEntry)throw new Error('required file missing');
  const manifestSize=manifestEntry._data&&manifestEntry._data.uncompressedSize,backupSize=backupEntry._data&&backupEntry._data.uncompressedSize;
@@ -169,7 +169,7 @@ async function replacePhotoArchive(records){
 }
 
 function photoStatus(message){let el=document.getElementById('photoImportStatus');if(el)el.textContent=message}
-async function loadPhotos(){try{await openPhotoDB();let all=await photoStoreRequest('getAll');photoItems=Array.isArray(all)?all:[];renderPhotos();photoStatus('写真アーカイブ：'+photoItems.length+'枚を読み込み済み（JSONバックアップとは別管理）')}catch(e){console.warn('photo archive unavailable',e);photoStatus('写真アーカイブを開けなかったよ。ブラウザの保存領域を確認してね。')}}
+async function loadPhotos(){try{await openPhotoDB();let all=await photoStoreRequest('getAll');photoItems=Array.isArray(all)?all:[];renderPhotos();photoStatus('写真アーカイブ：'+photoItems.length+'枚を読み込み済み（通常のJSONバックアップには含まれないけど、完全バックアップZIPには含められるよ）')}catch(e){console.warn('photo archive unavailable',e);photoStatus('写真アーカイブを開けなかったよ。ブラウザの保存領域を確認してね。')}}
 function renderPhotos(){for(let u of photoUrls.values())URL.revokeObjectURL(u);photoUrls.clear();let wall=document.getElementById('photoWall'),count=document.getElementById('photoCount');if(!wall)return;if(count)count.textContent=photoItems.length+' PHOTOS';if(!photoItems.length){wall.innerHTML='<div class="photo-empty">写真を読み込むと、ここがASTERのアルバムになる ✦<br>設定から写真.zipを選んでね。</div>';return}let n=Math.min(3,photoItems.length),tiles=[];for(let i=0;i<n;i++){let item=photoItems[(photoOffset+i)%photoItems.length],url=URL.createObjectURL(item.blob);photoUrls.set(item.id||item.name,url);tiles.push('<div class="photo-tile"><img loading="lazy" src="'+url+'" alt="ASTER photo"></div>')}wall.innerHTML=tiles.join('')}
 function shufflePhotos(){if(photoItems.length<2)return toast('写真を2枚以上読み込むと入れ替えられるよ');photoOffset=(photoOffset+3)%photoItems.length;renderPhotos();toast('アルバムを入れ替えたよ ✦')}
 async function importPhotoZip(inputId='photoZip'){
@@ -198,7 +198,7 @@ async function importPhotoZip(inputId='photoZip'){
   }
   let all=await photoStoreRequest('getAll');photoItems=Array.isArray(all)?all:[];photoOffset=0;renderPhotos();
   let summary=entries.length?added+'枚を保存したよ'+(failed?'（'+failed+'枚は保存できなかったよ）':'')+(quotaSkipped?'（保存領域の安全枠に達したため一部をスキップ）':'')+'。合計 '+photoItems.length+'枚':'ZIP内に取り込める画像が見つからなかったよ';
-  photoStatus('写真アーカイブ：'+summary+' JSONバックアップとは別管理だよ。');toast(added+'枚の写真を保存したよ ✦');
+  photoStatus('写真アーカイブ：'+summary+' 通常のJSONバックアップには含まれないけど、完全バックアップZIPには含められるよ。');toast(added+'枚の写真を保存したよ ✦');
  }catch(e){console.error(e);photoStatus('写真の読み込みに失敗したよ。保存領域やZIPファイルを確認してね。');toast('写真を保存できなかったよ')}
  finally{if(btn){btn.disabled=false;btn.textContent='ZIPから写真を取り込む ✦'}if(input)input.value=''}
 }
