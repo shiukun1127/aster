@@ -63,10 +63,11 @@
     if (!Object.prototype.hasOwnProperty.call(AGENT_TASKS, agent) || !AGENT_TASKS[agent].includes(task)) {
       throw new TypeError('task is not registered for this agent');
     }
-    const constraints = options.constraints === undefined ? {} : options.constraints;
-    if (!isPlainObject(constraints) || !isBoundedJson(constraints)) {
+    const suppliedConstraints = options.constraints === undefined ? {} : options.constraints;
+    if (!isPlainObject(suppliedConstraints) || !isBoundedJson(suppliedConstraints)) {
       throw new TypeError('constraints must be a bounded JSON object');
     }
+    const constraints = JSON.parse(JSON.stringify(suppliedConstraints));
     const snapshot = readModel.buildReadOnlySnapshot(database, { today });
     const context = readModel.selectAgentContext(snapshot, agent);
     const request = {
