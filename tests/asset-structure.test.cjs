@@ -31,6 +31,7 @@ test('feature scripts load in dependency order and compile without global collis
     'js/learning-insights.js',
     'js/companions-data.js',
     'js/companions.js',
+    'js/progression.js',
     'js/story.js',
     'js/app-boot.js'
   ];
