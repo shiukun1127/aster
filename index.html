@@ -634,9 +634,9 @@ document.getElementById('importFile').addEventListener('change',async e=>{
   primaryApplied=true;
   if(fullBackup){
    await replacePhotoArchive(fullBackup.photos);
+   committed=true;
    photoItems=fullBackup.photos;photoOffset=0;renderPhotos();photoStatus('完全バックアップから写真 '+photoItems.length+'枚も復元したよ。');
-  }
-  committed=true;
+  }else committed=true;
   render();toast(fullBackup?'記録・設定・写真をまとめて復元したよ ✦':'バックアップを安全に復元したよ ✦');
  }catch(err){
   if(!committed){
