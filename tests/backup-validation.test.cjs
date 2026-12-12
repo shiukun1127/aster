@@ -226,3 +226,8 @@ test('settings expose an accessible persistence status and backup timestamp labe
   assert.match(html, /バックアップを書き出す/);
   assert.match(html, /lastBackupAt=new Date\(\);updatePersistenceStatus\(\)/);
 });
+
+test('save status labels timestamps as current-session information', () => {
+  assert.match(html, /この起動中の最終保存/);
+  assert.match(html, /この起動中のバックアップ/);
+});
