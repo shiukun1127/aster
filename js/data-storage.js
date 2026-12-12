@@ -145,32 +145,39 @@ function applyAsterRepairCandidate(storage,key,expectedRaw,candidate,validate){
   let currentRaw;
   try{currentRaw=storage.getItem(key)}catch(error){return {ok:false,stage:'read',error:'read-failed'}}
   if(currentRaw!==expectedRaw)return {ok:false,stage:'conflict',error:'source-changed'};
-  let candidateRaw;
+  let candidateRaw,savedCandidate;
   try{
     if(!validate(candidate))return {ok:false,stage:'validate-before',error:'candidate-invalid'};
     candidateRaw=JSON.stringify(candidate);
     if(typeof candidateRaw!=='string')return {ok:false,stage:'serialize',error:'candidate-not-serializable'};
+    savedCandidate=JSON.parse(candidateRaw);
+    if(!validate(savedCandidate))return {ok:false,stage:'validate-serialized',error:'serialized-candidate-invalid'};
   }catch(error){return {ok:false,stage:'validate-before',error:'candidate-invalid'}}
-  let backupKey=key+'-pre-repair-'+Date.now();
+  const createdAt=new Date().toISOString();
+  const baseKey=key+'-pre-repair-'+Date.now();
+  let backupKey=baseKey;
   try{
     let suffix=0;
-    while(storage.getItem(backupKey)!==null){suffix++;backupKey=key+'-pre-repair-'+Date.now()+'-'+suffix}
+    while(storage.getItem(backupKey)!==null){suffix++;backupKey=baseKey+'-'+suffix}
     storage.setItem(backupKey,currentRaw);
     if(storage.getItem(backupKey)!==currentRaw)return {ok:false,stage:'backup-verify',error:'backup-verification-failed',backupKey};
   }catch(error){return {ok:false,stage:'backup',error:'backup-failed'}}
   try{
+    if(storage.getItem(key)!==currentRaw)return {ok:false,stage:'conflict-after-backup',error:'source-changed',backupKey};
+  }catch(error){return {ok:false,stage:'read-after-backup',error:'read-failed',backupKey}}
+  try{
     storage.setItem(key,candidateRaw);
     const savedRaw=storage.getItem(key);
     if(savedRaw!==candidateRaw)throw new Error('write verification failed');
-    const savedData=JSON.parse(savedRaw);
-    if(!validate(savedData))throw new Error('post-write validation failed');
-    return {ok:true,stage:'complete',backupKey};
+    const verifiedData=JSON.parse(savedRaw);
+    if(!validate(verifiedData))throw new Error('post-write validation failed');
+    return {ok:true,stage:'complete',backupKey,createdAt};
   }catch(error){
     let rolledBack=false;
     try{
       storage.setItem(key,currentRaw);
       rolledBack=storage.getItem(key)===currentRaw;
     }catch(rollbackError){rolledBack=false}
-    return {ok:false,stage:'write-or-verify',error:'repair-failed',backupKey,rolledBack};
+    return {ok:false,stage:'write-or-verify',error:'repair-failed',backupKey,rolledBack,createdAt};
   }
 }
