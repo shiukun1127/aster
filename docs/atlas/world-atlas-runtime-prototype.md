@@ -10,6 +10,8 @@ Status: prototype UI and authoring boundary. The atlas is separate from the stud
 - Four index filters: all places, currently mapped anchors, unplaced anchors, and player-bookmarked places.
 - Search across place name, region, facility type, associated character, source-grounded summary, and unresolved questions.
 - Character-linked map lenses for all 12 existing companions, showing only locations explicitly linked to each character in the current source material.
+- Region filters for the currently registered labels (Northern Frontier, Royal Capital surroundings, Royal Capital, Southern Coast, Volcanic Island, and unresolved location), combinable with character lenses.
+- An explicit empty state when a character/region combination has no registered location; no unrelated location is substituted.
 - In a character lens, unrelated mapped pins are hidden; the UI explicitly distinguishes "not recorded in this character-linked index" from "the character does not know this place".
 - Detail panels showing the existing source anchor and what remains unknown.
 - A player-controlled bookmark list stored additively in `db.atlasBookmarks`, included in the existing JSON backup flow.
@@ -56,6 +58,7 @@ ASTER should borrow the interaction patterns, not reproduce the source games' gr
 3. Add a dedicated saved-travel-notes view with optional player-authored notes and images; keep it local and exportable.
 4. Add mobile touch targets, keyboard accessibility, empty states, and browser rendering checks.
 5. Expand character-linked views only from explicit source links; current first-pass lenses are implemented for all 12 companions.
+6. Expand regional detail views only when each region has approved geographic and settlement data; current region filters are an index over existing labels, not new maps or coordinate claims.
 
 ### P1 — make places feel inhabited
 
