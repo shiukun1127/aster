@@ -57,6 +57,6 @@ test('critical rewards and purchases roll back when persistence fails', () => {
 });
 test('backup validation checks calendar dates for mistakes and reviews', () => {
   const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-  assert.ok(html.includes('!/\\d{4}-\\d{2}-\\d{2}$/.test(m.dueDate)||iso(new Date(m.dueDate+\'T12:00:00\'))!==m.dueDate'));
-  assert.ok(html.includes('!/\\d{4}-\\d{2}-\\d{2}$/.test(v.dueDate)||iso(new Date(v.dueDate+\'T12:00:00\'))!==v.dueDate'));
+  assert.ok(html.includes('!/\\^\\d{4}-\\d{2}-\\d{2}$/.test(m.dueDate)||iso(new Date(m.dueDate+\'T12:00:00\'))!==m.dueDate'));
+  assert.ok(html.includes('!/\\^\\d{4}-\\d{2}-\\d{2}$/.test(v.dueDate)||iso(new Date(v.dueDate+\'T12:00:00\'))!==v.dueDate'));
 });
