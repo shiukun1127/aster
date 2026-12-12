@@ -416,12 +416,19 @@ body:has(#home.active) .top,body:has(#home.active) .footer,body:has(#home.active
 .aster-v4-bottom{position:absolute;left:23.5%;right:21.5%;bottom:1.2%;height:14%;display:flex;align-items:center;justify-content:space-between;gap:.5%;padding:0 .4%;background:linear-gradient(180deg,#111a34aa,#0b1129e8);border-top:1px solid #d6b977;border-radius:18px 18px 0 0;z-index:9}.aster-v4-bottom button{height:100%;flex:1;min-width:0;border:0;padding:0;background:transparent;display:flex;align-items:center;justify-content:center}.aster-v4-crop{position:relative;display:block;width:100%;height:100%;overflow:hidden}.aster-v4-crop img{position:absolute;max-width:none;object-fit:fill}
 .crop-home img{width:219.12%;height:143.06%;left:-50.07%;top:-20.76%}.crop-party img{width:351.26%;height:293.41%;left:-5.26%;top:-102.58%}.crop-record img{width:208.98%;height:100%;left:-5.03%;top:0}.crop-quest img{width:408.51%;height:406.35%;left:-209.31%;top:0}.crop-map img{width:378.33%;height:430.25%;left:-101.23%;top:-188.24%}.crop-shop img{width:365.71%;height:191.76%;left:0;top:-48.69%}
 @media(max-width:700px){.aster-v4-left button{border-radius:7px}.aster-v4-party,.aster-v4-goal{border-radius:9px}.aster-v4-dialogue{border-radius:9px}}
+
+/* ASTER HOME v5: use the exact Issue #5 button artwork in identical navigation slots. */
+.aster-v4-bottom{position:absolute;left:23.5%;right:21.5%;bottom:1.2%;height:14%;display:flex;align-items:center;justify-content:space-between;gap:.35%;padding:0 .4%;background:linear-gradient(180deg,#111a34aa,#0b1129e8);border-top:1px solid #d6b977;border-radius:18px 18px 0 0;z-index:9}
+.aster-v4-bottom button{height:100%;flex:1 1 0;min-width:0;min-height:0;border:0;padding:0;background:transparent;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.aster-v4-bottom button img{display:block;width:100%;height:100%;object-fit:contain;object-position:center center;mix-blend-mode:screen}
+.aster-v4-start img{width:100%;height:100%;object-fit:contain;mix-blend-mode:screen}
+.aster-v4-crop,.aster-v4-crop img,.crop-home img,.crop-party img,.crop-record img,.crop-quest img,.crop-map img,.crop-shop img{display:none!important}
 </style></head>
 <body><main class="shell">
 <header class="top"><div><div class="brand">ASTER</div><div class="eyebrow">受験の旅路 / 2027</div></div><button class="iconbtn" onclick="go('settings')" aria-label="設定">⚙</button></header>
 <section id="home" class="page active">
 <div class="aster-home-v4" aria-label="ASTER ホーム">
-  <img class="aster-v4-bg" src="https://github.com/user-attachments/assets/a60f0d66-783f-45af-85fa-3f96887f4b28" alt="" fetchpriority="high">
+  <img class="aster-v4-bg" src="https://github.com/user-attachments/assets/a0b5dbbc-2f97-42d3-93a1-caa223ae2be8" alt="" fetchpriority="high">
   <div class="aster-v4-overlay"></div>
   <header class="aster-v4-header">
     <div class="aster-v4-logo"><span class="aster-v4-star">✧</span><div><b>ASTER</b><small>STUDY × ADVENTURE</small></div></div>
@@ -466,15 +473,15 @@ body:has(#home.active) .top,body:has(#home.active) .footer,body:has(#home.active
     <b>リリア</b><p>おはよう！<br>今日も一緒に、<br>少しずつ理想の自分に近づいていこうね？ ✧</p>
   </div>
   <button class="aster-v4-start" onclick="go('record')" aria-label="勉強を始める">
-    <img src="https://github.com/user-attachments/assets/dec80d75-73c7-48d2-a90d-5ecefc9454e8" alt="勉強を始める">
+    <img src="https://github.com/user-attachments/assets/9d0cfc10-cc04-4517-a19a-a7aeded456d8" alt="勉強を始める">
   </button>
   <nav class="aster-v4-bottom" aria-label="メインメニュー">
-    <button onclick="go('home')" aria-label="ホーム"><span class="aster-v4-crop crop-home"><img src="https://github.com/user-attachments/assets/23808824-8635-4271-8eb2-df6677ac5662" alt=""></span></button>
-    <button onclick="go('party')" aria-label="仲間"><span class="aster-v4-crop crop-party"><img src="https://github.com/user-attachments/assets/9ee0df14-bffc-4db6-9379-61e26aac1d16" alt=""></span></button>
-    <button onclick="go('record')" aria-label="記録"><span class="aster-v4-crop crop-record"><img src="https://github.com/user-attachments/assets/9fc4d6ef-6519-4931-9b36-ff8ff5a7cb78" alt=""></span></button>
-    <button onclick="go('quest')" aria-label="クエスト"><span class="aster-v4-crop crop-quest"><img src="https://github.com/user-attachments/assets/7754468c-fa0c-4d8f-94d1-69ea85eb6c40" alt=""></span></button>
-    <button onclick="go('map')" aria-label="マップ"><span class="aster-v4-crop crop-map"><img src="https://github.com/user-attachments/assets/4b9b2c82-1773-433b-a8c9-8a230927c597" alt=""></span></button>
-    <button onclick="go('shop')" aria-label="ショップ"><span class="aster-v4-crop crop-shop"><img src="https://github.com/user-attachments/assets/07bd04fe-7f2c-40fe-8b44-8d03a6f48896" alt=""></span></button>
+    <button onclick="go('home')" aria-label="ホーム"><img src="https://github.com/user-attachments/assets/0ef81d59-2460-4082-ba68-df8792d1dd44" alt="ホーム"></button>
+    <button onclick="go('party')" aria-label="仲間"><img src="https://github.com/user-attachments/assets/5cdbb148-ef4a-4585-95e9-4bb73cfe2f9d" alt="パーティ"></button>
+    <button onclick="go('record')" aria-label="記録"><img src="https://github.com/user-attachments/assets/ef30d208-eac0-4b94-9e9b-5d32650752fb" alt="記録"></button>
+    <button onclick="go('quest')" aria-label="クエスト"><img src="https://github.com/user-attachments/assets/1d8a79f4-2c7b-458a-a467-2cbb9d6a5cdc" alt="クエスト"></button>
+    <button onclick="go('map')" aria-label="マップ"><img src="https://github.com/user-attachments/assets/63d08815-49a2-4378-95fa-3a66e49da4a7" alt="マップ"></button>
+    <button onclick="go('shop')" aria-label="ショップ"><img src="https://github.com/user-attachments/assets/49be5dae-78f6-416c-9cb8-e2e7e161f546" alt="ショップ"></button>
   </nav>
 </div>
 <div class="aster-home aster-home-legacy">
