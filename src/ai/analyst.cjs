@@ -87,4 +87,21 @@ function analyzeStudyRecords(records, options = {}) {
   };
 }
 
-module.exports = { SUBJECTS, analyzeStudyRecords };
+function createAnalystAdapter(recordsProvider) {
+  if (typeof recordsProvider !== 'function') throw new TypeError('recordsProvider must be a function');
+  return async function analystAdapter(request) {
+    const records = await recordsProvider();
+    const result = analyzeStudyRecords(records, { endDate: request.context.endDate });
+    return {
+      schema_version: 1,
+      request_id: request.request_id,
+      status: 'ok',
+      summary: '直近7日間の学習状況を記録データから集計しました。',
+      findings: result.findings,
+      proposals: [],
+      uncertainties: result.metrics.valid_record_count === 0 ? ['分析対象期間に有効な学習記録がありません。'] : []
+    };
+  };
+}
+
+module.exports = { SUBJECTS, analyzeStudyRecords, createAnalystAdapter };
