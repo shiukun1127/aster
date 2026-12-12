@@ -29,14 +29,14 @@ The pillars should reinforce one another. Game rewards must never undermine lear
 
 ### Phase 1 — Stability (highest priority)
 - [x] Correct exam countdown labels so remaining days are not described as consecutive study days.
-- [ ] Audit every important save path and handle failed persistence explicitly (core study, report, mock, inventory, reward, and settings flows now roll back on failed writes; remaining paths still need review).
+- [x] Audit every important save path and handle failed persistence explicitly (core study, report, mock, tasks, reviews, curriculum, mistakes, inventory, rewards, story/party, settings, tutorial, home goals, and focus-timer state are covered; primary writes are read-back verified and rolled back when possible, auxiliary multi-key writes are atomic with verification, and stale-tab writes are blocked for explicit conflict review).
 - [x] Prune inaccessible daily-goal completion keys older than 30 days (best-effort cleanup; preserve recent history).
 - [x] Stop persisting the unused top-level `created` timestamp; discard it when loading or importing older backups.
-- [ ] Validate backup imports across every persisted data collection (records, reports, mock results, study tasks, reviews, curricula, mistakes, rewards, and core settings are checked; companion and story state now receive ID, shape, uniqueness, and range validation).
-- [ ] Add recovery guidance and a visible last-saved / backup status.
+- [x] Validate backup imports across every primary data collection and supported auxiliary local state (records, reports, mock results, study tasks, reviews, curricula, mistakes, rewards, companion/story state, focus timer, repair history, tutorial flags, and home goals). Versioned JSON backup v2 remains backward-compatible with legacy root-level JSON backups; photo archive remains a clearly disclosed separate ZIP.
+- [x] Add recovery guidance and a visible last-saved / backup status (corrupt source bytes can be exported separately; normal export is blocked when primary data failed to load; primary save and auxiliary setting writes verify persisted bytes).
 - [x] Add a baseline regression suite for backup validation, EXP/level calculations, and spaced-review date logic (18 tests; continue expanding persistence and import/export coverage).
 - [x] Keep optional artwork from blocking Service Worker installation while requiring the complete application shell to cache successfully (v100; regression-tested).
-- [ ] Verify mobile layouts and PWA update behavior.
+- [ ] Verify mobile layouts and PWA update behavior on real iPhone Safari (explicit update prompt/reload lifecycle and offline shell behavior are implemented and regression-tested in a harness; physical-device and browser-quota checks remain outstanding).
 
 ### Phase 2 — ASTER Intelligence
 - [x] Build a transparent learning-priority model using score gaps, error recurrence, review due dates, and recent activity (first pass uses existing data only and shows evidence).
@@ -235,3 +235,13 @@ A separate audit also found and fixed an over-escaped ISO-date regular expressio
 - Added dedicated focus-timer regression tests for reload recovery (running becomes paused with elapsed time retained), malformed/negative stored state, storage write failures, and rollback when pausing cannot persist.
 - Restored push-triggered quality-gate runs for `improve/**` and `foundation/**` branches so incremental PR branch commits receive direct regression feedback, not only pull-request event coverage.
 - CI results for this commit are pending; test definitions are not treated as passing until Actions reports success.
+### Phase 1 final hardening — 2026-12-13
+
+- Every inline auxiliary localStorage write now routes through a verified batch helper. Tutorial completion writes its two flags atomically; home-goal labels and daily completion changes update the UI only after the stored value is verified.
+- Primary repository writes now restore the exact previous raw snapshot when the write cannot be verified. If rollback cannot be verified, the repository reports a distinct rollback failure instead of claiming success.
+- Normal JSON backup export now uses a versioned ASTER_BACKUP v2 envelope containing the primary app data and validated auxiliary local state (focus timer, repair history, tutorial flags, and home goals). Legacy root-level JSON backup imports remain supported.
+- Backup restore snapshots current auxiliary keys first, replaces them as a batch, and rolls them back if primary restore fails. Normal backup export is blocked when the primary database could not be loaded, preventing a misleading empty backup from being produced.
+- Photo archive remains an intentionally separate ZIP because its IndexedDB blobs are a distinct storage boundary; the settings screen now explicitly tells users to export both files before clearing browser data or changing devices.
+- PWA updates now wait for explicit user approval. A waiting worker is activated only by the settings action; the page reloads after the new worker takes control. Offline navigation and cache-write isolation remain covered by Service Worker regression tests.
+- Automated coverage was expanded for auxiliary write rollback, silent write detection, primary write rollback, backup envelope compatibility/validation, corrupted-state export protection, and explicit Service Worker update activation.
+- Remaining release gates are real iPhone Safari validation, browser quota behavior under large real datasets/photo archives, and end-to-end offline update/restore checks on an actual device. Do not mark Phase 1 fully released until these pass.
