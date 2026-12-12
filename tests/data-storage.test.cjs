@@ -1,0 +1,46 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+
+const source = fs.readFileSync(path.join(__dirname, '..', 'js/data-storage.js'), 'utf8');
+const context = {};
+vm.runInNewContext(source, context, { filename: 'data-storage.js' });
+
+test('legacy story progress is migrated without mutating the original object', () => {
+  const original = {
+    storyRead: { episodeA: true, episodeB: true },
+    companionStoryRead: { episodeB: false, episodeC: true }
+  };
+  const normalized = context.normalizeStoryProgress(original);
+  assert.deepEqual(JSON.parse(JSON.stringify(normalized)), {
+    storyRead: [],
+    companionStoryRead: { episodeA: true, episodeB: false, episodeC: true }
+  });
+  assert.deepEqual(original.storyRead, { episodeA: true, episodeB: true });
+});
+
+test('current chapter progress remains an array and malformed companion progress is reset', () => {
+  const normalized = context.normalizeStoryProgress({
+    storyRead: ['chapter-1'],
+    companionStoryRead: ['invalid-shape']
+  });
+  assert.deepEqual(JSON.parse(JSON.stringify(normalized)), {
+    storyRead: ['chapter-1'],
+    companionStoryRead: {}
+  });
+});
+
+test('persistence helper writes a JSON snapshot and reports success', () => {
+  let written = null;
+  const storage = { setItem(key, value) { written = [key, value]; } };
+  const data = { records: [{ id: 'r1' }] };
+  assert.equal(context.persistAsterData(storage, 'aster-data-v1', data), true);
+  assert.deepEqual(written, ['aster-data-v1', JSON.stringify(data)]);
+});
+
+test('persistence helper reports storage failures without throwing', () => {
+  const storage = { setItem() { throw new Error('quota exceeded'); } };
+  assert.equal(context.persistAsterData(storage, 'aster-data-v1', {}), false);
+});
