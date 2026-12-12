@@ -340,3 +340,55 @@ test('repair diff returns no changes for equivalent primitive snapshots', () => 
   assert.equal(diff.changeCount, 0);
   assert.deepEqual(JSON.parse(JSON.stringify(diff.changes)), []);
 });
+
+
+test('repair history entry stores metadata only and classifies rollback outcome', () => {
+  const completed = context.createAsterRepairHistoryEntry(
+    { ok: true, stage: 'complete', backupKey: 'backup-1' },
+    { timestamp: 123, changeCount: 2, reviewedByUser: true }
+  );
+  assert.deepEqual(JSON.parse(JSON.stringify(completed)), {
+    ok: true,
+    entry: { timestamp: 123, status: 'completed', stage: 'complete', backupKey: 'backup-1',
+      rolledBack: false, changeCount: 2, reviewedByUser: true }
+  });
+  const failed = context.createAsterRepairHistoryEntry(
+    { ok: false, stage: 'write-or-verify', backupKey: 'backup-1', rolledBack: true },
+    { timestamp: 124 }
+  );
+  assert.equal(failed.entry.status, 'rolled-back');
+  assert.equal(Object.hasOwn(failed.entry, 'before'), false);
+  assert.equal(Object.hasOwn(failed.entry, 'after'), false);
+});
+
+test('repair history append preserves existing entries and verifies the write', () => {
+  const values = new Map();
+  const storage = { getItem: key => values.has(key) ? values.get(key) : null,
+    setItem: (key, value) => values.set(key, value) };
+  const first = { timestamp: 1, status: 'completed', stage: 'complete' };
+  const second = { timestamp: 2, status: 'failed', stage: 'backup' };
+  assert.deepEqual(JSON.parse(JSON.stringify(context.appendAsterRepairHistory(storage, 'history', first))),
+    { ok: true, count: 1 });
+  assert.deepEqual(JSON.parse(JSON.stringify(context.appendAsterRepairHistory(storage, 'history', second))),
+    { ok: true, count: 2 });
+  assert.deepEqual(JSON.parse(values.get('history')), [first, second]);
+});
+
+test('repair history refuses to overwrite malformed history', () => {
+  const values = new Map([['history', '{broken']]);
+  const storage = { getItem: key => values.get(key) ?? null, setItem: (key, value) => values.set(key, value) };
+  const result = context.appendAsterRepairHistory(storage, 'history',
+    { timestamp: 1, status: 'completed', stage: 'complete' });
+  assert.equal(result.ok, false);
+  assert.equal(result.error, 'history-read-failed');
+  assert.equal(values.get('history'), '{broken');
+});
+
+test('repair history write failure does not alter the primary data key', () => {
+  const values = new Map([['primary', '{"safe":true}']]);
+  const storage = { getItem: key => values.get(key) ?? null, setItem() { throw new Error('quota'); } };
+  const result = context.appendAsterRepairHistory(storage, 'history',
+    { timestamp: 1, status: 'completed', stage: 'complete' });
+  assert.equal(result.ok, false);
+  assert.equal(values.get('primary'), '{"safe":true}');
+});
