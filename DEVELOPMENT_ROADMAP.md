@@ -245,3 +245,10 @@ A separate audit also found and fixed an over-escaped ISO-date regular expressio
 - PWA updates now wait for explicit user approval. A waiting worker is activated only by the settings action; the page reloads after the new worker takes control. Offline navigation and cache-write isolation remain covered by Service Worker regression tests.
 - Automated coverage was expanded for auxiliary write rollback, silent write detection, primary write rollback, backup envelope compatibility/validation, corrupted-state export protection, and explicit Service Worker update activation.
 - Remaining release gates are real iPhone Safari validation, browser quota behavior under large real datasets/photo archives, and end-to-end offline update/restore checks on an actual device. Do not mark Phase 1 fully released until these pass.
+
+### Backup restore ordering and focus-timer payload validation
+
+- Backup restore now validates the selected file and obtains explicit confirmation before writing any auxiliary settings. Cancelling the confirmation leaves both application data and auxiliary localStorage state untouched.
+- Auxiliary settings are snapshotted before mutation and rolled back when the primary-data save fails; rollback failure is surfaced in the persistence status rather than silently ignored.
+- Versioned backup validation now checks the focus-timer state schema, allowed fields, elapsed-time bounds, running timestamps, and pending-record invariants instead of accepting any arbitrary object.
+- Added regression coverage for confirmation-before-write ordering, restore rollback handling, and valid/invalid focus-timer payloads.
