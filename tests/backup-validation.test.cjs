@@ -598,3 +598,40 @@ test('learning quests ignore invalid practice and activity from other dates', ()
   assert.equal(byId.reviewStep.done, false);
   assert.equal(byId.resolveMistake.done, false);
 });
+
+
+const weeklyLearningStats = new Function('db','iso','weekStart',extractFunctionSource('weeklyLearningStats')+'; return weeklyLearningStats;');
+test('weekly learning stats include practice, review, and resolved mistakes only within the current week through today', () => {
+  const db = {
+    records: [
+      { date: '2026-12-07', minutes: 20, subject: '英語', practice: { questionCount: 20, firstTryCorrect: 12 } },
+      { date: '2026-12-12', minutes: 30, subject: '数学', practice: { questionCount: 15, firstTryCorrect: 10 } },
+      { date: '2026-12-06', minutes: 90, subject: '日本史' },
+      { date: '2026-12-13', minutes: 80, subject: '国語', practice: { questionCount: 100, firstTryCorrect: 100 } },
+      { date: '2026-12-11', minutes: 15, subject: '理科基礎', practice: { questionCount: 10, firstTryCorrect: 11 } }
+    ],
+    reviews: [{ history: [{ date: '2026-12-08' }, { date: '2026-12-12' }, { date: '2026-12-13' }] }],
+    mistakes: [
+      { completed: true, completedAt: '2026-12-09T10:00:00.000Z' },
+      { completed: true, completedAt: '2026-12-13T10:00:00.000Z' },
+      { completed: false, completedAt: '2026-12-10T10:00:00.000Z' }
+    ]
+  };
+  const weekStart = date => { const d = new Date(date); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return iso(d); };
+  const stats = weeklyLearningStats(db, iso, weekStart)('2026-12-12');
+  assert.equal(stats.start, '2026-12-07');
+  assert.equal(stats.minutes, 65);
+  assert.equal(stats.days, 3);
+  assert.equal(stats.subjects, 3);
+  assert.equal(stats.practiceQuestions, 35);
+  assert.equal(stats.reviewSteps, 2);
+  assert.equal(stats.resolvedMistakes, 1);
+});
+test('weekly stats handle empty history and never count future-dated records', () => {
+  const weekStart = () => '2026-12-07';
+  const stats = weeklyLearningStats({ records: [{ date: '2026-12-13', minutes: 99, subject: '英語' }], reviews: [], mistakes: [] }, iso, weekStart)('2026-12-12');
+  assert.equal(stats.minutes, 0);
+  assert.equal(stats.practiceQuestions, 0);
+  assert.equal(stats.reviewSteps, 0);
+  assert.equal(stats.resolvedMistakes, 0);
+});
