@@ -726,3 +726,51 @@ function normalizeAsterBackupEnvelope(value) {
   // Legacy v1 backups stored the application database directly at the root.
   return { ok: true, error: null, data: value, auxiliary: null };
 }
+
+
+function restoreAsterBackupEnvelope(storage, auxiliary, applyPrimary) {
+  if (typeof applyPrimary !== 'function') return { ok: false, error: 'invalid-primary-writer', rollbackOk: true };
+  let previousEntries = [];
+  let incomingKeys = [];
+  let auxiliaryApplied = false;
+  if (auxiliary !== null) {
+    if (!validateAsterAuxiliaryBackup(auxiliary)) return { ok: false, error: 'invalid-auxiliary', rollbackOk: true };
+    const snapshot = snapshotAsterAuxiliaryStorage(storage);
+    if (!snapshot.ok) return { ok: false, error: 'auxiliary-snapshot', rollbackOk: true };
+    previousEntries = snapshot.entries;
+    const previousMap = new Map(previousEntries.map(entry => [entry.key, entry.value]));
+    incomingKeys = Object.keys(auxiliary);
+    const keys = new Set([...previousMap.keys(), ...incomingKeys]);
+    const nextEntries = [...keys].map(key => ({
+      key,
+      value: Object.prototype.hasOwnProperty.call(auxiliary, key) ? auxiliary[key] : null
+    }));
+    if (nextEntries.length) {
+      const write = writeAsterAuxiliaryBatch(storage, nextEntries);
+      if (!write.ok) return { ok: false, error: 'auxiliary-write', rollbackOk: write.rollbackOk };
+      auxiliaryApplied = true;
+    }
+  }
+  const rollback = () => {
+    if (!auxiliaryApplied) return { ok: true, rollbackOk: true };
+    const previousMap = new Map(previousEntries.map(entry => [entry.key, entry.value]));
+    const keys = new Set([...previousMap.keys(), ...incomingKeys]);
+    const entries = [...keys].map(key => ({
+      key,
+      value: previousMap.has(key) ? previousMap.get(key) : null
+    }));
+    const result = entries.length
+      ? writeAsterAuxiliaryBatch(storage, entries)
+      : { ok: true, rollbackOk: true };
+    auxiliaryApplied = false;
+    return result;
+  };
+  try {
+    if (applyPrimary() === true) return { ok: true, error: null, rollbackOk: true };
+  } catch (error) {
+    const restored = rollback();
+    return { ok: false, error: 'primary-exception', rollbackOk: restored.rollbackOk };
+  }
+  const restored = rollback();
+  return { ok: false, error: 'primary-write', rollbackOk: restored.rollbackOk };
+}
