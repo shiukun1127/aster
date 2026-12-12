@@ -58,6 +58,7 @@ for (const path of communityDocs) {
   checks.push([path + " explicitly marks provisional status", /PROVISIONAL/.test(content)]);
 }
 
+checks.push(["runtime index links community event and social blueprints", ["community-event-chain-spec.md","lumina-social-network.md","windwait-social-network.md"].every((name) => fs.readFileSync("docs/atlas/world-atlas-runtime-prototype.md", "utf8").includes(name))]);
 const failed = checks.filter(([, ok]) => !ok);
 for (const [label, ok] of checks) console.log((ok ? "PASS " : "FAIL ") + label);
 if (failed.length) process.exitCode = 1;
