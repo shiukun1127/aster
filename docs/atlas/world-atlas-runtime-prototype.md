@@ -63,6 +63,12 @@ The detailed specifications are maintained separately:
 - [Lumina Social Network](regions/lumina-social-network.md): provisional role slots and reciprocal social dynamics around Haru's established context.
 - [Windwait Social Network](regions/windwait-social-network.md): provisional role slots and shared responsibility around Noel's established context.
 
+The machine-readable community registry is intentionally kept outside runtime content:
+- `schemas/community-network.schema.json`: schema for role, relationship, and event records.
+- `data/community/networks.provisional.json`: provisional Lumina and Windwait role graphs and event samples; explicitly not runtime-eligible.
+- `data/community/README.md`: data boundaries and promotion policy.
+- `scripts/validate-community-network.mjs`: dependency-free ID, reference, and canon-boundary checks.
+
 These documents are design contracts only; they do not add canon or runtime behavior.
 
 ### P0 — strengthen the current atlas
