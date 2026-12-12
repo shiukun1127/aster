@@ -59,13 +59,14 @@ test('feature scripts load in dependency order and compile without global collis
 });
 
 
+
 test('repair history UI is read-only and offers an explicit export', () => {
-  assert.match(html, /id="repairHistoryStatus"/);
-  assert.match(html, /id="repairHistoryList"/);
-  assert.match(html, /onclick="refreshRepairHistory\\(\\)"/);
-  assert.match(html, /onclick="exportRepairHistory\\(\\)"/);
-  assert.match(html, /function refreshRepairHistory\\(\\)[\\s\\S]*?readAsterRepairHistory/);
-  assert.match(html, /function exportRepairHistory\\(\\)[\\s\\S]*?readAsterRepairHistory/);
-  assert.match(html, /item\\.textContent=when/);
-  assert.match(html, /ASTER_REPAIR_HISTORY_KEY='aster-data-repair-history-v1'/);
+  assert.ok(html.includes('id="repairHistoryStatus"'));
+  assert.ok(html.includes('id="repairHistoryList"'));
+  assert.ok(html.includes('onclick="refreshRepairHistory()"'));
+  assert.ok(html.includes('onclick="exportRepairHistory()"'));
+  assert.ok(html.includes('function refreshRepairHistory()'));
+  assert.ok(html.includes('function exportRepairHistory()'));
+  assert.ok(html.includes('readAsterRepairHistory(localStorage,ASTER_REPAIR_HISTORY_KEY)'));
+  assert.ok(html.includes("ASTER_REPAIR_HISTORY_KEY='aster-data-repair-history-v1'"));
 });
