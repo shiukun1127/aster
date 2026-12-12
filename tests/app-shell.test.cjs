@@ -252,4 +252,9 @@ test('home character layout is independent from party composition and uses chara
   assert.match(html, /function saveHomeLayout\(\)/);
   assert.match(html, /if\(!save\(\)\)\{if\(previous===undefined\)delete db\.homeLayout;else db\.homeLayout=previous;return\}/);
   assert.match(html, /homeLayoutModal/);
+  const backupStart = html.indexOf('function validateBackup(');
+  const backupEnd = html.indexOf("document.getElementById('importFile')", backupStart);
+  assert.notEqual(backupStart, -1, 'Expected backup validator');
+  assert.notEqual(backupEnd, -1, 'Expected backup import handler');
+  assert.match(html.slice(backupStart, backupEnd), /invalid home layout/);
 });
