@@ -76,7 +76,7 @@ function validateAsterFullBackupManifest(manifest,zipFiles){
  if(!manifest||typeof manifest!=='object'||Array.isArray(manifest)||manifest.format!=='ASTER_FULL_BACKUP'||manifest.version!==1||!Array.isArray(manifest.photos)||manifest.photos.length>ASTER_FULL_BACKUP_MAX_PHOTOS)return {ok:false,error:'manifest'};
  const ids=new Set(),paths=new Set();let total=0;
  for(const item of manifest.photos){
-  if(!item||typeof item!=='object'||typeof item.id!=='string'||!/^[A-Za-z0-9:_-]{1,120}$/.test(item.id)||ids.has(item.id)||typeof item.name!=='string'||!item.name.trim()||item.name.length>180||/[\\x00-\\x1f]/.test(item.name)||item.name.includes('/')||item.name.includes('\\\\')||typeof item.path!=='string'||!/^photos\\/\\d{6}\\.bin$/.test(item.path)||paths.has(item.path)||!['image/jpeg','image/png','image/webp','image/gif'].includes(item.type)||!Number.isInteger(item.size)||item.size<1||item.size>ASTER_FULL_BACKUP_MAX_PHOTO_BYTES)return {ok:false,error:'photo-entry'};
+  if(!item||typeof item!=='object'||typeof item.id!=='string'||!/^[A-Za-z0-9:_-]{1,120}$/.test(item.id)||ids.has(item.id)||typeof item.name!=='string'||!item.name.trim()||item.name.length>180||/[\x00-\x1f]/.test(item.name)||item.name.includes('/')||item.name.includes('\\')||typeof item.path!=='string'||!/^photos\/\d{6}\.bin$/.test(item.path)||paths.has(item.path)||!['image/jpeg','image/png','image/webp','image/gif'].includes(item.type)||!Number.isInteger(item.size)||item.size<1||item.size>ASTER_FULL_BACKUP_MAX_PHOTO_BYTES)return {ok:false,error:'photo-entry'};
   ids.add(item.id);paths.add(item.path);total+=item.size;
   if(total>ASTER_FULL_BACKUP_MAX_BYTES)return {ok:false,error:'total-size'};
  }
@@ -127,10 +127,9 @@ async function readAsterFullBackupZip(file){
   if(!entry)throw new Error('photo missing');
   const declared=entry._data&&entry._data.uncompressedSize;
   if(Number.isFinite(declared)&&declared!==item.size)throw new Error('photo size mismatch');
-  const blob=await entry.async('blob');
-  if(blob.size!==item.size||blob.size>ASTER_FULL_BACKUP_MAX_PHOTO_BYTES)throw new Error('photo size mismatch');
-  const detected=blob.type||item.type;
-  if(detected!==item.type)throw new Error('photo type mismatch');
+  const bytes=await entry.async('uint8array');
+  if(bytes.byteLength!==item.size||bytes.byteLength>ASTER_FULL_BACKUP_MAX_PHOTO_BYTES)throw new Error('photo size mismatch');
+  const blob=new Blob([bytes],{type:item.type});
   photos.push({id:item.id,name:item.name,blob,type:item.type,addedAt:Date.now()});
  }
  return {backup,photos};
