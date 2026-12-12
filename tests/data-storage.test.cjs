@@ -880,3 +880,35 @@ test('three-way merge reports field-level conflicts for the same mistake or revi
     assert.deepEqual(result.conflicts.map(item => item.path), ['$.' + collection + '.0.status']);
   }
 });
+
+
+test('recovery snapshots never overwrite an existing snapshot and verify the new copy', () => {
+  const originalDate = context.Date;
+  context.Date = class extends Date { static now() { return 123456; } };
+  try {
+    const values = new Map([
+      ['aster-data-v1-recovery-123456', 'older-a'],
+      ['aster-data-v1-recovery-123456-1', 'older-b']
+    ]);
+    const storage = {
+      getItem(key) { return values.has(key) ? values.get(key) : null; },
+      setItem(key, value) { values.set(key, String(value)); }
+    };
+    assert.equal(context.preserveAsterRecoveryData(storage, 'aster-data-v1', 'new-raw'), true);
+    assert.equal(values.get('aster-data-v1-recovery-123456'), 'older-a');
+    assert.equal(values.get('aster-data-v1-recovery-123456-1'), 'older-b');
+    assert.equal(values.get('aster-data-v1-recovery-123456-2'), 'new-raw');
+  } finally {
+    context.Date = originalDate;
+  }
+});
+
+test('recovery snapshot creation reports verification and storage failures', () => {
+  const noVerify = {
+    getItem() { return null; },
+    setItem() {}
+  };
+  assert.equal(context.preserveAsterRecoveryData(noVerify, 'key', 'raw'), false);
+  assert.equal(context.preserveAsterRecoveryData(null, 'key', 'raw'), false);
+  assert.equal(context.preserveAsterRecoveryData({ getItem() { throw new Error('blocked'); }, setItem() {} }, 'key', 'raw'), false);
+});
