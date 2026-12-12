@@ -317,33 +317,60 @@ background-repeat:no-repeat;background-size:100% 100%,100% 100%,300% 100%;backgr
 @media(min-width:560px){.profile-sheet{max-height:92vh}.profile-portrait{height:340px}}
 
 
-/* ASTER UI ASSET SHEET v1 — image-based navigation */
-:root{--aster-ui-sheet:url("https://github.com/user-attachments/assets/95c579a0-fc43-4d55-8abc-85c9f5762f9d");--aster-ui-sheet-2:url("https://github.com/user-attachments/assets/d01a8ef1-9710-44b7-8714-5c9baa17c223")}
-.nav.aster-image-nav{display:flex!important;z-index:90;position:fixed;left:0;right:0;bottom:0;justify-content:center;align-items:center;gap:clamp(0px,1vw,12px);padding:3px 8px calc(3px + env(safe-area-inset-bottom));height:clamp(66px,10vh,96px);overflow:visible;background:linear-gradient(180deg,#11152bdc,#090d20f5);border-top:1px solid #d9b975;box-shadow:0 -8px 26px #050713a8;backdrop-filter:blur(8px)}
-.nav.aster-image-nav button{flex:0 1 15.5%;width:clamp(58px,10vw,112px);height:clamp(48px,8.2vh,78px);min-width:0;max-width:132px;padding:0;border:0;border-radius:12px;background-color:transparent;background-image:var(--aster-ui-sheet);background-repeat:no-repeat;background-size:384px 256px;color:transparent;font-size:0;filter:drop-shadow(0 2px 5px #050817aa);transition:transform .16s ease,filter .16s ease}
-.nav.aster-image-nav button:active{transform:translateY(2px) scale(.96);filter:brightness(1.2) drop-shadow(0 0 8px #cba7ff)}
-.nav.aster-image-nav button.active{filter:brightness(1.22) drop-shadow(0 0 10px #b78aff)}
-.nav.aster-image-nav button:nth-child(1){background-position:-11px -1px}
-.nav.aster-image-nav button:nth-child(2){background-position:-10px -114px}
-.nav.aster-image-nav button:nth-child(3){background-position:-107px -1px}
-.nav.aster-image-nav button:nth-child(4){background-position:-197px -1px}
-.nav.aster-image-nav button:nth-child(5){background-position:-105px -114px}
-.nav.aster-image-nav button:nth-child(6){background-position:-9px -65px}
-.home-start-adventure{width:clamp(220px,29vw,360px);height:clamp(108px,17vh,168px);min-height:0;padding:0;border:0;border-radius:0;background-color:transparent;background-image:var(--aster-ui-sheet);background-repeat:no-repeat;background-size:537.6px 358.4px;background-position:-15.4px -227.5px;box-shadow:none;display:block;filter:drop-shadow(0 5px 12px #080719aa);transition:transform .16s ease,filter .16s ease}
-.home-start-adventure:active{transform:scale(.97);filter:brightness(1.18) drop-shadow(0 0 12px #b58cff)}
+/* ASTER UI FIX v2 — correct sprite source, viewport fit, and fixed home navigation */
+:root{--aster-ui-sheet:url("https://github.com/user-attachments/assets/95c579a0-fc43-4d55-8abc-85c9f5762f9d");--aster-ui-icons:url("https://github.com/user-attachments/assets/d01a8ef1-9710-44b7-8714-5c9baa17c223")}
+html,body{width:100%;max-width:100%;overflow-x:hidden;overscroll-behavior-x:none}
+body{touch-action:pan-y}
+.shell{box-sizing:border-box;max-width:none;width:100%;padding-left:clamp(10px,1.6vw,28px);padding-right:clamp(10px,1.6vw,28px)}
+/* Keep HOME as a fixed game scene; other screens retain their own scrolling. */
+body:has(#home.active) .shell{height:100dvh;min-height:100dvh;overflow:hidden;padding-top:8px;padding-bottom:74px}
+body:has(#home.active)>.shell>.top{display:none!important}
+body:has(#home.active) #home.active{height:100%;overflow:hidden}
+.aster-home{width:100%;max-width:1600px;margin:0 auto;min-width:0}
+.home-topbar{min-height:48px;padding:2px 8px 7px;gap:8px}
+.home-main-visual{height:calc(100dvh - 145px);min-height:0;max-height:none;overflow:hidden}
+.home-side-menu{left:clamp(8px,1.1vw,18px)}
+.home-side-panels{right:clamp(8px,1.1vw,18px)}
+.home-party-stage{min-width:0}
+.home-hero-copy{max-width:42%;min-width:0}
+.home-start-adventure{z-index:8;right:clamp(8px,1.1vw,18px);bottom:clamp(8px,1.2vh,18px);width:clamp(190px,24vw,330px);height:clamp(88px,15vh,140px);min-height:0;margin:0;padding:0;border:0;border-radius:0;background-color:transparent;background-image:var(--aster-ui-sheet);background-repeat:no-repeat;background-size:537.6px 358.4px;background-position:-15.4px -227.5px;box-shadow:none;display:block;filter:drop-shadow(0 5px 12px #080719aa)}
 .home-start-adventure>*{visibility:hidden}
-.home-start-adventure:focus-visible,.nav.aster-image-nav button:focus-visible{outline:2px solid #f3d48d;outline-offset:3px}
-.shell{padding-bottom:calc(100px + env(safe-area-inset-bottom))!important}
-@media(max-width:560px){.nav.aster-image-nav{gap:0;padding-left:3px;padding-right:3px}.nav.aster-image-nav button{flex:1 1 0;width:0;height:58px;background-size:320px 213.333px}.nav.aster-image-nav button:nth-child(1){background-position:-9px -1px}.nav.aster-image-nav button:nth-child(2){background-position:-8px -95px}.nav.aster-image-nav button:nth-child(3){background-position:-89px -1px}.nav.aster-image-nav button:nth-child(4){background-position:-164px -1px}.nav.aster-image-nav button:nth-child(5){background-position:-88px -95px}.nav.aster-image-nav button:nth-child(6){background-position:-8px -54px}.home-start-adventure{width:clamp(205px,55vw,270px);height:clamp(100px,26vw,132px);background-size:403.2px 268.8px;background-position:-11.6px -170.6px}}
-@media(min-width:561px){.shell{padding-bottom:calc(112px + env(safe-area-inset-bottom))!important}}
-
-/* ASTER header utility icons use the second transparent icon sheet */
-.home-top-actions button{width:clamp(28px,3.6vw,42px);height:clamp(28px,3.6vw,42px);padding:0;border:0;border-radius:8px;background-color:transparent;background-image:var(--aster-ui-sheet-2);background-repeat:no-repeat;background-size:384px 256px;color:transparent;font-size:0;filter:drop-shadow(0 2px 4px #050817aa)}
-.home-top-actions button:nth-child(1){background-position:-292px -5px}
+.home-start-adventure:active{transform:scale(.97);filter:brightness(1.14) drop-shadow(0 0 12px #b58cff)}
+.nav.aster-image-nav{display:flex!important;position:fixed;z-index:90;left:0;right:0;bottom:0;height:68px;box-sizing:border-box;justify-content:center;align-items:center;gap:clamp(4px,1.2vw,18px);padding:3px 12px calc(3px + env(safe-area-inset-bottom));overflow:hidden;background:linear-gradient(180deg,#101a32f2,#080e20fc);border-top:1px solid #c6a66d;box-shadow:0 -7px 24px #05081799;backdrop-filter:blur(8px)}
+.nav.aster-image-nav button{position:relative;flex:0 1 92px;width:92px;min-width:0;max-width:16%;height:62px;padding:0 2px 2px;border:0;border-radius:0;background-color:transparent;background-image:var(--aster-ui-icons);background-repeat:no-repeat;background-size:384px 256px;color:#f7e8c8;font-size:10px;font-family:Georgia,serif;letter-spacing:.04em;text-shadow:0 1px 5px #050817;display:flex;align-items:flex-end;justify-content:center;filter:drop-shadow(0 2px 5px #050817aa);transition:transform .16s ease,filter .16s ease}
+.nav.aster-image-nav button span{display:block;position:relative;z-index:2;padding:0 2px 1px;background:linear-gradient(0deg,#10172be8,#10172b00);white-space:nowrap}
+.nav.aster-image-nav button:nth-child(1){background-position:-7px -1px}
+.nav.aster-image-nav button:nth-child(2){background-position:-58px -1px}
+.nav.aster-image-nav button:nth-child(3){background-position:-109px -1px}
+.nav.aster-image-nav button:nth-child(4){background-position:-211px -1px}
+.nav.aster-image-nav button:nth-child(5){background-position:-7px -54px}
+.nav.aster-image-nav button:nth-child(6){background-position:-262px -1px}
+.nav.aster-image-nav button.active{filter:brightness(1.2) drop-shadow(0 0 9px #c7a2ff)}
+.nav.aster-image-nav button:active{transform:translateY(2px) scale(.96)}
+.nav.aster-image-nav button:focus-visible,.home-start-adventure:focus-visible{outline:2px solid #f3d48d;outline-offset:2px}
+.home-top-actions button{width:32px;height:32px;padding:0;border:0;border-radius:7px;background-color:transparent;background-image:var(--aster-ui-icons);background-repeat:no-repeat;background-size:384px 256px;color:transparent;font-size:0;filter:drop-shadow(0 2px 4px #050817aa)}
+.home-top-actions button:nth-child(1){background-position:-291px -5px}
 .home-top-actions button:nth-child(2){background-position:-322px -5px}
-.home-top-actions button:nth-child(3){background-position:-351px -5px}
-.home-top-actions button:nth-child(4){background-position:-378px -5px}
-@media(max-width:560px){.home-top-actions button{width:30px;height:30px;background-size:256px 170.67px}.home-top-actions button:nth-child(1){background-position:-195px -3px}.home-top-actions button:nth-child(2){background-position:-215px -3px}.home-top-actions button:nth-child(3){background-position:-234px -3px}.home-top-actions button:nth-child(4){background-position:-252px -3px}}
+.home-top-actions button:nth-child(3){background-position:-352px -5px}
+@media(max-width:700px){
+ .home-topbar{gap:4px}.home-brand b{font-size:22px}.home-resource-strip{gap:3px}.home-resource-strip span,.home-resource-strip button{padding:5px 6px;font-size:8px}
+ .nav.aster-image-nav{height:64px;gap:0;padding-left:3px;padding-right:3px}
+ .nav.aster-image-nav button{flex:1 1 0;width:0;max-width:none;height:60px;font-size:9px;background-size:320px 213.333px}
+ .nav.aster-image-nav button:nth-child(1){background-position:-6px -1px}
+ .nav.aster-image-nav button:nth-child(2){background-position:-48px -1px}
+ .nav.aster-image-nav button:nth-child(3){background-position:-90px -1px}
+ .nav.aster-image-nav button:nth-child(4){background-position:-174px -1px}
+ .nav.aster-image-nav button:nth-child(5){background-position:-6px -45px}
+ .nav.aster-image-nav button:nth-child(6){background-position:-216px -1px}
+ .home-main-visual{height:calc(100dvh - 140px)}
+}
+@media(orientation:landscape) and (max-height:520px){
+ body:has(#home.active) .shell{padding-bottom:60px}
+ .home-topbar{min-height:38px;padding-bottom:3px}
+ .home-main-visual{height:calc(100dvh - 112px)}
+ .nav.aster-image-nav{height:56px}
+ .nav.aster-image-nav button{height:52px}
+}
 </style></head>
 <body><main class="shell">
 <header class="top"><div><div class="brand">ASTER</div><div class="eyebrow">受験の旅路 / 2027</div></div><button class="iconbtn" onclick="go('settings')" aria-label="設定">⚙</button></header>
@@ -416,12 +443,12 @@ background-repeat:no-repeat;background-size:100% 100%,100% 100%,300% 100%;backgr
 <div class="footer">ASTER / 受験の旅路 ✦ 自分のペースで、進み続けよう。</div>
 </main>
 <nav class="nav aster-image-nav" aria-label="メインナビゲーション">
-<button type="button" data-page="home" onclick="go('home')" aria-label="ホーム" title="ホーム"></button>
-<button type="button" data-page="party" onclick="go('party')" aria-label="仲間" title="仲間"></button>
-<button type="button" data-page="record" onclick="go('record')" aria-label="記録" title="記録"></button>
-<button type="button" data-page="quest" onclick="go('quest')" aria-label="クエスト" title="クエスト"></button>
-<button type="button" data-page="map" onclick="go('map')" aria-label="マップ" title="マップ"></button>
-<button type="button" data-page="shop" onclick="go('shop')" aria-label="ショップ" title="ショップ"></button>
+<button type="button" data-page="home" onclick="go('home')" aria-label="ホーム" title="ホーム"><span>ホーム</span></button>
+<button type="button" data-page="party" onclick="go('party')" aria-label="仲間" title="仲間"><span>仲間</span></button>
+<button type="button" data-page="record" onclick="go('record')" aria-label="記録" title="記録"><span>記録</span></button>
+<button type="button" data-page="quest" onclick="go('quest')" aria-label="クエスト" title="クエスト"><span>クエスト</span></button>
+<button type="button" data-page="map" onclick="go('map')" aria-label="マップ" title="マップ"><span>マップ</span></button>
+<button type="button" data-page="shop" onclick="go('shop')" aria-label="ショップ" title="ショップ"><span>ショップ</span></button>
 </nav><div id="asterMenu" class="aster-menu" onclick="if(event.target===this)toggleMenu(false)"><div class="aster-menu-panel"><div class="aster-menu-head"><b>ASTER MENU</b><button onclick="toggleMenu(false)">✕</button></div><div class="aster-menu-grid"><button onclick="menuGo('home')">⌂<span>ホーム</span></button><button onclick="menuGo('record')">✦<span>勉強記録</span></button><button onclick="menuGo('quest')">⚑<span>クエスト</span></button><button onclick="menuGo('status')">◈<span>ステータス</span></button><button onclick="menuGo('calendar')">▦<span>カレンダー</span></button><button onclick="menuGo('party')">♙<span>仲間</span></button><button onclick="menuGo('map')">✧<span>冒険マップ</span></button><button onclick="menuGo('shop')">♧<span>ショップ</span></button><button onclick="menuGo('settings')">⚙<span>設定</span></button></div></div></div><div class="orientation-lock" id="orientationLock"><div class="rotate-symbol">▱<span>↻</span></div><b>ASTERは横画面で冒険しよう</b><p>端末を横向きにすると、星の世界が広がるよ。</p></div>
 <div class="toast" id="toast"></div><div class="tutorial-backdrop" id="tutorialModal"><article class="tutorial-card"><div class="tutorial-top"><span>✦ ASTER FIELD GUIDE</span><span id="tutorialCount">01 / 05</span></div><h2 id="tutorialTitle">ようこそ、冒険者！</h2><p id="tutorialText"></p><div class="tutorial-step" id="tutorialHint"></div><div class="tutorial-actions"><button class="skip" onclick="closeTutorial(true)">あとで</button><button id="tutorialPrev" onclick="moveTutorial(-1)">戻る</button><button id="tutorialNext" onclick="moveTutorial(1)">次へ →</button></div></article></div><div class="profile-backdrop" id="profileModal" onclick="closeProfile(event)"><article class="profile-sheet"><button class="profile-close" onclick="closeProfile()">×</button><div class="profile-portrait" id="profilePortrait"><span class="profile-art-kicker">✦ ASTER CHARACTER ARCHIVE ✦</span></div><div class="profile-identity"><small id="profileRole"></small><h2 id="profileName"></h2><b id="profileJob"></b></div><blockquote id="profileQuote"></blockquote><div class="profile-detail-grid" id="profileDetails"></div><button class="secondary" id="profileStoryButton" onclick="openCompanionStory(&quot;lilia&quot;)">個別ストーリーを読む ✦</button><button class="primary" id="profileAction">この仲間をお気に入りにする</button></article></div><div class="story-backdrop" id="storyModal" onclick="closeStory(event)"><article class="story-book"><div class="eyebrow" id="storyEyebrow">ASTER CHRONICLE</div><h2 id="storyTitle">星を辿る旅</h2><div class="story-divider">✦　✧　✦</div><p id="storyText"></p><button onclick="closeStory()">本を閉じる</button></article></div><div class="levelup-backdrop" id="levelupModal" onclick="closeLevelUp(event)"><div class="levelup-card"><div class="levelup-spark">✦</div><div class="eyebrow">LEVEL UP</div><h2>LEVEL <span id="levelupNumber">02</span></h2><p>新しい力が目覚めた！<br>ここまでの積み重ねが、君を強くした。</p><button onclick="closeLevelUp()">冒険を続ける</button></div></div>
 <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
@@ -456,7 +483,7 @@ async function clearPhotos(){if(!confirm('ASTERに取り込んだ写真をすべ
 function toast(t){let el=document.getElementById('toast');el.textContent=t;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),2200)}
 function setHomeBackground(id){if(!['royal','academy','garden'].includes(id))return;db.homeBackground=id;save();applyHomeBackground();toast('ホーム背景を変更したよ ✦')}function applyHomeBackground(){let id=db.homeBackground||'royal',stage=document.querySelector('.home-main-visual');if(stage)stage.dataset.homeBg=id;document.querySelectorAll('.home-bg-option').forEach(b=>b.classList.toggle('active',b.dataset.bg===id));let label={royal:'星降る王都',academy:'魔法学院',garden:'星見の庭園'}[id];let status=document.getElementById('homeBgStatus');if(status)status.textContent='現在：'+label}
 function toggleMenu(open){let m=document.getElementById('asterMenu');if(m)m.classList.toggle('open',!!open)}function menuGo(id){toggleMenu(false);go(id)}
-function go(id){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===id));document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===id));if(['report','boss','settings'].includes(id)){}render();window.scrollTo({top:0,behavior:'smooth'})}
+function go(id){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===id));document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===id));if(['report','boss','settings'].includes(id)){}render();const shell=document.querySelector('.shell');if(shell)shell.scrollTo({top:0,behavior:'instant'});window.scrollTo({top:0,behavior:'instant'})}
 function dayDiff(s){let a=new Date();a.setHours(0,0,0,0);let b=new Date(s+'T00:00:00');return Math.ceil((b-a)/86400000)}
 
 const SHOP_ITEMS=[{id:'star_pin',name:'星屑のピンバッジ',icon:'✦',desc:'旅の始まりを記念する小さな星。',price:35},{id:'owl_cape',name:'フクロウの旅マント',icon:'🦉',desc:'相棒に贈る、あたたかなマント。',price:70},{id:'title_cartographer',name:'星図の案内人',icon:'🗺️',desc:'冒険の記録を重ねた証の称号。',price:100},{id:'moon_crown',name:'月光の冠',icon:'☾',desc:'静かな夜の努力をたたえる冠。',price:150}];
@@ -579,7 +606,7 @@ function togglePartyMember(id){let ch=PARTY.find(x=>x.id===id);if(!ch||total()<c
 function renderParty(){let el=document.getElementById('partyGrid');if(!el)return;let fav=db.favoriteCompanion||'lilia',members=partyMembers(),available=PARTY.filter(ch=>total()>=ch.unlock).length;el.innerHTML=PARTY.map(ch=>{let open=total()>=ch.unlock,chosen=fav===ch.id,joined=members.includes(ch.id),lock=open?'':'<div class="party-lock">✦ あと'+fmt(ch.unlock-total())+'で出会える</div>';return '<article class="party-card '+(joined?'favorite':'')+'"><div class="party-portrait" style="--portrait:'+ch.cloth+'">'+(ch.id==='lilia'?characterArt(ch,'card'):portraitSvg(ch))+lock+'<span class="portrait-mark">'+ch.mark+'</span></div><div class="party-info"><span class="role">'+ch.role+'</span><b>'+ch.name+'</b><small class="party-job">'+ch.job+'</small><p>'+ch.desc+'</p><button class="profile-button" onclick="openCompanionProfile(&quot;'+ch.id+'&quot;)">プロフィールを見る ↗</button><button class="'+(joined?'selected':'')+'" '+(!open?'disabled':'')+' onclick="togglePartyMember(&quot;'+ch.id+'&quot;)">'+(joined?'✓ パーティーから外す':'＋ パーティーに加える')+'</button><button class="talk-button" style="margin-top:6px" '+(!open?'disabled':'')+' onclick="talkCompanion(&quot;'+ch.id+'&quot;)">話しかける</button>'+(chosen?' <small class="party-leader-label">★ リーダー</small>':'<button class="talk-button" style="margin-top:6px" '+(!joined?'disabled':'')+' onclick="chooseCompanion(&quot;'+ch.id+'&quot;)">リーダーにする</button>')+'</div></article>'}).join('');let ch=PARTY.find(x=>x.id===fav)||PARTY[0];document.getElementById('partyGreeting').textContent='編成中 '+members.length+' / 3 人　｜　リーダー：'+ch.name;let roster=document.getElementById('partyRoster');if(roster)roster.innerHTML=members.map(id=>{let p=PARTY.find(x=>x.id===id);return '<button class="party-roster-chip" onclick="openCompanionProfile(&quot;'+id+'&quot;)"><span>'+p.mark+'</span>'+p.name+(id===fav?' ★':'')+'</button>'}).join('')}
 function chooseCompanion(id){let ch=PARTY.find(x=>x.id===id);if(!ch||total()<ch.unlock)return;db.favoriteCompanion=id;let m=partyMembers();if(!m.includes(id)){if(m.length>=3)m=[...m.slice(1),id];else m.push(id);db.partyMembers=m}save();renderParty();toast(ch.name+'がパーティーのリーダーになったよ ✦')}
 function talkCompanion(id){let ch=PARTY.find(x=>x.id===id);if(!ch||total()<ch.unlock)return;let n=(db.companionTalks||{})[id]||0;toast(ch.name+'「'+ch.lines[n%ch.lines.length]+'」');db.companionTalks=db.companionTalks||{};db.companionTalks[id]=n+1;save()}
-function characterArt(ch,kind='full'){return ch.id==='lilia'?'<img class="character-art-image lilia-art-'+kind+'" src="./assets/lilia.webp" alt="リリア｜星を信じる見習い魔法使い" loading="eager">':portraitSvg(ch)}
+function characterArt(ch,kind='full'){return ch.id==='lilia'?'<img class="character-art-image lilia-art-'+kind+'" src="./assets/lilia.webp" alt="リリア｜星を信じる見習い魔法使い" loading="eager" onerror="this.onerror=null;this.outerHTML=portraitSvg(PARTY.find(x=>x.id===\'lilia\'))">':portraitSvg(ch)}
 function renderHomeParty(){let el=document.getElementById('homePartyScene');if(!el)return;let ids=partyMembers(),lead=PARTY.find(x=>x.id===(db.favoriteCompanion||ids[0]))||PARTY.find(x=>x.id===ids[0])||PARTY[0];let others=ids.filter(id=>id!==lead.id).map(id=>PARTY.find(x=>x.id===id)).filter(Boolean);el.innerHTML='<button class="home-hero-character leader" onclick="openCompanionProfile(&quot;'+lead.id+'&quot;)"><span class="hero-character-art">'+characterArt(lead)+'</span><span class="hero-character-name">'+lead.name+' <small>LEADER</small></span></button>'+others.map((ch,i)=>'<button class="home-hero-character side side-'+i+'" onclick="openCompanionProfile(&quot;'+ch.id+'&quot;)"><span class="hero-character-art">'+characterArt(ch)+'</span><span class="hero-character-name">'+ch.name+'</span></button>').join('')+(ids.length<3?'<button class="home-add-member" onclick="go(\'party\')"><b>＋</b><span>仲間を<br>編成する</span></button>':'');let mini=document.getElementById('homePartyMini');if(mini)mini.innerHTML=ids.slice(0,3).map(id=>{let ch=PARTY.find(x=>x.id===id);return ch?'<button type="button" onclick="openCompanionProfile(&quot;'+ch.id+'&quot;)" aria-label="'+ch.name+'">'+characterArt(ch)+'</button>':''}).join('');let speaker=document.getElementById('homeSpeaker');if(speaker)speaker.textContent=lead.name;let d=document.getElementById('homeDialogue');if(d){let lines=homeDialogueLines(lead);let n=(db.homeDialogueIndex||0)%lines.length;d.textContent='「'+lines[n]+'」'} }
 function homeDialogueLines(ch){let tm=mins(iso(new Date())),goal=Number(db.goal)||180;if(tm>=goal)return ['今日の目標達成！ここまでの努力、ちゃんと見届けたよ。','すごい一日だったね。今夜は胸を張って休もう！','積み重ねた時間が、ちゃんと力になっているよ。'];if(tm>0)return ['いい調子！今日の一歩が、地図の先を照らしているよ。','ここまで進めたね。次はどの景色を見に行こう？','焦らず一問ずつ。私たちはちゃんと前に進んでるよ。'];return ['おかえり！今日はどんな冒険にする？','小さな一歩からで大丈夫。私たちも一緒だよ。','準備はできてるよ。君のペースで出発しよう！']}
 function homePartyTalk(){let ids=partyMembers(),lead=PARTY.find(x=>x.id===(db.favoriteCompanion||ids[0]))||PARTY[0];db.homeDialogueIndex=(db.homeDialogueIndex||0)+1;let lines=homeDialogueLines(lead);document.getElementById('homeSpeaker').textContent=lead.name;document.getElementById('homeDialogue').textContent='「'+lines[db.homeDialogueIndex%lines.length]+'」';save()}
