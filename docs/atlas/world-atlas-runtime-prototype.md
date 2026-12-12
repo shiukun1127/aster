@@ -65,6 +65,13 @@ The detailed specifications are maintained separately:
 - [Character Life Dossiers v0.1](character-life-dossiers-v0.1.md): twelve source-bounded companion life frameworks, ongoing loops, knowledge limits, and flexible rhythms.
 - [Relationship State Model](relationship-state-model.md): multidimensional relationship states, provenance, privacy, and deterministic updates.
 - [Character Interaction Seeds](character-interaction-seeds.md): twelve existing profile links translated into optional, non-canon scene prompts.
+- [Interregional Contact & Information Flow](interregional-contact-and-information-flow.md): evidence-led exchange of messages, testimony, objects, records, and cultural practices without inventing routes.
+- [Companion Long-Term Goal Framework](companion-long-term-goal-framework.md): nonlinear, character-owned goal directions and non-punitive outcomes.
+
+Additional provisional registries:
+- `schemas/contact-packet.schema.json` and `data/world/contact-packets.provisional.json`: five contact examples with explicit source, privacy, and zero geography assertions.
+- `schemas/companion-goal-arcs.schema.json` and `data/characters/goal-directions.provisional.json`: twelve character goal directions, all runtime-ineligible.
+- `scripts/validate-contact-packets.mjs` and `scripts/validate-goal-directions.mjs`: dependency-free integrity checks.
 
 The provisional character registry remains outside runtime content:
 - `schemas/character-life.schema.json`: structured dossier contract.
