@@ -52,3 +52,17 @@ New content can gradually adopt the following shape while retaining the current 
 A future scene may contain `speakerId`, `expressionId`, `backgroundId`, and `text`. Choices should reference stable scene IDs rather than array positions. Audio and visual assets should be referenced by manifest IDs, not embedded data URLs.
 
 Any rollout of these fields requires separate tests for old saves, backup export/import, locked episodes, and missing optional assets.
+
+
+## Scene model adapter (stage 1)
+
+The runtime-independent adapter in `js/story-scenes.js` accepts both the legacy episode shape and the optional scene shape.
+
+- A legacy episode with `id`, `title`, and `text` becomes one scene with the deterministic ID `<episode-id>:scene:1`.
+- A scene-based episode may provide an ordered `scenes` array. Every scene must have a stable, unique `id` and string `text`.
+- `speakerId`, `expressionId`, and `backgroundId` are optional asset-manifest identifiers. Missing values normalize to `null`; they do not trigger asset lookups.
+- The adapter never mutates the source episode. If optional scene data is malformed but legacy `text` exists, it falls back to that text as one scene and marks `usedLegacyFallback`.
+- If neither a valid scene list nor legacy string text exists, normalization fails explicitly. The caller must show a safe fallback instead of silently dropping content.
+- `getScene` rejects out-of-range indexes. `getProgress` returns a bounded, one-based scene position.
+
+This stage only establishes and tests the data contract. It does not yet change the existing story modal, mark scenes as read, or load portrait/background assets. UI integration, navigation controls, and missing-asset presentation remain separate stages.
