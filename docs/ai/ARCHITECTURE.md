@@ -141,6 +141,7 @@ Avoid storing full prompts or raw personal data in logs unless strictly necessar
 
 ### Phase 4 — TUTOR and GAME MASTER
 - Add learning content and game proposals behind the same policy gate.
+- TUTOR now validates explanations and practice questions against source references supplied by ASTER. Provider output cannot introduce uncited source IDs; content remains a confirmation-required proposal.
 
 ### Phase 5 — Scheduled workflows
 - Only after consent, observability, rate limits, and rollback are proven.

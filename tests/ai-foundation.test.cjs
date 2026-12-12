@@ -257,3 +257,92 @@ test('ARCHIVIST adapter returns a validated confirmation-required memory proposa
   assert.equal(result.response.proposals[0].action_type, 'memory.candidate');
   assert.equal(result.response.proposals[0].payload.user_approved, false);
 });
+
+
+const { validateTutorDraft, createTutorAdapter } = require('../src/ai/tutor.cjs');
+
+test('TUTOR accepts explanations and questions only when every claim cites supplied sources', () => {
+  const draft = {
+    topic: '律令国家の形成',
+    explanation: '中央集権的な統治制度が整えられた。',
+    evidenceRefs: ['textbook_p42', 'textbook_p43'],
+    questions: [{
+      prompt: '律令国家の統治制度を何と呼ぶか。',
+      answer: '律令制',
+      rationale: '法令に基づく国家統治の仕組みだから。',
+      evidenceRefs: ['textbook_p42']
+    }]
+  };
+  const result = validateTutorDraft(draft, ['textbook_p42', 'textbook_p43']);
+  assert.equal(result.topic, draft.topic);
+  assert.deepEqual(result.questions[0].evidence_refs, ['textbook_p42']);
+  assert.throws(() => validateTutorDraft(draft, ['textbook_p42']));
+  assert.throws(() => validateTutorDraft({ ...draft, questions: [{ ...draft.questions[0], evidenceRefs: ['invented_source'] }] }, ['textbook_p42', 'textbook_p43']));
+});
+
+test('TUTOR rejects incomplete, oversized, and ungrounded practice content', () => {
+  const base = {
+    topic: '古文助動詞',
+    explanation: '意味と接続を整理する。',
+    evidenceRefs: ['grammar_01'],
+    questions: [{
+      prompt: '「む」の代表的な意味を一つ答えよ。',
+      answer: '推量',
+      rationale: '文脈により意味を判定する。',
+      evidenceRefs: ['grammar_01']
+    }]
+  };
+  assert.throws(() => validateTutorDraft({ ...base, explanation: '' }, ['grammar_01']));
+  assert.throws(() => validateTutorDraft({ ...base, questions: [{ ...base.questions[0], answer: '' }] }, ['grammar_01']));
+  assert.throws(() => validateTutorDraft({ ...base, questions: Array(11).fill(base.questions[0]) }, ['grammar_01']));
+  assert.throws(() => validateTutorDraft(base, []));
+});
+
+test('TUTOR adapter returns a validated confirmation-required content proposal', async () => {
+  const tutorRequest = {
+    schema_version: 1,
+    request_id: 'tutor_req_01',
+    agent: 'TUTOR',
+    task: 'tutor.practice',
+    context: {
+      topic: '鎌倉幕府の成立',
+      sourceRefs: ['history_p88'],
+      sourceText: '源頼朝が守護・地頭を設置した。',
+      difficulty: 'standard'
+    },
+    constraints: { source_grounded: true, proposal_only: true },
+    created_at: '2026-12-12T07:00:00.000Z'
+  };
+  const provider = async input => ({
+    topic: input.context.topic,
+    explanation: '提示された史料情報に基づく説明。',
+    evidenceRefs: input.sourceRefs,
+    questions: [{
+      prompt: '源頼朝が設置した役職を二つ答えよ。',
+      answer: '守護・地頭',
+      rationale: '提示された教材本文に記載されている。',
+      evidenceRefs: input.sourceRefs
+    }]
+  });
+  const result = await runAgent(tutorRequest, { TUTOR: createTutorAdapter(provider) });
+  assert.equal(result.ok, true);
+  assert.equal(result.response.proposals[0].action_type, 'tutor.content');
+  assert.equal(result.response.proposals[0].requires_confirmation, true);
+  assert.equal(result.response.proposals[0].payload.questions.length, 1);
+});
+
+test('TUTOR adapter blocks provider output that cites sources not supplied by ASTER', async () => {
+  const tutorRequest = {
+    schema_version: 1, request_id: 'tutor_req_02', agent: 'TUTOR', task: 'tutor.explain',
+    context: { topic: '確認', sourceRefs: ['source_a'] },
+    constraints: {}, created_at: '2026-12-12T07:00:00.000Z'
+  };
+  const result = await runAgent(tutorRequest, {
+    TUTOR: createTutorAdapter(async () => ({
+      topic: '確認', explanation: '説明', evidenceRefs: ['fabricated'],
+      questions: []
+    }))
+  });
+  assert.equal(result.ok, false);
+  assert.equal(result.stage, 'provider');
+});
