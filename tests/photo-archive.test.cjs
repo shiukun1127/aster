@@ -43,3 +43,12 @@ test('photo import assigns independent IDs and export disambiguates duplicate na
   assert.match(source, /id:createPhotoArchiveId\(\),name,blob/);
   assert.match(source, /createUniquePhotoExportName\(item\.name,usedNames\)/);
 });
+
+
+test('photo import budget leaves storage headroom and caps each batch at 100 MB', () => {
+  const max = 100 * 1024 * 1024;
+  assert.equal(context.photoImportBudget(null), max);
+  assert.equal(context.photoImportBudget({ quota: 500 * 1024 * 1024, usage: 100 * 1024 * 1024 }), max);
+  assert.equal(context.photoImportBudget({ quota: 500 * 1024 * 1024, usage: 400 * 1024 * 1024 }), 25 * 1024 * 1024);
+  assert.equal(context.photoImportBudget({ quota: 500 * 1024 * 1024, usage: 430 * 1024 * 1024 }), 0);
+});
