@@ -91,7 +91,7 @@
       title: episode.title,
       eyebrow: typeof episode.eyebrow === 'string' ? episode.eyebrow : '',
       unlock: typeof episode.unlock === 'number' ? episode.unlock : 0,
-      text: typeof episode.text === 'string' ? episode.text : scenes.map(scene => scene.text).join('\\n\\n'),
+      text: typeof episode.text === 'string' ? episode.text : scenes.map(scene => scene.text).join('\n\n'),
       scenes,
       usedLegacyFallback
     });
