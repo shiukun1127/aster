@@ -31,6 +31,7 @@ The pillars should reinforce one another. Game rewards must never undermine lear
 - [x] Correct exam countdown labels so remaining days are not described as consecutive study days.
 - [ ] Audit every important save path and handle failed persistence explicitly.
 - [x] Prune inaccessible daily-goal completion keys older than 30 days (best-effort cleanup; preserve recent history).
+- [x] Stop persisting the unused top-level `created` timestamp; discard it when loading or importing older backups.
 - [ ] Validate backup imports across every persisted data collection.
 - [ ] Add recovery guidance and a visible last-saved / backup status.
 - [ ] Add regression tests for calculations, persistence, and import/export.
@@ -58,6 +59,14 @@ The pillars should reinforce one another. Game rewards must never undermine lear
 - [ ] Evaluate optional account-based sync only after a privacy and threat-model review.
 - [ ] Keep local-first use available.
 - [ ] Define export, deletion, recovery, and conflict-resolution behavior before implementation.
+
+## Storage audit notes
+
+- The `reports` collection is active and must be retained; it powers daily-report history and analysis.
+- Study records, plans, reviews, curricula, mistakes, mock results, rewards, inventory, equipment, companion state, and story-read state all have active references in the current implementation.
+- The top-level `created` timestamp had no active reader and was removed from new persisted state. Older saves and backups are normalized by dropping it.
+- Daily home-goal completion keys are only read for the matching date. The app now keeps a rolling 30-day window and prunes older or malformed keys on startup. This is a conservative retention policy, not a general cleanup of user study records.
+- Photo archive data lives separately in IndexedDB (`aster-photo-archive`) and is intentionally untouched because it contains user-imported images.
 
 ## Current technical risks to investigate
 
