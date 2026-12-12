@@ -593,6 +593,17 @@ body:has(#home.active) .top,body:has(#home.active) .footer,body:has(#home.active
 #achievementList .item{gap:10px;align-items:center}
 
 /* ASTER CORE v14 — claimable achievements */
+
+/* ASTER UI assets — Issue #9 individual button artwork */
+.nav.aster-image-nav{height:76px;gap:clamp(3px,.8vw,12px);padding:4px 8px calc(4px + env(safe-area-inset-bottom));}
+.nav.aster-image-nav button{flex:1 1 0;width:auto;max-width:none;min-width:0;height:66px;padding:0 1px;background:none!important;background-image:none!important;border:0;filter:drop-shadow(0 3px 5px #050817aa);display:flex;align-items:center;justify-content:center;}
+.nav.aster-image-nav button img{display:block;width:100%;height:100%;object-fit:contain;object-position:center;transition:transform .15s ease,filter .15s ease;}
+.nav.aster-image-nav button.active img{filter:drop-shadow(0 0 7px #f1d28b) brightness(1.12);transform:translateY(-2px) scale(1.03)}
+.nav.aster-image-nav button:active img{transform:scale(.94)}
+.home-start-adventure.image-study-start{display:block;padding:0;border:0;background:transparent;box-shadow:none;overflow:visible;min-height:0;}
+.home-start-adventure.image-study-start img{display:block;width:100%;height:auto;max-height:66px;object-fit:contain;}
+.home-start-adventure.image-study-start:active{filter:brightness(1.15);transform:scale(.985)}
+@media(max-width:560px){.nav.aster-image-nav{height:70px;gap:2px;padding-left:4px;padding-right:4px}.nav.aster-image-nav button{height:60px}}
 </style></head>
 <body><main class="shell">
 <header class="top"><div><div class="brand">ASTER</div><div class="eyebrow">受験の旅路 / 2027</div></div><button class="iconbtn" onclick="go('settings')" aria-label="設定">⚙</button></header>
@@ -682,7 +693,7 @@ body:has(#home.active) .top,body:has(#home.active) .footer,body:has(#home.active
       <div class="home-side-card goal-side-card"><b>✦ 今日の目標</b><div class="goal-check-row"><span>✦</span><span>今日の勉強を積み重ねよう</span></div><div class="goal-side-progress"><strong id="todayPercent">0%</strong><div class="bar"><i id="todayBar" style="width:0%"></i></div><small id="goalText">今日の目標：180分</small></div><div class="goal-side-count"><b id="todayHours">0m</b><span>今日の学習時間</span></div></div>
     </aside>
     <div class="home-dialogue-card"><div class="dialogue-name" id="homeSpeaker">リリア</div><p id="homeDialogue">「おはよう！今日も一緒に冒険しよう！」</p><button onclick="homePartyTalk()" aria-label="次のセリフ">◖♪</button></div>
-    <button class="home-start-adventure" onclick="go('record')"><span class="start-glyph">✦</span><span><b>勉強を始める</b><small>STUDY START · 今日の冒険へ</small></span><strong>›</strong></button>
+    <button class="home-start-adventure image-study-start" onclick="go('record')" aria-label="勉強を始める"><img src="https://github.com/user-attachments/assets/9d0cfc10-cc04-4517-a19a-a7aeded456d8" alt="勉強を始める"></button>
   </div>
   <div class="home-lower-grid">
     <div class="home-player"><div class="player-avatar">✧</div><div class="player-main"><div class="player-line"><b id="titlePill">旅のはじまり</b><span>LV.<strong id="level">01</strong></span></div><div class="bar"><i id="levelBar" style="width:0%"></i></div><small id="expText">0 / 100 EXP</small></div><div class="player-coins">◈ <b id="coins">0</b><small>COIN</small></div></div>
@@ -725,12 +736,12 @@ body:has(#home.active) .top,body:has(#home.active) .footer,body:has(#home.active
 <div class="footer">ASTER / 受験の旅路 ✦ 自分のペースで、進み続けよう。</div>
 </main>
 <nav class="nav aster-image-nav" aria-label="メインナビゲーション">
-<button type="button" data-page="home" onclick="go('home')" aria-label="ホーム" title="ホーム"><span>ホーム</span></button>
-<button type="button" data-page="party" onclick="go('party')" aria-label="仲間" title="仲間"><span>仲間</span></button>
-<button type="button" data-page="record" onclick="go('record')" aria-label="記録" title="記録"><span>記録</span></button>
-<button type="button" data-page="quest" onclick="go('quest')" aria-label="クエスト" title="クエスト"><span>クエスト</span></button>
-<button type="button" data-page="map" onclick="go('map')" aria-label="マップ" title="マップ"><span>マップ</span></button>
-<button type="button" data-page="shop" onclick="go('shop')" aria-label="ショップ" title="ショップ"><span>ショップ</span></button>
+<button type="button" data-page="home" onclick="go('home')" aria-label="ホーム" title="ホーム"><img src="https://github.com/user-attachments/assets/0ef81d59-2460-4082-ba68-df8792d1dd44" alt="ホーム"></button>
+<button type="button" data-page="party" onclick="go('party')" aria-label="仲間" title="仲間"><img src="https://github.com/user-attachments/assets/5cdbb148-ef4a-4585-95e9-4bb73cfe2f9d" alt="仲間"></button>
+<button type="button" data-page="record" onclick="go('record')" aria-label="記録" title="記録"><img src="https://github.com/user-attachments/assets/ef30d208-eac0-4b94-9e9b-5d32650752fb" alt="記録"></button>
+<button type="button" data-page="quest" onclick="go('quest')" aria-label="クエスト" title="クエスト"><img src="https://github.com/user-attachments/assets/1d8a79f4-2c7b-458a-a467-2cbb9d6a5cdc" alt="クエスト"></button>
+<button type="button" data-page="map" onclick="go('map')" aria-label="マップ" title="マップ"><img src="https://github.com/user-attachments/assets/63d08815-49a2-4378-95fa-3a66e49da4a7" alt="マップ"></button>
+<button type="button" data-page="shop" onclick="go('shop')" aria-label="ショップ" title="ショップ"><img src="https://github.com/user-attachments/assets/49be5dae-78f6-416c-9cb8-e2e7e161f546" alt="ショップ"></button>
 </nav><div id="asterMenu" class="aster-menu" onclick="if(event.target===this)toggleMenu(false)"><div class="aster-menu-panel"><div class="aster-menu-head"><b>ASTER MENU</b><button onclick="toggleMenu(false)">✕</button></div><div class="aster-menu-grid"><button onclick="menuGo('home')">⌂<span>ホーム</span></button><button onclick="menuGo('record')">✦<span>勉強記録</span></button><button onclick="menuGo('quest')">⚑<span>クエスト</span></button><button onclick="menuGo('status')">◈<span>ステータス</span></button><button onclick="menuGo('calendar')">▦<span>カレンダー</span></button><button onclick="menuGo('party')">♙<span>仲間</span></button><button onclick="menuGo('map')">✧<span>冒険マップ</span></button><button onclick="menuGo('shop')">♧<span>ショップ</span></button><button onclick="menuGo('settings')">⚙<span>設定</span></button></div></div></div><div class="orientation-lock" id="orientationLock"><div class="rotate-symbol">▱<span>↻</span></div><b>ASTERは横画面で冒険しよう</b><p>端末を横向きにすると、星の世界が広がるよ。</p></div>
 <div class="toast" id="toast"></div><div class="tutorial-backdrop" id="tutorialModal"><article class="tutorial-card"><div class="tutorial-top"><span>✦ ASTER FIELD GUIDE</span><span id="tutorialCount">01 / 05</span></div><h2 id="tutorialTitle">ようこそ、冒険者！</h2><p id="tutorialText"></p><div class="tutorial-step" id="tutorialHint"></div><div class="tutorial-actions"><button class="skip" onclick="closeTutorial(true)">あとで</button><button id="tutorialPrev" onclick="moveTutorial(-1)">戻る</button><button id="tutorialNext" onclick="moveTutorial(1)">次へ →</button></div></article></div><div class="profile-backdrop" id="profileModal" onclick="closeProfile(event)"><article class="profile-sheet"><button class="profile-close" onclick="closeProfile()">×</button><div class="profile-portrait" id="profilePortrait"><span class="profile-art-kicker">✦ ASTER CHARACTER ARCHIVE ✦</span></div><div class="profile-identity"><small id="profileRole"></small><h2 id="profileName"></h2><b id="profileJob"></b></div><blockquote id="profileQuote"></blockquote><div class="profile-detail-grid" id="profileDetails"></div><button class="secondary" id="profileStoryButton" onclick="openCompanionStory(&quot;lilia&quot;)">個別ストーリーを読む ✦</button><button class="primary" id="profileAction">この仲間をお気に入りにする</button></article></div><div class="story-backdrop" id="storyModal" onclick="closeStory(event)"><article class="story-book"><div class="eyebrow" id="storyEyebrow">ASTER CHRONICLE</div><h2 id="storyTitle">星を辿る旅</h2><div class="story-divider">✦　✧　✦</div><p id="storyText"></p><button onclick="closeStory()">本を閉じる</button></article></div><div class="levelup-backdrop" id="levelupModal" onclick="closeLevelUp(event)"><div class="levelup-card"><div class="levelup-spark">✦</div><div class="eyebrow">LEVEL UP</div><h2>LEVEL <span id="levelupNumber">02</span></h2><p>新しい力が目覚めた！<br>ここまでの積み重ねが、君を強くした。</p><button onclick="closeLevelUp()">冒険を続ける</button></div></div>
 <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
