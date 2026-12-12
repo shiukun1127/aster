@@ -60,6 +60,10 @@ test('feature scripts load in dependency order and compile without global collis
 
 
 
+test('conflict resolution removes array entries with splice rather than leaving sparse holes', () => {
+  assert.match(source, /Array\\.isArray\\(cursor\\)&&\\/\\^\\\\d\\+\\$\\/\\.test\\(key\\)\\)cursor\\.splice\\(Number\\(key\\),1\\)/);
+});
+
 test('conflict resolution UI is present and requires explicit confirmation', () => {
   assert.ok(html.includes('id="asterConflictPanel"'));
   assert.ok(html.includes('function openAsterConflictResolution('));
