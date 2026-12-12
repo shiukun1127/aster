@@ -559,6 +559,41 @@ test('repository prevents a stale tab from overwriting another tab and can refre
   assert.equal(JSON.parse(values.get('aster-data-v1')).records.length, 2);
 });
 
+test('three-way merge combines independent object edits without mutating snapshots', () => {
+  const base = { settings: { sound: true, theme: 'light' }, goal: 120 };
+  const local = { settings: { sound: false, theme: 'light' }, goal: 120 };
+  const remote = { settings: { sound: true, theme: 'dark' }, goal: 150 };
+  const before = JSON.stringify([base, local, remote]);
+  const result = context.createAsterThreeWayMerge(base, local, remote);
+  assert.equal(result.ok, true);
+  assert.deepEqual(JSON.parse(JSON.stringify(result.merged)), {
+    settings: { sound: false, theme: 'dark' }, goal: 150
+  });
+  assert.deepEqual(result.conflicts, []);
+  assert.equal(JSON.stringify([base, local, remote]), before);
+});
+
+test('three-way merge flags same-field and array conflicts instead of guessing', () => {
+  const base = { goal: 120, records: [{ id: 'a', minutes: 20 }] };
+  const local = { goal: 150, records: [{ id: 'a', minutes: 30 }] };
+  const remote = { goal: 180, records: [{ id: 'a', minutes: 25 }] };
+  const result = context.createAsterThreeWayMerge(base, local, remote);
+  assert.equal(result.ok, false);
+  assert.deepEqual(result.conflicts.map(item => item.path), ['goal', 'records']);
+  assert.equal(result.merged.goal, 180);
+  assert.equal(result.merged.records[0].minutes, 25);
+});
+
+test('three-way merge handles independent additions and deletions', () => {
+  const result = context.createAsterThreeWayMerge(
+    { a: 1, b: 2 },
+    { a: 1, c: 3 },
+    { a: 4, b: 2 }
+  );
+  assert.equal(result.ok, true);
+  assert.deepEqual(JSON.parse(JSON.stringify(result.merged)), { a: 4, c: 3 });
+});
+
 test('repository refuses writes until it has a successful baseline read', () => {
   const repository = context.createAsterRepository({
     getItem() { throw new Error('blocked'); },
