@@ -109,5 +109,6 @@ test('failed provider attempts release reserved tokens but retain request quota'
   });
   assert.equal(failed.ok, false);
   assert.equal(tower.snapshot().usage_budget.reserved_tokens, 0);
+  assert.equal(tower.snapshot().usage_budget.settled_tokens, 80);
   assert.equal(tower.snapshot().usage_budget.requests, 1);
 });

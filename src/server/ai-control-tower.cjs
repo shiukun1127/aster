@@ -16,7 +16,7 @@ function createAiControlTower(options = {}) {
   const usageBudget = options.usageBudget || createUsageBudget({ ...(options.usageBudgetOptions || {}), now });
   const estimateTokens = typeof options.estimateTokens === 'function'
     ? options.estimateTokens
-    : request => Math.max(1, Math.ceil(JSON.stringify(request).length / 4) + 512);
+    : request => Math.max(1, Math.ceil(JSON.stringify(request).length / 4) + 2400);
   if (!Number.isInteger(maxConcurrentRuns) || maxConcurrentRuns < 1 || maxConcurrentRuns > 100) {
     throw new TypeError('maxConcurrentRuns must be an integer from 1 to 100');
   }
@@ -70,8 +70,11 @@ function createAiControlTower(options = {}) {
     try {
       const result = await runAgent(request, adapters);
       if (result.ok) {
-        const actualTokens = Math.max(0, Math.ceil(JSON.stringify(result.response).length / 4));
+        const actualTokens = Math.max(0, Math.ceil((JSON.stringify(request).length + JSON.stringify(result.response).length) / 4));
         usageBudget.settle(reservation.reservation_id, actualTokens);
+      } else if (result.stage === 'provider' || result.stage === 'response_validation') {
+        // The provider may have processed the request even when its output is unusable.
+        usageBudget.settle(reservation.reservation_id, estimatedTokens);
       } else {
         usageBudget.release(reservation.reservation_id);
       }
