@@ -8,6 +8,7 @@ const root = path.join(__dirname, '..');
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const sw = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
 const quests = fs.readFileSync(path.join(root, 'js/quests-calendar.js'), 'utf8');
+const storage = fs.readFileSync(path.join(root, 'js/data-storage.js'), 'utf8');
 
 test('application styles are loaded from an external stylesheet', () => {
   assert.match(html, /<link rel="stylesheet" href="\.\/styles\.css">/);
@@ -17,7 +18,7 @@ test('application styles are loaded from an external stylesheet', () => {
 });
 
 test('service worker precaches the extracted stylesheet under a new cache version', () => {
-  assert.match(sw, /const CACHE='aster-shell-v84'/);
+  assert.match(sw, /const CACHE='aster-shell-v85'/);
   assert.match(sw, /'\.\/styles\.css'/);
 });
 
@@ -30,6 +31,7 @@ test('weekly learning stats uses the shared date-aware week boundary helper', ()
 test('feature scripts load in dependency order and compile without global collisions', () => {
   const paths = [...html.matchAll(/<script src="\.\/(js\/[^"]+)"><\/script>/g)].map(match => match[1]);
   const expected = [
+    'js/data-storage.js',
     'js/photo-archive.js',
     'js/focus-timer.js',
     'js/study-tasks.js',
@@ -48,6 +50,9 @@ test('feature scripts load in dependency order and compile without global collis
   const inline = html.match(/<script>([\s\S]*?)<\/script>\s*<script src="\.\/js\//);
   assert.ok(inline, 'the core application script should remain inline during this staged extraction');
   assert.doesNotMatch(inline[1], /(^|\n)\s*init\(\);/);
+  assert.match(storage, /function normalizeStoryProgress\(/);
+  assert.match(storage, /function persistAsterData\(/);
+  assert.match(inline[1], /function load\(\).*normalizeStoryProgress/s);
   const sources = [inline[1], ...paths.map(file => fs.readFileSync(path.join(root, file), 'utf8'))];
   try { new vm.Script(sources.join('\n'), { filename: 'aster-script-bundle-check.js' }); } catch (error) { assert.fail(error.stack); }
   for (const file of paths) assert.ok(sw.includes('./' + file), file + ' should be precached');
