@@ -810,3 +810,32 @@ test('focus timer auxiliary writes report storage failures rather than silently 
   assert.match(focusSource, /function persistFocusTimer\(\)\{try\{localStorage\.setItem/);
   assert.match(focusSource, /catch\(e\)\{toast\('タイマー状態を保存できなかったよ'\);return false\}/);
 });
+
+
+test('full backup export includes the validated app envelope and photo archive', () => {
+  assert.match(html, /async function exportFullBackup\(\)/);
+  assert.match(html, /createAsterBackupEnvelope\(db,auxiliary\.values\)/);
+  assert.match(html, /createAsterFullBackupZip\(envelope\.backup,photos\)/);
+  assert.match(html, /aster-full-backup-/);
+});
+
+test('full ZIP restore validates first, confirms, snapshots photos, then replaces them', () => {
+  const start = html.indexOf("document.getElementById('importFile').addEventListener");
+  const end = html.indexOf('function clearData()', start);
+  const handler = html.slice(start, end);
+  assert.ok(handler.indexOf('readAsterFullBackupZip(file)') < handler.indexOf('if(!confirm('));
+  assert.ok(handler.indexOf('if(!confirm(') < handler.indexOf('readPhotoArchiveSnapshot()'));
+  assert.match(handler, /await replacePhotoArchive\(fullBackup\.photos\)/);
+  assert.match(handler, /const rollbackPhotos=async\(\)=>/);
+  assert.match(handler, /await rollbackPhotos\(\)/);
+  assert.match(handler, /if\(!committed\)/);
+});
+
+test('legacy JSON restore remains supported and does not overwrite photos', () => {
+  const start = html.indexOf("document.getElementById('importFile').addEventListener");
+  const end = html.indexOf('function clearData()', start);
+  const handler = html.slice(start, end);
+  assert.match(handler, /parsed=JSON\.parse\(await file\.text\(\)\)/);
+  assert.match(handler, /const isFullZip=/);
+  assert.match(handler, /if\(fullBackup\)\{/);
+});
