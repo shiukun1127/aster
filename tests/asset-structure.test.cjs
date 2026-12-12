@@ -20,6 +20,12 @@ test('service worker precaches the extracted stylesheet under a new cache versio
   assert.match(sw, /'\.\/styles\.css'/);
 });
 
+test('weekly learning stats uses the shared date-aware week boundary helper', () => {
+  assert.equal((html.match(/function weekStart\\(/g) || []).length, 1);
+  assert.match(html, /function weekStart\\(d=new Date\\(\\)\\)/);
+  assert.match(applicationSource, /function weeklyLearningStats\\(today=iso\\(new Date\\(\\)\\)\\)\\{let start=weekStart\\(new Date\\(today\\+'T12:00:00'\\)\\)/);
+});
+
 test('feature scripts load in dependency order and compile without global collisions', () => {
   const paths = [...html.matchAll(/<script src="\.\/(js\/[^"]+)"><\/script>/g)].map(match => match[1]);
   const expected = [
@@ -32,6 +38,7 @@ test('feature scripts load in dependency order and compile without global collis
     'js/companions-data.js',
     'js/companions.js',
     'js/progression.js',
+    'js/quests-calendar.js',
     'js/story.js',
     'js/app-boot.js'
   ];
