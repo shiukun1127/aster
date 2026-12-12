@@ -600,3 +600,119 @@ function writeAsterAuxiliaryBatch(storage, entries) {
     return { ok: false, error: 'write', rollbackOk };
   }
 }
+
+
+// Only small, explicitly recognized app-owned localStorage state belongs in the
+// portable JSON backup. Recovery snapshots are intentionally exported separately.
+function isAsterAuxiliaryBackupKey(key) {
+  if ([
+    'aster-focus-timer-v1',
+    'aster-data-repair-history-v1',
+    'aster-home-goal-labels-v1',
+    'aster-tutorial-seen',
+    'aster-tutorial-complete'
+  ].includes(key)) return true;
+  const match = typeof key === 'string' && key.match(/^aster-home-goals-(\d{4}-\d{2}-\d{2})$/);
+  if (!match) return false;
+  const date = new Date(match[1] + 'T12:00:00');
+  return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === match[1];
+}
+
+function snapshotAsterAuxiliaryStorage(storage) {
+  if (!storage || typeof storage.key !== 'function' ||
+      typeof storage.getItem !== 'function' || !Number.isInteger(storage.length)) {
+    return { ok: false, error: 'unavailable', entries: [] };
+  }
+  const entries = [];
+  try {
+    for (let index = 0; index < storage.length; index++) {
+      const key = storage.key(index);
+      if (!isAsterAuxiliaryBackupKey(key)) continue;
+      const value = storage.getItem(key);
+      if (typeof value === 'string') entries.push({ key, value });
+    }
+  } catch (error) {
+    return { ok: false, error: 'read', entries: [] };
+  }
+  entries.sort((a, b) => a.key.localeCompare(b.key));
+  return { ok: true, error: null, entries };
+}
+
+function validateAsterAuxiliaryBackup(values) {
+  if (!values || typeof values !== 'object' || Array.isArray(values)) return false;
+  const keys = Object.keys(values);
+  if (keys.length > 100) return false;
+  let totalBytes = 0;
+  for (const key of keys) {
+    const raw = values[key];
+    if (!isAsterAuxiliaryBackupKey(key) || typeof raw !== 'string' || raw.length > 1024 * 1024) return false;
+    totalBytes += raw.length;
+    if (totalBytes > 5 * 1024 * 1024) return false;
+    if (key === 'aster-tutorial-seen' || key === 'aster-tutorial-complete') {
+      if (raw !== '1') return false;
+      continue;
+    }
+    let parsed;
+    try { parsed = JSON.parse(raw); } catch (error) { return false; }
+    if (key === 'aster-focus-timer-v1') {
+      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return false;
+    } else if (key === 'aster-data-repair-history-v1') {
+      if (!Array.isArray(parsed) || parsed.length > 5000) return false;
+    } else if (key === 'aster-home-goal-labels-v1') {
+      if (!Array.isArray(parsed) || parsed.length !== 3 ||
+          parsed.some(value => typeof value !== 'string' || !value.trim() || value.length > 38)) return false;
+    } else if (/^aster-home-goals-/.test(key)) {
+      if (!Array.isArray(parsed) || parsed.length > 3 ||
+          parsed.some(value => !Number.isInteger(value) || value < 0 || value > 2) ||
+          new Set(parsed).size !== parsed.length) return false;
+    }
+  }
+  return true;
+}
+
+function collectAsterAuxiliaryBackup(storage) {
+  const snapshot = snapshotAsterAuxiliaryStorage(storage);
+  if (!snapshot.ok) return { ok: false, error: snapshot.error, values: null };
+  const values = {};
+  for (const entry of snapshot.entries) values[entry.key] = entry.value;
+  if (!validateAsterAuxiliaryBackup(values)) return { ok: false, error: 'invalid', values: null };
+  return { ok: true, error: null, values };
+}
+
+function createAsterBackupEnvelope(data, auxiliary) {
+  let dataCopy, auxiliaryCopy;
+  try {
+    dataCopy = JSON.parse(JSON.stringify(data));
+    auxiliaryCopy = JSON.parse(JSON.stringify(auxiliary || {}));
+  } catch (error) {
+    return { ok: false, error: 'serialize', backup: null };
+  }
+  if (!dataCopy || typeof dataCopy !== 'object' || Array.isArray(dataCopy) ||
+      !validateAsterAuxiliaryBackup(auxiliaryCopy)) {
+    return { ok: false, error: 'invalid', backup: null };
+  }
+  return {
+    ok: true,
+    error: null,
+    backup: {
+      format: 'ASTER_BACKUP',
+      version: 2,
+      exportedAt: new Date().toISOString(),
+      data: dataCopy,
+      auxiliary: auxiliaryCopy
+    }
+  };
+}
+
+function normalizeAsterBackupEnvelope(value) {
+  if (value && typeof value === 'object' && !Array.isArray(value) &&
+      value.format === 'ASTER_BACKUP') {
+    if (value.version !== 2 || !value.data || typeof value.data !== 'object' ||
+        Array.isArray(value.data) || !validateAsterAuxiliaryBackup(value.auxiliary)) {
+      return { ok: false, error: 'invalid-envelope', data: null, auxiliary: null };
+    }
+    return { ok: true, error: null, data: value.data, auxiliary: value.auxiliary };
+  }
+  // Legacy v1 backups stored the application database directly at the root.
+  return { ok: true, error: null, data: value, auxiliary: null };
+}
