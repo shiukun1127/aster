@@ -210,10 +210,28 @@ function createAsterRepository(storage,key){
       try{serialized=JSON.stringify(migration.data);}
       catch(error){lastError='serialize';return false;}
       if(typeof serialized!=='string'){lastError='serialize';return false;}
+      const restorePreviousRaw=()=>{
+        try{
+          if(storage.getItem(key)===currentRaw)return true;
+          if(currentRaw===null){
+            if(typeof storage.removeItem!=='function')return false;
+            storage.removeItem(key);
+          }else storage.setItem(key,currentRaw);
+          return storage.getItem(key)===currentRaw;
+        }catch(error){return false;}
+      };
       try{
         storage.setItem(key,serialized);
-        if(storage.getItem(key)!==serialized){lastError='write-unverified';return false;}
-      }catch(error){lastError='write';return false;}
+      }catch(error){
+        lastError=restorePreviousRaw()?'write':'rollback-failed';
+        return false;
+      }
+      let verified=false;
+      try{verified=storage.getItem(key)===serialized;}catch(error){verified=false;}
+      if(!verified){
+        lastError=restorePreviousRaw()?'write-unverified':'rollback-failed';
+        return false;
+      }
       lastRaw=serialized;
       lastError=null;
       return true;
