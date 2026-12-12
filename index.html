@@ -246,8 +246,10 @@ function setAsterConflictPath(target,path,value){
   }
   if(!cursor||typeof cursor!=='object')return;
   const key=keys[keys.length-1];
-  if(value===undefined)delete cursor[key];
-  else cursor[key]=JSON.parse(JSON.stringify(value));
+  if(value===undefined){
+    if(Array.isArray(cursor)&&/^\\d+$/.test(key))cursor.splice(Number(key),1);
+    else delete cursor[key];
+  }else cursor[key]=JSON.parse(JSON.stringify(value));
 }
 function applyAsterConflictResolution(){
   if(!asterConflictState)return;
