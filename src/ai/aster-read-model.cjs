@@ -232,13 +232,62 @@ function buildReadOnlySnapshot(database, options = {}) {
   const dailySubjects = new Set(dailyRecords.map(record => record.subject));
   const dailyTotal = sumMinutes(dailyRecords);
   const dailyQuestProgress = [
-    { id: 'first', completed: dailyRecords.length >= 1, current: dailyRecords.length, target: 1 },
-    { id: 'study120', completed: dailyTotal >= 120, current: dailyTotal, target: 120 },
-    { id: 'word', completed: dailySubjects.has('英語'), current: dailySubjects.has('英語') ? 1 : 0, target: 1 },
-    { id: 'history', completed: dailySubjects.has('日本史'), current: dailySubjects.has('日本史') ? 1 : 0, target: 1 },
-    { id: 'challenger', completed: dailyRecords.some(record => record.difficulty === 'hard'), current: dailyRecords.filter(record => record.difficulty === 'hard').length, target: 1 },
-    { id: 'full', completed: dailySubjects.size >= 3, current: dailySubjects.size, target: 3 }
+    { id: 'first', completed: dailyRecords.length >= 1, current: dailyRecords.length, target: 1, exp: 20, coins: 5 },
+    { id: 'study120', completed: dailyTotal >= 120, current: dailyTotal, target: 120, exp: 35, coins: 10 },
+    { id: 'word', completed: dailySubjects.has('英語'), current: dailySubjects.has('英語') ? 1 : 0, target: 1, exp: 20, coins: 5 },
+    { id: 'history', completed: dailySubjects.has('日本史'), current: dailySubjects.has('日本史') ? 1 : 0, target: 1, exp: 20, coins: 5 },
+    { id: 'challenger', completed: dailyRecords.some(record => record.difficulty === 'hard'), current: dailyRecords.filter(record => record.difficulty === 'hard').length, target: 1, exp: 30, coins: 8 },
+    { id: 'full', completed: dailySubjects.size >= 3, current: dailySubjects.size, target: 3, exp: 40, coins: 12 }
+  ].map(quest => ({
+    ...quest,
+    claimed: Boolean(database.claimed && database.claimed[today + ':' + quest.id])
+  }));
+
+  const weekStart = shiftDate(today, -((new Date(today + 'T00:00:00.000Z').getUTCDay() + 6) % 7));
+  const weeklyRecords = records.filter(record => record.date >= weekStart && record.date <= today);
+  const weeklyMinutes = sumMinutes(weeklyRecords);
+  const weeklyDays = new Set(weeklyRecords.map(record => record.date)).size;
+  const weeklySubjects = new Set(weeklyRecords.map(record => record.subject));
+  const weeklyHistoryMinutes = sumMinutes(weeklyRecords.filter(record => record.subject === '日本史'));
+  const weeklyMathMinutes = sumMinutes(weeklyRecords.filter(record => record.subject === '数学'));
+  const weeklyQuestProgress = [
+    { id: 'weekly0', name: '週間35時間', current: weeklyMinutes, target: 2100, completed: weeklyMinutes >= 2100, exp: 100, coins: 30 },
+    { id: 'weekly1', name: 'FIVE 日連続', current: weeklyDays, target: 5, completed: weeklyDays >= 5, exp: 80, coins: 25 },
+    { id: 'weekly2', name: '全科目制覇', current: weeklySubjects.size, target: 7, completed: weeklySubjects.size >= 7, exp: 100, coins: 40 },
+    { id: 'weekly3', name: '日本史の探究 5H', current: weeklyHistoryMinutes, target: 300, completed: weeklyHistoryMinutes >= 300, exp: 80, coins: 25 },
+    { id: 'weekly4', name: '数学6時間', current: weeklyMathMinutes, target: 360, completed: weeklyMathMinutes >= 360, exp: 80, coins: 25 }
+  ].map(quest => ({
+    ...quest,
+    claimed: Boolean(database.claimed && database.claimed[weekStart + ':' + quest.id])
+  }));
+
+  const weeklyEventPool = [
+    { id: 'weekly-event-0', name: '星屑の探索者', current: weeklyMinutes, target: 300, unit: '分', exp: 100, coins: 40 },
+    { id: 'weekly-event-1', name: '七つの知恵を巡る旅', current: weeklySubjects.size, target: 4, unit: '科目', exp: 120, coins: 45 },
+    { id: 'weekly-event-2', name: '旅する冒険者', current: weeklyDays, target: 5, unit: '日', exp: 110, coins: 40 }
   ];
+  const weekNumber = Math.floor(new Date(weekStart + 'T12:00:00.000Z').getTime() / 604800000);
+  const weeklyEvent = weeklyEventPool[((weekNumber % weeklyEventPool.length) + weeklyEventPool.length) % weeklyEventPool.length];
+  const weeklyEventProgress = {
+    ...weeklyEvent,
+    completed: weeklyEvent.current >= weeklyEvent.target,
+    claimed: Boolean(database.claimed && database.claimed[weekStart + ':weekly-event'])
+  };
+
+  const dailyEventPool = [
+    { id: 'daily-event-0', name: '小さな灯火', current: dailyRecords.length, target: 1, unit: '件' },
+    { id: 'daily-event-1', name: '知識のかけら', current: dailySubjects.size, target: 2, unit: '科目' },
+    { id: 'daily-event-2', name: '集中の刻', current: dailyTotal, target: 90, unit: '分' }
+  ];
+  const dayNumber = Math.floor(new Date(today + 'T12:00:00.000Z').getTime() / 86400000);
+  const dailyEvent = dailyEventPool[((dayNumber % dailyEventPool.length) + dailyEventPool.length) % dailyEventPool.length];
+  const dailyEventProgress = {
+    ...dailyEvent,
+    completed: dailyEvent.current >= dailyEvent.target,
+    claimed: Boolean(database.claimed && database.claimed[today + ':daily-event']),
+    exp: 25,
+    coins: 8
+  };
 
   const upcomingTasks = tasks.filter(task => task.date >= today && task.date <= shiftDate(today, 6));
   const upcomingReviews = reviews.filter(review => !review.completed && review.dueDate <= shiftDate(today, 6));
@@ -285,7 +334,10 @@ function buildReadOnlySnapshot(database, options = {}) {
       level,
       claimed_reward_count: claims.count,
       claimed_reward_coins_total: claims.coins,
-      daily_quests: dailyQuestProgress
+      daily_quests: dailyQuestProgress,
+      weekly_quests: weeklyQuestProgress,
+      daily_event: dailyEventProgress,
+      weekly_event: weeklyEventProgress
     },
     planning: {
       upcoming_7_day_task_count: upcomingTasks.length,
