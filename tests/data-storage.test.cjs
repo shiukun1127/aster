@@ -1013,3 +1013,66 @@ test('repository restores the previous persisted snapshot when write verificatio
   assert.equal(repository.getLastError(), 'write-unverified');
   assert.deepEqual(JSON.parse(values.get('aster-data-v1')), { records: [], keep: 'original' });
 });
+
+
+test('auxiliary backup collection includes recognized app state but excludes recovery snapshots', () => {
+  const values = new Map([
+    ['aster-focus-timer-v1', JSON.stringify({ status: 'idle', elapsed: 0 })],
+    ['aster-home-goal-labels-v1', JSON.stringify(['A', 'B', 'C'])],
+    ['aster-home-goals-2026-12-13', JSON.stringify([0, 2])],
+    ['aster-data-v1-recovery-123', '{broken'],
+    ['unrelated-key', 'secret']
+  ]);
+  const storage = {
+    get length() { return values.size; },
+    key(index) { return [...values.keys()][index] ?? null; },
+    getItem(key) { return values.has(key) ? values.get(key) : null; }
+  };
+  const result = context.collectAsterAuxiliaryBackup(storage);
+  assert.equal(result.ok, true);
+  assert.deepEqual(JSON.parse(JSON.stringify(result.values)), {
+    'aster-focus-timer-v1': JSON.stringify({ status: 'idle', elapsed: 0 }),
+    'aster-home-goal-labels-v1': JSON.stringify(['A', 'B', 'C']),
+    'aster-home-goals-2026-12-13': JSON.stringify([0, 2])
+  });
+});
+
+test('auxiliary backup validation rejects malformed values and unsafe keys', () => {
+  assert.equal(context.validateAsterAuxiliaryBackup({ 'aster-tutorial-complete': '1' }), true);
+  assert.equal(context.validateAsterAuxiliaryBackup({ 'aster-tutorial-complete': 'true' }), false);
+  assert.equal(context.validateAsterAuxiliaryBackup({ 'aster-home-goal-labels-v1': JSON.stringify(['A']) }), false);
+  assert.equal(context.validateAsterAuxiliaryBackup({ '../aster-focus-timer-v1': '{}' }), false);
+  assert.equal(context.validateAsterAuxiliaryBackup({ 'aster-home-goals-2026-99-99': '[]' }), false);
+});
+
+test('versioned backup envelope preserves data and auxiliary state without mutating sources', () => {
+  const data = { records: [{ id: 'r1' }], custom: { keep: true } };
+  const auxiliary = { 'aster-tutorial-complete': '1' };
+  const before = JSON.stringify([data, auxiliary]);
+  const created = context.createAsterBackupEnvelope(data, auxiliary);
+  assert.equal(created.ok, true);
+  assert.equal(created.backup.format, 'ASTER_BACKUP');
+  assert.equal(created.backup.version, 2);
+  const normalized = context.normalizeAsterBackupEnvelope(created.backup);
+  assert.equal(normalized.ok, true);
+  assert.deepEqual(JSON.parse(JSON.stringify(normalized.data)), data);
+  assert.deepEqual(JSON.parse(JSON.stringify(normalized.auxiliary)), auxiliary);
+  assert.equal(JSON.stringify([data, auxiliary]), before);
+});
+
+test('backup envelope reader remains compatible with legacy root-level JSON backups', () => {
+  const legacy = { records: [], reports: [], bosses: [] };
+  const normalized = context.normalizeAsterBackupEnvelope(legacy);
+  assert.equal(normalized.ok, true);
+  assert.equal(normalized.data, legacy);
+  assert.equal(normalized.auxiliary, null);
+});
+
+test('backup envelope reader rejects unsupported versions and malformed auxiliary payloads', () => {
+  assert.equal(context.normalizeAsterBackupEnvelope({
+    format: 'ASTER_BACKUP', version: 99, data: {}, auxiliary: {}
+  }).ok, false);
+  assert.equal(context.normalizeAsterBackupEnvelope({
+    format: 'ASTER_BACKUP', version: 2, data: {}, auxiliary: { unsafe: 'x' }
+  }).ok, false);
+});
