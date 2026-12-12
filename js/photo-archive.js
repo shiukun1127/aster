@@ -91,11 +91,11 @@ async function importPhotoZip(inputId='photoZip'){
     if(addedBytes+blob.size>importBudget){failed++;quotaSkipped++;continue}
     let name=entry.name.split('/').pop(),record={id:createPhotoArchiveId(),name,blob,type:blob.type||'image/jpeg',addedAt:Date.now()};
     await photoStoreRequest('put','readwrite',record);added++;addedBytes+=blob.size;
-   }catch(e){failed++;console.warn('photo import item failed',entry.name,e)}
+   }catch(e){failed++;console.warn('photo import item failed',entry.name,e);if(e&&e.name==='QuotaExceededError'){quotaSkipped+=entries.length-i-1;break}}
    if((i+1)%5===0||i===entries.length-1)photoStatus('写真を保存中… '+(i+1)+' / '+entries.length+'（成功 '+added+'・失敗 '+failed+'）');
   }
   let all=await photoStoreRequest('getAll');photoItems=Array.isArray(all)?all:[];photoOffset=0;renderPhotos();
-  let summary=entries.length?added+'枚を保存したよ'+(failed?'（'+failed+'枚は保存できなかったよ）':'')+'。合計 '+photoItems.length+'枚':'ZIP内に取り込める画像が見つからなかったよ';
+  let summary=entries.length?added+'枚を保存したよ'+(failed?'（'+failed+'枚は保存できなかったよ）':'')+(quotaSkipped?'（保存領域の安全枠に達したため一部をスキップ）':'')+'。合計 '+photoItems.length+'枚':'ZIP内に取り込める画像が見つからなかったよ';
   photoStatus('写真アーカイブ：'+summary+' JSONバックアップとは別管理だよ。');toast(added+'枚の写真を保存したよ ✦');
  }catch(e){console.error(e);photoStatus('写真の読み込みに失敗したよ。保存領域やZIPファイルを確認してね。');toast('写真を保存できなかったよ')}
  finally{if(btn){btn.disabled=false;btn.textContent='ZIPから写真を取り込む ✦'}if(input)input.value=''}
