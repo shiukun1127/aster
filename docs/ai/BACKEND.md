@@ -24,6 +24,8 @@ Status: isolated backend foundation; no production model provider is enabled yet
 
 Adapters are injected into the gateway and must implement the shared runner contract. Keep provider credentials in server-side environment variables or a secret manager. Never put provider keys or the gateway access token in \`index.html\`, service-worker assets, local storage, or public repository files.
 
+The shared provider wrapper in `src/ai/provider.cjs` applies a timeout, abort signal, bounded JSON output, and immutable request snapshot. Provider-specific code is injected through its `generate` function.
+
 The gateway deliberately does not select a provider or model. Add a provider adapter only after its API contract, data-processing consent, timeout, retry policy, output format, and cost controls have been reviewed.
 
 ## Current limitations

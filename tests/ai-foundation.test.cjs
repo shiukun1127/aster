@@ -398,3 +398,51 @@ test('GAME MASTER returns separate confirmation-required quest and reward propos
   assert.deepEqual(result.response.proposals.map(item => item.action_type), ['quest.create', 'game.reward.propose']);
   assert.ok(result.response.proposals.every(item => item.requires_confirmation === true));
 });
+
+
+const { createJsonProviderAdapter } = require('../src/ai/provider.cjs');
+
+test('provider adapter passes a frozen minimized request and parses JSON output', async () => {
+  const adapter = createJsonProviderAdapter({
+    generate: async ({ request: safeRequest, response_format }) => {
+      assert.equal(response_format, 'aster-ai-envelope-v1');
+      assert.equal(Object.isFrozen(safeRequest), true);
+      assert.equal(Object.isFrozen(safeRequest.context), true);
+      return JSON.stringify({
+        schema_version: 1,
+        request_id: safeRequest.request_id,
+        status: 'ok',
+        summary: 'provider output',
+        findings: [],
+        proposals: [],
+        uncertainties: []
+      });
+    }
+  });
+  const result = await adapter(request);
+  assert.equal(result.request_id, request.request_id);
+  assert.equal(result.summary, 'provider output');
+});
+
+test('provider adapter enforces output size and JSON shape', async () => {
+  const tooLarge = createJsonProviderAdapter({
+    maxOutputBytes: 256,
+    generate: async () => JSON.stringify({ content: 'x'.repeat(300) })
+  });
+  await assert.rejects(() => tooLarge(request), /provider_output_too_large/);
+  const invalid = createJsonProviderAdapter({ generate: async () => 'not json' });
+  await assert.rejects(() => invalid(request), SyntaxError);
+});
+
+test('provider adapter aborts and times out slow providers', async () => {
+  let signal;
+  const adapter = createJsonProviderAdapter({
+    timeoutMs: 100,
+    generate: ({ signal: currentSignal }) => {
+      signal = currentSignal;
+      return new Promise(() => {});
+    }
+  });
+  await assert.rejects(() => adapter(request), /provider_timeout/);
+  assert.equal(signal.aborted, true);
+});
