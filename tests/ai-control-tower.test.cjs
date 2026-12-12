@@ -83,3 +83,31 @@ test('control tower records task authorization failures without calling a provid
   assert.equal(event.stage, 'task_authorization');
   assert.equal(event.outcome, 'failure');
 });
+
+
+test('control tower reserves and settles estimated token usage before and after provider execution', async () => {
+  const tower = createAiControlTower({
+    usageBudgetOptions: { dailyTokenLimit: 100, dailyRequestLimit: 10, perAgentRequestLimit: 10 },
+    estimateTokens: () => 80
+  });
+  const adapters = { ANALYST: async req => response(req) };
+  assert.equal((await tower.execute(request('budget_one'), adapters)).ok, true);
+  const usage = tower.snapshot().usage_budget;
+  assert.ok(usage.settled_tokens > 0);
+  assert.equal(usage.active_reservations, 0);
+  const second = await tower.execute(request('budget_two'), adapters);
+  assert.equal(second.stage, 'budget');
+});
+
+test('failed provider attempts release reserved tokens but retain request quota', async () => {
+  const tower = createAiControlTower({
+    usageBudgetOptions: { dailyTokenLimit: 100, dailyRequestLimit: 10, perAgentRequestLimit: 10 },
+    estimateTokens: () => 80
+  });
+  const failed = await tower.execute(request('budget_fail'), {
+    ANALYST: async () => { throw new Error('private provider failure'); }
+  });
+  assert.equal(failed.ok, false);
+  assert.equal(tower.snapshot().usage_budget.reserved_tokens, 0);
+  assert.equal(tower.snapshot().usage_budget.requests, 1);
+});

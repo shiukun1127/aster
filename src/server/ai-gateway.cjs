@@ -181,7 +181,7 @@ function createAiGateway(options = {}) {
     if (!result.ok) {
       const status = result.stage === 'request_validation' ? 400
         : result.stage === 'task_authorization' ? 403
-        : result.stage === 'quota' ? 429
+        : result.stage === 'quota' || result.stage === 'budget' ? 429
         : result.stage === 'capacity' || result.stage === 'adapter_resolution' ? 503 : 502;
       response.writeHead(status, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' });
       response.end(JSON.stringify({ error: result.stage, details: result.errors }));

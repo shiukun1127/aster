@@ -193,3 +193,12 @@ The proposal lifecycle module tracks explicit user decisions using a bounded, in
 ### TUTOR evidence validation
 
 TUTOR output is constrained to a strict field allowlist. Each explanation and generated question must cite one or more references from the trusted source list supplied by ASTER; duplicate, unknown, missing, or unbounded references are rejected. Nested question objects reject unknown fields and unsafe object keys. The result remains a confirmation-required content proposal and is never applied by the tutor adapter.
+
+
+### Browser backup and local integrity audit
+
+The browser-side `src/ai/browser-safety.js` uses Web Crypto SHA-256 so versioned backups can be verified on the actual client without a Node runtime. Export/import uses the `aster-backup` version 1 envelope; imports validate the checksum, byte count, structure, and version before the existing ASTER schema validator runs. Legacy unversioned backups remain importable through the legacy validator after dangerous-key/JSON-structure checks. The local integrity audit is read-only and returns only counts and stable issue codes, never study text. Restore remains an explicit user-confirmed replacement and is blocked if the live database fingerprint changes while the import preview is open.
+
+### Usage budget enforcement
+
+The AI control tower now reserves estimated token capacity before provider execution and settles against the returned response size estimate. Failed provider attempts release token reservations but retain request quota. Budget exhaustion is surfaced as a distinct gateway 429 response. These are process-local estimates, not provider-reported billing totals or distributed quotas; deployment must add shared account-level enforcement and provider usage reconciliation before production.
