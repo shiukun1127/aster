@@ -172,3 +172,34 @@ test('stored database validation checks critical row shapes without requiring op
   assert.equal(run({ ...valid, bosses: [{ id: 'b1', name: '模試', date: '2026-12-12', score: 'bad', full: 1000 }] }), false);
   assert.equal(run({ ...valid, studyTasks: {} }), false);
 });
+
+
+test('record identifiers are restricted to safe characters before entering inline handlers', () => {
+  const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  const helper = html.split('\n').find(line => line.startsWith('function isSafeRecordId('));
+  assert.ok(helper, 'Expected safe record identifier helper');
+  assert.equal(vm.runInNewContext(helper + '; isSafeRecordId("safe-id_123")'), true);
+  assert.equal(vm.runInNewContext(helper + '; isSafeRecordId("bad\\' + 'x")'), false);
+  assert.equal(vm.runInNewContext(helper + '; isSafeRecordId("<img src=x>")'), false);
+  for (const key of ['r.id', 'm.id', 'v.id', 'c.id', 'u.id', 'b.id']) {
+    assert.ok(html.includes('!isSafeRecordId(' + key + ')'), 'Expected safe validation for ' + key);
+  }
+});
+
+test('backup validation checks study task fields and safe task identifiers', () => {
+  const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  const validator = html.split('\n').find(line => line.startsWith('function validateBackup('));
+  assert.ok(validator, 'Expected backup validator');
+  const context = {
+    SUBJECTS: [['国語'], ['数学'], ['英語'], ['日本史'], ['倫理'], ['理科基礎'], ['情報']],
+    SHOP_ITEMS: [], PARTY: [],
+    iso: date => date.toISOString().slice(0, 10)
+  };
+  const run = input => { context.input = input; return vm.runInNewContext(validator + '; validateBackup(input)', context); };
+  const base = { records: [], reports: [], bosses: [] };
+  const task = { id: 'safe-task_1', date: '2026-12-12', subject: '英語', title: '長文演習', minutes: 30, done: false };
+  assert.equal(run({ ...base, studyTasks: [task] }), true);
+  assert.throws(() => run({ ...base, studyTasks: [{ ...task, id: "bad'\\x" }] }));
+  assert.throws(() => run({ ...base, studyTasks: [{ ...task, minutes: 999 }] }));
+  assert.throws(() => run({ ...base, studyTasks: [{ ...task, title: '' }] }));
+});
