@@ -579,8 +579,7 @@ function prepareBackupRestore(x){let next=normalizeStoryProgress({...blank(),...
 document.getElementById('importFile').addEventListener('change',async e=>{
  const file=e.target.files[0];if(!file)return;
  const previous=db;
- let previousAuxiliary=null,importedAuxiliaryKeys=[],auxiliaryApplied=false,committed=false;
- let previousPhotos=null,photosApplied=false;
+ let previousAuxiliary=null,importedAuxiliaryKeys=[],auxiliaryApplied=false,committed=false,primaryApplied=false;
  const rollbackAuxiliary=()=>{
   if(!previousAuxiliary||!auxiliaryApplied)return {ok:true};
   const oldMap=new Map(previousAuxiliary.map(entry=>[entry.key,entry.value]));
@@ -589,11 +588,6 @@ document.getElementById('importFile').addEventListener('change',async e=>{
   const result=entries.length?writeAsterAuxiliaryBatch(localStorage,entries):{ok:true};
   auxiliaryApplied=false;
   return result;
- };
- const rollbackPhotos=async()=>{
-  if(!photosApplied)return true;
-  try{await replacePhotoArchive(previousPhotos||[]);photosApplied=false;return true}
-  catch(error){return false}
  };
  try{
   const isFullZip=/\.zip$/i.test(file.name||'')||file.type==='application/zip';
@@ -615,9 +609,6 @@ document.getElementById('importFile').addEventListener('change',async e=>{
    try{if(navigator.storage&&typeof navigator.storage.estimate==='function')estimate=await navigator.storage.estimate()}catch(error){}
    const incomingBytes=fullBackup.photos.reduce((sum,item)=>sum+item.blob.size,0);
    if(incomingBytes>photoImportBudget(estimate))throw new Error('insufficient photo storage');
-   previousPhotos=await readPhotoArchiveSnapshot();
-   await replacePhotoArchive(fullBackup.photos);
-   photosApplied=true;
   }
   if(envelope.auxiliary){
    const snapshot=snapshotAsterAuxiliaryStorage(localStorage);
@@ -637,19 +628,22 @@ document.getElementById('importFile').addEventListener('change',async e=>{
   if(!save(true)){
    db=previous;
    const rollback=rollbackAuxiliary();
-   const photosRollbackOk=await rollbackPhotos();
-   if(!rollback.ok||!photosRollbackOk)updatePersistenceStatus('本体データの復元に失敗したよ。補助設定または写真の巻き戻しも確認できなかったため、保存状態を確認してね。');
+   if(!rollback.ok)updatePersistenceStatus('本体データの復元に失敗し、補助設定の巻き戻しも確認できなかったため、保存状態を確認してね。');
    return;
   }
+  primaryApplied=true;
+  if(fullBackup){
+   await replacePhotoArchive(fullBackup.photos);
+   photoItems=fullBackup.photos;photoOffset=0;renderPhotos();photoStatus('完全バックアップから写真 '+photoItems.length+'枚も復元したよ。');
+  }
   committed=true;
-  if(fullBackup){photoItems=fullBackup.photos;photoOffset=0;renderPhotos();photoStatus('完全バックアップから写真 '+photoItems.length+'枚も復元したよ。')}
   render();toast(fullBackup?'記録・設定・写真をまとめて復元したよ ✦':'バックアップを安全に復元したよ ✦');
  }catch(err){
   if(!committed){
-   db=previous;
+   let primaryRollbackOk=true;
+   if(primaryApplied){db=previous;primaryRollbackOk=save(true)}else db=previous;
    const rollback=rollbackAuxiliary();
-   const photosRollbackOk=await rollbackPhotos();
-   if(!rollback.ok||!photosRollbackOk)updatePersistenceStatus('復元に失敗し、補助設定または写真の巻き戻しも確認できなかったよ。保存データを確認してね。');
+   if(!rollback.ok||!primaryRollbackOk)updatePersistenceStatus('復元に失敗し、アプリデータまたは補助設定の巻き戻しも確認できなかったよ。保存データを確認してね。');
   }
   toast('復元できないファイルだよ。JSON/ZIP形式・記録内容・保存容量を確認してね');
  }finally{e.target.value=''}
