@@ -288,3 +288,30 @@ test('companion archive supports search, status and role filters without changin
   assert.match(html, /STORY · 背景と夢/);
   assert.match(html, /DESIGN · 表現とデザイン/);
 });
+
+test('approved companion art maps only inspected source assets and preserves safe fallbacks', () => {
+  const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  const start = html.indexOf('const COMPANION_ART=Object.freeze({');
+  const end = html.indexOf('});', start) + 2;
+  assert.notEqual(start, -1, 'Expected companion art manifest');
+  const manifestSource = html.slice(start, end);
+  const manifest = vm.runInNewContext(manifestSource + '; COMPANION_ART');
+  const expected = {
+    kael: [16, true], nagi: [17, true], theo: [18, true], serena: [19, false],
+    ren: [20, false], mira: [21, false], haru: [22, true], yuna: [23, true],
+    noel: [24, false], akari: [26, true]
+  };
+  assert.deepEqual(Object.keys(manifest).sort(), Object.keys(expected).sort());
+  for (const [id, [sourceIssue, transparent]] of Object.entries(expected)) {
+    assert.equal(manifest[id].sourceIssue, sourceIssue, 'Wrong source issue for ' + id);
+    assert.equal(manifest[id].transparent, transparent, 'Wrong background classification for ' + id);
+    assert.match(manifest[id].src, /^https:\/\/github\.com\/user-attachments\/assets\//);
+  }
+  assert.equal(manifest.nagi.alternateSrc, 'https://github.com/user-attachments/assets/bdc77ac9-7e5f-4f52-a61b-757345845932');
+  assert.match(html, /kind==='home'&&!art\.transparent/);
+  assert.match(html, /function characterArt\(ch,kind='full'\)/);
+  assert.ok(html.includes("characterArt(ch,'card')"));
+  assert.ok(html.includes("characterArt(ch,'profile')"));
+  assert.ok(html.includes("characterArt(ch,'home')"));
+  assert.ok(!html.includes("ch.id==='lilia'?characterArt(ch,'card'):portraitSvg(ch)"));
+});
