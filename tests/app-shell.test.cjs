@@ -62,12 +62,14 @@ test('critical rewards and purchases roll back when persistence fails', () => {
 test('backup validation accepts real dates and rejects impossible mistake and review dates', () => {
   const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
   const validator = html.split('\n').find(line => line.startsWith('function validateBackup('));
+  const safeIdHelper = html.split('\n').find(line => line.startsWith('function isSafeRecordId('));
+  assert.ok(safeIdHelper, 'Expected safe record identifier helper');
   assert.ok(validator, 'Expected backup validator in the application');
   const context = {
     SUBJECTS: [['英語']], SHOP_ITEMS: [], PARTY: [],
     iso: date => date.toISOString().slice(0, 10)
   };
-  const run = input => { context.input = input; return vm.runInNewContext(validator + '; validateBackup(input)', context); };
+  const run = input => { context.input = input; return vm.runInNewContext(safeIdHelper + ';' + validator + '; validateBackup(input)', context); };
   const base = { records: [], reports: [], bosses: [] };
   assert.equal(run({ ...base, mistakes: [{ id: 'm1', subject: '英語', title: '確認', error: '原因', solution: '', dueDate: '2026-12-13', completed: false }] }), true);
   assert.throws(() => run({ ...base, mistakes: [{ id: 'm1', subject: '英語', title: '確認', error: '原因', solution: '', dueDate: '2026-02-30', completed: false }] }));
@@ -95,13 +97,15 @@ test('focus timer is retained until its study record is successfully saved', () 
 test('backup validation rejects malformed daily reports and mock exam records', () => {
   const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
   const validator = html.split('\n').find(line => line.startsWith('function validateBackup('));
+  const safeIdHelper = html.split('\n').find(line => line.startsWith('function isSafeRecordId('));
+  assert.ok(safeIdHelper, 'Expected safe record identifier helper');
   assert.ok(validator, 'Expected backup validator in the application');
   const context = {
     SUBJECTS: [['国語'], ['数学'], ['英語'], ['日本史'], ['倫理'], ['理科基礎'], ['情報']],
     SHOP_ITEMS: [], PARTY: [],
     iso: date => date.toISOString().slice(0, 10)
   };
-  const run = input => { context.input = input; return vm.runInNewContext(validator + '; validateBackup(input)', context); };
+  const run = input => { context.input = input; return vm.runInNewContext(safeIdHelper + ';' + validator + '; validateBackup(input)', context); };
   const base = { records: [], reports: [], bosses: [] };
   const report = { date: '2026-12-12', sleep: '7.5', focus: '4', condition: '良い', motivation: '3', review: '順調', tomorrow: '数学' };
   assert.equal(run({ ...base, reports: [report] }), true);
@@ -161,9 +165,11 @@ test('stored database root shape is validated and corrupt data cannot be exporte
 test('stored database validation checks critical row shapes without requiring optional legacy fields', () => {
   const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
   const validator = html.split('\n').find(line => line.startsWith('function isValidStoredData('));
+  const safeIdHelper = html.split('\n').find(line => line.startsWith('function isSafeRecordId('));
+  assert.ok(safeIdHelper, 'Expected safe record identifier helper');
   assert.ok(validator, 'Expected stored database validator');
   const valid = { records: [], reports: [], bosses: [] };
-  const run = input => { const context = { input }; return vm.runInNewContext(validator + '; isValidStoredData(input)', context); };
+  const run = input => { const context = { input }; return vm.runInNewContext(safeIdHelper + ';' + validator + '; isValidStoredData(input)', context); };
   assert.equal(run(valid), true);
   assert.equal(run({ ...valid, records: [{ id: 'r1', date: '2026-12-12', subject: '英語', content: '長文', minutes: 30 }] }), true);
   assert.equal(run({ ...valid, records: [null] }), false);
@@ -189,13 +195,15 @@ test('record identifiers are restricted to safe characters before entering inlin
 test('backup validation checks study task fields and safe task identifiers', () => {
   const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
   const validator = html.split('\n').find(line => line.startsWith('function validateBackup('));
+  const safeIdHelper = html.split('\n').find(line => line.startsWith('function isSafeRecordId('));
+  assert.ok(safeIdHelper, 'Expected safe record identifier helper');
   assert.ok(validator, 'Expected backup validator');
   const context = {
     SUBJECTS: [['国語'], ['数学'], ['英語'], ['日本史'], ['倫理'], ['理科基礎'], ['情報']],
     SHOP_ITEMS: [], PARTY: [],
     iso: date => date.toISOString().slice(0, 10)
   };
-  const run = input => { context.input = input; return vm.runInNewContext(validator + '; validateBackup(input)', context); };
+  const run = input => { context.input = input; return vm.runInNewContext(safeIdHelper + ';' + validator + '; validateBackup(input)', context); };
   const base = { records: [], reports: [], bosses: [] };
   const task = { id: 'safe-task_1', date: '2026-12-12', subject: '英語', title: '長文演習', minutes: 30, done: false };
   assert.equal(run({ ...base, studyTasks: [task] }), true);
