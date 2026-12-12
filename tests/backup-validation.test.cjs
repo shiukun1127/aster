@@ -102,12 +102,12 @@ test('critical save flows roll back after a failed write', () => {
 function extractFunctionSource(name) {
   const marker = `function ${name}(`;
   const start = applicationSource.indexOf(marker);
-  assert.notEqual(start, -1, name + ' must exist in index.html');
+  assert.notEqual(start, -1, name + ' must exist in application scripts');
   const open = applicationSource.indexOf('{', start);
   let depth = 0;
   for (let i = open; i < applicationSource.length; i++) {
-    if (html[i] === '{') depth++;
-    if (html[i] === '}') {
+    if (applicationSource[i] === '{') depth++;
+    if (applicationSource[i] === '}') {
       depth--;
       if (depth === 0) return applicationSource.slice(start, i + 1);
     }
