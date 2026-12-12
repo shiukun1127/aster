@@ -781,6 +781,15 @@ body:has(#home.active) .top,body:has(#home.active) .footer,body:has(#home.active
 .atlas-anchor small{display:block;font-size:8px;color:#9eafc7;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .atlas-anchor.active{border-color:#9fc7ff;background:#22344d}
 .atlas-status{font-size:8px;color:#c9b38a;letter-spacing:.08em}
+.atlas-tools{display:grid;gap:7px;margin:10px 0 12px}
+.atlas-search-label{font-size:9px;color:#d8c9a7}
+.atlas-search{width:100%;box-sizing:border-box;border:1px solid #53647b;border-radius:10px;background:#0c1727;color:#f1eadb;padding:10px 12px;font-size:12px;outline:none}
+.atlas-search:focus{border-color:#a8c9ed;box-shadow:0 0 0 2px #9fc7ff22}
+.atlas-filter-row{display:flex;flex-wrap:wrap;gap:6px}
+.atlas-filter{border:1px solid #45566d;border-radius:999px;background:#182438;color:#bdc9d9;padding:7px 10px;font-size:9px}
+.atlas-filter.active{border-color:#9fc7ff;background:#29405c;color:#f0f6ff}
+.atlas-result-count{font-size:9px;color:#9eafc7;text-align:right}
+.atlas-list-empty{grid-column:1/-1;padding:14px;text-align:center;color:#9eafc7;font-size:10px;border:1px dashed #53647b;border-radius:10px}
 @media(min-width:650px){.atlas-below{grid-template-columns:1fr 1fr}.atlas-map{min-height:360px}.atlas-anchor-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style></head>
 <body><main class="shell">
@@ -978,8 +987,19 @@ body:has(#home.active) .top,body:has(#home.active) .footer,body:has(#home.active
  <div class="atlas-below">
   <div class="atlas-detail" id="atlasDetail" aria-live="polite"></div>
   <div class="atlas-unplaced">
-   <h4>◇ 位置を確定していない場所</h4>
-   <p>存在や人物との関係は確認できるけれど、地図上の位置・距離・隣接関係はまだ決めていない場所。</p>
+   <h4>◇ 場所を探す・旅の記録</h4>
+   <p>地名・地域・人物・施設の種類で検索できるよ。位置が未確定の場所も、ここから詳細を確認できる。</p>
+   <div class="atlas-tools">
+    <label class="atlas-search-label" for="atlasSearch">場所を検索</label>
+    <input id="atlasSearch" class="atlas-search" type="search" placeholder="例：ノエル、港、図書館…" oninput="renderAtlasList()" autocomplete="off">
+    <div class="atlas-filter-row" role="group" aria-label="場所の絞り込み">
+     <button type="button" class="atlas-filter active" data-atlas-filter="all" onclick="setAtlasFilter('all')">すべて</button>
+     <button type="button" class="atlas-filter" data-atlas-filter="mapped" onclick="setAtlasFilter('mapped')">地図上の地点</button>
+     <button type="button" class="atlas-filter" data-atlas-filter="unplaced" onclick="setAtlasFilter('unplaced')">位置未確定</button>
+     <button type="button" class="atlas-filter" data-atlas-filter="saved" onclick="setAtlasFilter('saved')">旅のしおり</button>
+    </div>
+    <div class="atlas-result-count" id="atlasResultCount" aria-live="polite"></div>
+   </div>
    <div class="atlas-anchor-list" id="atlasAnchorList"></div>
   </div>
  </div>
@@ -1268,14 +1288,29 @@ let selectedAtlasPlace='noel';
 function atlasBookmarks(){if(!Array.isArray(db.atlasBookmarks))db.atlasBookmarks=[];db.atlasBookmarks=db.atlasBookmarks.filter((id,i,a)=>ATLAS_PLACES.some(p=>p.id===id)&&a.indexOf(id)===i);return db.atlasBookmarks}
 function selectAtlasPlace(id){if(!ATLAS_PLACES.some(p=>p.id===id))return;selectedAtlasPlace=id;renderAtlas()}
 function toggleAtlasBookmark(id){let p=ATLAS_PLACES.find(x=>x.id===id);if(!p)return;let old=[...atlasBookmarks()];db.atlasBookmarks=old.includes(id)?old.filter(x=>x!==id):[...old,id];if(!save()){db.atlasBookmarks=old;return}renderAtlas();toast(db.atlasBookmarks.includes(id)?'地図のしおりに保存したよ':'しおりから外したよ')}
-function renderAtlas(){
- const root=document.getElementById('atlasDetail'),list=document.getElementById('atlasAnchorList');if(!root||!list)return;
- const p=ATLAS_PLACES.find(x=>x.id===selectedAtlasPlace)||ATLAS_PLACES[0],saved=atlasBookmarks().includes(p.id);
- root.innerHTML='<div class="eyebrow">'+p.status+' · '+p.region+'</div><h3>'+p.name+'</h3><div class="atlas-status">'+p.kind+'　/　関係人物：'+p.character+'</div><p>'+p.fact+'</p><p class="atlas-unknown">未確定：'+p.unknown+'</p><button class="atlas-save '+(saved?'saved':'')+'" type="button" onclick="toggleAtlasBookmark(\''+p.id+'\')">'+(saved?'✓ 旅のしおりに保存済み':'＋ 旅のしおりに保存')+'</button>';
- list.innerHTML=ATLAS_PLACES.filter(x=>!['noel','capital','haru'].includes(x.id)).map(x=>'<button type="button" class="atlas-anchor '+(selectedAtlasPlace===x.id?'active':'')+'" onclick="selectAtlasPlace(\''+x.id+'\')"><b>'+x.name+'</b><small>'+x.region+' · '+x.character+'</small></button>').join('');
- ['noel','capital','haru'].forEach(id=>{let el=document.getElementById(id==='noel'?'atlasPinNorth':id==='capital'?'atlasPinCapital':'atlasPinLumina');if(el)el.classList.toggle('active',selectedAtlasPlace===id)});
+let atlasListFilter='all';
+function setAtlasFilter(filter){atlasListFilter=['all','mapped','unplaced','saved'].includes(filter)?filter:'all';renderAtlasList()}
+function renderAtlasList(){
+ const list=document.getElementById('atlasAnchorList'),count=document.getElementById('atlasResultCount');if(!list)return;
+ const query=(document.getElementById('atlasSearch')?.value||'').trim().toLocaleLowerCase('ja'),saved=atlasBookmarks();
+ const items=ATLAS_PLACES.filter(p=>{
+  const mapped=['noel','capital','haru'].includes(p.id);
+  if(atlasListFilter==='mapped'&&!mapped)return false;
+  if(atlasListFilter==='unplaced'&&mapped)return false;
+  if(atlasListFilter==='saved'&&!saved.includes(p.id))return false;
+  return !query||[p.name,p.region,p.kind,p.character,p.fact,p.unknown].join(' ').toLocaleLowerCase('ja').includes(query);
+ });
+ if(count)count.textContent=items.length+' / '+ATLAS_PLACES.length+' 件';
+ list.innerHTML=items.length?items.map(x=>'<button type="button" class="atlas-anchor '+(selectedAtlasPlace===x.id?'active':'')+'" onclick="selectAtlasPlace(&quot;'+x.id+'&quot;)"><b>'+x.name+(saved.includes(x.id)?'　✦':'')+'</b><small>'+x.region+' · '+x.character+' · '+(['noel','capital','haru'].includes(x.id)?'地図上':'位置未確定')+'</small></button>').join(''):'<div class="atlas-list-empty">該当する場所はないよ。検索語や絞り込みを変えてみてね。</div>';
+ document.querySelectorAll('[data-atlas-filter]').forEach(b=>b.classList.toggle('active',b.dataset.atlasFilter===atlasListFilter));
 }
-\nfunction renderMap(){let hours=total()/60,l=levelInfo(),toCommon=dayDiff('2027-01-16'),toHokudai=dayDiff('2027-02-27');let open=[true,hours>=10,hours>=30,toCommon<=0,toCommon<0,toHokudai<=0];let current=[hours<10,hours>=10&&hours<30,hours>=30&&toCommon>0,toCommon===0,toCommon<0&&toHokudai>0,toHokudai<=0];let ids=['stage0','stage1','stage2','stage3','stage4','stage5'];ids.forEach((id,i)=>{let el=document.getElementById(id);if(!el)return;el.classList.toggle('unlocked',open[i]);el.classList.toggle('current',current[i]);let state=el.querySelector('.node-state');if(state)state.textContent=current[i]?'CURRENT':open[i]?'DISCOVERED':'LOCKED'});let read=(db.storyRead||[]).length,chapters=STORY_CHAPTERS.length;document.getElementById('mapLevel').textContent=l.lv;document.getElementById('journeyHours').textContent=fmt(total());document.getElementById('journeyBar').style.width=Math.min(100,hours/60*100)+'%';document.getElementById('mapProgressText').textContent=Math.floor(hours)+' / 60時間';let next=hours<10?'次は「知識の森」。累計10時間で解放。':hours<30?'次は「星明かりの平原」。累計30時間で解放。':hours<60?'次は「北天の山脈」。累計60時間で物語の最終章が解放。':toCommon>0?'物語の山脈まで到達！共通テストの日まで、自分のペースで準備を続けよう。':toHokudai>0?'共通テストの門を越えた。ここからは北大二次へ向かう旅。':'北の星に到着。ここまでの歩みを誇りに思おう。';document.getElementById('nextUnlock').textContent=next+' 物語 '+read+'/'+chapters+'章読了。'}
+function renderAtlas(){
+ const root=document.getElementById('atlasDetail');if(!root)return;
+ const p=ATLAS_PLACES.find(x=>x.id===selectedAtlasPlace)||ATLAS_PLACES[0],saved=atlasBookmarks().includes(p.id);
+ root.innerHTML='<div class="eyebrow">'+p.status+' · '+p.region+'</div><h3>'+p.name+'</h3><div class="atlas-status">'+p.kind+'　/　関係人物：'+p.character+'</div><p>'+p.fact+'</p><p class="atlas-unknown">未確定：'+p.unknown+'</p><button class="atlas-save '+(saved?'saved':'')+'" type="button" onclick="toggleAtlasBookmark(&quot;'+p.id+'&quot;)">'+(saved?'✓ 旅のしおりに保存済み':'＋ 旅のしおりに保存')+'</button>';
+ renderAtlasList();
+ ['noel','capital','haru'].forEach(id=>{let el=document.getElementById(id==='noel'?'atlasPinNorth':id==='capital'?'atlasPinCapital':'atlasPinLumina');if(el)el.classList.toggle('active',selectedAtlasPlace===id)});
+}\nfunction renderMap(){let hours=total()/60,l=levelInfo(),toCommon=dayDiff('2027-01-16'),toHokudai=dayDiff('2027-02-27');let open=[true,hours>=10,hours>=30,toCommon<=0,toCommon<0,toHokudai<=0];let current=[hours<10,hours>=10&&hours<30,hours>=30&&toCommon>0,toCommon===0,toCommon<0&&toHokudai>0,toHokudai<=0];let ids=['stage0','stage1','stage2','stage3','stage4','stage5'];ids.forEach((id,i)=>{let el=document.getElementById(id);if(!el)return;el.classList.toggle('unlocked',open[i]);el.classList.toggle('current',current[i]);let state=el.querySelector('.node-state');if(state)state.textContent=current[i]?'CURRENT':open[i]?'DISCOVERED':'LOCKED'});let read=(db.storyRead||[]).length,chapters=STORY_CHAPTERS.length;document.getElementById('mapLevel').textContent=l.lv;document.getElementById('journeyHours').textContent=fmt(total());document.getElementById('journeyBar').style.width=Math.min(100,hours/60*100)+'%';document.getElementById('mapProgressText').textContent=Math.floor(hours)+' / 60時間';let next=hours<10?'次は「知識の森」。累計10時間で解放。':hours<30?'次は「星明かりの平原」。累計30時間で解放。':hours<60?'次は「北天の山脈」。累計60時間で物語の最終章が解放。':toCommon>0?'物語の山脈まで到達！共通テストの日まで、自分のペースで準備を続けよう。':toHokudai>0?'共通テストの門を越えた。ここからは北大二次へ向かう旅。':'北の星に到着。ここまでの歩みを誇りに思おう。';document.getElementById('nextUnlock').textContent=next+' 物語 '+read+'/'+chapters+'章読了。'}
 function editBoss(id){let b=db.bosses.find(x=>x.id===id);if(!b)return;go('boss');bossId.value=b.id;bossName.value=b.name;bossDate.value=b.date;bossJudge.value=b.judge||'';bossScore.value=b.score;bossFull.value=b.full;bossMemo.value=b.memo||'';SUBJECTS.forEach(([name],i)=>{let el=document.getElementById('bs_'+i);if(el)el.value=(b.subjectScores||{})[name]??''});document.getElementById('bossForm').scrollIntoView({behavior:'smooth',block:'start'});toast('模試結果を編集モードにしたよ')}
 function deleteBoss(id){if(!confirm('この模試結果を削除する？'))return;db.bosses=db.bosses.filter(b=>b.id!==id);save();render();toast('模試結果を削除したよ')}
 function achievementDefs(){let l=levelInfo(),st=streak();return [{id:'first',name:'初めての記録',desc:'初めて勉強を記録',done:db.records.length>0,exp:25,coins:10},{id:'10h',name:'10 HOURS',desc:'累計10時間',done:total()>=600,exp:40,coins:15},{id:'100h',name:'100 HOURS',desc:'累計100時間',done:total()>=6000,exp:120,coins:50},{id:'streak7',name:'7 DAY 連続学習',desc:'連続7日勉強',done:st.best>=7,exp:80,coins:30},{id:'allsubjects',name:'全科目制覇',desc:'全7科目を学習',done:new Set(db.records.map(r=>r.subject)).size===7,exp:100,coins:40},{id:'mock',name:'MOCK BATTLE',desc:'模試結果を登録',done:db.bosses.length>0,exp:50,coins:20},{id:'explorer',name:'EXPLORER',desc:'レベル3に到達',done:l.lv>=3,exp:60,coins:20},{id:'scholar',name:'SCHOLAR',desc:'レベル6に到達',done:l.lv>=6,exp:90,coins:35},{id:'strategist',name:'STRATEGIST',desc:'レベル12に到達',done:l.lv>=12,exp:150,coins:60},{id:'master',name:'MASTER',desc:'レベル20に到達',done:l.lv>=20,exp:250,coins:100},{id:'hokkaido',name:'HOKKAIDO CHALLENGER',desc:'レベル30に到達',done:l.lv>=30,exp:400,coins:160}]}
