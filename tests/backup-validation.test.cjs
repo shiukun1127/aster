@@ -419,3 +419,44 @@ test('learning priorities ignore practice results older than fourteen days', () 
   }] };
   assert.deepEqual(buildLearningPrioritiesWithOutcomes(data, '2026-12-12', ['英語']), []);
 });
+
+
+const buildGrowthSeries = new Function('iso', extractFunctionSource('buildGrowthSeries') + '; return buildGrowthSeries;')(iso);
+
+test('growth series creates six weekly buckets and ignores future study records', () => {
+  const data = [
+    { date: '2026-12-07', subject: '英語', minutes: 60, practice: { questionCount: 10, firstTryCorrect: 7 } },
+    { date: '2026-12-08', subject: '英語', minutes: 30, practice: { questionCount: 5, firstTryCorrect: 4 } },
+    { date: '2026-12-13', subject: '日本史', minutes: 45 }
+  ];
+  const result = buildGrowthSeries(data, '2026-12-12');
+  assert.equal(result.weeks.length, 6);
+  assert.equal(result.weeks.at(-1).minutes, 90);
+  assert.equal(result.weeks.at(-1).questions, 15);
+  assert.equal(result.weeks.at(-1).accuracy, 73);
+});
+
+test('growth series compares subject accuracy only when both periods have ten questions', () => {
+  const data = [
+    { date: '2026-11-20', subject: '英語', minutes: 20, practice: { questionCount: 10, firstTryCorrect: 5 } },
+    { date: '2026-12-10', subject: '英語', minutes: 20, practice: { questionCount: 10, firstTryCorrect: 8 } },
+    { date: '2026-12-10', subject: '日本史', minutes: 20, practice: { questionCount: 9, firstTryCorrect: 2 } }
+  ];
+  const result = buildGrowthSeries(data, '2026-12-12');
+  assert.equal(result.subjects.length, 1);
+  assert.equal(result.subjects[0].subject, '英語');
+  assert.equal(result.subjects[0].delta, 30);
+});
+
+test('growth series does not invent accuracy when the sample is too small', () => {
+  const data = [{ date: '2026-12-10', subject: '英語', minutes: 25, practice: { questionCount: 9, firstTryCorrect: 2 } }];
+  const result = buildGrowthSeries(data, '2026-12-12');
+  assert.equal(result.weeks.at(-1).accuracy, null);
+  assert.equal(result.subjects.length, 0);
+});
+
+test('growth chart is rendered from local records in the profile', () => {
+  assert.ok(html.includes('function renderGrowthCharts(records,today)'));
+  assert.ok(html.includes('renderGrowthCharts(db.records,iso(new Date()))'));
+  assert.ok(html.includes('id="growthCharts"'));
+});
