@@ -44,7 +44,11 @@ test('critical rewards and purchases roll back when persistence fails', () => {
     ['function claimTreasure(', 'if(!save()){if(previous===undefined)delete db.claimed[key]'],
     ['function questClaim(', 'if(!save()){delete db.claimed[key];return}'],
     ['function claimWeeklyEvent(', 'if(!save()){delete db.claimed[e.key];return}'],
-    ['function claimDailyEvent(', 'if(!save()){delete db.claimed[e.key];return}']
+    ['function claimDailyEvent(', 'if(!save()){delete db.claimed[e.key];return}'],
+    ["document.getElementById('reportForm').addEventListener('submit'", 'if(!save()){db.reports=previousReports;return}'],
+    ['function deleteReport(', 'if(!save()){db.reports=previousReports;return}'],
+    ["document.getElementById('bossForm').addEventListener('submit'", 'if(!save()){db.bosses=previousBosses;return}'],
+    ['function deleteBoss(', 'if(!save()){db.bosses=previousBosses;return}']
   ];
 
   for (const [functionStart, guard] of requiredGuards) {
