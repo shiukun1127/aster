@@ -10,7 +10,7 @@ const requestBody = {
   schema_version: 1,
   request_id: 'gateway_test_01',
   agent: 'ANALYST',
-  task: 'read_only',
+  task: 'study.analyze',
   context: { period_days: 7 },
   constraints: {},
   created_at: '2026-12-12T07:00:00.000Z'
