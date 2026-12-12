@@ -167,3 +167,12 @@ For each meaningful change:
 - Practice quests reward participation and recording, not accuracy, so difficult work is not penalized.
 - Existing daily claim keys and reward persistence are reused; no new persisted quest state or online dependency is introduced.
 - Regression tests cover successful progress, invalid practice outcomes, and cross-day activity isolation.
+
+
+### Expanded weekly learning challenges
+
+- Weekly quest progress now includes recorded practice-question volume, spaced-review actions, and resolved mistake notes, alongside the existing time/subject goals.
+- The rotating weekly event pool now includes learning-focused challenges for practice questions, review actions, and mistake-note resolution.
+- Weekly calculations are bounded from Monday through the current local date, so future-dated records cannot prematurely complete a challenge.
+- All metrics are derived from local records and existing history; no new persisted state or network service is introduced.
+- Added regression tests for weekly boundaries, future-date exclusion, and the new learning metrics.
