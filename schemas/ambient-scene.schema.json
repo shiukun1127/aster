@@ -1,0 +1,84 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aster.invalid/schemas/ambient-scene.schema.json",
+  "title": "ASTER Provisional Ambient Scene",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "status",
+    "runtime_eligible",
+    "region",
+    "participants",
+    "sceneType",
+    "concern",
+    "knowledgeBoundaries",
+    "playerRole",
+    "stateEffect",
+    "privacy"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9.-]+$"
+    },
+    "status": {
+      "const": "PROVISIONAL"
+    },
+    "runtime_eligible": {
+      "const": false
+    },
+    "region": {
+      "enum": [
+        "lumina",
+        "windwait"
+      ]
+    },
+    "participants": {
+      "type": "array",
+      "minItems": 2,
+      "uniqueItems": true,
+      "items": {
+        "type": "string"
+      }
+    },
+    "sceneType": {
+      "enum": [
+        "work_handoff",
+        "teaching",
+        "record_review",
+        "public_preparation",
+        "mutual_aid",
+        "method_disagreement",
+        "quiet_conversation"
+      ]
+    },
+    "concern": {
+      "type": "string"
+    },
+    "knowledgeBoundaries": {
+      "type": "array",
+      "minItems": 2,
+      "items": {
+        "type": "string"
+      }
+    },
+    "playerRole": {
+      "enum": [
+        "optional_observer",
+        "optional_participant",
+        "not_present"
+      ]
+    },
+    "stateEffect": {
+      "const": "none_on_render"
+    },
+    "privacy": {
+      "enum": [
+        "public",
+        "group",
+        "private"
+      ]
+    }
+  }
+}
