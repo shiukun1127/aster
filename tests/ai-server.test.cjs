@@ -40,5 +40,5 @@ test('creates a configured gateway without contacting the provider', () => {
   });
   assert.equal(typeof server.listen, 'function');
   assert.equal(called, false);
-  server.close();
+  assert.equal(server.listening, false);
 });
