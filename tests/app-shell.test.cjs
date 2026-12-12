@@ -224,3 +224,34 @@ test('companion dialogue progress rolls back when persistence fails', () => {
   assert.match(body, /if\(!save\(\)\)\{if\(previousScenes===undefined\)delete db\.companionBondScenes/);
   assert.match(body, /else db\.companionTalks=previousTalks;return\}/);
 });
+
+test('home and non-home navigation share the six supplied button images and equal image slots', () => {
+  const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  const assets = [
+    '0ef81d59-2460-4082-ba68-df8792d1dd44',
+    '5cdbb148-ef4a-4585-95e9-4bb73cfe2f9d',
+    'ef30d208-eac0-4b94-9e9b-5d32650752fb',
+    '1d8a79f4-2c7b-458a-a467-2cbb9d6a5cdc',
+    '63d08815-49a2-4378-95fa-3a66e49da4a7',
+    '49be5dae-78f6-416c-9cb8-e2e7e161f546'
+  ];
+  const homeStart = html.indexOf('<nav class="aster-v4-bottom"');
+  const globalStart = html.indexOf('<nav class="nav aster-image-nav"');
+  assert.notEqual(homeStart, -1, 'Expected HOME image navigation');
+  assert.notEqual(globalStart, -1, 'Expected global image navigation');
+  const homeEnd = html.indexOf('</nav>', homeStart);
+  const globalEnd = html.indexOf('</nav>', globalStart);
+  const homeNav = html.slice(homeStart, homeEnd);
+  const globalNav = html.slice(globalStart, globalEnd);
+  assert.equal((globalNav.match(/<button\\b/g) || []).length, 6);
+  for (const asset of assets) {
+    assert.ok(homeNav.includes(asset), 'HOME navigation must use supplied asset ' + asset);
+    assert.ok(globalNav.includes(asset), 'Global navigation must use the same supplied asset ' + asset);
+  }
+  const fixStart = html.lastIndexOf('/* ASTER NAV FIX');
+  assert.notEqual(fixStart, -1, 'Expected unified navigation CSS');
+  const fixCss = html.slice(fixStart);
+  assert.match(fixCss, /background-image:none!important/);
+  assert.match(fixCss, /object-fit:contain/);
+  assert.match(fixCss, /flex:1 1 0!important/);
+});
