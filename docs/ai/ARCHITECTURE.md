@@ -137,6 +137,7 @@ Avoid storing full prompts or raw personal data in logs unless strictly necessar
 ### Phase 3 — ARCHIVIST
 - Propose concise memory candidates.
 - Support review, correction, expiry, and deletion.
+- Implemented evidence-linked candidates with confidence, review date, and an explicit unapproved state.
 
 ### Phase 4 — TUTOR and GAME MASTER
 - Add learning content and game proposals behind the same policy gate.
