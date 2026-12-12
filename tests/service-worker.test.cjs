@@ -17,7 +17,7 @@ const OPTIONAL_ARTWORK = ['./assets/home-scenes.webp', './assets/lilia.webp'];
 
 function createWorker({
   cacheNames = [], cachedResponse = null, networkResponse = null,
-  networkError = null, imageCacheKeys = [], failPrecache = []
+  networkError = null, imageCacheKeys = [], failPrecache = [], failCacheOpen = false
 } = {}) {
   const handlers = {};
   const deleted = [];
@@ -50,6 +50,7 @@ function createWorker({
   };
   const caches = {
     async open(name) {
+      if (failCacheOpen) throw new Error('cache storage unavailable');
       if (name === 'aster-shell-v100') return shellCache;
       if (name === 'aster-images-v1') return images;
       throw new Error('Unexpected cache name: ' + name);
@@ -177,4 +178,33 @@ test('external user-attachment images are kept in a separate bounded cache', asy
   assert.equal(await responsePromise, response);
   assert.equal(worker.imageDeleted.length, 1);
   assert.equal(worker.images && (await worker.images.keys()).length, 30);
+});
+
+
+test('a Cache Storage open failure does not block a successful network response', async () => {
+  const response = { ok: true, type: 'basic', clone() { return this; } };
+  const worker = createWorker({ networkResponse: response, failCacheOpen: true });
+  let responsePromise;
+  worker.handlers.fetch({
+    request: { method: 'GET', url: 'https://aster.example/content.json', mode: 'cors', destination: '' },
+    respondWith(promise) { responsePromise = promise; }
+  });
+  assert.equal(await responsePromise, response);
+});
+
+test('an external image is still returned when its runtime cache write fails', async () => {
+  const response = { ok: true, type: 'opaque', clone() { return this; } };
+  const worker = createWorker({ networkResponse: response });
+  worker.images.put = async () => { throw new Error('image cache quota exceeded'); };
+  let responsePromise;
+  worker.handlers.fetch({
+    request: {
+      method: 'GET',
+      url: 'https://github.com/user-attachments/assets/cache-failure',
+      mode: 'no-cors',
+      destination: 'image'
+    },
+    respondWith(promise) { responsePromise = promise; }
+  });
+  assert.equal(await responsePromise, response);
 });
