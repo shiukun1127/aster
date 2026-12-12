@@ -306,3 +306,7 @@ test('learning priorities ignore completed and future-due items', () => {
  const result = buildLearningPriorities({ reviews: [{ subject: '英語', title: 'done', dueDate: '2026-12-11', completed: true }, { subject: '日本史', title: 'later', dueDate: '2026-12-13', completed: false }], mistakes: [], bosses: [], mockTargets: {}, records: [] }, '2026-12-12', ['英語', '日本史']);
  assert.deepEqual(result, []);
 });
+test('recommendation buttons pass escaped data through dataset, not inline string arguments', () => {
+ assert.match(html, /data-title="\'+esc\(x\.title\)\+'"/);
+ assert.match(html, /addLearningPriorityTaskFromButton\(this\)/);
+});
