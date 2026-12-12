@@ -80,14 +80,14 @@ test('full backup manifest rejects traversal, duplicate IDs, duplicate paths, an
   const base = { format: 'ASTER_FULL_BACKUP', version: 1, photoCount: 1,
     photos: [{ id: 'photo-1', name: 'memory.jpg', path: 'photos/000001.bin', type: 'image/jpeg', size: 1024 }] };
   const files = { 'manifest.json': { dir: false }, 'backup.json': { dir: false }, 'photos/000001.bin': { dir: false } };
-  const traversal = structuredClone(base);
+  const traversal = JSON.parse(JSON.stringify(base));
   traversal.photos[0].path = '../secret';
   assert.equal(context.validateAsterFullBackupManifest(traversal, files).ok, false);
-  const duplicateId = structuredClone(base);
+  const duplicateId = JSON.parse(JSON.stringify(base));
   duplicateId.photos.push({ ...duplicateId.photos[0], path: 'photos/000002.bin' });
   duplicateId.photoCount = 2;
   assert.equal(context.validateAsterFullBackupManifest(duplicateId, { ...files, 'photos/000002.bin': { dir: false } }).ok, false);
-  const duplicatePath = structuredClone(base);
+  const duplicatePath = JSON.parse(JSON.stringify(base));
   duplicatePath.photos.push({ ...duplicatePath.photos[0], id: 'photo-2' });
   duplicatePath.photoCount = 2;
   assert.equal(context.validateAsterFullBackupManifest(duplicatePath, files).ok, false);
