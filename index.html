@@ -555,15 +555,17 @@ function exportRecoveryData(){
 
 function prepareBackupRestore(x){let next=normalizeStoryProgress({...blank(),...x});delete next.created;return next}
 document.getElementById('importFile').addEventListener('change',async e=>{
- let file=e.target.files[0];if(!file)return;
- let previous=db,previousAuxiliary=null,importedAuxiliaryKeys=[],auxiliaryApplied=false,committed=false;
+ const file=e.target.files[0];if(!file)return;
+ const previous=db;
+ let previousAuxiliary=null,importedAuxiliaryKeys=[],auxiliaryApplied=false,committed=false;
  const rollbackAuxiliary=()=>{
   if(!previousAuxiliary||!auxiliaryApplied)return {ok:true};
   const oldMap=new Map(previousAuxiliary.map(entry=>[entry.key,entry.value]));
   const keys=new Set([...oldMap.keys(),...importedAuxiliaryKeys]);
-  const rollback=if(keys.size)writeAsterAuxiliaryBatch(localStorage,[...keys].map(key=>({key,value:oldMap.has(key)?oldMap.get(key):null})));
+  const entries=[...keys].map(key=>({key,value:oldMap.has(key)?oldMap.get(key):null}));
+  const result=entries.length?writeAsterAuxiliaryBatch(localStorage,entries):{ok:true};
   auxiliaryApplied=false;
-  return rollback;
+  return result;
  };
  try{
   if(file.size>10*1024*1024)throw new Error('too large');
