@@ -78,6 +78,10 @@ function validateAsterDataIntegrity(data){
     checked+=data[key].length;
     data[key].forEach((item,index)=>{
       const path=key+'['+index+']';
+      if(key==='inventory'||key==='partyMembers'){
+        if(typeof item!=='string'||!item.trim())add('item.invalid',path,'識別子が空、または文字列ではありません。');
+        return;
+      }
       if(!item||typeof item!=='object'||Array.isArray(item)){add('item.invalid',path,'項目が正しいオブジェクトではありません。');return;}
       if(key==='records'){
         if(typeof item.date!=='string'||!/^\\d{4}-\\d{2}-\\d{2}$/.test(item.date)||!Number.isFinite(new Date(item.date+'T12:00:00').getTime())||new Date(item.date+'T12:00:00').toISOString().slice(0,10)!==item.date)add('record.date',path+'.date','日付が正しい YYYY-MM-DD 形式ではありません。');
