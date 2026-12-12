@@ -419,3 +419,45 @@ test('missing repair history is an empty read-only history', () => {
   assert.deepEqual(JSON.parse(JSON.stringify(context.readAsterRepairHistory(storage, 'history'))),
     { ok: true, entries: [] });
 });
+
+
+test('repair with history requires explicit review and records verified outcome', () => {
+  const values = new Map([['primary', JSON.stringify({ value: 1 })]]);
+  const storage = { getItem: key => values.has(key) ? values.get(key) : null,
+    setItem: (key, value) => values.set(key, value) };
+  const blocked = context.applyAsterRepairCandidateWithHistory(
+    storage, 'primary', values.get('primary'), { value: 2 }, () => true, 'history', {}
+  );
+  assert.equal(blocked.repair.error, 'explicit-review-required');
+  assert.equal(values.get('primary'), '{"value":1}');
+  assert.equal(values.has('history'), false);
+
+  const result = context.applyAsterRepairCandidateWithHistory(
+    storage, 'primary', values.get('primary'), { value: 2 }, () => true, 'history',
+    { reviewedByUser: true, timestamp: 99, changeCount: 1 }
+  );
+  assert.equal(result.repair.ok, true);
+  assert.equal(result.audit.ok, true);
+  assert.deepEqual(JSON.parse(values.get('primary')), { value: 2 });
+  const history = JSON.parse(values.get('history'));
+  assert.equal(history.length, 1);
+  assert.equal(history[0].status, 'completed');
+  assert.equal(history[0].reviewedByUser, true);
+  assert.equal(history[0].changeCount, 1);
+});
+
+test('audit write failure is reported separately from successful repair', () => {
+  const values = new Map([['primary', '{"value":1}']]);
+  const storage = {
+    getItem: key => values.has(key) ? values.get(key) : null,
+    setItem: (key, value) => { if (key === 'history') throw new Error('quota'); values.set(key, value); }
+  };
+  const result = context.applyAsterRepairCandidateWithHistory(
+    storage, 'primary', values.get('primary'), { value: 2 }, () => true, 'history',
+    { reviewedByUser: true, timestamp: 100 }
+  );
+  assert.equal(result.repair.ok, true);
+  assert.equal(result.audit.ok, false);
+  assert.equal(result.audit.error, 'history-write-failed');
+  assert.deepEqual(JSON.parse(values.get('primary')), { value: 2 });
+});

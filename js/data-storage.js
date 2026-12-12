@@ -285,3 +285,25 @@ function readAsterRepairHistory(storage, historyKey) {
   )) return { ok: false, error: 'history-invalid-preserved', entries: [] };
   return { ok: true, entries };
 }
+
+
+// Run a repair only after explicit user review, then audit it independently.
+// Audit failure never reverses or misreports an already verified repair.
+function applyAsterRepairCandidateWithHistory(storage, key, expectedRaw, candidate, validate, historyKey, metadata = {}) {
+  if (metadata.reviewedByUser !== true) {
+    return {
+      repair: { ok: false, stage: 'approval', error: 'explicit-review-required' },
+      audit: { ok: false, error: 'approval-required' }
+    };
+  }
+  const repair = applyAsterRepairCandidate(storage, key, expectedRaw, candidate, validate);
+  const historyEntry = createAsterRepairHistoryEntry(repair, {
+    timestamp: metadata.timestamp,
+    changeCount: metadata.changeCount,
+    reviewedByUser: true
+  });
+  const audit = historyEntry.ok
+    ? appendAsterRepairHistory(storage, historyKey, historyEntry.entry)
+    : historyEntry;
+  return { repair, audit };
+}
