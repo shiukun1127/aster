@@ -101,3 +101,38 @@ function validateAsterDataIntegrity(data){
   if(data.goal!==undefined&&(!Number.isFinite(Number(data.goal))||Number(data.goal)<15||Number(data.goal)>1440))add('goal.invalid','goal','1日の目標時間が設定範囲外です。');
   return {healthy:issues.length===0,checked,issues};
 }
+
+
+// Build a read-only repair proposal. No values are guessed and no source data is changed.
+function createAsterRepairPlan(data,validation){
+  const result=validation||validateAsterDataIntegrity(data);
+  const readPath=(path)=>{
+    const tokens=[];
+    path.replace(/([^.[\\]]+)|\\[(\\d+)\\]/g,(_,key,index)=>{tokens.push(index!==undefined?Number(index):key);return '';});
+    let value=data;
+    for(const token of tokens){if(value===null||value===undefined)return undefined;value=value[token];}
+    return value;
+  };
+  const describe=(value)=>{
+    if(value===undefined)return '未設定';
+    if(typeof value==='string')return value.length>100?value.slice(0,100)+'…':value;
+    try{const text=JSON.stringify(value);return text.length>100?text.slice(0,100)+'…':text}catch(error){return String(value)}
+  };
+  const proposals=(result.issues||[]).map((issue,index)=>({
+    id:'repair-review-'+index,
+    code:issue.code,
+    path:issue.path,
+    message:issue.message,
+    currentValue:describe(readPath(issue.path)),
+    mode:'manual-review',
+    proposedAction:'元データの意味を確認してから修正方法を決める。自動変更は行わない。',
+    requiresUserInput:true
+  }));
+  return {
+    createdAt:new Date().toISOString(),
+    issueCount:proposals.length,
+    automaticCount:0,
+    manualCount:proposals.length,
+    proposals
+  };
+}
