@@ -26,7 +26,11 @@ const checks = [
   ["each companion has a source-linked place entry", ["noel:['noel']","haru:['haru']","lilia:['lilia']","kyle:['kyle','capital']","nagi:['nagi']","theo:['theo','capital']","serena:['serena']","ren:['ren']","mira:['mira','capital']","yuna:['yuna']","itsuki:['itsuki','capital']","akari:['akari']"].every((entry) => html.includes(entry))],
   ["character lens filters place index", html.includes("if(lensPlaces&&!lensPlaces.includes(p.id))return false")],
   ["unrelated map pins are hidden in character lens", html.includes("el.hidden=!!lensPlaces&&!lensPlaces.includes(id)") && html.includes(".atlas-marker[hidden]{display:none}")],
-  ["character map knowledge boundary is explicit", html.includes("ここにない場所を知らないとは限らないよ")]
+  ["character map knowledge boundary is explicit", html.includes("ここにない場所を知らないとは限らないよ")],
+  ["regional filter includes all registered region labels", ["all","北方辺境","王都周辺","王都","南部沿岸","火山島","位置未確定"].every((region) => html.includes('data-atlas-region="'+region+'"'))],
+  ["regional filter uses source-labelled place metadata", html.includes("p.region!==atlasRegionFilter")],
+  ["regional and character filters combine", html.includes("if(atlasRegionFilter!=='all'&&p.region!==atlasRegionFilter)return false;") && html.includes("if(lensPlaces&&!lensPlaces.includes(p.id))return false;")],
+  ["empty region and character intersections do not show unrelated places", html.includes("if(!available.length)") && html.includes("この組み合わせの記録はまだないよ")]
 ];
 
 const failed = checks.filter(([, ok]) => !ok);
