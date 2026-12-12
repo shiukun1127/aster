@@ -14,7 +14,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: aster-checks-${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  group: aster-checks-${{ github.workflow }}-${{ github.event.pull_request.head.ref || github.ref_name }}
   cancel-in-progress: true
 
 jobs:
