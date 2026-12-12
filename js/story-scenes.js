@@ -5,6 +5,8 @@
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
   'use strict';
 
+  const normalizedEpisodes = new WeakSet();
+
   function asOptionalId(value) {
     return typeof value === 'string' && value.trim() ? value.trim() : null;
   }
@@ -84,7 +86,7 @@
       usedLegacyFallback = Array.isArray(episode.scenes) && episode.scenes.length > 0;
     }
 
-    return Object.freeze({
+    const normalized = Object.freeze({
       id,
       title: episode.title,
       eyebrow: typeof episode.eyebrow === 'string' ? episode.eyebrow : '',
@@ -93,12 +95,12 @@
       scenes,
       usedLegacyFallback
     });
+    normalizedEpisodes.add(normalized);
+    return normalized;
   }
 
   function getScene(episode, index) {
-    const normalized = episode && Array.isArray(episode.scenes)
-      ? episode
-      : normalizeEpisode(episode);
+    const normalized = normalizedEpisodes.has(episode) ? episode : normalizeEpisode(episode);
     if (!Number.isInteger(index) || index < 0 || index >= normalized.scenes.length) return null;
     return normalized.scenes[index];
   }
