@@ -115,3 +115,48 @@ test('recovery snapshot listing fails closed when storage cannot be read', () =>
   const result = context.listAsterRecoverySnapshots(storage, 'aster-data-v1');
   assert.deepEqual(JSON.parse(JSON.stringify(result)), { snapshots: [], error: 'read' });
 });
+
+
+test('data integrity check accepts a valid data set without mutating it', () => {
+  const data = {
+    records: [{ date: '2026-12-12', minutes: 45, subject: '英語' }],
+    reports: [], studyTasks: [{ date: '2026-12-13', minutes: 30, title: '復習' }],
+    bosses: [], inventory: [], partyMembers: ['lilia'],
+    claimed: {}, equipped: {}, companionStoryRead: {}, goal: 180
+  };
+  const before = JSON.stringify(data);
+  const result = context.validateAsterDataIntegrity(data);
+  assert.equal(result.healthy, true);
+  assert.equal(result.checked, 3);
+  assert.deepEqual(JSON.parse(JSON.stringify(result.issues)), []);
+  assert.equal(JSON.stringify(data), before);
+});
+
+test('data integrity check reports malformed collections and record fields without repairing them', () => {
+  const data = {
+    records: [{ date: '2026-02-31', minutes: -5, subject: '' }, null],
+    reports: 'not-an-array', studyTasks: [{ date: 'tomorrow', minutes: -1 }],
+    bosses: [], inventory: [], partyMembers: [],
+    claimed: [], equipped: {}, companionStoryRead: {}, goal: 0
+  };
+  const result = context.validateAsterDataIntegrity(data);
+  const codes = result.issues.map(issue => issue.code);
+  assert.equal(result.healthy, false);
+  assert.ok(codes.includes('record.date'));
+  assert.ok(codes.includes('record.minutes'));
+  assert.ok(codes.includes('record.subject'));
+  assert.ok(codes.includes('item.invalid'));
+  assert.ok(codes.includes('collection.invalid'));
+  assert.ok(codes.includes('task.date'));
+  assert.ok(codes.includes('task.minutes'));
+  assert.ok(codes.includes('object.invalid'));
+  assert.ok(codes.includes('goal.invalid'));
+  assert.equal(data.records[0].minutes, -5);
+  assert.equal(data.claimed.length, 0);
+});
+
+test('data integrity check handles an invalid root safely', () => {
+  const result = context.validateAsterDataIntegrity(null);
+  assert.equal(result.healthy, false);
+  assert.equal(result.issues[0].code, 'root.invalid');
+});
