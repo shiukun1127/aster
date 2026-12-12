@@ -10,15 +10,16 @@ ASTER is a world inhabited independently of the player. The setting must support
 
 - [Geography and spatial model](./geography.md) — landforms, climate logic, water systems, travel network, and provisional regional anchors.
 - [Polities and institutions](./polities.md) — political entities, civic institutions, trade, faith, research, and unresolved questions.
-- [Character-world links](./character-world-links.md) — existing character origins, homes, relationships, and worldbuilding implications.
+- [Character-world links](./character-world-links.md) — existing character origins, homes, motivations, and established relationships.
 - [History and cultures](./history-and-cultures.md) — plural historical eras, cultural variation, language contact, festivals, and shared memory.
-- [Existing place register](./place-register.md) — existing locations and institutions, their known links, and unresolved design questions.
+- [Existing place register](./place-register.md) — existing named locations and institutions, known character connections, and unresolved design questions.
 - [Existing story continuity audit](./existing-story-continuity.md) — all 36 companion episodes, established facts, continuity distinctions, and unresolved links.
 - [Opening journey and chapter continuity audit](./opening-journey-continuity.md) — source-grounded review of the four opening chapters, six study-map nodes, symbolic vs physical geography, and future atlas invariants.
-- [Regional network proposal v0.2](./regional-network-v0.2.md) — a provisional, evidence-led spatial model connecting the existing locations through watersheds, roads, ports, passes, and travel constraints.
-- [Map design specification](./map-design-spec.md) — separates study progression, world atlas, regional travel, and character-specific maps.
-- [Independent NPC and community life](./npc-and-community-design.md) — off-screen lives, community networks, schedules, relationship dimensions, and safe character AI boundaries.
-- [Canon and data model](./canon-schema.md) — identifiers, status rules, continuity checks, and future machine-readable structure.
+- [Central cities and civic life](./central-cities-and-civic-life.md) — evidence-led design for the Royal Capital, Lumina, the Shadow City, institutional boundaries, everyday work, and character routines.
+- [Regional network proposal v0.2](./regional-network-v0.2.md) — a provisional spatial model connecting existing anchors through watersheds, roads, ports, passes, and travel constraints.
+- [Map design specification](./map-design-spec.md) — separates study progression, world atlas, regional travel, and character memory maps.
+- [Independent NPC and community life](./npc-and-community-design.md) — off-screen lives, community networks, schedules, relationship dimensions, and character AI boundaries.
+- [Canon and data model](./canon-schema.md) — lore status, stable IDs, proposed entry schema, character knowledge filtering, and continuity validation.
 
 ## Design principles
 
