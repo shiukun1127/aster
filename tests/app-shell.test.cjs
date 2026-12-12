@@ -133,7 +133,8 @@ test('backup validation rejects malformed daily reports and mock exam records', 
 test('corrupt local data is preserved and normal writes are blocked until backup recovery', () => {
   const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
   assert.match(html, /let dataLoadError=false,db=load\(\)/);
-  assert.match(html, /dataLoadError=true;try\{let raw=localStorage\.getItem\(KEY\);if\(raw!==null&&localStorage\.getItem\('aster-data-recovery-v1'\)===null\)localStorage\.setItem\('aster-data-recovery-v1',raw\)/);
+  assert.match(html, /function preserveRecoveryData\(raw\)/);
+  assert.match(html, /dataLoadError=true;preserveRecoveryData\(raw\);return blank\(\)/);
   assert.match(html, /function save\(\)\{if\(dataLoadError\)\{toast\(/);
   assert.match(html, /previousLoadError=dataLoadError;db=\{\.\.\.blank\(\),\.\.\.x\};dataLoadError=false;if\(!save\(\)\)\{db=previous;dataLoadError=previousLoadError;return\}/);
   assert.match(html, /localStorage\.removeItem\('aster-data-recovery-v1'\)/);
@@ -182,7 +183,7 @@ test('stored database validation checks critical row shapes without requiring op
   assert.ok(safeIdHelper, 'Expected safe record identifier helper');
   assert.ok(validator, 'Expected stored database validator');
   const valid = { records: [], reports: [], bosses: [] };
-  const run = input => { const context = { input }; return vm.runInNewContext(safeIdHelper + ';' + validator + '; isValidStoredData(input)', context); };
+  const run = input => { const context = { inputJSON: JSON.stringify(input) }; return vm.runInNewContext(safeIdHelper + ';' + validator + '; isValidStoredData(JSON.parse(inputJSON))', context); };
   assert.equal(run(valid), true);
   assert.equal(run({ ...valid, records: [{ id: 'r1', date: '2026-12-12', subject: '英語', content: '長文', minutes: 30 }] }), true);
   assert.equal(run({ ...valid, records: [null] }), false);
