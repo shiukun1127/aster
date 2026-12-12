@@ -78,12 +78,15 @@ test('rejects unregistered tasks and malformed request metadata', () => {
 test('does not mutate the database or expose mutable references', () => {
   const database = databaseFixture();
   const before = JSON.stringify(database);
+  const constraints = { timezone: 'Asia/Tokyo' };
   const result = createLocalAgentRequest({
     database, today: '2026-12-12', agent: 'PLANNER', task: 'plan.review', dataLoadError: false,
-    requestId: 'req_002', createdAt: '2026-12-12T08:00:00.000Z', constraints: { timezone: 'Asia/Tokyo' }
+    requestId: 'req_002', createdAt: '2026-12-12T08:00:00.000Z', constraints
   });
   assert.equal(JSON.stringify(database), before);
   assert.equal(Object.isFrozen(result.constraints), true);
+  assert.equal(Object.isFrozen(constraints), false);
+  assert.deepEqual(constraints, { timezone: 'Asia/Tokyo' });
   assert.throws(() => { result.context.planning.upcoming_7_day_task_count = 999; }, TypeError);
 });
 
