@@ -1,6 +1,7 @@
 'use strict';
 
 const test = require('node:test');
+const { runAgent } = require('../src/ai/runner.cjs');
 const assert = require('node:assert/strict');
 const {
   createOpenAiCompatibleAdapter,
@@ -189,4 +190,19 @@ test('accepts a streamed provider response split across chunks', async () => {
     body
   }));
   assert.deepEqual(await adapter(request), validResult);
+});
+
+test('OpenAI-compatible output is checked by the shared agent response contract', async () => {
+  const good = createAdapter(async () => mockResponse(validResult));
+  const accepted = await runAgent(request, { ANALYST: good });
+  assert.equal(accepted.ok, true);
+  assert.equal(accepted.response.request_id, request.request_id);
+
+  const mismatched = createAdapter(async () => mockResponse({
+    ...validResult,
+    request_id: 'different_request'
+  }));
+  const rejected = await runAgent(request, { ANALYST: mismatched });
+  assert.equal(rejected.ok, false);
+  assert.equal(rejected.stage, 'response_validation');
 });

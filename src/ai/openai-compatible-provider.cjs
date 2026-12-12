@@ -123,7 +123,10 @@ function createOpenAiCompatibleAdapter(options = {}) {
       signal
     });
 
-    if (!response || typeof response.text !== 'function') {
+    if (!response || (
+      typeof response.text !== 'function' &&
+      typeof response.body?.getReader !== 'function'
+    )) {
       throw new Error('provider_invalid_http_response');
     }
     const declaredLength = Number(response.headers?.get?.('content-length'));
