@@ -112,3 +112,14 @@ test('all 36 existing companion episodes adapt to one scene without changing IDs
   }
   assert.equal(count, 36);
 });
+
+test('raw episodes are normalized before progress is calculated', () => {
+  const raw = {
+    id: 'raw-progress',
+    title: '未検証の場面',
+    text: '旧本文を表示する',
+    scenes: [{ id: 'duplicate', text: 'one' }, { id: 'duplicate', text: 'two' }]
+  };
+  assert.deepEqual(scenes.getProgress(raw, 0), { current: 1, total: 1, percent: 100 });
+  assert.equal(scenes.getScene(raw, 0).text, '旧本文を表示する');
+});
