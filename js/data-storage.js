@@ -108,7 +108,7 @@ function createAsterRepairPlan(data,validation){
   const result=validation||validateAsterDataIntegrity(data);
   const readPath=(path)=>{
     const tokens=[];
-    path.replace(/([^.[\\]]+)|\\[(\\d+)\\]/g,(_,key,index)=>{tokens.push(index!==undefined?Number(index):key);return '';});
+    const parts=path.match(/[^.[\\]]+|\\[\\d+\\]/g)||[];\n    parts.forEach(part=>tokens.push(part[0]==='['?Number(part.slice(1,-1)):part));
     let value=data;
     for(const token of tokens){if(value===null||value===undefined)return undefined;value=value[token];}
     return value;
