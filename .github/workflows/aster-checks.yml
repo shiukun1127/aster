@@ -1,4 +1,5 @@
 name: ASTER checks
+# Run the regression suite against the current branch head.
 
 on:
   workflow_dispatch:
