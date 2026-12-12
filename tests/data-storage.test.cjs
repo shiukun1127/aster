@@ -1096,3 +1096,58 @@ test('auxiliary backup accepts the normalized paused focus timer state', () => {
     'aster-focus-timer-v1': JSON.stringify(paused)
   }), true);
 });
+
+
+test('versioned backup restore applies auxiliary state and primary data together', () => {
+  const values = new Map([['aster-tutorial-complete', '1']]);
+  const storage = {
+    get length() { return values.size; },
+    key(index) { return [...values.keys()][index] ?? null; },
+    getItem(key) { return values.has(key) ? values.get(key) : null; },
+    setItem(key, value) { values.set(key, String(value)); },
+    removeItem(key) { values.delete(key); }
+  };
+  let primaryApplied = false;
+  const result = context.restoreAsterBackupEnvelope(storage, {
+    'aster-home-goal-labels-v1': JSON.stringify(['X', 'Y', 'Z'])
+  }, () => { primaryApplied = true; return true; });
+  assert.equal(result.ok, true);
+  assert.equal(primaryApplied, true);
+  assert.equal(values.has('aster-tutorial-complete'), false);
+  assert.equal(values.get('aster-home-goal-labels-v1'), JSON.stringify(['X', 'Y', 'Z']));
+});
+
+test('versioned backup restore rolls auxiliary state back when primary persistence fails', () => {
+  const oldRaw = JSON.stringify(['A', 'B', 'C']);
+  const values = new Map([['aster-home-goal-labels-v1', oldRaw], ['aster-tutorial-complete', '1']]);
+  const storage = {
+    get length() { return values.size; },
+    key(index) { return [...values.keys()][index] ?? null; },
+    getItem(key) { return values.has(key) ? values.get(key) : null; },
+    setItem(key, value) { values.set(key, String(value)); },
+    removeItem(key) { values.delete(key); }
+  };
+  const result = context.restoreAsterBackupEnvelope(storage, {
+    'aster-home-goal-labels-v1': JSON.stringify(['X', 'Y', 'Z'])
+  }, () => false);
+  assert.equal(result.ok, false);
+  assert.equal(result.error, 'primary-write');
+  assert.equal(result.rollbackOk, true);
+  assert.equal(values.get('aster-home-goal-labels-v1'), oldRaw);
+  assert.equal(values.get('aster-tutorial-complete'), '1');
+});
+
+test('invalid auxiliary backup never calls the primary restore callback', () => {
+  let called = false;
+  const result = context.restoreAsterBackupEnvelope({}, { unsafe: 'value' }, () => { called = true; return true; });
+  assert.equal(result.ok, false);
+  assert.equal(result.error, 'invalid-auxiliary');
+  assert.equal(called, false);
+});
+
+test('legacy backup restore skips auxiliary storage and remains supported', () => {
+  let called = false;
+  const result = context.restoreAsterBackupEnvelope({}, null, () => { called = true; return true; });
+  assert.equal(result.ok, true);
+  assert.equal(called, true);
+});
