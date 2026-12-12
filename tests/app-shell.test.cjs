@@ -38,16 +38,20 @@ test('the PWA manifest is valid JSON and its declared local icon exists', () => 
 
 test('critical rewards and purchases roll back when persistence fails', () => {
   const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-  const guardedMutations = [
-    /function buyItem\\([\\s\\S]*?if\\(!save\\(\\)\\)\\{db\\.inventory=previous;return\\}/,
-    /function drawGacha\\([\\s\\S]*?if\\(!save\\(\\)\\)\\{db\\.bonusGems=previousGems;db\\.inventory=previousInventory;return\\}/,
-    /function claimTreasure\\([\\s\\S]*?if\\(!save\\(\\)\\)\\{if\\(previous===undefined\\)delete db\\.claimed\\[key\\]/,
-    /function questClaim\\([\\s\\S]*?if\\(!save\\(\\)\\)\\{delete db\\.claimed\\[key\\];return\\}/,
-    /function claimWeeklyEvent\\([\\s\\S]*?if\\(!save\\(\\)\\)\\{delete db\\.claimed\\[e\\.key\\];return\\}/,
-    /function claimDailyEvent\\([\\s\\S]*?if\\(!save\\(\\)\\)\\{delete db\\.claimed\\[e\\.key\\];return\\}/
+  const requiredGuards = [
+    ['function buyItem(', 'if(!save()){db.inventory=previous;return}'],
+    ['function drawGacha(', 'if(!save()){db.bonusGems=previousGems;db.inventory=previousInventory;return}'],
+    ['function claimTreasure(', 'if(!save()){if(previous===undefined)delete db.claimed[key]'],
+    ['function questClaim(', 'if(!save()){delete db.claimed[key];return}'],
+    ['function claimWeeklyEvent(', 'if(!save()){delete db.claimed[e.key];return}'],
+    ['function claimDailyEvent(', 'if(!save()){delete db.claimed[e.key];return}']
   ];
 
-  guardedMutations.forEach((pattern, index) => {
-    assert.match(html, pattern, `Critical persistence guard ${index + 1} must remain in place`);
-  });
+  for (const [functionStart, guard] of requiredGuards) {
+    const start = html.indexOf(functionStart);
+    assert.notEqual(start, -1, 'Expected function: ' + functionStart);
+    const nextFunction = html.indexOf('\nfunction ', start + functionStart.length);
+    const body = html.slice(start, nextFunction === -1 ? html.length : nextFunction);
+    assert.ok(body.includes(guard), 'Missing persistence rollback in ' + functionStart);
+  }
 });
