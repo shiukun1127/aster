@@ -18,7 +18,7 @@ test('application styles are loaded from an external stylesheet', () => {
 });
 
 test('service worker precaches the extracted stylesheet under a new cache version', () => {
-  assert.match(sw, /const CACHE='aster-shell-v94'/);
+  assert.match(sw, /const CACHE='aster-shell-v95'/);
   assert.match(sw, /'\.\/styles\.css'/);
 });
 
@@ -56,4 +56,16 @@ test('feature scripts load in dependency order and compile without global collis
   const sources = [inline[1], ...paths.map(file => fs.readFileSync(path.join(root, file), 'utf8'))];
   try { new vm.Script(sources.join('\n'), { filename: 'aster-script-bundle-check.js' }); } catch (error) { assert.fail(error.stack); }
   for (const file of paths) assert.ok(sw.includes('./' + file), file + ' should be precached');
+});
+
+
+test('repair history UI is read-only and offers an explicit export', () => {
+  assert.match(html, /id="repairHistoryStatus"/);
+  assert.match(html, /id="repairHistoryList"/);
+  assert.match(html, /onclick="refreshRepairHistory\\(\\)"/);
+  assert.match(html, /onclick="exportRepairHistory\\(\\)"/);
+  assert.match(html, /function refreshRepairHistory\\(\\)[\\s\\S]*?readAsterRepairHistory/);
+  assert.match(html, /function exportRepairHistory\\(\\)[\\s\\S]*?readAsterRepairHistory/);
+  assert.match(html, /item\\.textContent=when/);
+  assert.match(html, /ASTER_REPAIR_HISTORY_KEY='aster-data-repair-history-v1'/);
 });
