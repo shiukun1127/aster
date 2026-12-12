@@ -174,3 +174,8 @@ The outcome evaluator compares two chronological, non-overlapping seven-day read
 ### Proposal lifecycle
 
 The proposal lifecycle module tracks explicit user decisions using a bounded, in-memory state machine: `proposed → accepted / partially_adopted / rejected`, with accepted or partially adopted proposals optionally moving to `completed`. Unreviewed proposals expire after 30 days by default (maximum configured lifetime: 90 days). Records contain only proposal ID, action type, state, and timestamps; descriptions and payloads are deliberately not retained. The tracker is not connected to persistence or the action executor: accepting a proposal does not execute it, and any data mutation still requires the separate approval boundary. Terminal records may be evicted to respect the memory cap; active records are never evicted to make room.
+
+
+### Read-only data integrity audit
+
+`src/ai/data-integrity.cjs` provides a bounded, non-mutating structural audit for study records. It reports invalid dates, subjects, durations, duplicate IDs, possible duplicate rows, unusually long sessions, and legacy rows without IDs. Findings contain only collection names, row indexes, field names, severity, and stable issue codes; free-text study content is never copied into the report. Possible duplicates and unusual durations are warnings only because identical sessions can be legitimate. The audit never repairs, deletes, or rewrites data, and explicitly reports that automatic repair is unsafe. The scan is capped at 20,000 records and 500 findings by default.
