@@ -991,6 +991,7 @@ const STORY_CHAPTERS=[
 function storyReadIds(){if(Array.isArray(db.storyRead))return db.storyRead;if(db.storyRead&&typeof db.storyRead==='object')return Object.keys(db.storyRead).filter(id=>db.storyRead[id]);return []}
 function isStoryRead(id){return storyReadIds().includes(id)}
 function renderStory(){let el=document.getElementById('storyChapters');if(!el)return;el.innerHTML=STORY_CHAPTERS.map(c=>{let open=total()>=c.unlock,read=isStoryRead(c.id);return '<div class="story-chapter '+(open?'':'locked')+'"><div class="chapter-art">'+(open?c.icon:'🔒')+'</div><div><b>'+c.name+'</b><small>'+(open?(read?'読了 · '+c.requirement:'解放済み · '+c.requirement):c.requirement+'で解放')+'</small></div><button '+(!open?'disabled':'')+' onclick="openStory(&quot;'+c.id+'&quot;)">'+(read?'読み返す':open?'読む':'未解放')+'</button></div>'}).join('')}
+let storyReturnFocus=null;
 function playStoryEpisode(episode){
   if(!episode||typeof episode!=='object')return false;
   let modal=document.getElementById('storyModal'),eyebrow=document.getElementById('storyEyebrow'),title=document.getElementById('storyTitle'),body=document.getElementById('storyText');
@@ -998,7 +999,19 @@ function playStoryEpisode(episode){
   eyebrow.textContent=String(episode.eyebrow||'ASTER CHRONICLE');
   title.textContent=String(episode.title||'');
   body.textContent=String(episode.text??'');
+  if(!modal.classList.contains('show'))storyReturnFocus=document.activeElement;
   modal.classList.add('show');
+  let closeButton=modal.querySelector('button');
+  if(closeButton)closeButton.focus();
+  modal.onkeydown=function(e){
+    if(e.key==='Escape'){e.preventDefault();closeStory();return}
+    if(e.key!=='Tab')return;
+    let items=Array.from(modal.querySelectorAll('button:not([disabled]),a[href],[tabindex]:not([tabindex="-1"])')).filter(el=>!el.hidden);
+    if(!items.length){e.preventDefault();modal.querySelector('article')?.focus();return}
+    let first=items[0],last=items[items.length-1];
+    if(e.shiftKey&&(document.activeElement===first||document.activeElement===modal)){e.preventDefault();last.focus()}
+    else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}
+  };
   return true;
 }
 function openStory(id){
@@ -1008,7 +1021,16 @@ function openStory(id){
   db.storyRead=storyReadIds().slice();
   if(!db.storyRead.includes(id)){db.storyRead.push(id);if(!save()){db.storyRead=previous;return}renderStory()}
 }
-function closeStory(e){if(e&&e.target!==e.currentTarget)return;let m=document.getElementById('storyModal');if(m)m.classList.remove('show')}
+function closeStory(e){
+  if(e&&e.target!==e.currentTarget)return;
+  let modal=document.getElementById('storyModal');
+  if(!modal||!modal.classList.contains('show'))return;
+  modal.classList.remove('show');
+  modal.onkeydown=null;
+  let returnFocus=storyReturnFocus;
+  storyReturnFocus=null;
+  if(returnFocus&&returnFocus.isConnected&&typeof returnFocus.focus==='function')returnFocus.focus();
+}
 
 
 const TUTORIAL_STEPS=[
