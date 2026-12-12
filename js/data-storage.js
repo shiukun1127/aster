@@ -95,6 +95,11 @@ function createAsterThreeWayMerge(base,local,remote){
     }
     return map;
   };
+  const preservesBaseOrder=(baseMap,sideMap)=>{
+    const baseOrder=[...baseMap.keys()].filter(id=>sideMap.has(id));
+    const sideOrder=[...sideMap.keys()].filter(id=>baseMap.has(id));
+    return baseOrder.every((id,index)=>id===sideOrder[index]);
+  };
   const conflicts=[];
   const merge=(before,ours,theirs,path)=>{
     if(equal(ours,before))return theirs;
@@ -103,7 +108,7 @@ function createAsterThreeWayMerge(base,local,remote){
     const key=collectionKey(path);
     if(key){
       const b=keyedArray(before,key),l=keyedArray(ours,key),r=keyedArray(theirs,key);
-      if(b&&l&&r){
+      if(b&&l&&r&&preservesBaseOrder(b,l)&&preservesBaseOrder(b,r)){
         const ids=[...new Set([...b.keys(),...l.keys(),...r.keys()])];
         const result=[];
         for(const id of ids){
