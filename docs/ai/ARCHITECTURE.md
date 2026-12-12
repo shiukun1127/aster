@@ -23,7 +23,7 @@ Every proposal must be traceable to the input facts and must have a measurable v
 | GAME MASTER | Translate progress into quests and rewards | Proposed game actions |
 | ARCHIVIST | Summarize durable learning preferences and outcomes | Versioned memory candidates |
 
-These are logical roles over a shared orchestration layer. They do not need separate model instances in the MVP.
+These are logical roles over a shared orchestration layer. They do not need separate model instances in the MVP. The first bounded workflow, `study_to_plan`, runs ANALYST then PLANNER; the second receives only the validated advisory findings and uncertainties from the first, and still returns a review-only proposal.
 
 ## 3. Trust boundaries
 
@@ -131,6 +131,7 @@ Avoid storing full prompts or raw personal data in logs unless strictly necessar
 
 ### Phase 2 — Read-only ANALYST and PLANNER proposals
 - Start with aggregated study statistics.
+- Add a bounded ANALYST → PLANNER workflow; stop immediately if the analysis response fails validation.
 - Return evidence-backed findings and bounded plan drafts.
 - No database mutation without explicit approval.
 
