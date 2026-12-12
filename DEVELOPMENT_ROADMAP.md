@@ -221,3 +221,10 @@ A separate audit also found and fixed an over-escaped ISO-date regular expressio
 - Recovery snapshots now choose a collision-free key when multiple preservation attempts occur within the same timestamp tick.
 - The helper verifies that the exact raw payload can be read back before reporting success; missing storage APIs, blocked reads, and silent write failures return false.
 - Added regression coverage proving existing snapshots are never overwritten and failed verification is reported.
+
+
+### Service-worker cache failure regression coverage
+
+- Added tests for Cache Storage open failures and runtime image-cache write failures.
+- The expected invariant is that a successful network response is still returned when optional runtime caching is unavailable; caching must not become a page-load dependency.
+- These are automated harness tests; browser lifecycle, iOS Safari, and real-device offline checks remain outstanding.
