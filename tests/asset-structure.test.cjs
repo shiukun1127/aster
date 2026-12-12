@@ -17,7 +17,7 @@ test('application styles are loaded from an external stylesheet', () => {
 });
 
 test('service worker precaches the extracted stylesheet under a new cache version', () => {
-  assert.match(sw, /const CACHE='aster-shell-v83'/);
+  assert.match(sw, /const CACHE='aster-shell-v84'/);
   assert.match(sw, /'\.\/styles\.css'/);
 });
 
@@ -41,6 +41,7 @@ test('feature scripts load in dependency order and compile without global collis
     'js/progression.js',
     'js/quests-calendar.js',
     'js/story.js',
+    'js/backup-validation.js',
     'js/app-boot.js'
   ];
   assert.deepEqual(paths, expected);
