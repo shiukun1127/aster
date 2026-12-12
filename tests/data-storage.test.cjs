@@ -1076,3 +1076,15 @@ test('backup envelope reader rejects unsupported versions and malformed auxiliar
     format: 'ASTER_BACKUP', version: 2, data: {}, auxiliary: { unsafe: 'x' }
   }).ok, false);
 });
+
+
+test('auxiliary backup validates focus timer state shape and timing fields', () => {
+  const valid = { status: 'running', elapsed: 1200, startedAt: 1760000000000, subject: '英語', content: '長文読解' };
+  assert.equal(context.validateAsterAuxiliaryBackup({ 'aster-focus-timer-v1': JSON.stringify(valid) }), true);
+  assert.equal(context.validateAsterAuxiliaryBackup({ 'aster-focus-timer-v1': JSON.stringify({ status: 'paused', elapsed: 5000, pendingRecord: true, pendingMinutes: 12 }) }), true);
+  assert.equal(context.validateAsterAuxiliaryBackup({ 'aster-focus-timer-v1': JSON.stringify({ status: 'running', elapsed: -1, startedAt: 1760000000000 }) }), false);
+  assert.equal(context.validateAsterAuxiliaryBackup({ 'aster-focus-timer-v1': JSON.stringify({ status: 'running', elapsed: 10 }) }), false);
+  assert.equal(context.validateAsterAuxiliaryBackup({ 'aster-focus-timer-v1': JSON.stringify({ status: 'paused', elapsed: 10, startedAt: 1760000000000 }) }), false);
+  assert.equal(context.validateAsterAuxiliaryBackup({ 'aster-focus-timer-v1': JSON.stringify({ status: 'paused', elapsed: 10, pendingRecord: true, pendingMinutes: 0 }) }), false);
+  assert.equal(context.validateAsterAuxiliaryBackup({ 'aster-focus-timer-v1': JSON.stringify({ status: 'idle', elapsed: 0, unexpected: true }) }), false);
+});
