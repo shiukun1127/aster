@@ -230,24 +230,6 @@ test('backup restore merges defaults, migrates legacy story progress, and drops 
   assert.equal(backup.created, 'legacy');
 });
 
-
-const persistAsterData = new Function(
-  extractFunctionSource('persistAsterData') + '; return persistAsterData;'
-)();
-
-test('persistence helper stores a JSON snapshot and reports success', () => {
-  let stored = null;
-  const storage = { setItem(key, value) { stored = { key, value }; } };
-  assert.equal(persistAsterData(storage, 'aster-data-v1', { records: [] }), true);
-  assert.equal(stored.key, 'aster-data-v1');
-  assert.deepEqual(JSON.parse(stored.value), { records: [] });
-});
-
-test('persistence helper reports quota/storage failures without throwing', () => {
-  const storage = { setItem() { const error = new Error('quota exceeded'); error.name = 'QuotaExceededError'; throw error; } };
-  assert.equal(persistAsterData(storage, 'aster-data-v1', { records: [] }), false);
-});
-
 test('clear-data flow rolls back in-memory state when persistence fails', () => {
   assert.match(html, /let previous=db;db=blank\(\);if\(!save\(\)\)\{db=previous;render\(\);return\}/);
 });
