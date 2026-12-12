@@ -21,7 +21,7 @@ test('all story entry points use the shared safe text renderer', () => {
 
 test('the 12 companions retain three structured episodes and numeric unlock thresholds', () => {
   const start = html.indexOf('const COMPANION_EPISODES=');
-  const end = html.indexOf('\nfunction renderStoryArchive', start);
+  const end = html.indexOf('function renderStoryArchive', start);
   assert.notEqual(start, -1);
   assert.notEqual(end, -1);
   const data = vm.runInNewContext(html.slice(start, end) + '; COMPANION_EPISODES');
