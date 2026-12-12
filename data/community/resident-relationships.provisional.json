@@ -1,0 +1,205 @@
+{
+  "schemaVersion": 1,
+  "status": "PROVISIONAL",
+  "runtime_eligible": false,
+  "edges": [
+    {
+      "id": "resident-edge.sample.01",
+      "status": "PROVISIONAL",
+      "runtime_eligible": false,
+      "region": "lumina",
+      "from": "lumina.record-keeper",
+      "to": "lumina.repair-practitioner",
+      "kind": "professional_reliance",
+      "sharedBasis": "They compare descriptions so a record can distinguish a repaired item from one still awaiting work.",
+      "productiveTension": "The repair practitioner may resist a record that implies certainty before inspection.",
+      "dimensions": [
+        "familiarity",
+        "professional_reliance",
+        "respect",
+        "disagreement"
+      ],
+      "reciprocal": true
+    },
+    {
+      "id": "resident-edge.sample.02",
+      "status": "PROVISIONAL",
+      "runtime_eligible": false,
+      "region": "lumina",
+      "from": "lumina.food-stall-regular",
+      "to": "lumina.household-neighbor",
+      "kind": "everyday_mutual_aid",
+      "sharedBasis": "They exchange practical help and updates about ordinary supply needs.",
+      "productiveTension": "Neither is obliged to provide help whenever asked.",
+      "dimensions": [
+        "familiarity",
+        "professional_reliance",
+        "respect",
+        "disagreement"
+      ],
+      "reciprocal": true
+    },
+    {
+      "id": "resident-edge.sample.03",
+      "status": "PROVISIONAL",
+      "runtime_eligible": false,
+      "region": "lumina",
+      "from": "lumina.community-performer",
+      "to": "lumina.gathering-organizer",
+      "kind": "shared_civic_work",
+      "sharedBasis": "They coordinate whether a performance fits a gathering and what arrangements are needed.",
+      "productiveTension": "The performer may prefer an informal setting while the organizer needs clear plans.",
+      "dimensions": [
+        "familiarity",
+        "professional_reliance",
+        "respect",
+        "disagreement"
+      ],
+      "reciprocal": true
+    },
+    {
+      "id": "resident-edge.sample.04",
+      "status": "PROVISIONAL",
+      "runtime_eligible": false,
+      "region": "lumina",
+      "from": "lumina.visiting-sailor",
+      "to": "lumina.repair-practitioner",
+      "kind": "limited_expertise_exchange",
+      "sharedBasis": "The visitor may describe equipment conditions personally observed during a journey.",
+      "productiveTension": "A single visitor's experience cannot establish a general repair standard.",
+      "dimensions": [
+        "familiarity",
+        "professional_reliance",
+        "respect",
+        "disagreement"
+      ],
+      "reciprocal": true
+    },
+    {
+      "id": "resident-edge.sample.05",
+      "status": "PROVISIONAL",
+      "runtime_eligible": false,
+      "region": "lumina",
+      "from": "lumina.record-keeper",
+      "to": "lumina.gathering-organizer",
+      "kind": "public_information_boundary",
+      "sharedBasis": "They discuss which practical notices are sufficiently confirmed to share.",
+      "productiveTension": "The organizer may value timely notice while the record keeper wants stronger evidence.",
+      "dimensions": [
+        "familiarity",
+        "professional_reliance",
+        "respect",
+        "disagreement"
+      ],
+      "reciprocal": true
+    },
+    {
+      "id": "resident-edge.sample.06",
+      "status": "PROVISIONAL",
+      "runtime_eligible": false,
+      "region": "windwait",
+      "from": "windwait.route-note-keeper",
+      "to": "windwait.alternate-guide",
+      "kind": "evidence_and_practice",
+      "sharedBasis": "They compare written route reports with the guide's own bounded experience.",
+      "productiveTension": "A guide's direct experience may be local or outdated; a note may omit context.",
+      "dimensions": [
+        "familiarity",
+        "professional_reliance",
+        "respect",
+        "disagreement"
+      ],
+      "reciprocal": true
+    },
+    {
+      "id": "resident-edge.sample.07",
+      "status": "PROVISIONAL",
+      "runtime_eligible": false,
+      "region": "windwait",
+      "from": "windwait.message-carrier",
+      "to": "windwait.route-note-keeper",
+      "kind": "custody_and_conditions",
+      "sharedBasis": "They coordinate what handling and route-condition information can be shared.",
+      "productiveTension": "The carrier does not gain access to private message contents.",
+      "dimensions": [
+        "familiarity",
+        "professional_reliance",
+        "respect",
+        "disagreement"
+      ],
+      "reciprocal": true
+    },
+    {
+      "id": "resident-edge.sample.08",
+      "status": "PROVISIONAL",
+      "runtime_eligible": false,
+      "region": "windwait",
+      "from": "windwait.shelter-steward",
+      "to": "windwait.repair-practitioner",
+      "kind": "shared_maintenance",
+      "sharedBasis": "They identify maintenance needs and decide what can be handled with available materials.",
+      "productiveTension": "They may disagree about repair priority without becoming adversaries.",
+      "dimensions": [
+        "familiarity",
+        "professional_reliance",
+        "respect",
+        "disagreement"
+      ],
+      "reciprocal": true
+    },
+    {
+      "id": "resident-edge.sample.09",
+      "status": "PROVISIONAL",
+      "runtime_eligible": false,
+      "region": "windwait",
+      "from": "windwait.provision-provider",
+      "to": "windwait.household-host",
+      "kind": "voluntary_exchange",
+      "sharedBasis": "They coordinate occasional provisions for a shared meal or practical gathering.",
+      "productiveTension": "Hospitality remains voluntary and household needs take priority.",
+      "dimensions": [
+        "familiarity",
+        "professional_reliance",
+        "respect",
+        "disagreement"
+      ],
+      "reciprocal": true
+    },
+    {
+      "id": "resident-edge.sample.10",
+      "status": "PROVISIONAL",
+      "runtime_eligible": false,
+      "region": "windwait",
+      "from": "windwait.younger-learner",
+      "to": "windwait.alternate-guide",
+      "kind": "mentorship",
+      "sharedBasis": "The learner practices interpreting route notes and asking when uncertain.",
+      "productiveTension": "The guide should not assign responsibility beyond the learner's current competence.",
+      "dimensions": [
+        "familiarity",
+        "professional_reliance",
+        "respect",
+        "disagreement"
+      ],
+      "reciprocal": true
+    },
+    {
+      "id": "resident-edge.sample.11",
+      "status": "PROVISIONAL",
+      "runtime_eligible": false,
+      "region": "windwait",
+      "from": "windwait.younger-learner",
+      "to": "windwait.repair-practitioner",
+      "kind": "skill_transfer",
+      "sharedBasis": "The learner observes basic maintenance and learns to describe faults clearly.",
+      "productiveTension": "Learning does not imply independent repair authority.",
+      "dimensions": [
+        "familiarity",
+        "professional_reliance",
+        "respect",
+        "disagreement"
+      ],
+      "reciprocal": true
+    }
+  ]
+}

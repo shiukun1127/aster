@@ -1,0 +1,87 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aster.invalid/schemas/companion-goal-arcs.schema.json",
+  "title": "ASTER Provisional Companion Goal Directions",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "status",
+    "runtime_eligible",
+    "arcs"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "status": {
+      "const": "PROVISIONAL"
+    },
+    "runtime_eligible": {
+      "const": false
+    },
+    "arcs": {
+      "type": "array",
+      "minItems": 12,
+      "maxItems": 12,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "characterId",
+          "establishedConcern",
+          "independentPractice",
+          "productivePressure",
+          "possibleReconsideration",
+          "outcomes",
+          "status"
+        ],
+        "properties": {
+          "characterId": {
+            "enum": [
+              "lilia",
+              "kael",
+              "nagi",
+              "theo",
+              "serena",
+              "ren",
+              "mira",
+              "haru",
+              "yuna",
+              "noel",
+              "itsuki",
+              "akari"
+            ]
+          },
+          "establishedConcern": {
+            "type": "string"
+          },
+          "independentPractice": {
+            "type": "string"
+          },
+          "productivePressure": {
+            "type": "string"
+          },
+          "possibleReconsideration": {
+            "type": "string"
+          },
+          "outcomes": {
+            "type": "array",
+            "minItems": 3,
+            "items": {
+              "enum": [
+                "modest_progress",
+                "pause_without_penalty",
+                "changed_interpretation",
+                "unresolved"
+              ]
+            }
+          },
+          "status": {
+            "const": "PROVISIONAL"
+          }
+        }
+      }
+    }
+  }
+}

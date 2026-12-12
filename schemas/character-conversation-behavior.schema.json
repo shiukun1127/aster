@@ -1,0 +1,96 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aster.invalid/schemas/character-conversation-behavior.schema.json",
+  "title": "ASTER Character Conversation Behavior Profile",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "status",
+    "runtime_eligible",
+    "attention",
+    "decision",
+    "pace",
+    "questions",
+    "disagreement",
+    "humor",
+    "vulnerability",
+    "trust",
+    "apology",
+    "silence",
+    "shift",
+    "avoid",
+    "scenes",
+    "usage"
+  ],
+  "properties": {
+    "id": {
+      "enum": [
+        "lilia",
+        "kael",
+        "nagi",
+        "theo",
+        "serena",
+        "ren",
+        "mira",
+        "haru",
+        "yuna",
+        "noel",
+        "itsuki",
+        "akari"
+      ]
+    },
+    "status": {
+      "const": "PROVISIONAL"
+    },
+    "runtime_eligible": {
+      "const": false
+    },
+    "attention": {
+      "type": "string"
+    },
+    "decision": {
+      "type": "string"
+    },
+    "pace": {
+      "type": "string"
+    },
+    "questions": {
+      "type": "string"
+    },
+    "disagreement": {
+      "type": "string"
+    },
+    "humor": {
+      "type": "string"
+    },
+    "vulnerability": {
+      "type": "string"
+    },
+    "trust": {
+      "type": "string"
+    },
+    "apology": {
+      "type": "string"
+    },
+    "silence": {
+      "type": "string"
+    },
+    "shift": {
+      "type": "string"
+    },
+    "avoid": {
+      "type": "string"
+    },
+    "scenes": {
+      "type": "array",
+      "minItems": 2,
+      "items": {
+        "type": "string"
+      }
+    },
+    "usage": {
+      "type": "string"
+    }
+  }
+}

@@ -1,0 +1,77 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aster.invalid/schemas/community-network.schema.json",
+  "title": "ASTER Provisional Community Network",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "status", "runtime_eligible", "regions"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "status": { "const": "PROVISIONAL" },
+    "runtime_eligible": { "const": false },
+    "regions": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["regionId", "status", "roles", "relationships", "events", "unknowns"],
+        "properties": {
+          "regionId": { "type": "string", "pattern": "^[a-z0-9.-]+$" },
+          "status": { "const": "PROVISIONAL" },
+          "roles": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["id", "label", "responsibilities", "knowledgeBoundary", "backup", "status"],
+              "properties": {
+                "id": { "type": "string", "pattern": "^[a-z0-9.-]+$" },
+                "label": { "type": "string", "minLength": 1 },
+                "responsibilities": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+                "knowledgeBoundary": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+                "backup": { "type": "string", "minLength": 1 },
+                "status": { "const": "PROVISIONAL" }
+              }
+            }
+          },
+          "relationships": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["id", "fromRole", "toRole", "type", "dynamic", "status"],
+              "properties": {
+                "id": { "type": "string", "pattern": "^[a-z0-9.-]+$" },
+                "fromRole": { "type": "string" },
+                "toRole": { "type": "string" },
+                "type": { "enum": ["supplies", "maintains", "informs", "coordinates", "teaches", "cares_for", "hosts", "disputes", "substitutes_for", "works_with", "shares_knowledge"] },
+                "dynamic": { "type": "string", "minLength": 1 },
+                "status": { "const": "PROVISIONAL" }
+              }
+            }
+          },
+          "events": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["id", "kind", "trigger", "roles", "playerVerbs", "outcome", "fallback", "status"],
+              "properties": {
+                "id": { "type": "string", "pattern": "^[a-z0-9.-]+$" },
+                "kind": { "enum": ["ambient_observation", "work_cycle", "information_conflict", "community_exchange", "relationship_context", "return_change"] },
+                "trigger": { "type": "string", "minLength": 1 },
+                "roles": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+                "playerVerbs": { "type": "array", "minItems": 1, "items": { "enum": ["observe", "talk", "read", "compare", "help", "return"] } },
+                "outcome": { "type": "string", "minLength": 1 },
+                "fallback": { "type": "string", "minLength": 1 },
+                "status": { "const": "PROVISIONAL" }
+              }
+            }
+          },
+          "unknowns": { "type": "array", "items": { "type": "string" } }
+        }
+      }
+    }
+  }
+}
