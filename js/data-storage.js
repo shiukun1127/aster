@@ -181,3 +181,32 @@ function applyAsterRepairCandidate(storage,key,expectedRaw,candidate,validate){
     return {ok:false,stage:'write-or-verify',error:'repair-failed',backupKey,rolledBack,createdAt};
   }
 }
+
+
+// Create an exact, read-only diff for a reviewed repair candidate.
+// Values are references to the supplied snapshots; callers must treat them as immutable.
+function createAsterRepairDiff(before,after){
+  const changes=[];
+  const isContainer=value=>value!==null&&typeof value==='object';
+  const visit=(left,right,path)=>{
+    if(Object.is(left,right))return;
+    if(!isContainer(left)||!isContainer(right)||Array.isArray(left)!==Array.isArray(right)){
+      changes.push({path,kind:'changed',before:left,after:right});
+      return;
+    }
+    const leftKeys=Object.keys(left);
+    const rightKeys=Object.keys(right);
+    const keys=[...new Set([...leftKeys,...rightKeys])].sort((a,b)=>String(a).localeCompare(String(b),undefined,{numeric:true}));
+    for(const key of keys){
+      const childPath=Array.isArray(left)?path+'['+key+']':path==='
+'?'$.'+key:path+'.'+key;
+      const inLeft=Object.prototype.hasOwnProperty.call(left,key);
+      const inRight=Object.prototype.hasOwnProperty.call(right,key);
+      if(!inLeft)changes.push({path:childPath,kind:'added',before:undefined,after:right[key]});
+      else if(!inRight)changes.push({path:childPath,kind:'removed',before:left[key],after:undefined});
+      else visit(left[key],right[key],childPath);
+    }
+  };
+  visit(before,after,'$');
+  return {changeCount:changes.length,changes};
+}
