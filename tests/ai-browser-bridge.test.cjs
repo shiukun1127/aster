@@ -30,6 +30,7 @@ function request(agent, task, overrides = {}) {
     agent,
     task,
     requestId: 'req_001',
+    dataLoadError: false,
     createdAt: '2026-12-12T08:00:00.000Z',
     ...overrides
   });
@@ -65,6 +66,7 @@ test('builds distinct least-privilege requests for all five agents', () => {
 
 test('refuses AI request creation while the application data recovery guard is active', () => {
   assert.throws(() => request('ANALYST', 'study.analyze', { dataLoadError: true }), /recovery mode/);
+  assert.throws(() => request('ANALYST', 'study.analyze', { dataLoadError: undefined }), /must be provided explicitly/);
 });
 
 test('rejects unregistered tasks and malformed request metadata', () => {
@@ -77,7 +79,7 @@ test('does not mutate the database or expose mutable references', () => {
   const database = databaseFixture();
   const before = JSON.stringify(database);
   const result = createLocalAgentRequest({
-    database, today: '2026-12-12', agent: 'PLANNER', task: 'plan.review',
+    database, today: '2026-12-12', agent: 'PLANNER', task: 'plan.review', dataLoadError: false,
     requestId: 'req_002', createdAt: '2026-12-12T08:00:00.000Z', constraints: { timezone: 'Asia/Tokyo' }
   });
   assert.equal(JSON.stringify(database), before);
@@ -96,7 +98,7 @@ test('browser scripts expose the same read-only request bridge as Node', () => {
   vm.runInContext(readModelSource, sandbox, { filename: 'aster-read-model.js' });
   vm.runInContext(bridgeSource, sandbox, { filename: 'browser-bridge.js' });
   const browserResult = vm.runInContext(
-    "ASTERLocalAiBridge.createLocalAgentRequest({ database: JSON.parse(fixtureJson), today: '2026-12-12', agent: 'ANALYST', task: 'study.analyze', requestId: 'req_001', createdAt: '2026-12-12T08:00:00.000Z' })",
+    "ASTERLocalAiBridge.createLocalAgentRequest({ database: JSON.parse(fixtureJson), today: '2026-12-12', agent: 'ANALYST', task: 'study.analyze', requestId: 'req_001', dataLoadError: false, createdAt: '2026-12-12T08:00:00.000Z' })",
     sandbox
   );
   const nodeResult = request('ANALYST', 'study.analyze');
