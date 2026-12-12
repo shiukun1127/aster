@@ -112,5 +112,7 @@ test('full backup photo replacement uses one IndexedDB readwrite transaction', (
   assert.match(source, /async function replacePhotoArchive\(records\)/);
   assert.match(source, /photoDB\.transaction\('photosById','readwrite'\)/);
   assert.match(source, /store\.clear\(\)/);
-  assert.match(source, /for\(const record of normalizedRecords\)store\.put\(record\)/);\n  assert.match(source, /const verify=store\.getAllKeys\(\)/);\n  assert.match(source, /tx\.abort\(\)/);
+  assert.match(source, /for\(const record of normalizedRecords\)store\.put\(record\)/);
+  assert.match(source, /const verify=store\.getAllKeys\(\)/);
+  assert.match(source, /tx\.abort\(\)/);
 });
