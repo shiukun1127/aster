@@ -89,3 +89,26 @@ test('scene progress is bounded and always reports a valid one-based position', 
   assert.deepEqual(scenes.getProgress(episode, 1), { current: 2, total: 3, percent: 67 });
   assert.deepEqual(scenes.getProgress(episode, 99), { current: 3, total: 3, percent: 100 });
 });
+
+test('all 36 existing companion episodes adapt to one scene without changing IDs or unlocks', () => {
+  const source = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'index.html'), 'utf8');
+  const start = source.indexOf('const COMPANION_EPISODES=');
+  const end = source.indexOf('function renderStoryArchive', start);
+  assert.notEqual(start, -1);
+  assert.notEqual(end, -1);
+  const episodes = require('node:vm').runInNewContext(source.slice(start, end) + '; COMPANION_EPISODES');
+  assert.equal(Object.keys(episodes).length, 12);
+  let count = 0;
+  for (const [companionId, entries] of Object.entries(episodes)) {
+    assert.equal(entries.length, 3, companionId);
+    for (const entry of entries) {
+      const normalized = scenes.normalizeEpisode(entry);
+      assert.equal(normalized.id, entry.id);
+      assert.equal(normalized.unlock, entry.unlock);
+      assert.equal(normalized.scenes.length, 1);
+      assert.equal(normalized.scenes[0].text, entry.text);
+      count += 1;
+    }
+  }
+  assert.equal(count, 36);
+});
