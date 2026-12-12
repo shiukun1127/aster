@@ -198,18 +198,7 @@ function createAsterRepairDiff(before,after){
     const rightKeys=Object.keys(right);
     const keys=[...new Set([...leftKeys,...rightKeys])].sort((a,b)=>String(a).localeCompare(String(b),undefined,{numeric:true}));
     for(const key of keys){
-      const childPath=Array.isArray(left)?path+'['+key+']':path===';
-      const inLeft=Object.prototype.hasOwnProperty.call(left,key);
-      const inRight=Object.prototype.hasOwnProperty.call(right,key);
-      if(!inLeft)changes.push({path:childPath,kind:'added',before:undefined,after:right[key]});
-      else if(!inRight)changes.push({path:childPath,kind:'removed',before:left[key],after:undefined});
-      else visit(left[key],right[key],childPath);
-    }
-  };
-  visit(before,after,'$');
-  return {changeCount:changes.length,changes};
-}
-?'$.'+key:path+'.'+key;
+      const childPath=Array.isArray(left)?path+'['+key+']':(path==='$'?'$.'+key:path+'.'+key);
       const inLeft=Object.prototype.hasOwnProperty.call(left,key);
       const inRight=Object.prototype.hasOwnProperty.call(right,key);
       if(!inLeft)changes.push({path:childPath,kind:'added',before:undefined,after:right[key]});
