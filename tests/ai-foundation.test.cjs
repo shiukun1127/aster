@@ -90,3 +90,39 @@ test('agent runner returns safe errors when no provider adapter is configured', 
   assert.equal(result.ok, false);
   assert.equal(result.stage, 'adapter_resolution');
 });
+
+const { analyzeStudyRecords } = require('../src/ai/analyst.cjs');
+
+test('read-only analyst summarizes seven-day study totals by subject', () => {
+  const result = analyzeStudyRecords([
+    { id: 'a1', date: '2026-12-12', subject: '英語', minutes: 60, content: 'not forwarded' },
+    { id: 'a2', date: '2026-12-11', subject: '数学', minutes: 45 },
+    { id: 'a3', date: '2026-12-05', subject: '英語', minutes: 90 }
+  ], { endDate: '2026-12-12' });
+  assert.equal(result.metrics.total_minutes, 105);
+  assert.equal(result.metrics.previous_total_minutes, 90);
+  assert.equal(result.metrics.active_days, 2);
+  assert.equal(result.metrics.subject_minutes['英語'], 60);
+  assert.equal(result.metrics.subject_minutes['数学'], 45);
+  assert.equal(result.findings.length, 3);
+  assert.equal(JSON.stringify(result).includes('not forwarded'), false);
+});
+
+test('read-only analyst ignores malformed or unsupported records', () => {
+  const result = analyzeStudyRecords([
+    { date: '2026-12-12', subject: '英語', minutes: 30 },
+    { date: '2026-02-30', subject: '英語', minutes: 500 },
+    { date: '2026-12-12', subject: '未知科目', minutes: 20 },
+    { date: '2026-12-12', subject: '数学', minutes: 2000 }
+  ], { endDate: '2026-12-12' });
+  assert.equal(result.metrics.total_minutes, 30);
+  assert.equal(result.metrics.valid_record_count, 1);
+  assert.throws(() => analyzeStudyRecords([], { endDate: '2026-02-30' }));
+});
+
+test('read-only analyst handles a week with no study records', () => {
+  const result = analyzeStudyRecords([], { endDate: '2026-12-12' });
+  assert.equal(result.metrics.total_minutes, 0);
+  assert.equal(result.metrics.active_days, 0);
+  assert.match(result.findings[0].claim, /記録がありません/);
+});
