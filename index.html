@@ -423,6 +423,50 @@ body:has(#home.active) .top,body:has(#home.active) .footer,body:has(#home.active
 .aster-v4-bottom button img{display:block;width:100%;height:100%;object-fit:contain;object-position:center center;mix-blend-mode:screen}
 .aster-v4-start img{width:100%;height:100%;object-fit:contain;mix-blend-mode:screen}
 .aster-v4-crop,.aster-v4-crop img,.crop-home img,.crop-party img,.crop-record img,.crop-quest img,.crop-map img,.crop-shop img{display:none!important}
+
+/* ASTER HOME v6 — polish the fantasy home composition */
+.aster-v4-center-title{display:none}
+.aster-v4-bg{object-fit:cover;object-position:center center}
+.aster-v4-overlay{background:
+ radial-gradient(ellipse at 51% 43%,transparent 20%,#080d2450 78%),
+ linear-gradient(180deg,#080d2740 0%,transparent 24%,transparent 72%,#080d27a8 100%),
+ linear-gradient(90deg,#080d2770 0%,transparent 24%,transparent 76%,#080d2770 100%)}
+.aster-v4-logo{filter:drop-shadow(0 2px 8px #080d27)}
+.aster-v4-star{filter:drop-shadow(0 0 7px #ffe8a8)}
+.aster-v4-resources{border-color:#f0d99b;background:linear-gradient(180deg,#192346ed,#0b1432ed);box-shadow:0 0 0 1px #fff2 inset,0 3px 14px #020718aa}
+.aster-v4-tools button{cursor:pointer;transition:transform .18s ease,filter .18s ease}
+.aster-v4-tools button:active{transform:scale(.9)}
+.aster-v4-avatar{background-image:linear-gradient(#141b3970,#141b3970),url("https://github.com/user-attachments/assets/a0b5dbbc-2f97-42d3-93a1-caa223ae2be8");background-size:cover,460% 300%;background-position:center,37% 36%;box-shadow:0 0 0 2px #f0d99b,0 0 16px #a98cff88}
+.aster-v4-player i{box-shadow:0 0 8px #8bdcff66}
+.aster-v4-left button{border-color:#e0c27f;background:linear-gradient(110deg,#101a38ed,#22284cdb);box-shadow:0 2px 10px #03071699,inset 0 1px #fff2;transition:transform .18s ease,background .18s ease}
+.aster-v4-left button:active{transform:translateX(3px)}
+.aster-v4-left button b{filter:drop-shadow(0 0 5px #f4d48b88)}
+.aster-v4-party,.aster-v4-goal{border-color:#f0d38b;background:linear-gradient(145deg,#192344f2,#101832f2);box-shadow:0 0 0 1px #fff2 inset,0 5px 18px #030716b8,0 0 18px #8b76d522}
+.aster-v4-party>b,.aster-v4-goal>b{color:#ffe8b3;text-shadow:0 1px 7px #e8bd6a55}
+.aster-v4-party-slots .aster-v4-portrait{border:1px solid #f4d99a;position:relative;overflow:hidden}
+.aster-v4-party-slots .aster-v4-portrait:after{content:"";position:absolute;inset:0;background:linear-gradient(135deg,#ffffff22,transparent 42%,#070d2a55);pointer-events:none}
+.aster-v4-party button{border-color:#f0d38b;background:linear-gradient(180deg,#3a4a7c,#1b2850);box-shadow:inset 0 1px #fff4,0 2px 8px #0006;cursor:pointer}
+.aster-v4-goal-list{min-height:15%;font-size:clamp(7px,1.65cqh,13px);text-shadow:0 1px 3px #050817}
+.aster-v4-goal-list span:first-child{color:#f7d991}
+.aster-v4-goal-track{border:1px solid #8e7c5c;background:#293553;box-shadow:inset 0 1px 4px #050817}
+.aster-v4-goal-track i{box-shadow:0 0 8px #f5d78a}
+.aster-v4-dialogue{border-color:#f0d99b;background:linear-gradient(145deg,#fffaf0f7,#e9e2d4f5);box-shadow:0 4px 18px #02071899,0 0 0 1px #fff8 inset}
+.aster-v4-dialogue>b{box-shadow:0 2px 8px #05081755}
+.aster-v4-start{cursor:pointer;transition:transform .18s ease,filter .18s ease}
+.aster-v4-start:active{transform:scale(.97);filter:brightness(1.15)}
+.aster-v4-event{border-color:#f0d38b;background:linear-gradient(110deg,#101936f2,#2a2454f0);box-shadow:0 0 0 1px #fff2 inset,0 4px 16px #030716aa}
+.aster-v4-bottom{border-color:#e7c981;background:linear-gradient(180deg,#192344d9,#090f27f5);box-shadow:0 -5px 20px #05081766,inset 0 1px #fff3}
+.aster-v4-bottom button{cursor:pointer;transition:filter .18s ease,transform .18s ease}
+.aster-v4-bottom button:active{transform:translateY(-2px);filter:brightness(1.2)}
+@media(max-width:700px){
+ .aster-v4-header{gap:.5%}
+ .aster-v4-tools{gap:0}
+ .aster-v4-left button{padding:0 3%}
+ .aster-v4-party,.aster-v4-goal{padding-left:1%;padding-right:1%}
+ .aster-v4-goal-list{font-size:clamp(6px,1.55cqh,11px)}
+ .aster-v4-dialogue p{font-size:clamp(7px,1.65cqh,12px)}
+}
+
 </style></head>
 <body><main class="shell">
 <header class="top"><div><div class="brand">ASTER</div><div class="eyebrow">受験の旅路 / 2027</div></div><button class="iconbtn" onclick="go('settings')" aria-label="設定">⚙</button></header>
