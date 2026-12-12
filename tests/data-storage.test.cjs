@@ -831,3 +831,52 @@ test('record IDs use a strict safe format before stored collections are rendered
   assert.equal(context.hasSafeAsterRecordIds({ ...safe, records: [{ id: 'bad id' }] }), false);
   assert.equal(context.hasSafeAsterRecordIds({ ...safe, curricula: [{ id: 'c1', units: [{ id: 'bad/id' }] }] }), false);
 });
+
+
+test('three-way merge combines independent additions across all stable-ID collections', () => {
+  const collections = ['bosses', 'mistakes', 'reviews', 'curricula'];
+  const base = Object.fromEntries(collections.map(key => [key, []]));
+  const local = Object.fromEntries(collections.map(key => [key, [{ id: key + '-local', title: 'local' }]]));
+  const remote = Object.fromEntries(collections.map(key => [key, [{ id: key + '-remote', title: 'remote' }]]));
+  const result = context.createAsterThreeWayMerge(base, local, remote);
+  assert.equal(result.ok, true);
+  for (const key of collections) {
+    assert.deepEqual(
+      JSON.parse(JSON.stringify(result.merged[key].map(item => item.id))),
+      [key + '-local', key + '-remote']
+    );
+  }
+});
+
+test('three-way merge combines independent edits and additions inside curriculum units', () => {
+  const base = { curricula: [{ id: 'course-1', name: '英語', units: [
+    { id: 'unit-1', name: '文法', done: false }
+  ] }] };
+  const local = { curricula: [{ id: 'course-1', name: '英語', units: [
+    { id: 'unit-1', name: '文法', done: true },
+    { id: 'unit-local', name: '長文', done: false }
+  ] }] };
+  const remote = { curricula: [{ id: 'course-1', name: '英語', units: [
+    { id: 'unit-1', name: '文法', done: false },
+    { id: 'unit-remote', name: '英作文', done: false }
+  ] }] };
+  const result = context.createAsterThreeWayMerge(base, local, remote);
+  assert.equal(result.ok, true);
+  assert.deepEqual(
+    JSON.parse(JSON.stringify(result.merged.curricula[0].units.map(unit => unit.id))),
+    ['unit-1', 'unit-local', 'unit-remote']
+  );
+  assert.equal(result.merged.curricula[0].units[0].done, true);
+});
+
+test('three-way merge reports field-level conflicts for the same mistake or review', () => {
+  for (const collection of ['mistakes', 'reviews']) {
+    const result = context.createAsterThreeWayMerge(
+      { [collection]: [{ id: 'item-1', status: 'open' }] },
+      { [collection]: [{ id: 'item-1', status: 'done' }] },
+      { [collection]: [{ id: 'item-1', status: 'deferred' }] }
+    );
+    assert.equal(result.ok, false);
+    assert.deepEqual(result.conflicts.map(item => item.path), ['$(' + '.' + collection + '.0.status)']);
+  }
+});
