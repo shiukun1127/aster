@@ -183,3 +183,11 @@ For each meaningful change:
 - The seven-day report now includes the number of spaced-review actions and resolved mistake notes, in addition to study time, planning, and practice outcomes.
 - The action summary uses the actual completion history dates rather than counting items merely due during the period.
 - Added date-window regression coverage; all reporting remains local and derived.
+
+
+### Daily discovery: learning actions
+
+- The rotating daily discovery pool now includes optional practice-recording, spaced-review, and mistake-resolution goals alongside study-time and subject goals.
+- Daily progress uses only activity dated today; practice is counted from valid recorded outcomes and is not scored by accuracy.
+- Existing daily event claim keys and rewards are reused; no new persistent state is added.
+- Added regression coverage for daily event rotation and learning-based progress.
