@@ -73,8 +73,10 @@ The pillars should reinforce one another. Game rewards must never undermine lear
 - Backup import validation now checks report fields and unique dates, mock-result fields and subject scores, study-task fields and IDs, claimed reward values, companion references and counters, episode indexes, bond-scene levels, and known story chapter IDs.
 - Backup restoration now uses a small normalization helper that merges defaults and removes legacy metadata without mutating the imported object.
 - Core study-record, daily-report, mock-result, shop purchase, summon, treasure, quest, event-reward, deletion, goal, and home-background changes now restore their in-memory state if `localStorage` persistence fails.
+- Settings now show a live, accessible persistence status. Successful saves and exports show timestamps scoped explicitly to the current app session; failures display a clear warning.
+- Data deletion now rolls back in-memory state if persistence fails. The shared persistence helper is tested for both successful writes and simulated quota/storage exceptions.
 - GitHub Actions runs regression tests on pushes, pull requests, manual dispatch, and nightly at 03:00 JST.
-- The current 18-test suite covers backup validation (including companion/story state), restore normalization, save rollback smoke checks, EXP multipliers, level thresholds, and spaced-review intervals/date boundaries. Browser, storage-quota simulation, and mobile-device tests have not yet been run.
+- The current 23-test suite covers backup validation (including companion/story state), restore normalization, save rollback smoke checks, EXP multipliers, level thresholds, and spaced-review intervals/date boundaries. Storage failure behavior is now tested with a simulated quota exception. Browser, real-device storage quota, and mobile-device tests have not yet been run.
 
 ## Current technical risks to investigate
 
