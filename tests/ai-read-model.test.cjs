@@ -2,6 +2,8 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const vm = require('node:vm');
 const { buildReadOnlySnapshot } = require('../src/ai/aster-read-model.cjs');
 
 function baseDatabase(overrides = {}) {
@@ -153,4 +155,22 @@ test('exposes the real ASTER daily and weekly quest/event progress with claim st
   assert.equal(snapshot.game.daily_event.completed, true);
   assert.equal(snapshot.game.daily_event.claimed, true);
   assert.equal(snapshot.game.weekly_quests.find(item => item.id === 'weekly0').current, 600);
+});
+
+
+test('browser build exposes the same read-only API and deterministic snapshot as Node', () => {
+  const browserSource = fs.readFileSync(require.resolve('../src/ai/aster-read-model.js'), 'utf8');
+  const browserContext = {};
+  vm.runInNewContext(browserSource, browserContext, { timeout: 1000 });
+  assert.equal(typeof browserContext.ASTERReadModel.buildReadOnlySnapshot, 'function');
+  const database = baseDatabase({
+    records: [
+      { id: 'browser1', date: '2026-12-12', subject: '英語', content: 'private', minutes: 60 },
+      { id: 'browser2', date: '2026-12-11', subject: '日本史', content: 'private', minutes: 30 }
+    ]
+  });
+  const nodeSnapshot = buildReadOnlySnapshot(database, { today: '2026-12-12' });
+  const browserSnapshot = browserContext.ASTERReadModel.buildReadOnlySnapshot(database, { today: '2026-12-12' });
+  assert.equal(JSON.stringify(browserSnapshot), JSON.stringify(nodeSnapshot));
+  assert.equal(Object.isFrozen(browserSnapshot), true);
 });
