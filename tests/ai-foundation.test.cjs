@@ -126,3 +126,18 @@ test('read-only analyst handles a week with no study records', () => {
   assert.equal(result.metrics.active_days, 0);
   assert.match(result.findings[0].claim, /記録がありません/);
 });
+
+test('ANALYST adapter runs through the shared validator without exposing raw study notes', async () => {
+  const { createAnalystAdapter } = require('../src/ai/analyst.cjs');
+  const adapter = createAnalystAdapter(async () => [
+    { id: 'safe1', date: '2026-12-12', subject: '英語', minutes: 80, content: 'private note must not leak' }
+  ]);
+  const analystRequest = {
+    ...request,
+    context: { endDate: '2026-12-12' }
+  };
+  const result = await runAgent(analystRequest, { ANALYST: adapter });
+  assert.equal(result.ok, true);
+  assert.equal(result.response.findings.length, 2);
+  assert.equal(JSON.stringify(result.response).includes('private note'), false);
+});
