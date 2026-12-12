@@ -38,8 +38,8 @@ The pillars should reinforce one another. Game rewards must never undermine lear
 - [ ] Verify mobile layouts and PWA update behavior.
 
 ### Phase 2 — ASTER Intelligence
-- [ ] Build a transparent learning-priority model using score gaps, error recurrence, review due dates, and recent activity.
-- [ ] Explain each recommendation with the underlying evidence.
+- [x] Build a transparent learning-priority model using score gaps, error recurrence, review due dates, and recent activity (first pass uses existing data only and shows evidence).
+- [x] Explain each recommendation with the underlying evidence.
 - [ ] Track learning quality (accuracy, retry outcomes, and retention), not only time spent.
 - [ ] Generate a practical daily plan that respects available time and rest.
 
@@ -79,6 +79,13 @@ The pillars should reinforce one another. Game rewards must never undermine lear
 - Data deletion now rolls back in-memory state if persistence fails. The shared persistence helper is tested for both successful writes and simulated quota/storage exceptions.
 - GitHub Actions runs regression tests on pushes, pull requests, manual dispatch, and nightly at 03:00 JST.
 - The current 27-test suite covers backup validation (including companion/story state), restore normalization, save rollback smoke checks, EXP multipliers, level thresholds, spaced-review intervals/date boundaries, simulated storage failures, and IndexedDB transaction-completion behavior. Browser, real-device storage quota, and mobile-device tests have not yet been run.
+
+### Initial ASTER Intelligence implementation
+
+- The home dashboard now ranks up to three subject recommendations from due reviews, due unfinished mistakes (including repeated themes), latest mock-score gaps against saved targets, and recent study-time balance.
+- Each suggestion shows its evidence and can be added to today's plan as a 25-minute task. No existing records are overwritten and no new persisted fields are introduced.
+- Accuracy, retry outcomes, and retention are not inferred; they remain future instrumentation work. The activity-balance signal is low-weight and only appears when at least two subjects have recent records.
+- Four regression tests cover review priority, mock target gaps, recurring mistakes, and ignoring completed/future items.
 
 ## Current technical risks to investigate
 
