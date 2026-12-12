@@ -665,7 +665,7 @@ function validateAsterAuxiliaryBackup(values) {
           (parsed.status !== 'running' && parsed.startedAt !== undefined) ||
           (parsed.pendingRecord !== undefined && typeof parsed.pendingRecord !== 'boolean') ||
           (parsed.pendingRecord === true && (parsed.status !== 'paused' || !Number.isInteger(parsed.pendingMinutes) || parsed.pendingMinutes < 1 || parsed.pendingMinutes > 1440)) ||
-          (parsed.pendingRecord !== true && parsed.pendingMinutes !== undefined)) return false;
+          (parsed.pendingRecord !== true && parsed.pendingMinutes !== undefined && parsed.pendingMinutes !== 0)) return false;
     } else if (key === 'aster-data-repair-history-v1') {
       if (!Array.isArray(parsed) || parsed.length > 5000) return false;
     } else if (key === 'aster-home-goal-labels-v1') {
