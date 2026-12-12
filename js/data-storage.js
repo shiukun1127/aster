@@ -47,3 +47,21 @@ function preserveAsterRecoveryData(storage,key,raw){
     return false;
   }
 }
+
+
+function listAsterRecoverySnapshots(storage,key){
+  const prefix=key+'-recovery-';
+  const snapshots=[];
+  try{
+    for(let i=0;i<storage.length;i++){
+      const candidate=storage.key(i);
+      if(typeof candidate!=='string'||!candidate.startsWith(prefix))continue;
+      const raw=storage.getItem(candidate);
+      if(typeof raw==='string')snapshots.push({key:candidate,raw});
+    }
+    snapshots.sort((a,b)=>b.key.localeCompare(a.key));
+    return {snapshots,error:null};
+  }catch(error){
+    return {snapshots:[],error:'read'};
+  }
+}
