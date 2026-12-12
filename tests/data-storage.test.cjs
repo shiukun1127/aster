@@ -529,3 +529,68 @@ test('repository adapter reports storage failures and never invents empty succes
   assert.equal(repository.write({ records: [] }), false);
   assert.deepEqual(JSON.parse(JSON.stringify(repository.readRaw())), { raw: null, error: 'read' });
 });
+
+test('schema migration upgrades legacy unversioned data without mutating the source', () => {
+  const legacy = { records: [{ id: 'r1' }], customField: { retained: true } };
+  const before = JSON.stringify(legacy);
+  const result = context.migrateAsterData(legacy);
+  assert.equal(result.ok, true);
+  assert.equal(result.fromVersion, 0);
+  assert.equal(result.toVersion, 1);
+  assert.equal(result.migrated, true);
+  assert.equal(result.data._asterSchemaVersion, 1);
+  assert.deepEqual(JSON.parse(JSON.stringify(result.data.customField)), { retained: true });
+  assert.equal(JSON.stringify(legacy), before);
+});
+
+test('schema migration is idempotent for current data', () => {
+  const current = { records: [], _asterSchemaVersion: 1 };
+  const result = context.migrateAsterData(current);
+  assert.equal(result.ok, true);
+  assert.equal(result.migrated, false);
+  assert.equal(result.fromVersion, 1);
+  assert.deepEqual(JSON.parse(JSON.stringify(result.data)), current);
+});
+
+test('schema migration refuses invalid and future versions without changing input', () => {
+  for (const data of [
+    { _asterSchemaVersion: -1 },
+    { _asterSchemaVersion: 1.5 },
+    { _asterSchemaVersion: '1' },
+    { _asterSchemaVersion: 99, records: [{ id: 'keep' }] }
+  ]) {
+    const before = JSON.stringify(data);
+    const result = context.migrateAsterData(data);
+    assert.equal(result.ok, false);
+    assert.equal(JSON.stringify(data), before);
+  }
+  assert.equal(context.migrateAsterData({ _asterSchemaVersion: 99 }).error, 'future-schema-version');
+});
+
+test('repository migrates reads in memory and persists the version on the next successful write', () => {
+  const values = new Map([['aster-data-v1', '{"records":[],"custom":"preserve"}']]);
+  const storage = { getItem: key => values.get(key) ?? null, setItem: (key, value) => values.set(key, value) };
+  const repository = context.createAsterRepository(storage, 'aster-data-v1');
+  const read = repository.read(() => ({ records: [] }));
+  assert.equal(read.error, null);
+  assert.equal(read.migration.migrated, true);
+  assert.equal(read.data._asterSchemaVersion, 1);
+  assert.equal(JSON.parse(values.get('aster-data-v1'))._asterSchemaVersion, undefined);
+  assert.equal(repository.write(read.data), true);
+  assert.equal(JSON.parse(values.get('aster-data-v1'))._asterSchemaVersion, 1);
+  assert.equal(JSON.parse(values.get('aster-data-v1')).custom, 'preserve');
+});
+
+test('repository blocks writes when stored data declares a newer schema', () => {
+  const raw = '{"records":[],"_asterSchemaVersion":99}';
+  const values = new Map([['aster-data-v1', raw]]);
+  const repository = context.createAsterRepository({
+    getItem: key => values.get(key) ?? null,
+    setItem: (key, value) => values.set(key, value)
+  }, 'aster-data-v1');
+  const read = repository.read(() => ({ records: [] }));
+  assert.equal(read.error, 'future-schema-version');
+  assert.equal(values.get('aster-data-v1'), raw);
+  assert.equal(repository.write({ records: [], _asterSchemaVersion: 99 }), false);
+  assert.equal(values.get('aster-data-v1'), raw);
+});
