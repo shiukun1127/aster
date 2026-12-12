@@ -29,10 +29,10 @@ The pillars should reinforce one another. Game rewards must never undermine lear
 
 ### Phase 1 — Stability (highest priority)
 - [x] Correct exam countdown labels so remaining days are not described as consecutive study days.
-- [ ] Audit every important save path and handle failed persistence explicitly.
+- [ ] Audit every important save path and handle failed persistence explicitly (core study, report, mock, inventory, reward, and settings flows now roll back on failed writes; remaining paths still need review).
 - [x] Prune inaccessible daily-goal completion keys older than 30 days (best-effort cleanup; preserve recent history).
 - [x] Stop persisting the unused top-level `created` timestamp; discard it when loading or importing older backups.
-- [ ] Validate backup imports across every persisted data collection.
+- [ ] Validate backup imports across every persisted data collection (records, reports, mock results, study tasks, reviews, curricula, mistakes, rewards, and core settings are checked; companion-state deep validation remains).
 - [ ] Add recovery guidance and a visible last-saved / backup status.
 - [ ] Add regression tests for calculations, persistence, and import/export.
 - [ ] Verify mobile layouts and PWA update behavior.
@@ -67,6 +67,12 @@ The pillars should reinforce one another. Game rewards must never undermine lear
 - The top-level `created` timestamp had no active reader and was removed from new persisted state. Older saves and backups are normalized by dropping it.
 - Daily home-goal completion keys are only read for the matching date. The app now keeps a rolling 30-day window and prunes older or malformed keys on startup. This is a conservative retention policy, not a general cleanup of user study records.
 - Photo archive data lives separately in IndexedDB (`aster-photo-archive`) and is intentionally untouched because it contains user-imported images.
+
+## Recent Phase 1 hardening
+
+- Backup import validation now checks report fields and unique dates, mock-result fields and subject scores, study-task fields and IDs, claimed reward values, and additional settings/companion-state container types.
+- Core study-record, daily-report, mock-result, shop purchase, summon, treasure, quest, event-reward, deletion, goal, and home-background changes now restore their in-memory state if `localStorage` persistence fails.
+- These changes have been statically re-fetched from the feature branch. Browser, storage-quota simulation, and mobile-device tests have not yet been run.
 
 ## Current technical risks to investigate
 
