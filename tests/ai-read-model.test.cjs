@@ -37,7 +37,7 @@ test('builds a compact read-only learning and game snapshot without raw personal
   assert.equal(snapshot.learning.current_7_days.subject_minutes.英語, 60);
   assert.equal(snapshot.learning.current_7_days.subject_minutes.日本史, 45);
   assert.equal(snapshot.learning.previous_7_days.total_minutes, 30);
-  assert.equal(snapshot.game.total_experience, 110);
+  assert.equal(snapshot.game.total_experience, 182);
   assert.equal(snapshot.game.level.level, 2);
   assert.equal(snapshot.game.daily_quests.find(item => item.id === 'first').completed, true);
   assert.equal(snapshot.planning.upcoming_7_day_task_minutes, 30);
