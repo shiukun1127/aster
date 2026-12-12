@@ -510,12 +510,16 @@ test('repository adapter delegates reads and writes without changing the stored 
   });
   const snapshot = { records: [{ id: 'r1', minutes: 25 }] };
   assert.equal(repository.write(snapshot), true);
-  assert.equal(values.get('aster-data-v1'), JSON.stringify(snapshot));
-  assert.deepEqual(JSON.parse(JSON.stringify(repository.read(fallback))), {
-    data: snapshot, raw: JSON.stringify(snapshot), error: null
-  });
+  const storedSnapshot = { ...snapshot, _asterSchemaVersion: 1 };
+  const storedRaw = JSON.stringify(storedSnapshot);
+  assert.equal(values.get('aster-data-v1'), storedRaw);
+  const reread = repository.read(fallback);
+  assert.deepEqual(JSON.parse(JSON.stringify(reread.data)), storedSnapshot);
+  assert.equal(reread.raw, storedRaw);
+  assert.equal(reread.error, null);
+  assert.equal(reread.migration.migrated, false);
   assert.deepEqual(JSON.parse(JSON.stringify(repository.readRaw())), {
-    raw: JSON.stringify(snapshot), error: null
+    raw: storedRaw, error: null
   });
   assert.equal(repository.key, 'aster-data-v1');
 });
