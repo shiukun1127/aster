@@ -202,3 +202,58 @@ test('request validation bounds context and constraints before agent execution',
   assert.equal(validateRequest(hugeContext).valid, false);
   assert.equal(validateRequest(unsafeConstraints).valid, false);
 });
+
+const { buildMemoryCandidate, createArchivistAdapter } = require('../src/ai/archivist.cjs');
+
+test('ARCHIVIST creates an unapproved, evidence-linked memory candidate', () => {
+  const candidate = buildMemoryCandidate({
+    category: 'learning_strategy',
+    content: '短い復習を複数回に分けると取り組みやすい。',
+    evidenceRefs: ['record_01', 'record_02', 'record_01'],
+    confidence: 0.82,
+    createdAt: '2026-12-12T07:00:00.000Z',
+    reviewAt: '2027-01-12T07:00:00.000Z'
+  });
+  assert.equal(candidate.user_approved, false);
+  assert.deepEqual(candidate.evidence_refs, ['record_01', 'record_02']);
+  assert.equal(candidate.confidence, 0.82);
+});
+
+test('ARCHIVIST rejects unsupported, ungrounded, or expired memory candidates', () => {
+  const base = {
+    category: 'study_pattern',
+    content: '朝の時間帯に復習を進めやすい。',
+    evidenceRefs: ['record_01'],
+    confidence: 0.8,
+    createdAt: '2026-12-12T07:00:00.000Z',
+    reviewAt: '2027-01-12T07:00:00.000Z'
+  };
+  assert.throws(() => buildMemoryCandidate({ ...base, category: 'health_profile' }));
+  assert.throws(() => buildMemoryCandidate({ ...base, evidenceRefs: [] }));
+  assert.throws(() => buildMemoryCandidate({ ...base, evidenceRefs: ['bad id!'] }));
+  assert.throws(() => buildMemoryCandidate({ ...base, confidence: 0.2 }));
+  assert.throws(() => buildMemoryCandidate({ ...base, reviewAt: base.createdAt }));
+});
+
+test('ARCHIVIST adapter returns a validated confirmation-required memory proposal', async () => {
+  const archivistRequest = {
+    schema_version: 1,
+    request_id: 'memory_req_01',
+    agent: 'ARCHIVIST',
+    task: 'memory.summarize',
+    context: {
+      category: 'study_pattern',
+      content: '週の前半に数学を進めやすい。',
+      evidenceRefs: ['record_01', 'record_02'],
+      confidence: 0.75,
+      createdAt: '2026-12-12T07:00:00.000Z',
+      reviewAt: '2027-01-12T07:00:00.000Z'
+    },
+    constraints: { user_approval_required: true },
+    created_at: '2026-12-12T07:00:00.000Z'
+  };
+  const result = await runAgent(archivistRequest, { ARCHIVIST: createArchivistAdapter() });
+  assert.equal(result.ok, true);
+  assert.equal(result.response.proposals[0].action_type, 'memory.candidate');
+  assert.equal(result.response.proposals[0].payload.user_approved, false);
+});
