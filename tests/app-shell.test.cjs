@@ -228,7 +228,7 @@ test('companion dialogue progress rolls back when persistence fails', () => {
 test('all twelve companion profiles contain the complete non-empty profile schema', () => {
   const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
   const start = html.indexOf('const COMPANION_PROFILES={');
-  const end = html.indexOf('\\n};', start);
+  const end = html.indexOf('\n};', start);
   assert.notEqual(start, -1, 'Expected companion profile data');
   assert.notEqual(end, -1, 'Expected the end of companion profile data');
   const source = html.slice(start, end);
@@ -243,7 +243,7 @@ test('all twelve companion profiles contain the complete non-empty profile schem
   for (const id of ids) {
     const profileStart = source.indexOf(id + ':{');
     assert.notEqual(profileStart, -1, 'Missing companion profile: ' + id);
-    const profileEnd = source.indexOf('\\n}', profileStart);
+    const profileEnd = source.indexOf('\n}', profileStart);
     assert.notEqual(profileEnd, -1, 'Missing closing boundary for profile: ' + id);
     const profile = source.slice(profileStart, profileEnd);
     for (const field of fields) {
