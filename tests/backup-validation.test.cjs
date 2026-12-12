@@ -287,3 +287,22 @@ test('photo import, load, and deletion await transaction completion helper', () 
   assert.match(html, /await photoStoreRequest\('getAll'\)/);
   assert.match(html, /await photoStoreRequest\('clear','readwrite'\)/);
 });
+
+const buildLearningPriorities = new Function(extractFunctionSource('buildLearningPriorities') + '; return buildLearningPriorities;')();
+
+test('learning priorities put due reviews at the top', () => {
+ const result = buildLearningPriorities({ reviews: [{ subject: '英語', title: '英文法', dueDate: '2026-12-12', completed: false }], mistakes: [], bosses: [], mockTargets: {}, records: [] }, '2026-12-12', ['英語', '日本史']);
+ assert.equal(result[0].subject, '英語'); assert.match(result[0].reasons[0], /復習期限 今日/);
+});
+test('learning priorities use mock target gaps only when both values exist', () => {
+ const result = buildLearningPriorities({ reviews: [], mistakes: [], records: [], mockTargets: { 英語: 80, 日本史: 75 }, bosses: [{ date: '2026-12-10', subjectScores: { 英語: 60 } }] }, '2026-12-12', ['英語', '日本史']);
+ assert.equal(result.length, 1); assert.equal(result[0].subject, '英語'); assert.match(result[0].reasons.join(' '), /差 20pt/);
+});
+test('learning priorities count repeated due mistakes without inventing accuracy', () => {
+ const result = buildLearningPriorities({ reviews: [], bosses: [], mockTargets: {}, records: [], mistakes: [{ subject: '数学', title: '微分', dueDate: '2026-12-11', completed: false }, { subject: '数学', title: '微分', dueDate: '2026-12-12', completed: false }] }, '2026-12-12', ['数学']);
+ assert.equal(result[0].subject, '数学'); assert.match(result[0].reasons.join(' '), /2件/); assert.equal(result[0].minutes, 25);
+});
+test('learning priorities ignore completed and future-due items', () => {
+ const result = buildLearningPriorities({ reviews: [{ subject: '英語', title: 'done', dueDate: '2026-12-11', completed: true }, { subject: '日本史', title: 'later', dueDate: '2026-12-13', completed: false }], mistakes: [], bosses: [], mockTargets: {}, records: [] }, '2026-12-12', ['英語', '日本史']);
+ assert.deepEqual(result, []);
+});
