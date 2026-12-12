@@ -5,7 +5,7 @@ function createPhotoArchiveId(){
  return 'photo-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,12);
 }
 function createUniquePhotoExportName(name,usedNames){
- let safe=String(name||'photo').split('/').pop().split('\\\\').pop()||'photo';
+ let safe=String(name||'photo').split('/').pop().split('\\').pop()||'photo';
  let dot=safe.lastIndexOf('.'),base=dot>0?safe.slice(0,dot):safe,ext=dot>0?safe.slice(dot):'';
  let candidate=safe,index=2;
  while(usedNames.has(candidate.toLocaleLowerCase())){
