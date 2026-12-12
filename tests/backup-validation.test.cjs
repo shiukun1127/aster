@@ -132,7 +132,7 @@ test('level progression handles exact level thresholds', () => {
 });
 
 test('spaced review intervals remain 1, 3, 7, 14, and 30 days', () => {
-  assert.match(html, /const REVIEW_INTERVALS=\[1,3,7,14,30\]/);
+  assert.match(applicationSource, /const REVIEW_INTERVALS=\[1,3,7,14,30\]/);
 });
 
 test('review date calculation crosses month and year boundaries', () => {
@@ -312,16 +312,16 @@ test('photo transaction abort rejects the operation', async () => {
 });
 
 test('photo archive has a dedicated ZIP export and explicit separate-backup notice', () => {
-  assert.match(html, /async function exportPhotoZip\(\)/);
+  assert.match(applicationSource, /async function exportPhotoZip\(\)/);
   assert.match(html, /写真アーカイブを書き出す/);
   assert.match(html, /通常のJSONバックアップには含まれない/);
   assert.match(html, /写真アーカイブはJSONバックアップとは別管理/);
 });
 
 test('photo import, load, and deletion await transaction completion helper', () => {
-  assert.match(html, /await photoStoreRequest\('put','readwrite',record\)/);
-  assert.match(html, /await photoStoreRequest\('getAll'\)/);
-  assert.match(html, /await photoStoreRequest\('clear','readwrite'\)/);
+  assert.match(applicationSource, /await photoStoreRequest\('put','readwrite',record\)/);
+  assert.match(applicationSource, /await photoStoreRequest\('getAll'\)/);
+  assert.match(applicationSource, /await photoStoreRequest\('clear','readwrite'\)/);
 });
 
 
@@ -446,9 +446,9 @@ test('practice entry is optional and validates before saving', () => {
 });
 
 test('weekly report aggregates first-attempt and retry results separately', () => {
-  assert.ok(html.includes('function summarizePractice(records)'));
-  assert.ok(html.includes('practice.firstRate'));
-  assert.ok(html.includes('practice.retryRate'));
+  assert.ok(applicationSource.includes('function summarizePractice(records)'));
+  assert.ok(applicationSource.includes('practice.firstRate'));
+  assert.ok(applicationSource.includes('practice.retryRate'));
 });
 
 
@@ -527,8 +527,8 @@ test('growth series does not invent accuracy when the sample is too small', () =
 });
 
 test('growth chart is rendered from local records in the profile', () => {
-  assert.ok(html.includes('function renderGrowthCharts(records,today)'));
-  assert.ok(html.includes('renderGrowthCharts(db.records,iso(new Date()))'));
+  assert.ok(applicationSource.includes('function renderGrowthCharts(records,today)'));
+  assert.ok(applicationSource.includes('renderGrowthCharts(db.records,iso(new Date()))'));
   assert.ok(html.includes('id="growthCharts"'));
 });
 
