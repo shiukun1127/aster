@@ -52,3 +52,65 @@ test('photo import budget leaves storage headroom and caps each batch at 100 MB'
   assert.equal(context.photoImportBudget({ quota: 500 * 1024 * 1024, usage: 400 * 1024 * 1024 }), 25 * 1024 * 1024);
   assert.equal(context.photoImportBudget({ quota: 500 * 1024 * 1024, usage: 430 * 1024 * 1024 }), 0);
 });
+
+
+test('full backup manifest accepts a safe empty archive', () => {
+  const result = context.validateAsterFullBackupManifest({
+    format: 'ASTER_FULL_BACKUP', version: 1, photoCount: 0, photos: []
+  }, { 'manifest.json': { dir: false }, 'backup.json': { dir: false } });
+  assert.equal(result.ok, true);
+  assert.equal(result.totalBytes, 0);
+});
+
+test('full backup manifest validates photo metadata and exact archive paths', () => {
+  const manifest = {
+    format: 'ASTER_FULL_BACKUP', version: 1, photoCount: 1,
+    photos: [{ id: 'photo-1', name: 'memory.jpg', path: 'photos/000001.bin', type: 'image/jpeg', size: 1024 }]
+  };
+  const files = {
+    'manifest.json': { dir: false }, 'backup.json': { dir: false },
+    'photos/000001.bin': { dir: false }, 'photos/': { dir: true }
+  };
+  const result = context.validateAsterFullBackupManifest(manifest, files);
+  assert.equal(result.ok, true);
+  assert.equal(result.totalBytes, 1024);
+});
+
+test('full backup manifest rejects traversal, duplicate IDs, duplicate paths, and missing files', () => {
+  const base = { format: 'ASTER_FULL_BACKUP', version: 1, photoCount: 1,
+    photos: [{ id: 'photo-1', name: 'memory.jpg', path: 'photos/000001.bin', type: 'image/jpeg', size: 1024 }] };
+  const files = { 'manifest.json': { dir: false }, 'backup.json': { dir: false }, 'photos/000001.bin': { dir: false } };
+  const traversal = structuredClone(base);
+  traversal.photos[0].path = '../secret';
+  assert.equal(context.validateAsterFullBackupManifest(traversal, files).ok, false);
+  const duplicateId = structuredClone(base);
+  duplicateId.photos.push({ ...duplicateId.photos[0], path: 'photos/000002.bin' });
+  duplicateId.photoCount = 2;
+  assert.equal(context.validateAsterFullBackupManifest(duplicateId, { ...files, 'photos/000002.bin': { dir: false } }).ok, false);
+  const duplicatePath = structuredClone(base);
+  duplicatePath.photos.push({ ...duplicatePath.photos[0], id: 'photo-2' });
+  duplicatePath.photoCount = 2;
+  assert.equal(context.validateAsterFullBackupManifest(duplicatePath, files).ok, false);
+  assert.equal(context.validateAsterFullBackupManifest(base, { 'manifest.json': { dir: false }, 'backup.json': { dir: false } }).ok, false);
+});
+
+test('full backup manifest rejects unsafe names, unsupported media, oversized photos and archives', () => {
+  const make = (overrides = {}) => ({
+    format: 'ASTER_FULL_BACKUP', version: 1, photoCount: 1,
+    photos: [{ id: 'photo-1', name: 'memory.jpg', path: 'photos/000001.bin', type: 'image/jpeg', size: 1024, ...overrides }]
+  });
+  assert.equal(context.validateAsterFullBackupManifest(make({ name: '../memory.jpg' })).ok, false);
+  assert.equal(context.validateAsterFullBackupManifest(make({ type: 'application/octet-stream' })).ok, false);
+  assert.equal(context.validateAsterFullBackupManifest(make({ size: 19 * 1024 * 1024 })).ok, false);
+  const tooLarge = make({ size: 17 * 1024 * 1024 });
+  tooLarge.photos = Array.from({ length: 6 }, (_, i) => ({ ...tooLarge.photos[0], id: 'p' + i, path: 'photos/' + String(i + 1).padStart(6, '0') + '.bin' }));
+  tooLarge.photoCount = 6;
+  assert.equal(context.validateAsterFullBackupManifest(tooLarge).ok, false);
+});
+
+test('full backup photo replacement uses one IndexedDB readwrite transaction', () => {
+  assert.match(source, /async function replacePhotoArchive\(records\)/);
+  assert.match(source, /photoDB\.transaction\('photosById','readwrite'\)/);
+  assert.match(source, /store\.clear\(\)/);
+  assert.match(source, /for\(const record of records\)store\.put\(record\)/);
+});
