@@ -84,3 +84,24 @@ test('the story dialog is accessible, safe-area aware, and scrollable on mobile'
   assert.match(html, /if\(e\.shiftKey&&\(document\.activeElement===first\|\|document\.activeElement===modal\)\)/);
   assert.match(html, /returnFocus\.focus\(\)/);
 });
+
+test('legacy story read-state arrays and objects resolve to the same stable ID list', () => {
+  const start = html.indexOf('function storyReadIds()');
+  const end = html.indexOf('function renderStory()', start);
+  assert.notEqual(start, -1);
+  assert.notEqual(end, -1);
+  const helpers = html.slice(start, end);
+  const arrayDb = { storyRead: ['main-1', 'lilia-1'] };
+  const arrayResult = vm.runInNewContext(helpers + '; ({ ids: storyReadIds(), main: isStoryRead("main-1") })', { db: arrayDb });
+  assert.deepEqual(Array.from(arrayResult.ids), ['main-1', 'lilia-1']);
+  assert.equal(arrayResult.main, true);
+  const objectDb = { storyRead: { 'lilia-1': true, 'main-1': false, 'akari-2': true } };
+  const objectResult = vm.runInNewContext(helpers + '; ({ ids: storyReadIds(), lilia: isStoryRead("lilia-1"), main: isStoryRead("main-1") })', { db: objectDb });
+  assert.deepEqual(Array.from(objectResult.ids), ['lilia-1', 'akari-2']);
+  assert.equal(objectResult.lilia, true);
+  assert.equal(objectResult.main, false);
+});
+
+test('the story dialog exposes both its title and readable description to assistive technology', () => {
+  assert.match(html, /aria-labelledby="storyTitle" aria-describedby="storyText"/);
+});
