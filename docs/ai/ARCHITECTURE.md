@@ -202,3 +202,10 @@ The browser-side `src/ai/browser-safety.js` uses Web Crypto SHA-256 so versioned
 ### Usage budget enforcement
 
 The AI control tower now reserves estimated token capacity before provider execution and settles against the returned response size estimate. Failed provider attempts release token reservations but retain request quota. Budget exhaustion is surfaced as a distinct gateway 429 response. These are process-local estimates, not provider-reported billing totals or distributed quotas; deployment must add shared account-level enforcement and provider usage reconciliation before production.
+
+
+### ASTER client integration
+
+The settings page now runs a local, read-only data integrity check on startup and offers a manual re-check. The backup export creates a versioned SHA-256 envelope using Web Crypto; import verifies the envelope and then applies the existing full ASTER schema validator. Legacy JSON backups remain supported after safe-JSON checks. Before replacing live data, the importer shows a record/health summary and fingerprints the live database; it refuses the restore if the current data changes while the preview is open. No automatic repair or merge is performed.
+
+The AI LAB panel creates an agent-specific, minimized local request preview for each registered agent/task pair. It shows exactly what the read-model projection would expose, allows a bounded optional goal, and makes no network request. This is intentionally a local integration stage until an authenticated, consent-aware production gateway is deployed.
