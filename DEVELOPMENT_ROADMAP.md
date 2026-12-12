@@ -32,9 +32,9 @@ The pillars should reinforce one another. Game rewards must never undermine lear
 - [ ] Audit every important save path and handle failed persistence explicitly (core study, report, mock, inventory, reward, and settings flows now roll back on failed writes; remaining paths still need review).
 - [x] Prune inaccessible daily-goal completion keys older than 30 days (best-effort cleanup; preserve recent history).
 - [x] Stop persisting the unused top-level `created` timestamp; discard it when loading or importing older backups.
-- [ ] Validate backup imports across every persisted data collection (records, reports, mock results, study tasks, reviews, curricula, mistakes, rewards, and core settings are checked; companion-state deep validation remains).
+- [ ] Validate backup imports across every persisted data collection (records, reports, mock results, study tasks, reviews, curricula, mistakes, rewards, and core settings are checked; companion and story state now receive ID, shape, uniqueness, and range validation).
 - [ ] Add recovery guidance and a visible last-saved / backup status.
-- [x] Add a baseline regression suite for backup validation, EXP/level calculations, and spaced-review date logic (13 tests; continue expanding persistence and import/export coverage).
+- [x] Add a baseline regression suite for backup validation, EXP/level calculations, and spaced-review date logic (18 tests; continue expanding persistence and import/export coverage).
 - [ ] Verify mobile layouts and PWA update behavior.
 
 ### Phase 2 — ASTER Intelligence
@@ -70,10 +70,11 @@ The pillars should reinforce one another. Game rewards must never undermine lear
 
 ## Recent Phase 1 hardening
 
-- Backup import validation now checks report fields and unique dates, mock-result fields and subject scores, study-task fields and IDs, claimed reward values, and additional settings/companion-state container types.
+- Backup import validation now checks report fields and unique dates, mock-result fields and subject scores, study-task fields and IDs, claimed reward values, companion references and counters, episode indexes, bond-scene levels, and known story chapter IDs.
+- Backup restoration now uses a small normalization helper that merges defaults and removes legacy metadata without mutating the imported object.
 - Core study-record, daily-report, mock-result, shop purchase, summon, treasure, quest, event-reward, deletion, goal, and home-background changes now restore their in-memory state if `localStorage` persistence fails.
 - GitHub Actions runs regression tests on pushes, pull requests, manual dispatch, and nightly at 03:00 JST.
-- The current suite covers backup validation, save rollback smoke checks, EXP multipliers, level thresholds, and spaced-review intervals/date boundaries. Browser, storage-quota simulation, and mobile-device tests have not yet been run.
+- The current 18-test suite covers backup validation (including companion/story state), restore normalization, save rollback smoke checks, EXP multipliers, level thresholds, and spaced-review intervals/date boundaries. Browser, storage-quota simulation, and mobile-device tests have not yet been run.
 
 ## Current technical risks to investigate
 
