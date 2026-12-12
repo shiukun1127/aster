@@ -40,7 +40,7 @@ test('the 12 companions retain three structured episodes and numeric unlock thre
 
 test('the shared renderer writes story text as textContent and opens the existing modal', () => {
   const start = html.indexOf('function playStoryEpisode(');
-  const end = html.indexOf('\nfunction openStory(', start);
+  const end = html.indexOf('\n\nconst TUTORIAL_STEPS', start);
   assert.notEqual(start, -1);
   assert.notEqual(end, -1);
   const modal = { opened: false, classList: { contains(name) { return name === 'show' && modal.opened; }, add(name) { if (name === 'show') modal.opened = true; }, remove(name) { if (name === 'show') modal.opened = false; } }, querySelector() { return closeButton; }, querySelectorAll() { return [closeButton]; } };
