@@ -34,6 +34,12 @@ The shared provider wrapper in `src/ai/provider.cjs` applies a timeout, abort si
 
 The gateway deliberately does not select a provider or model. Add a provider adapter only after its API contract, data-processing consent, timeout, retry policy, output format, and cost controls have been reviewed.
 
+## Proposal approval and apply boundary
+
+`src/ai/approval.cjs` provides an explicit mutation boundary for future ASTER integrations. It validates the proposal shape, requires an approval that matches both proposal ID and action type, refuses proposal-only actions, and dispatches only to an explicitly injected action handler. Each proposal/action pair receives an idempotency key; duplicate completed applications are blocked, concurrent duplicates are rejected, and failed handlers may be retried. Handler exceptions are reduced to a generic failure result.
+
+The executor's idempotency records are process-local. A production persistence handler must also enforce the supplied idempotency key transactionally, because process restarts or multiple server instances cannot be made exactly-once by an in-memory map. No ASTER study data is mutated by this module unless a real handler is explicitly injected.
+
 ## Current limitations
 
 - The module is an integration boundary, not a deployed server.
