@@ -15,24 +15,45 @@ const CACHE_FILES = [
   './assets/home-scenes.webp', './assets/lilia.webp'
 ];
 
-function createWorker({ cacheNames = [], cachedResponse = null, networkResponse = null, networkError = null } = {}) {
+function createWorker({
+  cacheNames = [], cachedResponse = null, networkResponse = null,
+  networkError = null, imageCacheKeys = []
+} = {}) {
   const handlers = {};
   const deleted = [];
+  const imageDeleted = [];
   const put = [];
   const added = [];
-  const cache = {
+  const shellCache = {
     async addAll(files) { added.push(...files); },
     async match(request) {
       if (request === './index.html' || request.url?.endsWith('/index.html')) return cachedResponse;
       return null;
     },
-    async put(request, response) { put.push({ request, response }); }
+    async put(request, response) { put.push({ request, response }); },
+    async keys() { return []; },
+    async delete(key) { deleted.push(key); return true; }
+  };
+  const images = {
+    async match() { return null; },
+    async put(request, response) { imageCacheKeys.push(request); },
+    async keys() { return imageCacheKeys.slice(); },
+    async delete(key) {
+      imageDeleted.push(key);
+      const index = imageCacheKeys.indexOf(key);
+      if (index >= 0) imageCacheKeys.splice(index, 1);
+      return true;
+    }
   };
   const caches = {
-    async open(name) { assert.equal(name, 'aster-shell-v97'); return cache; },
+    async open(name) {
+      if (name === 'aster-shell-v98') return shellCache;
+      if (name === 'aster-images-v1') return images;
+      throw new Error('Unexpected cache name: ' + name);
+    },
     async keys() { return cacheNames; },
     async delete(name) { deleted.push(name); return true; },
-    async match() { throw new Error('Global cache lookup should only be a final fallback'); }
+    async match(request) { return shellCache.match(request); }
   };
   const context = {
     self: {
@@ -49,7 +70,7 @@ function createWorker({ cacheNames = [], cachedResponse = null, networkResponse 
     Response: { error: () => ({ type: 'error' }) }
   };
   vm.runInNewContext(source, context, { filename: 'sw.js' });
-  return { handlers, deleted, put, added, cache };
+  return { handlers, deleted, imageDeleted, put, added, shellCache, images };
 }
 
 test('install precaches every extracted application module and shell asset', async () => {
@@ -60,17 +81,20 @@ test('install precaches every extracted application module and shell asset', asy
   assert.deepEqual(worker.added, CACHE_FILES);
 });
 
-test('activate removes only obsolete ASTER shell caches', async () => {
+test('activate removes only obsolete ASTER-owned caches', async () => {
   const worker = createWorker({
-    cacheNames: ['aster-shell-v96', 'other-app-cache', 'aster-user-data', 'aster-shell-v95', 'aster-shell-v97']
+    cacheNames: [
+      'aster-shell-v97', 'other-app-cache', 'aster-user-data',
+      'aster-shell-v98', 'aster-images-v0', 'aster-images-v1'
+    ]
   });
   let wait;
   worker.handlers.activate({ waitUntil(promise) { wait = promise; } });
   await wait;
-  assert.deepEqual(worker.deleted, ['aster-shell-v96', 'aster-shell-v95']);
+  assert.deepEqual(worker.deleted, ['aster-shell-v97', 'aster-images-v0']);
 });
 
-test('fetch serves a cache hit without requesting the network', async () => {
+test('fetch serves a shell cache hit without requesting the network', async () => {
   const cached = { marker: 'cached' };
   const worker = createWorker({ cachedResponse: cached });
   let responsePromise;
@@ -92,10 +116,10 @@ test('fetch does not intercept non-GET requests', () => {
   assert.equal(intercepted, false);
 });
 
-test('network responses are returned even if caching fails', async () => {
+test('network responses are returned even if shell caching fails', async () => {
   const response = { ok: true, type: 'basic', clone() { return this; } };
   const worker = createWorker({ networkResponse: response });
-  worker.cache.put = async () => { throw new Error('quota exceeded'); };
+  worker.shellCache.put = async () => { throw new Error('quota exceeded'); };
   let responsePromise;
   worker.handlers.fetch({
     request: { method: 'GET', url: 'https://aster.example/new-page', mode: 'cors', destination: 'document' },
@@ -113,4 +137,23 @@ test('offline navigation falls back to the cached application shell', async () =
     respondWith(promise) { responsePromise = promise; }
   });
   assert.equal(await responsePromise, fallback);
+});
+
+test('external user-attachment images are kept in a separate bounded cache', async () => {
+  const existing = Array.from({ length: 30 }, (_, index) => ({ url: 'https://github.com/user-attachments/assets/' + index }));
+  const response = { ok: true, type: 'opaque', clone() { return this; } };
+  const worker = createWorker({ networkResponse: response, imageCacheKeys: existing });
+  let responsePromise;
+  worker.handlers.fetch({
+    request: {
+      method: 'GET',
+      url: 'https://github.com/user-attachments/assets/new-image',
+      mode: 'no-cors',
+      destination: 'image'
+    },
+    respondWith(promise) { responsePromise = promise; }
+  });
+  assert.equal(await responsePromise, response);
+  assert.equal(worker.imageDeleted.length, 1);
+  assert.equal(worker.images && (await worker.images.keys()).length, 30);
 });
