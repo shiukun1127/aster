@@ -1,0 +1,74 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+
+const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+
+test('all story entry points use the shared safe text renderer', () => {
+  assert.match(html, /function playStoryEpisode\(episode\)/);
+  for (const name of ['openStory', 'openArchiveEpisode', 'openCompanionStory']) {
+    const start = html.indexOf('function ' + name + '(');
+    assert.notEqual(start, -1, 'Missing ' + name);
+    const next = html.indexOf('\nfunction ', start + 1);
+    const body = html.slice(start, next === -1 ? html.length : next);
+    assert.match(body, /playStoryEpisode\(/, name + ' must use the shared renderer');
+  }
+  assert.match(html, /body\.textContent=String\(episode\.text\?\?''\)/);
+  assert.doesNotMatch(html.slice(html.indexOf('function playStoryEpisode('), html.indexOf('\nfunction openStory(')), /innerHTML/);
+});
+
+test('the 12 companions retain three structured episodes and numeric unlock thresholds', () => {
+  const start = html.indexOf('const COMPANION_EPISODES=');
+  const end = html.indexOf('\nfunction renderStoryArchive', start);
+  assert.notEqual(start, -1);
+  assert.notEqual(end, -1);
+  const data = vm.runInNewContext(html.slice(start, end) + '; COMPANION_EPISODES');
+  assert.equal(Object.keys(data).length, 12);
+  for (const [id, episodes] of Object.entries(data)) {
+    assert.equal(episodes.length, 3, id + ' should retain all three episodes');
+    for (const episode of episodes) {
+      assert.equal(typeof episode.id, 'string');
+      assert.equal(typeof episode.title, 'string');
+      assert.equal(typeof episode.eyebrow, 'string');
+      assert.equal(typeof episode.text, 'string');
+      assert.equal(typeof episode.unlock, 'number');
+    }
+  }
+});
+
+test('the shared renderer writes story text as textContent and opens the existing modal', () => {
+  const start = html.indexOf('function playStoryEpisode(');
+  const end = html.indexOf('\nfunction openStory(', start);
+  assert.notEqual(start, -1);
+  assert.notEqual(end, -1);
+  const modal = { opened: false, classList: { add(name) { if (name === 'show') modal.opened = true; } } };
+  const nodes = {
+    storyModal: modal,
+    storyEyebrow: { textContent: '' },
+    storyTitle: { textContent: '' },
+    storyText: { textContent: '' }
+  };
+  const document = { getElementById(id) { return nodes[id] || null; } };
+  const result = vm.runInNewContext(html.slice(start, end) + '; playStoryEpisode({eyebrow:"TEST",title:"Sample",text:"<b>literal</b>"})', { document });
+  assert.equal(result, true);
+  assert.equal(nodes.storyEyebrow.textContent, 'TEST');
+  assert.equal(nodes.storyTitle.textContent, 'Sample');
+  assert.equal(nodes.storyText.textContent, '<b>literal</b>');
+  assert.equal(modal.opened, true);
+});
+
+test('legacy array and object read-state formats remain readable and are preserved on save failure', () => {
+  assert.match(html, /function storyReadIds\(\)\{if\(Array\.isArray\(db\.storyRead\)\)return db\.storyRead;if\(db\.storyRead&&typeof db\.storyRead==='object'\)return Object\.keys\(db\.storyRead\)\.filter\(id=>db\.storyRead\[id\]\);return \[\]\}/);
+  assert.match(html, /if\(!save\(\)\)\{db\.storyRead=previous;return\}/);
+  assert.match(html, /function isStoryRead\(id\)\{return storyReadIds\(\)\.includes\(id\)\}/);
+});
+
+test('the story dialog is accessible, safe-area aware, and scrollable on mobile', () => {
+  assert.match(html, /role="dialog" aria-modal="true" aria-labelledby="storyTitle"/);
+  assert.match(html, /env\(safe-area-inset-top\)/);
+  assert.match(html, /env\(safe-area-inset-bottom\)/);
+  assert.match(html, /overscroll-behavior:contain/);
+  assert.match(html, /-webkit-overflow-scrolling:touch/);
+});
