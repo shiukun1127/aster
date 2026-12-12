@@ -16,12 +16,12 @@ test('application styles are loaded from an external stylesheet', () => {
 });
 
 test('service worker precaches the extracted stylesheet under a new cache version', () => {
-  assert.match(sw, /const CACHE='aster-shell-v77'/);
+  assert.match(sw, /const CACHE='aster-shell-v78'/);
   assert.match(sw, /'\.\/styles\.css'/);
 });
 
 test('feature scripts load in dependency order and compile without global collisions', () => {
-  const paths = [...html.matchAll(/<script src="\\.\\/(js\\/[^"]+)"><\\/script>/g)].map(match => match[1]);
+  const paths = [...html.matchAll(/<script src="\.\/(js\/[^"]+)"><\/script>/g)].map(match => match[1]);
   const expected = [
     'js/photo-archive.js',
     'js/focus-timer.js',
@@ -32,10 +32,10 @@ test('feature scripts load in dependency order and compile without global collis
     'js/app-boot.js'
   ];
   assert.deepEqual(paths, expected);
-  const inline = html.match(/<script>([\\s\\S]*?)<\\/script>\\s*<script src="\\.\\/js\\//);
+  const inline = html.match(/<script>([\s\S]*?)<\/script>\s*<script src="\.\/js\//);
   assert.ok(inline, 'the core application script should remain inline during this staged extraction');
-  assert.doesNotMatch(inline[1], /(^|\\n)\\s*init\\(\\);/);
+  assert.doesNotMatch(inline[1], /(^|\n)\s*init\(\);/);
   const sources = [inline[1], ...paths.map(file => fs.readFileSync(path.join(root, file), 'utf8'))];
-  assert.doesNotThrow(() => new vm.Script(sources.join('\\n'), { filename: 'aster-script-bundle-check.js' }));
+  assert.doesNotThrow(() => new vm.Script(sources.join('\n'), { filename: 'aster-script-bundle-check.js' }));
   for (const file of paths) assert.ok(sw.includes('./' + file), file + ' should be precached');
 });
