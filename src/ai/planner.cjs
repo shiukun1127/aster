@@ -27,8 +27,8 @@ function draftStudyPlan(input) {
     if (!Number.isInteger(value) || value < 0 || value > 480) throw new RangeError('daily availability must be between 0 and 480 minutes');
     return value;
   });
-  const weeklyCapacity = availability.reduce((sum, value) => sum + value, 0);
-  if (weeklyCapacity === 0) throw new RangeError('at least one available study period is required');
+  const effectiveCapacity = availability.reduce((sum, value) => sum + Math.min(value, 240), 0);
+  if (effectiveCapacity === 0) throw new RangeError('at least one usable study period of 15 minutes is required');
 
   const priorities = normalizePriorities(input.priorities);
   const totalWeight = Object.values(priorities).reduce((sum, value) => sum + value, 0);
@@ -36,30 +36,21 @@ function draftStudyPlan(input) {
     ? priorities
     : Object.fromEntries(SUBJECTS.map(subject => [subject, 1]));
 
+  const requested = Number.isInteger(input.targetWeeklyMinutes) && input.targetWeeklyMinutes > 0
+    ? Math.min(input.targetWeeklyMinutes, effectiveCapacity)
+    : effectiveCapacity;
+  const target = Math.floor(Math.min(requested, 7 * 240, effectiveCapacity) / 15) * 15;
   const slots = SUBJECTS.map(subject => ({ subject, minutes: 0, weight: weights[subject] }))
     .filter(item => item.weight > 0);
-  const requested = Number.isInteger(input.targetWeeklyMinutes) && input.targetWeeklyMinutes > 0
-    ? Math.min(input.targetWeeklyMinutes, weeklyCapacity)
-    : weeklyCapacity;
-  const target = Math.min(requested, 7 * 240, weeklyCapacity);
-  let remaining = target;
+  const units = target / 15;
 
-  while (remaining > 0) {
-    const active = slots.filter(slot => slot.minutes < 7 * 240);
-    if (!active.length) break;
-    const weightSum = active.reduce((sum, slot) => sum + slot.weight, 0);
-    let distributed = 0;
-    for (const slot of active) {
-      const share = Math.max(1, Math.floor(remaining * slot.weight / weightSum));
-      const allocation = Math.min(share, remaining, 7 * 240 - slot.minutes);
-      slot.minutes += allocation;
-      distributed += allocation;
-      if (distributed >= remaining) break;
-    }
-    if (distributed === 0) break;
-    remaining -= distributed;
+  for (let unit = 0; unit < units; unit++) {
+    const next = slots
+      .filter(slot => slot.minutes < 7 * 240)
+      .sort((a, b) => (a.minutes / a.weight) - (b.minutes / b.weight))[0];
+    if (!next) break;
+    next.minutes += 15;
   }
-
   const days = availability.map((available, index) => ({
     date: new Date(new Date(input.startDate + 'T00:00:00.000Z').getTime() + index * 86400000).toISOString().slice(0, 10),
     available_minutes: available,
