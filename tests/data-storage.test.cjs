@@ -44,3 +44,25 @@ test('persistence helper reports storage failures without throwing', () => {
   const storage = { setItem() { throw new Error('quota exceeded'); } };
   assert.equal(context.persistAsterData(storage, 'aster-data-v1', {}), false);
 });
+
+test('corrupt stored JSON is reported and the original raw value is preserved', () => {
+  const raw = '{"records": [broken';
+  const result = context.readAsterData({ getItem() { return raw; } }, 'aster-data-v1', () => ({ records: [] }));
+  assert.equal(result.error, 'parse');
+  assert.equal(result.raw, raw);
+  assert.deepEqual(JSON.parse(JSON.stringify(result.data)), { records: [] });
+});
+
+test('missing stored data starts with a fresh default without reporting corruption', () => {
+  const result = context.readAsterData({ getItem() { return null; } }, 'aster-data-v1', () => ({ records: [] }));
+  assert.equal(result.error, null);
+  assert.equal(result.raw, null);
+  assert.deepEqual(JSON.parse(JSON.stringify(result.data)), { records: [] });
+});
+
+test('storage read errors are surfaced instead of being treated as empty data', () => {
+  const result = context.readAsterData({ getItem() { throw new Error('blocked'); } }, 'aster-data-v1', () => ({ records: [] }));
+  assert.equal(result.error, 'read');
+  assert.equal(result.raw, null);
+  assert.deepEqual(JSON.parse(JSON.stringify(result.data)), { records: [] });
+});
