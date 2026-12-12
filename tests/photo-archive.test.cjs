@@ -5,7 +5,8 @@ const path = require('node:path');
 const vm = require('node:vm');
 
 const source = fs.readFileSync(path.join(__dirname, '..', 'js/photo-archive.js'), 'utf8');
-const context = { window: {}, console, Date, Math, Set };
+const JSZip = require(path.join(__dirname, '..', 'vendor', 'jszip', 'jszip.min.js'));
+const context = { window: { JSZip }, JSZip, Blob, Uint8Array, console, Date, Math, Set };
 vm.createContext(context);
 vm.runInContext(source, context);
 
@@ -113,4 +114,49 @@ test('full backup photo replacement uses one IndexedDB readwrite transaction', (
   assert.match(source, /photoDB\.transaction\('photosById','readwrite'\)/);
   assert.match(source, /store\.clear\(\)/);
   assert.match(source, /for\(const record of records\)store\.put\(record\)/);
+});
+
+
+test('full backup ZIP round-trips the versioned data envelope and photo blobs', async () => {
+  const envelope = {
+    format: 'ASTER_BACKUP', version: 2, exportedAt: '2026-12-13T00:00:00.000Z',
+    data: { records: [], reports: [], bosses: [] }, auxiliary: {}
+  };
+  const original = new Blob([Buffer.from('sample-photo-bytes')], { type: 'image/jpeg' });
+  const archive = await context.createAsterFullBackupZip(envelope, [{
+    id: 'photo-1', name: 'memory.jpg', type: 'image/jpeg', blob: original, addedAt: 123
+  }]);
+  const bytes = new Uint8Array(await archive.arrayBuffer());
+  Object.defineProperty(bytes, 'size', { value: archive.size });
+  const restored = await context.readAsterFullBackupZip(bytes);
+  assert.deepEqual(JSON.parse(JSON.stringify(restored.backup)), envelope);
+  assert.equal(restored.photos.length, 1);
+  assert.equal(restored.photos[0].id, 'photo-1');
+  assert.equal(restored.photos[0].name, 'memory.jpg');
+  assert.equal(restored.photos[0].type, 'image/jpeg');
+  assert.equal(restored.photos[0].blob.size, original.size);
+  assert.deepEqual(Buffer.from(await restored.photos[0].blob.arrayBuffer()),
+    Buffer.from(await original.arrayBuffer()));
+});
+
+test('full backup ZIP supports an empty photo archive', async () => {
+  const envelope = {
+    format: 'ASTER_BACKUP', version: 2, exportedAt: '2026-12-13T00:00:00.000Z',
+    data: { records: [], reports: [], bosses: [] }, auxiliary: {}
+  };
+  const archive = await context.createAsterFullBackupZip(envelope, []);
+  const bytes = new Uint8Array(await archive.arrayBuffer());
+  Object.defineProperty(bytes, 'size', { value: archive.size });
+  const restored = await context.readAsterFullBackupZip(bytes);
+  assert.equal(restored.photos.length, 0);
+  assert.deepEqual(JSON.parse(JSON.stringify(restored.backup)), envelope);
+});
+
+test('full backup ZIP export refuses a primary data envelope that import would reject as oversized', async () => {
+  const envelope = {
+    format: 'ASTER_BACKUP', version: 2, exportedAt: '2026-12-13T00:00:00.000Z',
+    data: { records: [], reports: [], bosses: [], note: 'x'.repeat(10 * 1024 * 1024 + 1) },
+    auxiliary: {}
+  };
+  await assert.rejects(context.createAsterFullBackupZip(envelope, []), /backup data too large/);
 });
