@@ -231,3 +231,59 @@ test('save status labels timestamps as current-session information', () => {
   assert.match(html, /この起動中の最終保存/);
   assert.match(html, /この起動中の書き出し開始/);
 });
+
+
+const photoStoreStart = html.indexOf('function photoStoreRequest(method,mode=\'readonly\',value){');
+const photoStoreEnd = html.indexOf('function photoStatus(', photoStoreStart);
+assert.notEqual(photoStoreStart, -1, 'photoStoreRequest must exist');
+assert.notEqual(photoStoreEnd, -1, 'photoStoreRequest must have an end boundary');
+const photoStoreSource = html.slice(photoStoreStart, photoStoreEnd).trim();
+function createPhotoRequestHarness() {
+  const request = {};
+  const transaction = {};
+  const store = {
+    transaction,
+    put() { return request; },
+    clear() { return request; },
+    getAll() { return request; }
+  };
+  const photoStoreRequest = new Function(
+    'photoTransaction', photoStoreSource + '; return photoStoreRequest;'
+  )(() => store);
+  return { photoStoreRequest, request, transaction };
+}
+
+test('photo writes resolve only after the IndexedDB transaction completes', async () => {
+  const h = createPhotoRequestHarness();
+  let settled = false;
+  const result = h.photoStoreRequest('put', 'readwrite', { name: 'memory.jpg' })
+    .then(value => { settled = true; return value; });
+  h.request.result = 'request-result';
+  h.request.onsuccess();
+  await Promise.resolve();
+  assert.equal(settled, false, 'request success must not be treated as transaction completion');
+  h.transaction.oncomplete();
+  assert.equal(await result, 'request-result');
+  assert.equal(settled, true);
+});
+
+test('photo transaction abort rejects the operation', async () => {
+  const h = createPhotoRequestHarness();
+  const result = h.photoStoreRequest('clear', 'readwrite');
+  h.transaction.error = new Error('quota exceeded');
+  h.transaction.onabort();
+  await assert.rejects(result, /quota exceeded/);
+});
+
+test('photo archive has a dedicated ZIP export and explicit separate-backup notice', () => {
+  assert.match(html, /async function exportPhotoZip\(\)/);
+  assert.match(html, /写真アーカイブを書き出す/);
+  assert.match(html, /通常のJSONバックアップには含まれない/);
+  assert.match(html, /写真アーカイブはJSONバックアップとは別管理/);
+});
+
+test('photo import, load, and deletion await transaction completion helper', () => {
+  assert.match(html, /await photoStoreRequest\('put','readwrite',record\)/);
+  assert.match(html, /await photoStoreRequest\('getAll'\)/);
+  assert.match(html, /await photoStoreRequest\('clear','readwrite'\)/);
+});
