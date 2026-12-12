@@ -135,3 +135,42 @@ function createAsterRepairPlan(data,validation){
     proposals
   };
 }
+
+
+// Apply a reviewed candidate with a backup-first, validate-before-and-after transaction.
+// The caller must obtain explicit user approval before invoking this function.
+function applyAsterRepairCandidate(storage,key,expectedRaw,candidate,validate){
+  if(!storage||typeof storage.getItem!=='function'||typeof storage.setItem!=='function')return {ok:false,stage:'storage',error:'storage-unavailable'};
+  if(typeof expectedRaw!=='string'||typeof validate!=='function')return {ok:false,stage:'input',error:'invalid-arguments'};
+  let currentRaw;
+  try{currentRaw=storage.getItem(key)}catch(error){return {ok:false,stage:'read',error:'read-failed'}}
+  if(currentRaw!==expectedRaw)return {ok:false,stage:'conflict',error:'source-changed'};
+  let candidateRaw;
+  try{
+    if(!validate(candidate))return {ok:false,stage:'validate-before',error:'candidate-invalid'};
+    candidateRaw=JSON.stringify(candidate);
+    if(typeof candidateRaw!=='string')return {ok:false,stage:'serialize',error:'candidate-not-serializable'};
+  }catch(error){return {ok:false,stage:'validate-before',error:'candidate-invalid'}}
+  let backupKey=key+'-pre-repair-'+Date.now();
+  try{
+    let suffix=0;
+    while(storage.getItem(backupKey)!==null){suffix++;backupKey=key+'-pre-repair-'+Date.now()+'-'+suffix}
+    storage.setItem(backupKey,currentRaw);
+    if(storage.getItem(backupKey)!==currentRaw)return {ok:false,stage:'backup-verify',error:'backup-verification-failed',backupKey};
+  }catch(error){return {ok:false,stage:'backup',error:'backup-failed'}}
+  try{
+    storage.setItem(key,candidateRaw);
+    const savedRaw=storage.getItem(key);
+    if(savedRaw!==candidateRaw)throw new Error('write verification failed');
+    const savedData=JSON.parse(savedRaw);
+    if(!validate(savedData))throw new Error('post-write validation failed');
+    return {ok:true,stage:'complete',backupKey};
+  }catch(error){
+    let rolledBack=false;
+    try{
+      storage.setItem(key,currentRaw);
+      rolledBack=storage.getItem(key)===currentRaw;
+    }catch(rollbackError){rolledBack=false}
+    return {ok:false,stage:'write-or-verify',error:'repair-failed',backupKey,rolledBack};
+  }
+}
