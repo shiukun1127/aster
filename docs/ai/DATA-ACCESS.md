@@ -77,3 +77,18 @@ This is a deterministic data-minimization boundary, not an authorization substit
 ## Additional tests
 
 `tests/ai-agent-context.test.cjs` verifies the per-agent allowlists, absence of cross-agent sections and raw private text, immutability, and rejection of unknown agents or malformed snapshots.
+## Browser-side local request bridge
+
+`src/ai/browser-bridge.js` is loaded after the browser-compatible read model in `index.html` and precached by the service worker. It exposes `ASTERLocalAiBridge.createLocalAgentRequest(options)` for a future explicit user action.
+
+The bridge requires the caller to pass the in-memory database, current local date, recovery-state flag, registered agent/task, request ID, and timestamp. It:
+
+- Refuses to build a request when `dataLoadError` is true.
+- Builds the read-only snapshot and the selected agent projection without changing the database.
+- Enforces the registered agent/task pair and bounded JSON contract.
+- Returns a deeply frozen request object.
+- Performs no `localStorage` access, network request, provider call, or data write.
+
+The bridge is available in the browser but is not yet wired to a visible AI control or the server gateway. This is intentional: no data is transmitted merely by loading the page. A later UI integration must be initiated by an explicit user action and must explain any external processing before sending data.
+
+`src/ai/browser-bridge.cjs` is a Node wrapper around the same browser source. `tests/ai-browser-bridge.test.cjs` checks the Node/browser parity, recovery guard, task allowlist, privacy exclusions, immutability, and request validation.
