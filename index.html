@@ -197,14 +197,15 @@ const SUBJECTS=[['国語','#ff7894'],['数学','#65a5ff'],['英語','#b28aff'],[
 const KEY='aster-data-v1';
 const blank=()=>({records:[],reports:[],studyTasks:[],bosses:[],claimed:{},inventory:[],equipped:{badge:null,cloak:null,title:null,head:null},partyMembers:['lilia'],companionStoryRead:{},goal:180,homeBackground:'royal'});
 let lastSavedAt=null,lastBackupAt=null;
+let asterDataLoadError=null,asterDataRecoveryRaw=null;
 let db=load(),calDate=new Date(),selectedDate=iso(new Date());
 
-function load(){try{let data=normalizeStoryProgress({...blank(),...JSON.parse(localStorage.getItem(KEY)||'{}')});delete data.created;return data}catch(e){return blank()}}
+function load(){let result=readAsterData(localStorage,KEY,blank);if(result.error){asterDataLoadError=result.error;asterDataRecoveryRaw=result.raw;return blank()}let data=normalizeStoryProgress({...blank(),...result.data});delete data.created;return data}
 
 function formatAsterTime(date){return date?date.toLocaleString('ja-JP',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}):'未記録'}
-function updatePersistenceStatus(message){let el=document.getElementById('persistenceStatus');if(!el)return;el.textContent=message||('保存状態：正常'+(lastSavedAt?' ／ この起動中の最終保存 '+formatAsterTime(lastSavedAt):' ／ 起動後の変更はまだなし')+(lastBackupAt?' ／ この起動中の書き出し開始 '+formatAsterTime(lastBackupAt):''))}
+function updatePersistenceStatus(message){let el=document.getElementById('persistenceStatus');if(!el)return;el.textContent=message||(asterDataLoadError?'保存データを読み込めないため保護中。元データは上書きせず、正常なバックアップを復元するまで保存を停止しているよ。':'保存状態：正常'+(lastSavedAt?' ／ この起動中の最終保存 '+formatAsterTime(lastSavedAt):' ／ 起動後の変更はまだなし')+(lastBackupAt?' ／ この起動中の書き出し開始 '+formatAsterTime(lastBackupAt):''))}
 updatePersistenceStatus('保存状態：端末内のデータを読み込み済み。変更は自動保存されるよ。')
-function save(){let data={...db};delete data.created;if(!persistAsterData(localStorage,KEY,data)){updatePersistenceStatus('保存に失敗！変更は端末に保存されていない可能性があるよ。すぐにバックアップや操作を繰り返さず、空き容量を確認してね。');toast('保存できなかった。空き容量を確認してね');return false}lastSavedAt=new Date();updatePersistenceStatus();return true}
+function save(allowRecovery=false){if(asterDataLoadError&&!allowRecovery){updatePersistenceStatus();toast('読み込み異常を検出したため保存を停止中。バックアップを復元してね');return false}let data={...db};delete data.created;if(!persistAsterData(localStorage,KEY,data)){updatePersistenceStatus('保存に失敗！変更は端末に保存されていない可能性があるよ。空き容量を確認してね。');toast('保存できなかった。空き容量を確認してね');return false}if(allowRecovery){asterDataLoadError=null;asterDataRecoveryRaw=null}lastSavedAt=new Date();updatePersistenceStatus();return true}
 function iso(d){return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function mins(date){return db.records.filter(r=>r.date===date).reduce((a,r)=>a+r.minutes,0)}
@@ -340,7 +341,7 @@ function saveGoal(){let n=Number(dailyGoal.value);if(n<15||n>1440)return toast('
 function exportData(){try{let blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='aster-backup-'+iso(new Date())+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);lastBackupAt=new Date();updatePersistenceStatus();toast('バックアップの書き出しを開始したよ')}catch(e){updatePersistenceStatus('バックアップの作成に失敗したよ。端末の空き容量やブラウザ設定を確認してね。');toast('バックアップを書き出せなかったよ')}}
 
 function prepareBackupRestore(x){let next=normalizeStoryProgress({...blank(),...x});delete next.created;return next}
-document.getElementById('importFile').addEventListener('change',async e=>{let f=e.target.files[0];if(!f)return;try{if(f.size>10*1024*1024)throw Error('too large');let x=JSON.parse(await f.text());validateBackup(x);if(!confirm('バックアップを復元すると、現在のASTERデータが置き換わるよ。先に現在のデータをエクスポートした？'))return;let previous=db;db=prepareBackupRestore(x);if(!save()){db=previous;return}render();toast('バックアップを安全に復元したよ ✦')}catch(err){toast('復元できないファイルだよ。JSON形式・記録内容を確認してね')}finally{e.target.value=''}});
+document.getElementById('importFile').addEventListener('change',async e=>{let f=e.target.files[0];if(!f)return;try{if(f.size>10*1024*1024)throw Error('too large');let x=JSON.parse(await f.text());validateBackup(x);if(!confirm('バックアップを復元すると、現在のASTERデータが置き換わるよ。先に現在のデータをエクスポートした？'))return;let previous=db;db=prepareBackupRestore(x);if(!save(true)){db=previous;return}render();toast('バックアップを安全に復元したよ ✦')}catch(err){toast('復元できないファイルだよ。JSON形式・記録内容を確認してね')}finally{e.target.value=''}});
 function clearData(){if(!confirm('すべての勉強記録・日報・模試結果を削除する？この操作は取り消せないよ。'))return;if(!confirm('本当に削除する？先にバックアップを取ることをおすすめするよ。'))return;let previous=db;db=blank();if(!save()){db=previous;render();return}render();toast('データを削除したよ')}
 
 const ASTER_HOME_GOALS=['英単語100語','数学II 1単元','日本史 教科書 p.36–54'];
