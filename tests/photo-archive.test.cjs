@@ -29,3 +29,17 @@ test('photo export handles extensionless names and nested paths safely', () => {
   assert.equal(context.createUniquePhotoExportName('folder/archive', used), 'archive');
   assert.equal(context.createUniquePhotoExportName('archive', used), 'archive (2)');
 });
+
+
+test('photo archive upgrades legacy filename keys without deleting the old store', () => {
+  assert.match(source, /indexedDB\.open\('aster-photo-archive',2\)/);
+  assert.match(source, /createObjectStore\('photosById',\{keyPath:'id'\}\)/);
+  assert.match(source, /event\.oldVersion<2/);
+  assert.match(source, /id:'legacy:'\+record\.name/);
+  assert.match(source, /transaction\('photosById',mode\)/);
+});
+
+test('photo import assigns independent IDs and export disambiguates duplicate names', () => {
+  assert.match(source, /id:createPhotoArchiveId\(\),name,blob/);
+  assert.match(source, /createUniquePhotoExportName\(item\.name,usedNames\)/);
+});
