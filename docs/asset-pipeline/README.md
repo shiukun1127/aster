@@ -15,10 +15,10 @@ This directory defines a source-controlled contract for planning, generating, re
 
 ```sh
 npm test
-node scripts/inventory-image-assets.cjs > /tmp/aster-image-inventory.json\nnode scripts/validate-asset-specs.cjs
+node scripts/inventory-image-assets.cjs > /tmp/aster-image-inventory.json\nnode scripts/validate-asset-specs.cjs\nnode scripts/validate-generated-assets.cjs
 ```
 
-The inventory command scans app source files for GitHub attachment image URLs and emits a deterministic JSON report with stable IDs, occurrence counts, file paths, line numbers, and source-line context. It does not download or alter assets. The validator uses only Node.js built-ins. It checks the machine-readable manifest against the schema contract, unique IDs and output paths, safe repository-relative paths, per-asset file rules, and sprite-sheet geometry.
+The inventory command scans app source files for GitHub attachment image URLs and emits a deterministic JSON report with stable IDs, occurrence counts, file paths, line numbers, and source-line context. It does not download or alter assets. The spec validator uses only Node.js built-ins. It checks key contract invariants, unique IDs and output paths, safe repository-relative paths, per-asset file rules, and sprite-sheet geometry. The generated-file validator inspects PNG/WebP headers and SVG dimensions, then checks actual dimensions, format, alpha-channel requirements, and missing files for generated or approved specs. SVG alpha cannot be certified automatically and therefore requires a manual review with alpha set to optional.
 
 ## Non-negotiable art rules
 
