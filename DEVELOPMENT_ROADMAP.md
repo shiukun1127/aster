@@ -241,7 +241,7 @@ A separate audit also found and fixed an over-escaped ISO-date regular expressio
 - Primary repository writes now restore the exact previous raw snapshot when the write cannot be verified. If rollback cannot be verified, the repository reports a distinct rollback failure instead of claiming success.
 - Normal JSON backup export now uses a versioned ASTER_BACKUP v2 envelope containing the primary app data and validated auxiliary local state (focus timer, repair history, tutorial flags, and home goals). Legacy root-level JSON backup imports remain supported.
 - Backup restore snapshots current auxiliary keys first, replaces them as a batch, and rolls them back if primary restore fails. Normal backup export is blocked when the primary database could not be loaded, preventing a misleading empty backup from being produced.
-- Photo archive remains an intentionally separate ZIP because its IndexedDB blobs are a distinct storage boundary; the settings screen now explicitly tells users to export both files before clearing browser data or changing devices.
+- Photo archive data remains in IndexedDB, but a new full-backup ZIP packages the versioned app-data envelope, auxiliary settings, and photo blobs in one portable file. The legacy JSON backup and standalone photo ZIP remain supported.
 - PWA updates now wait for explicit user approval. A waiting worker is activated only by the settings action; the page reloads after the new worker takes control. Offline navigation and cache-write isolation remain covered by Service Worker regression tests.
 - Automated coverage was expanded for auxiliary write rollback, silent write detection, primary write rollback, backup envelope compatibility/validation, corrupted-state export protection, and explicit Service Worker update activation.
 - Remaining release gates are real iPhone Safari validation, browser quota behavior under large real datasets/photo archives, and end-to-end offline update/restore checks on an actual device. Do not mark Phase 1 fully released until these pass.
@@ -252,3 +252,14 @@ A separate audit also found and fixed an over-escaped ISO-date regular expressio
 - Auxiliary settings are snapshotted before mutation and rolled back when the primary-data save fails; rollback failure is surfaced in the persistence status rather than silently ignored.
 - Versioned backup validation now checks the focus-timer state schema, allowed fields, elapsed-time bounds, running timestamps, and pending-record invariants instead of accepting any arbitrary object.
 - Added regression coverage for confirmation-before-write ordering, restore rollback handling, and valid/invalid focus-timer payloads.
+
+
+### Unified full-backup ZIP — 2026-12-13
+
+- Added a single full-backup ZIP export containing ASTER_BACKUP v2 app data, validated auxiliary settings, a versioned photo manifest, and the photo blobs from IndexedDB.
+- Added manifest validation for format/version, photo count, unique IDs and paths, basename-only names, supported image MIME types, per-photo limits, total archive limits, required files, and unexpected/missing payloads.
+- Generated archive paths are numeric and independent of user filenames. Restore rejects traversal paths, duplicate identifiers, unsupported media, size mismatches, missing files, and oversized payloads before applying them.
+- Full ZIP restore validates the complete payload and asks for confirmation before replacing photos. Photo replacement is performed in one IndexedDB readwrite transaction; the prior photo set is retained in memory for compensating rollback if auxiliary or primary-data restore fails.
+- Existing JSON backup import/export and the standalone photo ZIP workflow remain available for compatibility. JSON restore does not modify photos.
+- Cross-store restore is not a truly atomic transaction: IndexedDB and localStorage cannot share one commit boundary. The implementation uses ordered writes and compensating rollback, and surfaces a warning if rollback cannot be verified.
+- Automated tests cover manifest validation and restore/export ordering. Real iPhone Safari, quota pressure, large ZIP behavior, and end-to-end rollback still require device-level verification.
