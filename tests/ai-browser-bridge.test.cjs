@@ -2,6 +2,9 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
 const { createLocalAgentRequest } = require('../src/ai/browser-bridge.cjs');
 const { validateRequest } = require('../src/ai/contract.cjs');
 
@@ -84,4 +87,21 @@ test('does not mutate the database or expose mutable references', () => {
 
 test('rejects invalid or oversized context through the shared request contract', () => {
   assert.throws(() => request('PLANNER', 'plan.draft', { constraints: 'not-an-object' }), /constraints must be a plain object/);
+});
+
+test('browser scripts expose the same read-only request bridge as Node', () => {
+  const sandbox = vm.createContext({ fixtureJson: JSON.stringify(databaseFixture()) });
+  const readModelSource = fs.readFileSync(path.join(__dirname, '../src/ai/aster-read-model.js'), 'utf8');
+  const bridgeSource = fs.readFileSync(path.join(__dirname, '../src/ai/browser-bridge.js'), 'utf8');
+  vm.runInContext(readModelSource, sandbox, { filename: 'aster-read-model.js' });
+  vm.runInContext(bridgeSource, sandbox, { filename: 'browser-bridge.js' });
+  const browserResult = vm.runInContext(
+    "ASTERLocalAiBridge.createLocalAgentRequest({ database: JSON.parse(fixtureJson), today: '2026-12-12', agent: 'ANALYST', task: 'study.analyze', requestId: 'req_001', createdAt: '2026-12-12T08:00:00.000Z' })",
+    sandbox
+  );
+  const nodeResult = request('ANALYST', 'study.analyze');
+  assert.equal(browserResult.agent, nodeResult.agent);
+  assert.equal(browserResult.context.learning.current_7_days.total_minutes, nodeResult.context.learning.current_7_days.total_minutes);
+  assert.equal(JSON.stringify(browserResult), JSON.stringify(nodeResult));
+  assert.equal(vm.runInContext('Object.isFrozen(ASTERLocalAiBridge)', sandbox), true);
 });
