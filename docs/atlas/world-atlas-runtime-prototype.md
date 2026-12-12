@@ -52,6 +52,8 @@ ASTER should borrow the interaction patterns, not reproduce the source games' gr
 ## Next map-development stages
 
 The detailed specifications are maintained separately:
+- [Lumina Regional Blueprint](regions/lumina-regional-blueprint.md): working port, cargo and repair activity, public music, Haru's source-bounded daily-life scenes.
+- [Windwait Village Regional Blueprint](regions/windwait-regional-blueprint.md): frontier services, route guidance, postal relays, shelters, and Noel's community role.
 - [Regional Detail Maps & Place Interactions](regional-detail-and-place-interactions.md)
 - [Character Presence & Daily-Life Model](character-presence-and-daily-life-model.md)
 
