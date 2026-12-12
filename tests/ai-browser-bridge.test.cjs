@@ -86,7 +86,7 @@ test('does not mutate the database or expose mutable references', () => {
 });
 
 test('rejects invalid or oversized context through the shared request contract', () => {
-  assert.throws(() => request('PLANNER', 'plan.draft', { constraints: 'not-an-object' }), /constraints must be a plain object/);
+  assert.throws(() => request('PLANNER', 'plan.draft', { constraints: 'not-an-object' }), /constraints must be a bounded JSON object/);
 });
 
 test('browser scripts expose the same read-only request bridge as Node', () => {
