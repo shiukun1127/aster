@@ -21,6 +21,21 @@ function persistAsterData(storage,key,data){
   }
 }
 
+// A small repository boundary keeps application code independent of the storage API.
+// It deliberately preserves the existing JSON format and delegates validation/migration
+// to the existing helpers; this is an adapter, not a schema or storage rewrite.
+function createAsterRepository(storage,key){
+  return Object.freeze({
+    read(fallback){return readAsterData(storage,key,fallback)},
+    write(data){return persistAsterData(storage,key,data)},
+    readRaw(){
+      try{return {raw:storage.getItem(key),error:null}}
+      catch(error){return {raw:null,error:'read'}}
+    },
+    key
+  });
+}
+
 function readAsterData(storage,key,fallback){
   let raw;
   try{
