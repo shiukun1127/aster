@@ -496,3 +496,36 @@ test('live integrity check stays healthy when the shared full schema validator a
   assert.equal(result.healthy, true);
   delete context.validateBackup;
 });
+
+test('repository adapter delegates reads and writes without changing the stored JSON contract', () => {
+  const values = new Map();
+  const storage = {
+    getItem(key) { return values.has(key) ? values.get(key) : null; },
+    setItem(key, value) { values.set(key, value); }
+  };
+  const repository = context.createAsterRepository(storage, 'aster-data-v1');
+  const fallback = () => ({ records: [] });
+  assert.deepEqual(JSON.parse(JSON.stringify(repository.read(fallback))), {
+    data: { records: [] }, raw: null, error: null
+  });
+  const snapshot = { records: [{ id: 'r1', minutes: 25 }] };
+  assert.equal(repository.write(snapshot), true);
+  assert.equal(values.get('aster-data-v1'), JSON.stringify(snapshot));
+  assert.deepEqual(JSON.parse(JSON.stringify(repository.read(fallback))), {
+    data: snapshot, raw: JSON.stringify(snapshot), error: null
+  });
+  assert.deepEqual(JSON.parse(JSON.stringify(repository.readRaw())), {
+    raw: JSON.stringify(snapshot), error: null
+  });
+  assert.equal(repository.key, 'aster-data-v1');
+});
+
+test('repository adapter reports storage failures and never invents empty success', () => {
+  const repository = context.createAsterRepository({
+    getItem() { throw new Error('blocked'); },
+    setItem() { throw new Error('blocked'); }
+  }, 'aster-data-v1');
+  assert.equal(repository.read(() => ({ records: [] })).error, 'read');
+  assert.equal(repository.write({ records: [] }), false);
+  assert.deepEqual(JSON.parse(JSON.stringify(repository.readRaw())), { raw: null, error: 'read' });
+});
