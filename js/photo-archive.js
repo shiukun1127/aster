@@ -113,8 +113,10 @@ async function createAsterFullBackupZip(envelope,photos){
 async function readAsterFullBackupZip(file){
  if(!window.JSZip)throw new Error('ZIP機能を読み込めていないよ');
  if(!file||!Number.isFinite(file.size)||file.size>110*1024*1024)throw new Error('archive too large');
- const zip=await JSZip.loadAsync(file,{checkCRC32:true}),manifestEntry=zip.file('manifest.json'),backupEntry=zip.file('backup.json');
+ const zip=await JSZip.loadAsync(file,{checkCRC32:false}),manifestEntry=zip.file('manifest.json'),backupEntry=zip.file('backup.json');
  if(!manifestEntry||!backupEntry)throw new Error('required file missing');
+ const manifestSize=manifestEntry._data&&manifestEntry._data.uncompressedSize,backupSize=backupEntry._data&&backupEntry._data.uncompressedSize;
+ if((Number.isFinite(manifestSize)&&manifestSize>1024*1024)||(Number.isFinite(backupSize)&&backupSize>10*1024*1024))throw new Error('backup component too large');
  const manifestText=await manifestEntry.async('string');
  if(manifestText.length>1024*1024)throw new Error('manifest too large');
  const manifest=JSON.parse(manifestText),checked=validateAsterFullBackupManifest(manifest,zip.files);
