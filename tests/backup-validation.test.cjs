@@ -635,3 +635,34 @@ test('weekly stats handle empty history and never count future-dated records', (
   assert.equal(stats.reviewSteps, 0);
   assert.equal(stats.resolvedMistakes, 0);
 });
+
+
+const summarizeLearningActions = new Function(extractFunctionSource('summarizeLearningActions')+'; return summarizeLearningActions;')();
+test('learning action summary counts review history and completed mistakes within the requested date window', () => {
+  const summary = summarizeLearningActions(
+    [{ history: [{ date: '2026-12-06' }, { date: '2026-12-07' }, { date: '2026-12-12' }, { date: '2026-12-13' }] }],
+    [
+      { completed: true, completedAt: '2026-12-08T12:00:00.000Z' },
+      { completed: true, completedAt: '2026-12-13T12:00:00.000Z' },
+      { completed: false, completedAt: '2026-12-09T12:00:00.000Z' }
+    ],
+    '2026-12-07', '2026-12-12'
+  );
+  assert.deepEqual(summary, { reviewSteps: 2, resolvedMistakes: 1 });
+});
+test('weekly event can rotate to a learning challenge and calculate its progress', () => {
+  const db = {
+    records: [{ date: '2026-12-28', minutes: 30, subject: '数学', practice: { questionCount: 50, firstTryCorrect: 25 } }],
+    reviews: [{ history: Array.from({ length: 5 }, () => ({ date: '2026-12-28' })) }],
+    mistakes: Array.from({ length: 3 }, () => ({ completed: true, completedAt: '2026-12-28T12:00:00.000Z' }))
+  };
+  const iso = d => [d.getFullYear(), String(d.getMonth()+1).padStart(2,'0'), String(d.getDate()).padStart(2,'0')].join('-');
+  const weekStart = d => { const x = new Date(d); x.setDate(x.getDate() - ((x.getDay()+6)%7)); return iso(x); };
+  const statsFn = new Function('db','iso','weekStart',extractFunctionSource('weeklyLearningStats')+'; return weeklyLearningStats;')(db,iso,weekStart);
+  const eventFn = new Function('db','iso','weekStart','weeklyLearningStats',extractFunctionSource('weeklyEvent')+'; return weeklyEvent;')(db,iso,weekStart,statsFn);
+  const event = eventFn('2026-12-30');
+  assert.equal(event.name, '演習の旅人');
+  assert.equal(event.value, 50);
+  assert.equal(event.done, true);
+  assert.equal(event.key, '2026-12-28:weekly-event');
+});
