@@ -264,3 +264,24 @@ function appendAsterRepairHistory(storage, historyKey, entry) {
     return { ok: false, error: 'history-write-failed' };
   }
 }
+
+
+// Read audit history without changing it; malformed history is reported, never reset.
+function readAsterRepairHistory(storage, historyKey) {
+  if (!storage || typeof historyKey !== 'string' || !historyKey) {
+    return { ok: false, error: 'invalid-history-input', entries: [] };
+  }
+  let raw;
+  try { raw = storage.getItem(historyKey); }
+  catch (error) { return { ok: false, error: 'history-read-failed', entries: [] }; }
+  if (raw === null) return { ok: true, entries: [] };
+  let entries;
+  try { entries = JSON.parse(raw); }
+  catch (error) { return { ok: false, error: 'history-invalid-preserved', entries: [] }; }
+  if (!Array.isArray(entries) || entries.some(item =>
+    !item || typeof item !== 'object' || !Number.isFinite(item.timestamp) ||
+    !['completed', 'rolled-back', 'failed'].includes(item.status) ||
+    typeof item.stage !== 'string'
+  )) return { ok: false, error: 'history-invalid-preserved', entries: [] };
+  return { ok: true, entries };
+}
