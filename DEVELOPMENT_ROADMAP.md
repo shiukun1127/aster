@@ -112,3 +112,11 @@ For each meaningful change:
 - Current storage is primarily browser localStorage; do not imply cloud backup or cross-device sync exists.
 - The exam countdown currently targets the 2027 Common Test (2027-01-16) and Hokkaido University second-stage exam (2027-02-27). Keep these dates configurable if the app is intended for multiple exam cycles.
 - The initial Phase 1 code change fixes the countdown suffix from “日連続” to “日”.
+
+
+### Learning outcomes instrumentation (local-first)
+
+- Study records now optionally capture practice question count, first-attempt correct answers, retry attempts, and retry correct answers. Leaving all fields blank preserves the existing lightweight logging flow.
+- Weekly reporting keeps first-attempt accuracy and retry accuracy separate; it does not label either as long-term retention or mastery.
+- The optional nested field is validated during backup import. Existing records without practice data remain valid and unchanged.
+- Next intelligence step: use sufficiently sized, recent outcome samples as one cautious signal alongside due reviews, mistakes, mock targets, and study balance. Avoid strong conclusions from tiny samples or one session.
