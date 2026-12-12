@@ -2,11 +2,14 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const vm = require('node:vm');
 
 const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
 const jsDirectory = path.join(__dirname, '..', 'js');
 const applicationSource = html + '\n' + fs.readdirSync(jsDirectory).filter(file => file.endsWith('.js')).map(file => fs.readFileSync(path.join(jsDirectory, file), 'utf8')).join('\n');
 const validatorSource = fs.readFileSync(path.join(jsDirectory, 'backup-validation.js'), 'utf8');
+const storageContext = {};
+vm.runInNewContext(fs.readFileSync(path.join(jsDirectory, 'data-storage.js'), 'utf8'), storageContext);
 assert.match(validatorSource, /^function validateBackup\(x\)/);
 const SUBJECTS = [['英語'], ['日本史'], ['国語']];
 const SHOP_ITEMS = [];
@@ -20,9 +23,9 @@ const iso = date => {
   return y + '-' + m + '-' + d;
 };
 const validateBackup = new Function(
-  'SUBJECTS', 'SHOP_ITEMS', 'PARTY', 'COMPANION_EPISODES', 'STORY_CHAPTERS', 'iso',
+  'isSafeRecordId', 'SUBJECTS', 'SHOP_ITEMS', 'PARTY', 'COMPANION_EPISODES', 'STORY_CHAPTERS', 'iso',
   validatorSource + '; return validateBackup;'
-)(SUBJECTS, SHOP_ITEMS, PARTY, COMPANION_EPISODES, STORY_CHAPTERS, iso);
+)(storageContext.isSafeRecordId, SUBJECTS, SHOP_ITEMS, PARTY, COMPANION_EPISODES, STORY_CHAPTERS, iso);
 
 const validBackup = () => ({ records: [], reports: [], bosses: [] });
 
@@ -726,4 +729,39 @@ test('unreadable local data is protected from ordinary saves until backup restor
   assert.match(saveSource, /asterDataLoadError&&!allowRecovery/);
   assert.match(saveSource, /preserveAsterRecoveryData\(localStorage,KEY,asterDataRecoveryRaw\)/);
   assert.match(html, /if\(!save\(true\)\)\{db=previous;return\}/);
+});
+
+test('backup validation rejects unsafe IDs in every user-generated collection', () => {
+  const record = { id: 'safe-id_123', date: '2026-12-12', subject: '英語', content: '長文', minutes: 30 };
+  const safe = validBackup();
+  safe.records.push(record);
+  assert.equal(validateBackup(safe), true);
+
+  const invalidRecord = validBackup();
+  invalidRecord.records.push({ ...record, id: "bad'\\" });
+  assert.throws(() => validateBackup(invalidRecord), /invalid record id/);
+
+  const invalidMock = validBackup();
+  invalidMock.bosses.push({ id: 'bad/id', name: '模試', date: '2026-12-12', score: 10, full: 100 });
+  assert.throws(() => validateBackup(invalidMock), /invalid mock result/);
+
+  const invalidTask = validBackup();
+  invalidTask.studyTasks = [{ id: 'bad id', date: '2026-12-12', subject: '英語', title: '演習', minutes: 30, done: false }];
+  assert.throws(() => validateBackup(invalidTask), /invalid study task/);
+
+  const invalidMistake = validBackup();
+  invalidMistake.mistakes = [{ id: 'bad<id>', subject: '英語', title: '確認', error: '原因', solution: '', dueDate: '2026-12-13', completed: false }];
+  assert.throws(() => validateBackup(invalidMistake), /invalid mistake id/);
+
+  const invalidReview = validBackup();
+  invalidReview.reviews = [{ id: 'bad"id', subject: '英語', title: '復習', dueDate: '2026-12-13', step: 0, completed: false }];
+  assert.throws(() => validateBackup(invalidReview), /invalid review id/);
+
+  const invalidCourse = validBackup();
+  invalidCourse.curricula = [{ id: 'bad/id', subject: '英語', name: '講座', units: [] }];
+  assert.throws(() => validateBackup(invalidCourse), /invalid curriculum id/);
+
+  const invalidUnit = validBackup();
+  invalidUnit.curricula = [{ id: 'course-1', subject: '英語', name: '講座', units: [{ id: 'bad id', name: '単元', done: false }] }];
+  assert.throws(() => validateBackup(invalidUnit), /invalid curriculum unit/);
 });
