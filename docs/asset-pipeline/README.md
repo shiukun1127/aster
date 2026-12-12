@@ -1,0 +1,35 @@
+# ASTER Asset Pipeline
+
+This directory defines a source-controlled contract for planning, generating, reviewing, and integrating visual assets. It is intentionally separate from runtime code: adding a spec must never change the app until an approved binary is integrated.
+
+## Pipeline stages
+
+1. **Inventory** — identify the UI slot, character, source art, and all current usages.
+2. **Plan** — create one asset spec per deliverable. Choose an output profile and define identity locks, composition, and acceptance checks.
+3. **Generate** — hand the approved brief and references to an image-generation provider. Provider credentials and generated binaries are deliberately out of this repository contract.
+4. **Validate** — run structural checks, inspect dimensions/alpha/format, and perform a visual review against the source references.
+5. **Approve** — record reviewer approval. A generated file is not production-ready merely because it passes technical checks.
+6. **Integrate** — copy the approved file to its declared path, update runtime references and the Service Worker cache manifest together, then run regression and visual checks.
+
+## Commands
+
+```sh
+npm test
+node scripts/inventory-image-assets.cjs > /tmp/aster-image-inventory.json\nnode scripts/validate-asset-specs.cjs\nnode scripts/validate-generated-assets.cjs
+```
+
+The inventory command scans app source files for GitHub attachment image URLs and emits a deterministic JSON report with stable IDs, occurrence counts, file paths, line numbers, and source-line context. It does not download or alter assets. The spec validator uses only Node.js built-ins. It checks key contract invariants, unique IDs and output paths, safe repository-relative paths, per-asset file rules, and sprite-sheet geometry. The generated-file validator inspects PNG/WebP headers and SVG dimensions, then checks actual dimensions, format, alpha-channel requirements, and missing files for generated or approved specs. SVG alpha cannot be certified automatically and therefore requires a manual review with alpha set to optional.
+
+## Non-negotiable art rules
+
+- A transparent, irregularly shaped character cutout is one deliverable per file. Never combine several cutouts into a sheet.
+- Sprite sheets are permitted only for regular rectangular grids with explicit rows, columns, and cell dimensions.
+- Never infer a new pose by stretching or simply enlarging a full-body image.
+- Preserve character identity: face, hair, costume-defining features, palette, and silhouette are locked unless a change is explicitly approved.
+- Never remove backgrounds from opaque RGB artwork by assumption. Alpha requirements must be based on the inspected source and intended use.
+- Reuse existing approved art before requesting a new generation.
+- Keep generated assets out of runtime until human visual approval and integration checks are complete.
+
+## Status boundary
+
+This PR establishes the specification and validation layer. It does **not** call an image-generation API, create image binaries, or automatically alter runtime references. Those are later adapters and integration stages; keeping that boundary explicit prevents a planning document from being mistaken for working automation.
