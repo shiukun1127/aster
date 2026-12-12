@@ -206,12 +206,12 @@ For each meaningful change:
 A source-level inventory of the current persistence boundaries was completed on 2026-12-13:
 
 - Primary application state: localStorage key `aster-data-v1`. The regular JSON export serializes only the in-memory `db` object; the restore path validates the JSON, applies defaults, and replaces the primary state. Import currently rejects files larger than 10 MiB.
-- Photo archive: IndexedDB database `aster-photo-archive`, version 2. The active store is `photosById` (key path `id`); the legacy `photos` store remains in the database for migration compatibility. Photo blobs are exported/imported through a separate ZIP workflow, not the regular JSON backup.
+- Photo archive: IndexedDB database `aster-photo-archive`, version 2. The active store is `photosById` (key path `id`); the legacy `photos` store remains in the database for migration compatibility. Photo blobs can be exported/imported through a standalone ZIP or packaged with app data in the full-backup ZIP.
 - Auxiliary localStorage state: `aster-focus-timer-v1` (including a pending unsaved study record), `aster-data-repair-history-v1`, `aster-home-goal-labels-v1`, `aster-tutorial-seen`, `aster-tutorial-complete`, and date-keyed `aster-home-goals-YYYY-MM-DD`.
 - Recovery material: raw recovery snapshots use the `aster-data-v1-recovery-<timestamp>` prefix; pre-repair snapshots use `aster-data-v1-pre-repair-<timestamp>` (with collision suffixes). These are separate localStorage entries and must not be mistaken for ordinary application records.
 - Browser-managed notification permission and browser storage metadata are not ordinary application JSON. Any future export must clearly distinguish portable app data from browser/device permissions that cannot be restored by importing a file.
 
-The regular JSON backup is therefore not a complete device backup: it excludes the photo database and auxiliary localStorage state. A unified backup must use a versioned manifest, enumerate payloads and sizes, validate every component before restore, stage photo writes, verify all staged records, and retain a rollback path before replacing either primary state or photo data. Preserve compatibility with existing JSON backups and photo ZIP archives. Do not delete recovery or pre-repair snapshots as part of export.
+The regular JSON backup is not a complete device backup: it contains primary app data and validated auxiliary localStorage state, but excludes the photo database. The full-backup ZIP packages both storage domains with a versioned manifest, bounded payloads, validation before restore, transactional photo replacement, and compensating rollback across storage boundaries. Preserve compatibility with existing JSON backups and standalone photo ZIP archives. Do not delete recovery or pre-repair snapshots as part of export.
 
 A separate audit also found and fixed an over-escaped ISO-date regular expression in daily-goal history pruning. The previous expression rejected valid `YYYY-MM-DD` suffixes, causing valid history keys to be treated as malformed during cleanup. A regression test now asserts that valid ISO dates pass and malformed dates fail.
 
@@ -263,3 +263,5 @@ A separate audit also found and fixed an over-escaped ISO-date regular expressio
 - Existing JSON backup import/export and the standalone photo ZIP workflow remain available for compatibility. JSON restore does not modify photos.
 - Cross-store restore is not a truly atomic transaction: IndexedDB and localStorage cannot share one commit boundary. The implementation uses ordered writes and compensating rollback, and surfaces a warning if rollback cannot be verified.
 - Automated tests cover manifest validation and restore/export ordering. Real iPhone Safari, quota pressure, large ZIP behavior, and end-to-end rollback still require device-level verification.
+
+- Full-backup photo replacement now validates IDs and media types, normalizes legacy records with missing MIME metadata, and verifies the final key set inside the same IndexedDB readwrite transaction before commit.
