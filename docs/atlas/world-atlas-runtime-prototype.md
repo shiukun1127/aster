@@ -67,6 +67,12 @@ The detailed specifications are maintained separately:
 - [Character Interaction Seeds](character-interaction-seeds.md): twelve existing profile links translated into optional, non-canon scene prompts.
 - [Interregional Contact & Information Flow](interregional-contact-and-information-flow.md): evidence-led exchange of messages, testimony, objects, records, and cultural practices without inventing routes.
 - [Companion Long-Term Goal Framework](companion-long-term-goal-framework.md): nonlinear, character-owned goal directions and non-punitive outcomes.
+- [Off-Screen Simulation & World-Time Contract](off-screen-simulation-and-world-time.md): deterministic event-driven life updates, no wall-clock penalties, and save/replay boundaries.
+
+The provisional event registry remains outside runtime:
+- `schemas/world-event.schema.json`: event scope, participants, preconditions, visibility, and idempotency contract.
+- `data/world/events.provisional.json`: six bounded event samples; all remain runtime-ineligible.
+- `scripts/validate-world-events.mjs`: dependency-free event ID, idempotency, and state-boundary checks.
 
 Additional provisional registries:
 - `schemas/contact-packet.schema.json` and `data/world/contact-packets.provisional.json`: five contact examples with explicit source, privacy, and zero geography assertions.
