@@ -288,7 +288,11 @@ test('photo import, load, and deletion await transaction completion helper', () 
   assert.match(html, /await photoStoreRequest\('clear','readwrite'\)/);
 });
 
-const buildLearningPriorities = new Function(extractFunctionSource('buildLearningPriorities') + '; return buildLearningPriorities;')();
+const buildUnitLearningSeries = new Function('iso', extractFunctionSource('buildUnitLearningSeries') + '; return buildUnitLearningSeries;')(iso);
+
+const buildUnitLearningTrends = new Function('iso', extractFunctionSource('buildUnitLearningTrends') + '; return buildUnitLearningTrends;')(iso);
+
+const buildLearningPriorities = new Function('buildUnitLearningSeries','buildUnitLearningTrends',extractFunctionSource('buildLearningPriorities') + '; return buildLearningPriorities;')(buildUnitLearningSeries,buildUnitLearningTrends);
 
 test('learning priorities put due reviews at the top', () => {
  const result = buildLearningPriorities({ reviews: [{ subject: '英語', title: '英文法', dueDate: '2026-12-12', completed: false }], mistakes: [], bosses: [], mockTargets: {}, records: [] }, '2026-12-12', ['英語', '日本史']);
@@ -462,8 +466,6 @@ test('growth chart is rendered from local records in the profile', () => {
 });
 
 
-const buildUnitLearningSeries = new Function('iso', extractFunctionSource('buildUnitLearningSeries') + '; return buildUnitLearningSeries;')(iso);
-
 test('study record form can associate a curriculum and unit', () => {
   assert.ok(html.includes('id="rCurriculum"'));
   assert.ok(html.includes('id="rCurriculumUnit"'));
@@ -503,8 +505,6 @@ test('unit analytics require ten recent questions and group by selected curricul
   assert.equal(rows[0].accuracy, 40);
 });
 
-
-const buildUnitLearningTrends = new Function('iso', extractFunctionSource('buildUnitLearningTrends') + '; return buildUnitLearningTrends;')(iso);
 
 test('unit-level priorities surface low-accuracy units with sufficient recent samples', () => {
  const curricula=[{id:'c1',subject:'英語',name:'英文法',units:[{id:'u1',name:'時制'}]}];
