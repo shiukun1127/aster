@@ -766,3 +766,10 @@ test('backup validation rejects unsafe IDs in every user-generated collection', 
   invalidUnit.curricula = [{ id: 'course-1', subject: '英語', name: '講座', units: [{ id: 'bad id', name: '単元', done: false }] }];
   assert.throws(() => validateBackup(invalidUnit), /invalid curriculum unit/);
 });
+
+
+test('ordinary backup export is blocked when primary data could not be loaded', () => {
+  assert.match(html, /function exportData\(\)\{if\(asterDataLoadError\)/);
+  assert.match(html, /復旧用データを書き出してね/);
+  assert.match(html, /if\(typeof validateBackup==='function'\)validateBackup\(db\)/);
+});
