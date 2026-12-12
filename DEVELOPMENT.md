@@ -24,6 +24,7 @@ Use Node.js 22 or newer.
 10. Keep changes narrow. Avoid mixing major UI redesigns with persistence or architecture migrations.
 11. Keep opportunistic external-image caching bounded and separate from the application shell.
 12. Check browser storage estimates before bulk photo imports; keep per-file and per-batch limits and preserve the existing archive when quota is reached.
+13. Keep runtime-critical third-party libraries version-pinned under `vendor/`, include their license notices, and precache them for offline use.
 
 ## Pull request checklist
 
