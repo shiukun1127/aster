@@ -556,15 +556,24 @@ function exportRecoveryData(){
 function prepareBackupRestore(x){let next=normalizeStoryProgress({...blank(),...x});delete next.created;return next}
 document.getElementById('importFile').addEventListener('change',async e=>{
  let file=e.target.files[0];if(!file)return;
- let previous=db,previousAuxiliary=null,importedAuxiliaryKeys=[];
+ let previous=db,previousAuxiliary=null,importedAuxiliaryKeys=[],auxiliaryApplied=false,committed=false;
+ const rollbackAuxiliary=()=>{
+  if(!previousAuxiliary||!auxiliaryApplied)return {ok:true};
+  const oldMap=new Map(previousAuxiliary.map(entry=>[entry.key,entry.value]));
+  const keys=new Set([...oldMap.keys(),...importedAuxiliaryKeys]);
+  const rollback=writeAsterAuxiliaryBatch(localStorage,[...keys].map(key=>({key,value:oldMap.has(key)?oldMap.get(key):null})));
+  auxiliaryApplied=false;
+  return rollback;
+ };
  try{
   if(file.size>10*1024*1024)throw new Error('too large');
   const parsed=JSON.parse(await file.text());
   const envelope=normalizeAsterBackupEnvelope(parsed);
   if(!envelope.ok)throw new Error('invalid backup envelope');
   validateBackup(envelope.data);
+  if(envelope.auxiliary&&!validateAsterAuxiliaryBackup(envelope.auxiliary))throw new Error('invalid auxiliary backup');
+  if(!confirm('バックアップを復元すると、現在のASTERデータと端末内の補助設定が置き換わるよ。写真アーカイブは別管理だよ。先に現在のデータをエクスポートした？'))return;
   if(envelope.auxiliary){
-   if(!validateAsterAuxiliaryBackup(envelope.auxiliary))throw new Error('invalid auxiliary backup');
    const snapshot=snapshotAsterAuxiliaryStorage(localStorage);
    if(!snapshot.ok)throw new Error('cannot snapshot current auxiliary data');
    previousAuxiliary=snapshot.entries;
@@ -575,33 +584,23 @@ document.getElementById('importFile').addEventListener('change',async e=>{
    if(nextEntries.length){
     const auxiliaryWrite=writeAsterAuxiliaryBatch(localStorage,nextEntries);
     if(!auxiliaryWrite.ok)throw new Error('auxiliary restore failed');
+    auxiliaryApplied=true;
    }
-  }
-  if(!confirm('バックアップを復元すると、現在のASTERデータと端末内の補助設定が置き換わるよ。写真アーカイブは別管理だよ。先に現在のデータをエクスポートした？')) {
-   if(previousAuxiliary){
-    const oldMap=new Map(previousAuxiliary.map(entry=>[entry.key,entry.value]));
-    const keys=new Set([...oldMap.keys(),...importedAuxiliaryKeys]);
-    writeAsterAuxiliaryBatch(localStorage,[...keys].map(key=>({key,value:oldMap.has(key)?oldMap.get(key):null})));
-   }
-   return;
   }
   db=prepareBackupRestore(envelope.data);
   if(!save(true)){
    db=previous;
-   if(previousAuxiliary){
-    const oldMap=new Map(previousAuxiliary.map(entry=>[entry.key,entry.value]));
-    const keys=new Set([...oldMap.keys(),...importedAuxiliaryKeys]);
-    const rollback=writeAsterAuxiliaryBatch(localStorage,[...keys].map(key=>({key,value:oldMap.has(key)?oldMap.get(key):null})));
-    if(!rollback.ok)updatePersistenceStatus('本体データは復元されていないよ。補助設定の巻き戻しも確認できなかったため、設定を確認してね。');
-   }
+   const rollback=rollbackAuxiliary();
+   if(!rollback.ok)updatePersistenceStatus('本体データは復元されていないよ。補助設定の巻き戻しも確認できなかったため、設定を確認してね。');
    return;
   }
+  committed=true;
   render();toast('バックアップを安全に復元したよ ✦');
  }catch(err){
-  if(previousAuxiliary){
-   const oldMap=new Map(previousAuxiliary.map(entry=>[entry.key,entry.value]));
-   const keys=new Set([...oldMap.keys(),...importedAuxiliaryKeys]);
-   writeAsterAuxiliaryBatch(localStorage,[...keys].map(key=>({key,value:oldMap.has(key)?oldMap.get(key):null})));
+  if(!committed){
+   db=previous;
+   const rollback=rollbackAuxiliary();
+   if(!rollback.ok)updatePersistenceStatus('復元に失敗し、補助設定の巻き戻しも確認できなかったよ。保存データを確認してね。');
   }
   toast('復元できないファイルだよ。JSON形式・記録内容を確認してね');
  }finally{e.target.value=''}
