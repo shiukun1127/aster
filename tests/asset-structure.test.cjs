@@ -16,14 +16,14 @@ test('application styles are loaded from an external stylesheet', () => {
 });
 
 test('service worker precaches the extracted stylesheet under a new cache version', () => {
-  assert.match(sw, /const CACHE='aster-shell-v82'/);
+  assert.match(sw, /const CACHE='aster-shell-v83'/);
   assert.match(sw, /'\.\/styles\.css'/);
 });
 
 test('weekly learning stats uses the shared date-aware week boundary helper', () => {
-  assert.equal((html.match(/function weekStart\\(/g) || []).length, 1);
-  assert.match(html, /function weekStart\\(d=new Date\\(\\)\\)/);
-  assert.match(applicationSource, /function weeklyLearningStats\\(today=iso\\(new Date\\(\\)\\)\\)\\{let start=weekStart\\(new Date\\(today\\+'T12:00:00'\\)\\)/);
+  assert.equal((html.match(/function weekStart\(/g) || []).length, 1);
+  assert.match(html, /function weekStart\(d=new Date\(\)\)/);
+  assert.match(applicationSource, /function weeklyLearningStats\(today=iso\(new Date\(\)\)\)\{let start=weekStart\(new Date\(today\+'T12:00:00'\)\)/);
 });
 
 test('feature scripts load in dependency order and compile without global collisions', () => {
