@@ -1,0 +1,141 @@
+{
+  "schema_version": 1,
+  "registry_status": "PROVISIONAL_SOURCE_DATA",
+  "artifacts": [
+    {
+      "id": "artifact_bridge_repair_register_01",
+      "status": "PROVISIONAL",
+      "content_stage": "design_sample",
+      "runtime_eligible": false,
+      "title": "橋の修繕と冬季配給の記録（試案）",
+      "artifact_type": "administrative_inscription_or_register",
+      "creator": "未確定の橋梁管理者または工事担当者",
+      "audience": "工事担当者・配給担当者・後世の記録閲覧者",
+      "purpose": "修繕作業、資材搬入、作業者への配給を管理するための記録案",
+      "origin": null,
+      "date_range": null,
+      "medium": null,
+      "condition": "物理形態・保存状態とも未決定",
+      "transcription": null,
+      "draft_fragment": "修繕班：石工、運搬人、綱の扱い手、炊事担当。冬季の作業が通常の市日を越えるため追加配給を承認。切石二荷を受領。一荷は増水により遅延。最終検査は別記。",
+      "claims": [
+        "既存のイツキ第3話には、橋の修復記録と石工・荷運び人・食事を用意した人々への言及がある。"
+      ],
+      "limits": [
+        "この試案の文面は既存エピソードからの引用ではない。",
+        "橋の場所、年代、統治者、所属する政治体は特定できない。",
+        "既存エピソードの記録と同一資料だと確定していない。",
+        "労働者の雇用形態や賃金の有無は確定できない。"
+      ],
+      "provenance": "既存エピソードの短い記述を着想源にした新規の設計サンプル。原資料、転写、所蔵経路は存在未確認。",
+      "discovery": "将来の候補。場所・入手経路・プレイヤー解放条件は未設定。",
+      "knowledge_rules": [
+        "イツキは既存エピソードで橋の修復記録を読む。追加の資料を知っていることにはしない。",
+        "転写案をCANON化する前に既存エピソード本文との照合が必要。"
+      ],
+      "continuity_refs": [
+        "story:itsuki-3"
+      ]
+    },
+    {
+      "id": "artifact_lumina_harbor_tally_01",
+      "status": "PROVISIONAL",
+      "content_stage": "design_sample",
+      "runtime_eligible": false,
+      "title": "ルミナ港の荷役台帳（試案）",
+      "artifact_type": "dockside_cargo_tally",
+      "creator": "未確定の港湾荷役担当者または倉庫係",
+      "audience": "荷役班・倉庫係・船の運航担当者",
+      "purpose": "荷物の受け渡し、検査、作業割当、出港延期を記録するための案",
+      "origin": "ルミナ（既存設定上の港。具体的な保管場所は未定）",
+      "date_range": null,
+      "medium": "紙片または再利用可能な記録板（未決定）",
+      "condition": "未設定",
+      "transcription": null,
+      "draft_fragment": "第二鐘までに受領：干魚、灯油、修理用木材。封印の破損を確認するまで穀物袋を保留。嵐で遅れた船の荷下ろしに二名を再配置。出港延期、港の水先案内人へ連絡。",
+      "claims": [
+        "既存のハルの設定・エピソードは、ルミナを荷役や船乗りのいる港として描いている。"
+      ],
+      "limits": [
+        "貨物の種類・数量・航路・年代は新規の試案であり既存設定ではない。",
+        "ルミナの政治的独立、交易規模、他港との序列を証明しない。",
+        "火山島との定期航路を証明しない。"
+      ],
+      "provenance": "ルミナの港湾生活を具体化するための新規サンプル。既存の台帳や史料が発見されたという意味ではない。",
+      "discovery": "将来の候補。発見場所、所持者、入手条件は未設定。",
+      "knowledge_rules": [
+        "ハルは港の仕事や歌の背景を説明できる可能性があるが、台帳にない船の全履歴を知るわけではない。"
+      ],
+      "continuity_refs": [
+        "character:haru"
+      ]
+    },
+    {
+      "id": "artifact_winter_route_register_01",
+      "status": "PROVISIONAL",
+      "content_stage": "design_sample",
+      "runtime_eligible": false,
+      "title": "北方の冬季道路・避難所記録（試案）",
+      "artifact_type": "route_and_shelter_maintenance_register",
+      "creator": "未確定の村役または郵便中継担当者",
+      "audience": "案内人・郵便隊・避難所管理者",
+      "purpose": "冬季の道の状態、避難所の補修、連絡袋の引継ぎを記録するための案",
+      "origin": "北方地域（具体的な村・施設は未定）",
+      "date_range": null,
+      "medium": "紙の台帳（未決定）",
+      "condition": "未設定",
+      "transcription": null,
+      "draft_fragment": "上の避難所：屋根を点検、西壁は補修が必要。分岐点の標識は吹きだまりで視認できず。連絡袋を下流の谷の班へ引き継ぐ。道の状態：地元案内人が同行すれば通行可。荷車には推奨しない。",
+      "claims": [
+        "既存のノエルの設定・エピソードは、雪道、避難所、地図、案内人、郵便隊を扱っている。"
+      ],
+      "limits": [
+        "ノエルの祖母の地図と同一の記録ではない。",
+        "具体的な経路、距離、通行可能期間を確定しない。",
+        "記録の欠落を失踪や襲撃の証拠と解釈しない。"
+      ],
+      "provenance": "北方の既存要素から作った設計サンプル。既存の帳簿・制度の存在は未確認。",
+      "discovery": "将来の候補。具体的な避難所や郵便拠点は未確定。",
+      "knowledge_rules": [
+        "ノエルは北方の道について経験に基づく知識を持ちうるが、未訪問地域の状況までは知らない。"
+      ],
+      "continuity_refs": [
+        "character:noel"
+      ]
+    },
+    {
+      "id": "artifact_workshop_inspection_mark_01",
+      "status": "PROVISIONAL",
+      "content_stage": "design_sample",
+      "runtime_eligible": false,
+      "title": "歯車通りの工房検査票（試案）",
+      "artifact_type": "workshop_inspection_mark",
+      "creator": "未確定の工房主または検査担当職人",
+      "audience": "工房の職人・徒弟・修理担当者",
+      "purpose": "器具の点検、試験の立会い、再現性の確認を記録するための案",
+      "origin": "王都郊外の歯車通り（具体的な工房は未定）",
+      "date_range": null,
+      "medium": "工具箱の刻印または修理票（未決定）",
+      "condition": "未設定",
+      "transcription": null,
+      "draft_fragment": "圧力容器：封止を確認。加熱試験：第二の職人が立会い。結果は再現可能と認めず。次回使用前に作業台で再点検。",
+      "claims": [
+        "既存のテオの設定・エピソードは、歯車通りの工房、師弟関係、実験記録、未知の反応を記録した装置を扱っている。"
+      ],
+      "limits": [
+        "未知の鉱物の性質を説明しない。",
+        "全工房に共通する組合規格の存在を証明しない。",
+        "テオの装置が危険だった、または師匠が情報を隠したとは証明しない。",
+        "水晶宮の素材との関係を示さない。"
+      ],
+      "provenance": "工房の仕事と検査を具体化する新規の設計サンプル。既存の検査制度・刻印ではない。",
+      "discovery": "将来の候補。発見場所と入手条件は未設定。",
+      "knowledge_rules": [
+        "テオは工房作業の一般的な意味を説明できるが、この試案を過去に見たとは扱わない。"
+      ],
+      "continuity_refs": [
+        "character:theo"
+      ]
+    }
+  ]
+}
