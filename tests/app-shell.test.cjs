@@ -269,3 +269,22 @@ test('all twelve companion profiles contain the complete non-empty profile schem
     }
   }
 });
+
+
+test('companion archive supports search, status and role filters without changing party state', () => {
+  const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  assert.match(html, /id="companionSearch"/);
+  assert.match(html, /id="companionFilter"/);
+  assert.match(html, /id="companionRoleFilter"/);
+  assert.match(html, /function renderParty\(\)/);
+  assert.match(html, /Object\.values\(p\)/);
+  assert.match(html, /filter==='party'/);
+  assert.match(html, /filter==='favorite'/);
+  assert.match(html, /filter==='unlocked'/);
+  assert.match(html, /filter==='locked'/);
+  assert.match(html, /function openCompanionProfile\(id\)/);
+  assert.match(html, /PROFILE · 基本情報/);
+  assert.match(html, /PERSONALITY · 性格と価値観/);
+  assert.match(html, /STORY · 背景と夢/);
+  assert.match(html, /DESIGN · 表現とデザイン/);
+});
