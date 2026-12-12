@@ -185,3 +185,73 @@ test('repair plan handles healthy data with no proposals', () => {
   assert.equal(plan.issueCount, 0);
   assert.deepEqual(JSON.parse(JSON.stringify(plan.proposals)), []);
 });
+
+
+test('repair transaction backs up the exact source before writing and verifies the result', () => {
+  const values = new Map([['aster-data-v1', '{"records":[]}']]);
+  const writes = [];
+  const storage = {
+    getItem(key) { return values.has(key) ? values.get(key) : null; },
+    setItem(key, value) { writes.push(key); values.set(key, value); }
+  };
+  const candidate = { records: [{ id: 'r1' }] };
+  const result = context.applyAsterRepairCandidate(storage, 'aster-data-v1', '{"records":[]}', candidate, value => Array.isArray(value.records));
+  assert.equal(result.ok, true);
+  assert.equal(result.stage, 'complete');
+  assert.equal(values.get(result.backupKey), '{"records":[]}');
+  assert.deepEqual(JSON.parse(values.get('aster-data-v1')), candidate);
+  assert.deepEqual(writes, [result.backupKey, 'aster-data-v1']);
+});
+
+test('repair transaction refuses stale source data without writing anything', () => {
+  const values = new Map([['aster-data-v1', '{"records":[1]}']]);
+  const storage = { getItem(key) { return values.get(key) ?? null; }, setItem(key, value) { values.set(key, value); } };
+  const result = context.applyAsterRepairCandidate(storage, 'aster-data-v1', '{"records":[]}', { records: [] }, value => Array.isArray(value.records));
+  assert.equal(result.error, 'source-changed');
+  assert.equal(values.size, 1);
+  assert.equal(values.get('aster-data-v1'), '{"records":[1]}');
+});
+
+test('repair transaction does not write when candidate validation fails', () => {
+  const values = new Map([['aster-data-v1', '{"records":[]}']]);
+  const storage = { getItem(key) { return values.get(key) ?? null; }, setItem(key, value) { values.set(key, value); } };
+  const result = context.applyAsterRepairCandidate(storage, 'aster-data-v1', '{"records":[]}', { records: 'bad' }, value => Array.isArray(value.records));
+  assert.equal(result.stage, 'validate-before');
+  assert.equal(values.size, 1);
+  assert.equal(values.get('aster-data-v1'), '{"records":[]}');
+});
+
+test('repair transaction rolls back to the original raw data after a failed write', () => {
+  const original = '{"records":[]}';
+  const values = new Map([['aster-data-v1', original]]);
+  let primaryWrites = 0;
+  const storage = {
+    getItem(key) { return values.get(key) ?? null; },
+    setItem(key, value) {
+      if (key === 'aster-data-v1' && primaryWrites++ === 0) throw new Error('quota exceeded');
+      values.set(key, value);
+    }
+  };
+  const result = context.applyAsterRepairCandidate(storage, 'aster-data-v1', original, { records: [{ id: 'r1' }] }, value => Array.isArray(value.records));
+  assert.equal(result.ok, false);
+  assert.equal(result.rolledBack, true);
+  assert.equal(values.get('aster-data-v1'), original);
+  assert.equal(values.get(result.backupKey), original);
+});
+
+test('repair transaction preserves backup and reports when rollback cannot be verified', () => {
+  const original = '{"records":[]}';
+  const values = new Map([['aster-data-v1', original]]);
+  let primaryWrites = 0;
+  const storage = {
+    getItem(key) { return values.get(key) ?? null; },
+    setItem(key, value) {
+      if (key === 'aster-data-v1' && primaryWrites++ > 0) throw new Error('blocked');
+      values.set(key, value);
+    }
+  };
+  const result = context.applyAsterRepairCandidate(storage, 'aster-data-v1', original, { records: [{ id: 'r1' }] }, value => Array.isArray(value.records));
+  assert.equal(result.ok, false);
+  assert.equal(result.rolledBack, false);
+  assert.equal(values.get(result.backupKey), original);
+});
