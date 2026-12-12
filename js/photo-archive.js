@@ -84,6 +84,7 @@ async function importPhotoZip(inputId='photoZip'){
   const importBudget=photoImportBudget(estimate);
   let added=0,failed=0,addedBytes=0,quotaSkipped=0;
   for(let i=0;i<entries.length;i++){
+   if(importBudget===0){failed+=entries.length-i;quotaSkipped+=entries.length-i;break}
    let entry=entries[i];
    try{
     let blob=await entry.async('blob');
