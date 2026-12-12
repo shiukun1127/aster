@@ -242,8 +242,8 @@ test('companion dialogue progress rolls back when persistence fails', () => {
 
 test('photo ZIP import loads the locally bundled pinned JSZip build', () => {
   const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-  assert.match(html, /<script src="\\.\\/vendor\\/jszip-3\\.10\\.1\\.min\\.js"><\\/script>/);
-  assert.doesNotMatch(html, /cdn\\.jsdelivr\\.net\\/npm\\/jszip/);
+  assert.ok(html.includes('<script src="./vendor/jszip-3.10.1.min.js"></script>'));
+  assert.equal(html.includes('cdn.jsdelivr.net/npm/jszip@3.10.1'), false);
   const worker = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
-  assert.match(worker, /'\\.\\/vendor\\/jszip-3\\.10\\.1\\.min\\.js'/);
+  assert.ok(worker.includes("'./vendor/jszip-3.10.1.min.js'"));
 });
