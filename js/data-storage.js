@@ -24,10 +24,56 @@ function persistAsterData(storage,key,data){
 // A small repository boundary keeps application code independent of the storage API.
 // It deliberately preserves the existing JSON format and delegates validation/migration
 // to the existing helpers; this is an adapter, not a schema or storage rewrite.
+const ASTER_SCHEMA_VERSION=1;
+
+// Migrations are pure transformations. Version 0 is the existing unversioned format.
+const ASTER_MIGRATIONS=Object.freeze({
+  0(data){return {...data,_asterSchemaVersion:1}}
+});
+
+function migrateAsterData(data){
+  if(!data||typeof data!=='object'||Array.isArray(data)){
+    return {ok:false,error:'invalid-root',data:null};
+  }
+  const declared=data._asterSchemaVersion;
+  const version=declared===undefined?0:declared;
+  if(!Number.isInteger(version)||version<0){
+    return {ok:false,error:'invalid-schema-version',data:null};
+  }
+  if(version>ASTER_SCHEMA_VERSION){
+    return {ok:false,error:'future-schema-version',data:null,fromVersion:version,toVersion:ASTER_SCHEMA_VERSION};
+  }
+  let next;
+  try{next=JSON.parse(JSON.stringify(data));}
+  catch(error){return {ok:false,error:'clone-failed',data:null};}
+  let current=version;
+  try{
+    while(current<ASTER_SCHEMA_VERSION){
+      const migration=ASTER_MIGRATIONS[current];
+      if(typeof migration!=='function')return {ok:false,error:'missing-migration',data:null,fromVersion:version,toVersion:ASTER_SCHEMA_VERSION};
+      next=migration(next);
+      current++;
+      if(!next||typeof next!=='object'||Array.isArray(next)||next._asterSchemaVersion!==current){
+        return {ok:false,error:'invalid-migration-result',data:null,fromVersion:version,toVersion:ASTER_SCHEMA_VERSION};
+      }
+    }
+  }catch(error){return {ok:false,error:'migration-failed',data:null,fromVersion:version,toVersion:ASTER_SCHEMA_VERSION};}
+  return {ok:true,data:next,fromVersion:version,toVersion:current,migrated:version!==current};
+}
+
 function createAsterRepository(storage,key){
   return Object.freeze({
-    read(fallback){return readAsterData(storage,key,fallback)},
-    write(data){return persistAsterData(storage,key,data)},
+    read(fallback){
+      const result=readAsterData(storage,key,fallback);
+      if(result.error||result.raw===null)return result;
+      const migration=migrateAsterData(result.data);
+      if(!migration.ok)return {...result,error:migration.error,migration};
+      return {...result,data:migration.data,migration};
+    },
+    write(data){
+      const migration=migrateAsterData(data);
+      return migration.ok&&persistAsterData(storage,key,migration.data);
+    },
     readRaw(){
       try{return {raw:storage.getItem(key),error:null}}
       catch(error){return {raw:null,error:'read'}}
