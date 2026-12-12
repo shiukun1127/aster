@@ -70,7 +70,15 @@ function createAsterThreeWayMerge(base,local,remote){
   const equal=(a,b)=>{
     if(a===missing||b===missing)return a===b;
     if(Object.is(a,b))return true;
-    try{return JSON.stringify(a)===JSON.stringify(b)}catch(error){return false}
+    if(Array.isArray(a)||Array.isArray(b)){
+      return Array.isArray(a)&&Array.isArray(b)&&a.length===b.length&&a.every((value,index)=>equal(value,b[index]));
+    }
+    if(isPlainObject(a)||isPlainObject(b)){
+      if(!isPlainObject(a)||!isPlainObject(b))return false;
+      const aKeys=Object.keys(a).sort(),bKeys=Object.keys(b).sort();
+      return aKeys.length===bKeys.length&&aKeys.every((key,index)=>key===bKeys[index]&&equal(a[key],b[key]));
+    }
+    return false;
   };
   const isPlainObject=value=>value!==null&&typeof value==='object'&&!Array.isArray(value);
   const collectionKey=(path)=>{
@@ -102,6 +110,13 @@ function createAsterThreeWayMerge(base,local,remote){
           const oldItem=b.has(id)?b.get(id):missing;
           const localItem=l.has(id)?l.get(id):missing;
           const remoteItem=r.has(id)?r.get(id):missing;
+          const localDeleted=oldItem!==missing&&localItem===missing&&remoteItem!==missing&&!equal(oldItem,remoteItem);
+          const remoteDeleted=oldItem!==missing&&remoteItem===missing&&localItem!==missing&&!equal(oldItem,localItem);
+          if(localDeleted||remoteDeleted){
+            conflicts.push({path:path+'.'+result.length,base:oldItem,local:localItem===missing?undefined:localItem,remote:remoteItem===missing?undefined:remoteItem});
+            if(remoteItem!==missing)result.push(remoteItem);
+            continue;
+          }
           const value=merge(oldItem,localItem,remoteItem,path+'.'+result.length);
           if(value!==missing)result.push(value);
         }
