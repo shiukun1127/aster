@@ -7,6 +7,7 @@ const vm = require('node:vm');
 const root = path.join(__dirname, '..');
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const sw = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
+const quests = fs.readFileSync(path.join(root, 'js/quests-calendar.js'), 'utf8');
 
 test('application styles are loaded from an external stylesheet', () => {
   assert.match(html, /<link rel="stylesheet" href="\.\/styles\.css">/);
@@ -23,7 +24,7 @@ test('service worker precaches the extracted stylesheet under a new cache versio
 test('weekly learning stats uses the shared date-aware week boundary helper', () => {
   assert.equal((html.match(/function weekStart\(/g) || []).length, 1);
   assert.match(html, /function weekStart\(d=new Date\(\)\)/);
-  assert.match(applicationSource, /function weeklyLearningStats\(today=iso\(new Date\(\)\)\)\{let start=weekStart\(new Date\(today\+'T12:00:00'\)\)/);
+  assert.match(quests, /function weeklyLearningStats\(today=iso\(new Date\(\)\)\)\{let start=weekStart\(new Date\(today\+'T12:00:00'\)\)/);
 });
 
 test('feature scripts load in dependency order and compile without global collisions', () => {
