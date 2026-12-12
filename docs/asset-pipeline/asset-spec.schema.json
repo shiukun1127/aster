@@ -1,0 +1,112 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aster.local/schemas/asset-spec.schema.json",
+  "title": "ASTER visual asset specification",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "assets"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "assets": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/asset" }
+    }
+  },
+  "$defs": {
+    "asset": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "kind", "purpose", "output", "artDirection", "identity", "acceptance", "status"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$" },
+        "characterId": { "type": ["string", "null"], "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$" },
+        "kind": { "enum": ["character_fullbody", "character_halfbody", "character_icon", "expression", "ui_icon", "background", "sprite_sheet"] },
+        "purpose": { "type": "string", "minLength": 8 },
+        "reuseFirst": { "type": "boolean", "default": true },
+        "references": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["source", "role"],
+            "properties": {
+              "source": { "type": "string", "minLength": 1 },
+              "role": { "type": "string", "minLength": 1 }
+            }
+          }
+        },
+        "output": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["path", "format", "width", "height", "alpha"],
+          "properties": {
+            "path": { "type": "string", "pattern": "^(assets|public/assets)/[A-Za-z0-9._/-]+\\.(png|webp|svg)$" },
+            "format": { "enum": ["png", "webp", "svg"] },
+            "width": { "type": "integer", "minimum": 1, "maximum": 8192 },
+            "height": { "type": "integer", "minimum": 1, "maximum": 8192 },
+            "alpha": { "enum": ["required", "forbidden", "optional"] },
+            "colorProfile": { "enum": ["sRGB", "unspecified"], "default": "sRGB" }
+          }
+        },
+        "artDirection": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["composition", "pose", "background", "prompt"],
+          "properties": {
+            "composition": { "type": "string", "minLength": 8 },
+            "pose": { "type": "string", "minLength": 3 },
+            "background": { "enum": ["transparent", "opaque", "scene", "not_applicable"] },
+            "prompt": { "type": "string", "minLength": 20 },
+            "negativePrompt": { "type": "string" }
+          }
+        },
+        "identity": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["preserveFace", "preserveHair", "preserveCostume", "preservePalette", "notes"],
+          "properties": {
+            "preserveFace": { "const": true },
+            "preserveHair": { "const": true },
+            "preserveCostume": { "const": true },
+            "preservePalette": { "const": true },
+            "notes": { "type": "string", "minLength": 8 },
+            "allowedChanges": { "type": "array", "items": { "type": "string" } }
+          }
+        },
+        "sheet": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["rows", "columns", "cellWidth", "cellHeight", "uniformCells"],
+          "properties": {
+            "rows": { "type": "integer", "minimum": 1 },
+            "columns": { "type": "integer", "minimum": 1 },
+            "cellWidth": { "type": "integer", "minimum": 1 },
+            "cellHeight": { "type": "integer", "minimum": 1 },
+            "uniformCells": { "const": true }
+          }
+        },
+        "acceptance": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["visualReview", "alphaReview", "identityReview", "mobilePreview"],
+          "properties": {
+            "visualReview": { "const": true },
+            "alphaReview": { "const": true },
+            "identityReview": { "const": true },
+            "mobilePreview": { "const": true }
+          }
+        },
+        "status": { "enum": ["planned", "generated", "technical_pass", "approved", "integrated", "rejected"] },
+        "review": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "reviewer": { "type": "string" },
+            "approvedAt": { "type": "string", "format": "date-time" },
+            "notes": { "type": "string" }
+          }
+        }
+      }
+    }
+  }
+}
