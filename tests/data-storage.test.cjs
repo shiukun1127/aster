@@ -594,6 +594,27 @@ test('three-way merge handles independent additions and deletions', () => {
   assert.deepEqual(JSON.parse(JSON.stringify(result.merged)), { a: 4, c: 3 });
 });
 
+test('repository provides a three-way conflict preview without changing storage', () => {
+  const values = new Map();
+  const storage = {
+    getItem(key) { return values.has(key) ? values.get(key) : null; },
+    setItem(key, value) { values.set(key, value); }
+  };
+  values.set('aster-data-v1', JSON.stringify({ _asterSchemaVersion: 1, settings: { sound: true, theme: 'light' } }));
+  const repository = context.createAsterRepository(storage, 'aster-data-v1');
+  repository.read(() => ({}));
+  const remote = { _asterSchemaVersion: 1, settings: { sound: true, theme: 'dark' } };
+  values.set('aster-data-v1', JSON.stringify(remote));
+  const preview = repository.getConflictPreview({
+    _asterSchemaVersion: 1,
+    settings: { sound: false, theme: 'light' }
+  });
+  assert.equal(preview.ok, true);
+  assert.equal(preview.merge.ok, true);
+  assert.deepEqual(JSON.parse(JSON.stringify(preview.merge.merged.settings)), { sound: false, theme: 'dark' });
+  assert.deepEqual(JSON.parse(values.get('aster-data-v1')), remote);
+});
+
 test('repository refuses writes until it has a successful baseline read', () => {
   const repository = context.createAsterRepository({
     getItem() { throw new Error('blocked'); },
