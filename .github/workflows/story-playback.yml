@@ -4,10 +4,6 @@ on:
   push:
     branches:
       - 'feature/story-*'
-  pull_request:
-    branches:
-      - main
-      - feature/story-playback-foundation
 
 permissions:
   contents: read
