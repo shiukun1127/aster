@@ -21,17 +21,26 @@ test('the main application contains at least one parseable inline script', () =>
   });
 });
 
-test('weekly date helper has one deterministic implementation', () => {
+test('date-week module exposes deterministic local dates without mutating inputs', () => {
+  const dateWeek = require('../js/date-week.js');
+  const sunday = new Date(2026, 11, 13, 12, 30);
+  const originalTime = sunday.getTime();
+
+  assert.equal(dateWeek.formatLocalDate(sunday), '2026-12-13');
+  assert.equal(dateWeek.weekStart(sunday), '2026-12-07');
+  assert.equal(dateWeek.weekStart(new Date(2026, 11, 14, 12)), '2026-12-14');
+  assert.equal(dateWeek.weekStart(new Date(2027, 0, 1, 12)), '2026-12-28');
+  assert.equal(dateWeek.weekStart(new Date(2024, 1, 29, 12)), '2024-02-26');
+  assert.equal(sunday.getTime(), originalTime, 'Input date must not be mutated');
+});
+
+test('the application loads the date-week module before its inline runtime and keeps a compatibility adapter', () => {
   const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-  const definitions = [...html.matchAll(/function\s+weekStart\s*\(/g)];
-  assert.equal(definitions.length, 1, 'Expected exactly one weekStart implementation');
-  const start = html.indexOf('function weekStart(');
-  const end = html.indexOf('\nfunction ', start);
-  const helper = html.slice(start, end);
-  const context = { iso: date => date.getFullYear() + '-' + String(date.getMonth() + 1).padStart(2, '0') + '-' + String(date.getDate()).padStart(2, '0') };
-  vm.runInNewContext(helper + '; globalThis.weekStart = weekStart', context);
-  assert.equal(context.weekStart(new Date(2026, 11, 13, 12)), '2026-12-07');
-  assert.equal(context.weekStart(new Date(2026, 11, 14, 12)), '2026-12-14');
+  const moduleIndex = html.indexOf('<script src="./js/date-week.js"></script>');
+  const inlineIndex = html.indexOf('<script>', moduleIndex);
+  assert.notEqual(moduleIndex, -1, 'Expected local date-week module script');
+  assert.ok(inlineIndex > moduleIndex, 'Date-week module must load before inline application code');
+  assert.match(html, /function weekStart\(d=new Date\(\)\)\{return AsterDateWeek\.weekStart\(d\)\}/);
 });
 
 test('the PWA manifest is valid JSON and its declared local icon exists', () => {
