@@ -1,0 +1,25 @@
+#!/usr/bin/env node
+/**
+ * Static smoke checks for ASTER's first World Atlas UI.
+ * Run from repository root: node scripts/validate-world-atlas.mjs
+ */
+import fs from "node:fs";
+
+const html = fs.readFileSync("index.html", "utf8");
+const checks = [
+  ["atlas section exists", html.includes("✦ WORLD ATLAS") && html.includes('id="atlasDetail"')],
+  ["existing study progression map remains", html.includes("AREA 01 · THE BEGINNING") && html.includes("function renderMap()")],
+  ["atlas is rendered independently", html.includes("renderMap();renderAtlas();")],
+  ["bookmark state is additive", html.includes("atlasBookmarks:[]") && html.includes("function toggleAtlasBookmark")],
+  ["backup import validates bookmark IDs", html.includes("invalid atlas bookmarks")],
+  ["north and south anchors are source-labelled", html.includes("NORTHERN FRONTIER") && html.includes("SOUTHERN PORT")],
+  ["capital placement is explicitly provisional", html.includes("PROVISIONAL PLACEMENT") && html.includes("王都の位置は設計上の仮説")],
+  ["map makes no scale or route claim", html.includes("縮尺なし") && html.includes("道路を示さない模式図")],
+  ["unplaced locations remain listed separately", html.includes("位置を確定していない場所") && html.includes("影の都市・黒鐘通り")],
+  ["bookmark action is not labelled as physical discovery", html.includes("旅のしおりに保存")]
+];
+
+const failed = checks.filter(([, ok]) => !ok);
+for (const [label, ok] of checks) console.log((ok ? "PASS " : "FAIL ") + label);
+if (failed.length) process.exitCode = 1;
+else console.log("World Atlas static smoke checks passed: " + checks.length);
