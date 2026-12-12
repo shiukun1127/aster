@@ -159,3 +159,8 @@ Avoid storing full prompts or raw personal data in logs unless strictly necessar
 - Every proposed change is explainable and reviewable.
 - Failed application leaves ASTER data unchanged.
 - User can disable AI processing and review stored AI memory.
+
+
+### Operational telemetry
+
+The control tower keeps a bounded, in-memory operational telemetry window. It records only timestamp, logical agent, normalized outcome/stage, and duration. It does not retain request IDs, prompts, model outputs, study records, or user identifiers. Per-agent snapshots expose request counts, success/failure counts, average latency, and p95 latency. The ring buffer is process-local and is not durable; production persistence, retention controls, and user-facing disclosure require a separate design review.

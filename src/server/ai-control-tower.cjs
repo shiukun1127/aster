@@ -2,6 +2,7 @@
 
 const { validateRequest } = require('../ai/contract.cjs');
 const { runAgent } = require('../ai/runner.cjs');
+const { createAiTelemetry } = require('../ai/telemetry.cjs');
 
 const DEFAULT_MAX_CONCURRENT_RUNS = 4;
 const DEFAULT_DAILY_LIMIT_PER_AGENT = 200;
@@ -10,11 +11,15 @@ function createAiControlTower(options = {}) {
   const maxConcurrentRuns = options.maxConcurrentRuns ?? DEFAULT_MAX_CONCURRENT_RUNS;
   const dailyLimitPerAgent = options.dailyLimitPerAgent ?? DEFAULT_DAILY_LIMIT_PER_AGENT;
   const now = options.now || Date.now;
+  const telemetry = options.telemetry || createAiTelemetry({ now });
   if (!Number.isInteger(maxConcurrentRuns) || maxConcurrentRuns < 1 || maxConcurrentRuns > 100) {
     throw new TypeError('maxConcurrentRuns must be an integer from 1 to 100');
   }
   if (!Number.isInteger(dailyLimitPerAgent) || dailyLimitPerAgent < 1 || dailyLimitPerAgent > 100_000) {
     throw new TypeError('dailyLimitPerAgent must be an integer from 1 to 100000');
+  }
+  if (!telemetry || typeof telemetry.record !== 'function' || typeof telemetry.snapshot !== 'function') {
+    throw new TypeError('telemetry must provide record and snapshot functions');
   }
 
   let activeRuns = 0;
@@ -45,8 +50,24 @@ function createAiControlTower(options = {}) {
 
     activeRuns += 1;
     dailyCounts.set(request.agent, count + 1);
+    const startedAt = now();
     try {
-      return await runAgent(request, adapters);
+      const result = await runAgent(request, adapters);
+      telemetry.record({
+        agent: request.agent,
+        outcome: result.ok ? 'success' : 'failure',
+        stage: result.ok ? 'completed' : result.stage,
+        duration_ms: now() - startedAt
+      });
+      return result;
+    } catch (error) {
+      telemetry.record({
+        agent: request.agent,
+        outcome: 'failure',
+        stage: 'other',
+        duration_ms: now() - startedAt
+      });
+      throw error;
     } finally {
       activeRuns -= 1;
     }
@@ -59,7 +80,8 @@ function createAiControlTower(options = {}) {
       active_runs: activeRuns,
       daily_limit_per_agent: dailyLimitPerAgent,
       max_concurrent_runs: maxConcurrentRuns,
-      requests_by_agent: Object.freeze(Object.fromEntries(dailyCounts))
+      requests_by_agent: Object.freeze(Object.fromEntries(dailyCounts)),
+      telemetry: telemetry.snapshot()
     });
   }
 
