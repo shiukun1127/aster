@@ -789,3 +789,14 @@ test('deep equality ignores object key insertion order while preserving array or
   assert.equal(differentOrder.ok, true);
   assert.deepEqual(JSON.parse(JSON.stringify(differentOrder.merged.settings)), ['b', 'a']);
 });
+
+
+test('stable-ID collection merge refuses to silently discard an intentional reorder', () => {
+  const result = context.createAsterThreeWayMerge(
+    { records: [{ id: 'a' }, { id: 'b' }, { id: 'c' }] },
+    { records: [{ id: 'b' }, { id: 'a' }, { id: 'c' }] },
+    { records: [{ id: 'a' }, { id: 'b' }, { id: 'c' }, { id: 'd' }] }
+  );
+  assert.equal(result.ok, false);
+  assert.deepEqual(result.conflicts.map(x => x.path), ['$.records']);
+});
