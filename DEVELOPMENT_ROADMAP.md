@@ -137,3 +137,11 @@ For each meaningful change:
 - Added subject-level comparison of the previous 14 days against the latest 14 days; both periods must contain at least 10 questions for that subject.
 - Growth charts are derived from existing local study records and do not add persistent data fields. Small samples are intentionally left unscored.
 - Added tests for weekly buckets, future-record exclusion, minimum sample sizes, and subject comparisons.
+
+
+### Curriculum-linked learning analysis (local-first)
+
+- Study records can optionally link to an existing curriculum and one of its units. The selector is filtered by the record subject, and legacy records remain valid without either reference.
+- Backup validation checks that both IDs exist, belong together, and match the record subject.
+- The profile growth panel can surface up to five lowest-accuracy curriculum units from the last 30 days, but only when each unit has at least 10 recorded questions. This is a recent observed result, not a mastery label.
+- Unit analysis is derived locally from study records; no cloud service or new persisted collection is introduced.
