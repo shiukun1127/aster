@@ -43,8 +43,8 @@ function validateRequest(request) {
   if (!isBoundedString(request.request_id, 100, 1) || !/^[A-Za-z0-9_-]+$/.test(request.request_id || '')) errors.push('invalid request_id');
   if (!AGENTS.includes(request.agent)) errors.push('unknown agent');
   if (!isBoundedString(request.task, 100, 1) || !/^[a-z][a-z0-9_.-]*$/.test(request.task || '')) errors.push('invalid task');
-  if (!isPlainObject(request.context)) errors.push('context must be an object');
-  if (!isPlainObject(request.constraints)) errors.push('constraints must be an object');
+  if (!isPlainObject(request.context) || !isBoundedJson(request.context)) errors.push('context must be a bounded JSON object');
+  if (!isPlainObject(request.constraints) || !isBoundedJson(request.constraints)) errors.push('constraints must be a bounded JSON object');
   if (!isBoundedString(request.created_at, 40, 1) || Number.isNaN(Date.parse(request.created_at))) errors.push('invalid created_at');
   return { valid: errors.length === 0, errors };
 }
