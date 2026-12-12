@@ -6,7 +6,9 @@ Status: prototype UI and authoring boundary. The atlas is separate from the stud
 
 - An interactive directional reference map inside the existing map page.
 - Three selectable broad anchors: Windwait Village in the northern frontier, the Royal Capital as a clearly marked provisional placement, and Lumina on the southern coast.
-- A separate list of established places whose precise physical positions are not yet known.
+- A searchable place index covering every registered location, including both mapped anchors and locations whose physical positions remain unresolved.
+- Four index filters: all places, currently mapped anchors, unplaced anchors, and player-bookmarked places.
+- Search across place name, region, facility type, associated character, source-grounded summary, and unresolved questions.
 - Detail panels showing the existing source anchor and what remains unknown.
 - A player-controlled bookmark list stored additively in `db.atlasBookmarks`, included in the existing JSON backup flow.
 - Validation of imported bookmark IDs against the known atlas registry.
@@ -33,10 +35,45 @@ The existing progression map remains unchanged and continues to express study-ti
 - Existing JSON export naturally includes the additive field; import validates bookmark IDs before replacement.
 - No migration or destructive rewrite is introduced.
 
+## Feature research and adoption policy
+
+The feature review compared:
+- Genshin Impact / HoYoLAB: region switching, searchable marker categories, player pins, notes, and route planning.
+- Honkai: Star Rail / HoYoLAB: separate map layers for multi-level spaces, plus landmarks and readable-item markers.
+- Blue Archive: character visits to a customizable shared space, character-specific furniture interactions, and location-based schedules that connect places to character bonds.
+- Wuthering Waves community map tools: category toggles, marker search, progress tracking, and multi-floor location layers.
+
+ASTER should borrow the interaction patterns, not reproduce the source games' grind or monetization. Map features must serve exploration, character stories, world understanding, and study-adventure progression.
+
 ## Next map-development stages
 
-1. Review and approve the broad regional topology before drawing coastlines or rivers.
-2. Resolve watershed alternatives and settlement constraints from the world-bible documents.
-3. Add routes only when endpoints, terrain, seasonality, and travel evidence are approved.
-4. Add fog-of-war and discovery states only when the game has explicit exploration actions and progression rules.
-5. Add regional detail maps and character-specific memory maps without treating a character's blank map as proof that a region is unknown to everyone.
+### P0 — strengthen the current atlas
+
+1. Keep the searchable place index and its four filters (implemented in this prototype).
+2. Add place-type categories and richer detail cards only when the source registry can supply stable metadata.
+3. Add a dedicated saved-travel-notes view with optional player-authored notes and images; keep it local and exportable.
+4. Add mobile touch targets, keyboard accessibility, empty states, and browser rendering checks.
+
+### P1 — make places feel inhabited
+
+1. Add a regional detail view for each approved region, with named settlements, institutions, services, and local points of interest.
+2. Add character presence cards and short ambient scenes at places where a character is canonically connected.
+3. Add character-specific memory-map overlays: a northern route notebook for Noel, port and shipping notes for Haru, and observation/star records for Lilia. A blank area on one character's map means "not recorded by this character", not "unknown to the world".
+4. Add a lightweight daily/weekly schedule layer only after each character has a plausible routine, travel constraints, and off-screen continuity rules.
+5. Consider a home/camp/cafe-like shared space with character visits and unique object interactions, but make it a lived-in feature rather than an idle reward machine.
+
+### P2 — exploration systems
+
+1. Add map layers for underground spaces, interiors, and multi-floor structures when those spaces exist in the world model.
+2. Add discovery/fog-of-war only alongside explicit player exploration actions and a clear save-state model.
+3. Add collectible, archive, quest, community, and event markers with category toggles and progress counts.
+4. Add route planning only after route endpoints, terrain, seasonality, and travel evidence are approved. Routes must account for closures, ferries, passes, weather, and local knowledge rather than drawing convenient straight lines.
+5. Add contextual travel logs and discovered documents that connect map locations to the historical-artifact registry.
+
+## Runtime and design constraints
+
+- Keep the PWA lightweight: responsive 2D maps, compact data, and optional detail layers before considering heavier rendering.
+- Avoid energy timers, punitive daily expiry, or forced check-ins. Character schedules should create believable life, not pressure the player to log in.
+- Character knowledge must be filtered by what each character plausibly knows; the global atlas and character memory maps are separate views.
+- Every map marker must have a stable ID, category, source/provenance, visibility rule, and explicit canon status.
+- Do not add routes, exact coordinates, travel times, or physical discovery flags from assumptions.
