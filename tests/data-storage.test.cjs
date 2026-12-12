@@ -160,3 +160,28 @@ test('data integrity check handles an invalid root safely', () => {
   assert.equal(result.healthy, false);
   assert.equal(result.issues[0].code, 'root.invalid');
 });
+
+
+test('repair plan is a read-only manual review proposal and never guesses replacement values', () => {
+  const data = {
+    records: [{ date: 'not-a-date', minutes: -10, subject: '' }],
+    reports: [], studyTasks: [], bosses: [], inventory: [], partyMembers: [],
+    claimed: {}, equipped: {}, companionStoryRead: {}, goal: 180
+  };
+  const before = JSON.stringify(data);
+  const validation = context.validateAsterDataIntegrity(data);
+  const plan = context.createAsterRepairPlan(data, validation);
+  assert.equal(plan.issueCount, validation.issues.length);
+  assert.equal(plan.automaticCount, 0);
+  assert.equal(plan.manualCount, validation.issues.length);
+  assert.ok(plan.proposals.every(item => item.mode === 'manual-review' && item.requiresUserInput));
+  assert.ok(plan.proposals.some(item => item.path === 'records[0].date' && item.currentValue === 'not-a-date'));
+  assert.equal(JSON.stringify(data), before);
+});
+
+test('repair plan handles healthy data with no proposals', () => {
+  const data = { records: [], reports: [], studyTasks: [], bosses: [], inventory: [], partyMembers: [], claimed: {}, equipped: {}, companionStoryRead: {}, goal: 180 };
+  const plan = context.createAsterRepairPlan(data);
+  assert.equal(plan.issueCount, 0);
+  assert.deepEqual(JSON.parse(JSON.stringify(plan.proposals)), []);
+});
