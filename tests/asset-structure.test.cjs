@@ -171,3 +171,14 @@ test('a failed pending-timer write preserves the previous timer state', () => {
   assert.equal(state.pendingRecord, false);
   assert.equal(h.elements.rMinutes.value, '');
 });
+
+test('stored and imported IDs are validated before rendering or persistence', () => {
+  const storage = fs.readFileSync(path.join(root, 'js/data-storage.js'), 'utf8');
+  const validator = fs.readFileSync(path.join(root, 'js/backup-validation.js'), 'utf8');
+  assert.match(storage, /function isSafeRecordId\(id\)/);
+  assert.match(storage, /function hasSafeAsterRecordIds\(data\)/);
+  assert.match(html, /if\(!hasSafeAsterRecordIds\(data\)\)/);
+  assert.match(html, /if\(typeof validateBackup==='function'\)validateBackup\(data\)/);
+  assert.match(validator, /!isSafeRecordId\(r\.id\)/);
+  assert.match(validator, /!isSafeRecordId\(t\.id\)/);
+});
