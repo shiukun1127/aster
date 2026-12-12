@@ -182,3 +182,12 @@ test('stored and imported IDs are validated before rendering or persistence', ()
   assert.match(validator, /!isSafeRecordId\(r\.id\)/);
   assert.match(validator, /!isSafeRecordId\(t\.id\)/);
 });
+
+test('daily goal history pruning recognizes valid ISO date keys', () => {
+  const match = html.match(/if\(!\/(.+?)\/\.test\(raw\)\)/);
+  assert.ok(match, 'goal history pruning should validate the date suffix');
+  const datePattern = new RegExp(match[1]);
+  assert.equal(datePattern.test('2026-12-13'), true);
+  assert.equal(datePattern.test('2026-2-13'), false);
+  assert.equal(datePattern.test('not-a-date'), false);
+});
