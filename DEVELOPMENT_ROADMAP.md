@@ -35,6 +35,7 @@ The pillars should reinforce one another. Game rewards must never undermine lear
 - [ ] Validate backup imports across every persisted data collection (records, reports, mock results, study tasks, reviews, curricula, mistakes, rewards, and core settings are checked; companion and story state now receive ID, shape, uniqueness, and range validation).
 - [ ] Add recovery guidance and a visible last-saved / backup status.
 - [x] Add a baseline regression suite for backup validation, EXP/level calculations, and spaced-review date logic (18 tests; continue expanding persistence and import/export coverage).
+- [x] Keep optional artwork from blocking Service Worker installation while requiring the complete application shell to cache successfully (v100; regression-tested).
 - [ ] Verify mobile layouts and PWA update behavior.
 
 ### Phase 2 — ASTER Intelligence
