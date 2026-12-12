@@ -490,11 +490,6 @@ function applyAsterRepairCandidateWithHistory(storage, key, expectedRaw, candida
     : historyEntry;
   return { repair, audit };
 }
-,'詳細な保存データ検証に失敗しました：'+detail);
-    }
-  }
-  return {healthy:issues.length===0,checked,issues};
-}
 
 
 // Build a read-only repair proposal. No values are guessed and no source data is changed.
