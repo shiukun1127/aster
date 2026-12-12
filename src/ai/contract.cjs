@@ -17,6 +17,23 @@ function isBoundedString(value, max, min = 0) {
   return typeof value === 'string' && value.length >= min && value.length <= max;
 }
 
+function isBoundedJson(value, depth = 0, budget = { nodes: 0 }) {
+  budget.nodes += 1;
+  if (budget.nodes > 500 || depth > 6) return false;
+  if (value === null || typeof value === 'boolean') return true;
+  if (typeof value === 'number') return Number.isFinite(value);
+  if (typeof value === 'string') return value.length <= 2000;
+  if (Array.isArray(value)) return value.length <= 50 && value.every(item => isBoundedJson(item, depth + 1, budget));
+  if (!isPlainObject(value)) return false;
+  const keys = Object.keys(value);
+  if (keys.length > 50) return false;
+  return keys.every(key =>
+    key.length <= 80 &&
+    !['__proto__', 'prototype', 'constructor'].includes(key) &&
+    isBoundedJson(value[key], depth + 1, budget)
+  );
+}
+
 function validateRequest(request) {
   const errors = [];
   if (!isPlainObject(request)) return { valid: false, errors: ['request must be an object'] };
@@ -58,7 +75,7 @@ function validateResponse(response, expectedRequestId) {
     if (!isBoundedString(proposal.proposal_id, 80, 1) || !/^[A-Za-z0-9_-]+$/.test(proposal.proposal_id || '')) errors.push('proposal ' + index + ' has invalid id');
     if (!ACTIONS.includes(proposal.action_type)) errors.push('proposal ' + index + ' has unknown action');
     if (!isBoundedString(proposal.description, 1000, 1)) errors.push('proposal ' + index + ' has invalid description');
-    if (proposal.payload !== undefined && !isPlainObject(proposal.payload)) errors.push('proposal ' + index + ' payload must be an object');
+    if (proposal.payload !== undefined && (!isPlainObject(proposal.payload) || !isBoundedJson(proposal.payload))) errors.push('proposal ' + index + ' payload must be a bounded JSON object');
     if (proposal.requires_confirmation !== true) errors.push('proposal ' + index + ' must require confirmation');
   });
   if (!Array.isArray(response.uncertainties) || response.uncertainties.length > 20 || response.uncertainties.some(item => !isBoundedString(item, 300))) errors.push('invalid uncertainties');
