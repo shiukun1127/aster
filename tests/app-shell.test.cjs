@@ -112,3 +112,31 @@ test('backup validation rejects malformed daily reports and mock exam records', 
   assert.throws(() => run({ ...base, bosses: [{ ...boss, subjectScores: { 英語: 140 } }] }));
   assert.throws(() => run({ ...base, bosses: [{ ...boss, score: 1200 }] }));
 });
+
+test('corrupt local data is preserved and normal writes are blocked until backup recovery', () => {
+  const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  assert.match(html, /let dataLoadError=false,db=load\(\)/);
+  assert.match(html, /dataLoadError=true;try\{let raw=localStorage\.getItem\(KEY\);if\(raw!==null&&localStorage\.getItem\('aster-data-recovery-v1'\)===null\)localStorage\.setItem\('aster-data-recovery-v1',raw\)/);
+  assert.match(html, /function save\(\)\{if\(dataLoadError\)\{toast\(/);
+  assert.match(html, /previousLoadError=dataLoadError;db=\{\.\.\.blank\(\),\.\.\.x\};dataLoadError=false;if\(!save\(\)\)\{db=previous;dataLoadError=previousLoadError;return\}/);
+  assert.match(html, /localStorage\.removeItem\('aster-data-recovery-v1'\)/);
+});
+
+test('remaining profile, appearance, and goal mutations roll back after storage failure', () => {
+  const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  const guards = [
+    ['function setHomeBackground(', 'if(!save()){if(previous===undefined)delete db.homeBackground;else db.homeBackground=previous;return}'],
+    ['function togglePartyMember(', 'if(!save()){db.partyMembers=previousMembers;'],
+    ['function chooseCompanion(', 'if(!save()){if(previousFavorite===undefined)delete db.favoriteCompanion;'],
+    ['function saveGoal(', 'if(!save()){db.goal=previous;return}'],
+    ['function homePartyTalk(', 'if(!save()){if(previous===undefined)delete db.homeDialogueIndex;'],
+    ['function openArchiveEpisode(', 'if(!save()){db.storyRead=previous;return}']
+  ];
+  for (const [startText, guard] of guards) {
+    const start = html.indexOf(startText);
+    assert.notEqual(start, -1, 'Expected ' + startText);
+    const next = html.indexOf('\nfunction ', start + startText.length);
+    const body = html.slice(start, next === -1 ? html.length : next);
+    assert.ok(body.includes(guard), 'Missing rollback in ' + startText);
+  }
+});
