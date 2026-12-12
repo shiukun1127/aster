@@ -35,3 +35,19 @@ test('the PWA manifest is valid JSON and its declared local icon exists', () => 
     }
   }
 });
+
+test('critical rewards and purchases roll back when persistence fails', () => {
+  const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  const guardedMutations = [
+    /function buyItem\\([\\s\\S]*?if\\(!save\\(\\)\\)\\{db\\.inventory=previous;return\\}/,
+    /function drawGacha\\([\\s\\S]*?if\\(!save\\(\\)\\)\\{db\\.bonusGems=previousGems;db\\.inventory=previousInventory;return\\}/,
+    /function claimTreasure\\([\\s\\S]*?if\\(!save\\(\\)\\)\\{if\\(previous===undefined\\)delete db\\.claimed\\[key\\]/,
+    /function questClaim\\([\\s\\S]*?if\\(!save\\(\\)\\)\\{delete db\\.claimed\\[key\\];return\\}/,
+    /function claimWeeklyEvent\\([\\s\\S]*?if\\(!save\\(\\)\\)\\{delete db\\.claimed\\[e\\.key\\];return\\}/,
+    /function claimDailyEvent\\([\\s\\S]*?if\\(!save\\(\\)\\)\\{delete db\\.claimed\\[e\\.key\\];return\\}/
+  ];
+
+  guardedMutations.forEach((pattern, index) => {
+    assert.match(html, pattern, `Critical persistence guard ${index + 1} must remain in place`);
+  });
+});
