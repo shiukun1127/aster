@@ -34,7 +34,7 @@ The pillars should reinforce one another. Game rewards must never undermine lear
 - [x] Stop persisting the unused top-level `created` timestamp; discard it when loading or importing older backups.
 - [ ] Validate backup imports across every persisted data collection (records, reports, mock results, study tasks, reviews, curricula, mistakes, rewards, and core settings are checked; companion-state deep validation remains).
 - [ ] Add recovery guidance and a visible last-saved / backup status.
-- [ ] Add regression tests for calculations, persistence, and import/export.
+- [x] Add a baseline regression suite for backup validation, EXP/level calculations, and spaced-review date logic (13 tests; continue expanding persistence and import/export coverage).
 - [ ] Verify mobile layouts and PWA update behavior.
 
 ### Phase 2 — ASTER Intelligence
@@ -72,7 +72,8 @@ The pillars should reinforce one another. Game rewards must never undermine lear
 
 - Backup import validation now checks report fields and unique dates, mock-result fields and subject scores, study-task fields and IDs, claimed reward values, and additional settings/companion-state container types.
 - Core study-record, daily-report, mock-result, shop purchase, summon, treasure, quest, event-reward, deletion, goal, and home-background changes now restore their in-memory state if `localStorage` persistence fails.
-- These changes have been statically re-fetched from the feature branch. Browser, storage-quota simulation, and mobile-device tests have not yet been run.
+- GitHub Actions runs regression tests on pushes, pull requests, manual dispatch, and nightly at 03:00 JST.
+- The current suite covers backup validation, save rollback smoke checks, EXP multipliers, level thresholds, and spaced-review intervals/date boundaries. Browser, storage-quota simulation, and mobile-device tests have not yet been run.
 
 ## Current technical risks to investigate
 
