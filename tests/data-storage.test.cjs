@@ -250,7 +250,8 @@ test('repair transaction preserves backup and reports when rollback cannot be ve
       values.set(key, value);
     }
   };
-  const result = context.applyAsterRepairCandidate(storage, 'aster-data-v1', original, { records: [{ id: 'r1' }] }, value => Array.isArray(value.records));
+  let validationCalls = 0;
+  const result = context.applyAsterRepairCandidate(storage, 'aster-data-v1', original, { records: [{ id: 'r1' }] }, value => Array.isArray(value.records) && ++validationCalls === 1);
   assert.equal(result.ok, false);
   assert.equal(result.rolledBack, false);
   assert.equal(values.get(result.backupKey), original);
