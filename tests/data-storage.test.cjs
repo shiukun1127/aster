@@ -800,3 +800,22 @@ test('stable-ID collection merge refuses to silently discard an intentional reor
   assert.equal(result.ok, false);
   assert.deepEqual(result.conflicts.map(x => x.path), ['$.records']);
 });
+
+
+test('live-data integrity delegates to backup validation and reports schema failures', () => {
+  const valid = {
+    records: [], reports: [], studyTasks: [], bosses: [], inventory: [], partyMembers: [],
+    claimed: {}, equipped: {}, companionStoryRead: {}, goal: 180
+  };
+  context.validateBackup = () => { throw new Error('invalid companion metadata'); };
+  try {
+    const result = context.validateAsterDataIntegrity(valid);
+    assert.equal(result.healthy, false);
+    assert.ok(result.issues.some(issue =>
+      issue.code === 'schema.invalid' && issue.path === 'root' &&
+      issue.message.includes('invalid companion metadata')
+    ));
+  } finally {
+    delete context.validateBackup;
+  }
+});
