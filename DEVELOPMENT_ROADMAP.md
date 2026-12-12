@@ -159,3 +159,11 @@ For each meaningful change:
 - Companion bond keeps the existing study-minute contribution, preserving all existing levels and progress.
 - Each linked study record with a valid practice result and at least 10 questions adds a transparent +20 bond-point practice milestone. The score does not depend on accuracy, so difficult practice is not punished.
 - The party UI and companion profile show the breakdown (study minutes + qualifying practice sessions). This is derived from existing records; no new persisted fields or online service are required.
+
+
+### Learning-linked daily quests
+
+- Daily quest progress now includes four learning actions derived from existing local data: recording a valid practice session with at least 10 questions, practicing a curriculum-linked unit with at least 10 questions, advancing a spaced-review item, and resolving a mistake note.
+- Practice quests reward participation and recording, not accuracy, so difficult work is not penalized.
+- Existing daily claim keys and reward persistence are reused; no new persisted quest state or online dependency is introduced.
+- Regression tests cover successful progress, invalid practice outcomes, and cross-day activity isolation.
