@@ -69,6 +69,9 @@ The detailed specifications are maintained separately:
 - [Companion Long-Term Goal Framework](companion-long-term-goal-framework.md): nonlinear, character-owned goal directions and non-punitive outcomes.
 - [Off-Screen Simulation & World-Time Contract](off-screen-simulation-and-world-time.md): deterministic event-driven life updates, no wall-clock penalties, and save/replay boundaries.
 - [Resident Identity Dossier Framework](resident-identity-dossier-framework.md): individuality, independent lives, reciprocal relationships, knowledge boundaries, and canon gates for future residents.
+- [Resident Dialogue & Knowledge Boundaries](resident-dialogue-and-knowledge-boundaries.md): character-scoped knowledge retrieval, privacy, uncertainty, read-only dialogue generation, and safe fallback behavior.
+- `schemas/resident-knowledge-item.schema.json` and `data/community/resident-knowledge.provisional.json`: four source-bounded knowledge examples, including sealed-message and rumor boundaries.
+- `scripts/validate-resident-knowledge.mjs`: dependency-free provenance and disclosure checks.
 
 Provisional resident data (not canon or runtime content):
 - `schemas/resident-dossier.schema.json` and `data/community/resident-dossiers.provisional.json`: fifteen anonymous role-based design dossiers across Lumina and Windwait.
