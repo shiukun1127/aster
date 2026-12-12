@@ -98,9 +98,9 @@ async function createAsterFullBackupZip(envelope,photos){
  let total=0;
  for(let i=0;i<items.length;i++){
   const item=items[i],blob=item&&item.blob;
-  if(!item||typeof item.id!=='string'||!(blob instanceof Blob)||!['image/jpeg','image/png','image/webp','image/gif'].includes(item.type||blob.type)||!Number.isInteger(blob.size)||blob.size<1||blob.size>ASTER_FULL_BACKUP_MAX_PHOTO_BYTES)throw new Error('invalid photo');
+  if(!item||typeof item.id!=='string'||!(blob instanceof Blob)||!['image/jpeg','image/png','image/webp','image/gif'].includes(item.type||blob.type||'image/jpeg')||!Number.isInteger(blob.size)||blob.size<1||blob.size>ASTER_FULL_BACKUP_MAX_PHOTO_BYTES)throw new Error('invalid photo');
   total+=blob.size;if(total>ASTER_FULL_BACKUP_MAX_BYTES)throw new Error('photo archive too large');
-  const path='photos/'+String(i+1).padStart(6,'0')+'.bin',type=item.type||blob.type;
+  const path='photos/'+String(i+1).padStart(6,'0')+'.bin',type=item.type||blob.type||'image/jpeg';
   manifest.photos.push({id:item.id,name:String(item.name||'photo').split('/').pop().split('\\\\').pop().slice(0,180)||'photo',path,type,size:blob.size});
   zip.file(path,blob,{compression:'STORE'});
  }
@@ -144,17 +144,18 @@ async function readPhotoArchiveSnapshot(){
 async function replacePhotoArchive(records){
  await openPhotoDB();
  if(!Array.isArray(records)||records.length>ASTER_FULL_BACKUP_MAX_PHOTOS)throw new Error('invalid photo replacement');
- const ids=new Set();
+ const ids=new Set(),normalizedRecords=[];
  for(const record of records){
-  if(!record||typeof record.id!=='string'||!record.id||ids.has(record.id)||typeof record.name!=='string'||!(record.blob instanceof Blob)||!['image/jpeg','image/png','image/webp','image/gif'].includes(record.type)||record.blob.size<1||record.blob.size>ASTER_FULL_BACKUP_MAX_PHOTO_BYTES)throw new Error('invalid photo record');
-  ids.add(record.id);
+  const type=record&&(record.type||record.blob&&record.blob.type)||'image/jpeg';
+  if(!record||typeof record.id!=='string'||!record.id||ids.has(record.id)||typeof record.name!=='string'||!(record.blob instanceof Blob)||!['image/jpeg','image/png','image/webp','image/gif'].includes(type)||record.blob.size<1||record.blob.size>ASTER_FULL_BACKUP_MAX_PHOTO_BYTES)throw new Error('invalid photo record');
+  ids.add(record.id);normalizedRecords.push({...record,type});
  }
  return new Promise((resolve,reject)=>{
   let tx;
   try{
    tx=photoDB.transaction('photosById','readwrite');
    const store=tx.objectStore('photosById');store.clear();
-   for(const record of records)store.put(record);
+   for(const record of normalizedRecords)store.put(record);
    const verify=store.getAllKeys();
    verify.onsuccess=()=>{
     const keys=verify.result||[];
