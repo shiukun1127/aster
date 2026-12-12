@@ -59,6 +59,9 @@ The detailed specifications are maintained separately:
 - [Community Network & Local Life Model](community-network-model.md)
 - [Lumina Community & Workforce Blueprint](regions/lumina-community-and-workforce.md)
 - [Windwait Community & Workforce Blueprint](regions/windwait-community-and-workforce.md)
+- [Community Event Chain Specification](community-event-chain-spec.md): persistent event states, evidence provenance, off-screen fallbacks, and mobile tests.
+- [Lumina Social Network](regions/lumina-social-network.md): provisional role slots and reciprocal social dynamics around Haru's established context.
+- [Windwait Social Network](regions/windwait-social-network.md): provisional role slots and shared responsibility around Noel's established context.
 
 These documents are design contracts only; they do not add canon or runtime behavior.
 
