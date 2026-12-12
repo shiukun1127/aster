@@ -87,6 +87,14 @@ The pillars should reinforce one another. Game rewards must never undermine lear
 - The engine skips empty newest mock entries and rejects scores/targets outside 0–100. Accuracy, retry outcomes, and retention are not inferred; they remain future instrumentation work. The activity-balance signal is low-weight and only appears when at least two subjects have recent records.
 - Six regression tests cover review priority, mock target gaps, recurring mistakes, ignoring completed/future items, skipping an empty newest mock, and rejecting out-of-range mock values.
 
+### Multi-context data merge readiness
+
+- The local repository detects stale writes by comparing the raw snapshot captured at read time with the current stored value.
+- Three-way merge can combine independent edits to records, study tasks, daily reports, mock results, mistakes, reviews, curricula, and curriculum units using stable IDs (daily reports use their date).
+- Same-field edits and delete-versus-edit cases remain explicit conflicts; malformed or duplicate-key collections fall back to a whole-collection conflict rather than being guessed.
+- This is conflict-resolution groundwork only. It does not provide cloud sync, cross-device transport, authentication, or background synchronization.
+- Before any remote sync is introduced, define account ownership, encryption, retention, deletion, conflict UX, offline queues, and recovery behavior.
+
 ## Current technical risks to investigate
 
 1. **Persistence:** localStorage save failures now have visible UX and rollback safeguards. Real-browser quota testing and a durable recovery-snapshot strategy remain open.
