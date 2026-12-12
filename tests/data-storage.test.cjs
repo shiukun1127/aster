@@ -688,3 +688,70 @@ test('repository blocks writes when stored data declares a newer schema', () => 
   assert.equal(repository.write({ records: [], _asterSchemaVersion: 99 }), false);
   assert.equal(values.get('aster-data-v1'), raw);
 });
+
+
+test('three-way merge combines distinct record and task additions by stable ID', () => {
+  const base = { records: [{ id: 'old', date: '2026-12-01', minutes: 20, subject: '英語' }], studyTasks: [] };
+  const local = { records: [...base.records, { id: 'local', date: '2026-12-02', minutes: 30, subject: '数学' }], studyTasks: [{ id: 'task-local', title: '復習' }] };
+  const remote = { records: [...base.records, { id: 'remote', date: '2026-12-03', minutes: 40, subject: '日本史' }], studyTasks: [{ id: 'task-remote', title: '演習' }] };
+  const result = context.createAsterThreeWayMerge(base, local, remote);
+  assert.equal(result.ok, true);
+  assert.deepEqual(JSON.parse(JSON.stringify(result.merged.records.map(x => x.id))), ['old', 'local', 'remote']);
+  assert.deepEqual(JSON.parse(JSON.stringify(result.merged.studyTasks.map(x => x.id))), ['task-local', 'task-remote']);
+});
+
+test('three-way merge combines independent edits to the same stable-ID record', () => {
+  const base = { records: [{ id: 'r1', minutes: 20, memo: 'before' }] };
+  const local = { records: [{ id: 'r1', minutes: 30, memo: 'before' }] };
+  const remote = { records: [{ id: 'r1', minutes: 20, memo: 'after' }] };
+  const result = context.createAsterThreeWayMerge(base, local, remote);
+  assert.equal(result.ok, true);
+  assert.deepEqual(JSON.parse(JSON.stringify(result.merged.records[0])), { id: 'r1', minutes: 30, memo: 'after' });
+});
+
+test('three-way merge flags conflicting edits and delete-versus-edit at the individual record field', () => {
+  const sameId = context.createAsterThreeWayMerge(
+    { records: [{ id: 'r1', minutes: 20 }] },
+    { records: [{ id: 'r1', minutes: 30 }] },
+    { records: [{ id: 'r1', minutes: 40 }] }
+  );
+  assert.equal(sameId.ok, false);
+  assert.deepEqual(sameId.conflicts.map(x => x.path), ['$.records.0.minutes']);
+
+  const deletion = context.createAsterThreeWayMerge(
+    { records: [{ id: 'r1', minutes: 20 }] },
+    { records: [] },
+    { records: [{ id: 'r1', minutes: 25 }] }
+  );
+  assert.equal(deletion.ok, false);
+  assert.deepEqual(deletion.conflicts.map(x => x.path), ['$.records.0']);
+});
+
+test('reports merge by date and malformed keyed collections safely fall back to array conflict', () => {
+  const reports = context.createAsterThreeWayMerge(
+    { reports: [{ date: '2026-12-01', focus: '3' }] },
+    { reports: [{ date: '2026-12-01', focus: '3' }, { date: '2026-12-02', focus: '4' }] },
+    { reports: [{ date: '2026-12-01', focus: '3' }, { date: '2026-12-03', focus: '2' }] }
+  );
+  assert.equal(reports.ok, true);
+  assert.deepEqual(JSON.parse(JSON.stringify(reports.merged.reports.map(x => x.date))), ['2026-12-01', '2026-12-02', '2026-12-03']);
+
+  const malformed = context.createAsterThreeWayMerge(
+    { records: [{ id: 'r1' }] },
+    { records: [{ id: 'r1' }, { id: 'duplicate' }, { id: 'duplicate' }] },
+    { records: [{ id: 'r1' }, { id: 'remote' }] }
+  );
+  assert.equal(malformed.ok, false);
+  assert.deepEqual(malformed.conflicts.map(x => x.path), ['$.records']);
+});
+
+test('stable-ID array merge is deterministic and does not mutate source snapshots', () => {
+  const base = { records: [{ id: 'base', minutes: 10 }] };
+  const local = { records: [...base.records, { id: 'local', minutes: 20 }] };
+  const remote = { records: [...base.records, { id: 'remote', minutes: 30 }] };
+  const before = JSON.stringify([base, local, remote]);
+  const first = context.createAsterThreeWayMerge(base, local, remote);
+  const second = context.createAsterThreeWayMerge(base, local, remote);
+  assert.deepEqual(JSON.parse(JSON.stringify(first)), JSON.parse(JSON.stringify(second)));
+  assert.equal(JSON.stringify([base, local, remote]), before);
+});
