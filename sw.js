@@ -1,4 +1,4 @@
-const CACHE='aster-shell-v77';
+const CACHE='aster-shell-v78';
 const CACHE_PREFIX='aster-shell-';
 const FILES=['./','./index.html','./manifest.json','./icon.svg','./assets/home-scenes.webp','./assets/lilia.webp'];
 
