@@ -140,8 +140,8 @@ Avoid storing full prompts or raw personal data in logs unless strictly necessar
 - Implemented evidence-linked candidates with confidence, review date, and an explicit unapproved state.
 
 ### Phase 4 — TUTOR and GAME MASTER
-- Add learning content and game proposals behind the same policy gate.
-- TUTOR now validates explanations and practice questions against source references supplied by ASTER. Provider output cannot introduce uncited source IDs; content remains a confirmation-required proposal.
+- TUTOR validates explanations and practice questions against source references supplied by ASTER. Provider output cannot introduce uncited source IDs; content remains a confirmation-required proposal.
+- GAME MASTER derives bounded quest and XP proposals from supplied weekly aggregates. Quest creation and rewards are separate, confirmation-required proposals; no XP or currency is granted automatically.
 
 ### Phase 5 — Scheduled workflows
 - Only after consent, observability, rate limits, and rollback are proven.

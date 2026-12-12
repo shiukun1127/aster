@@ -346,3 +346,54 @@ test('TUTOR adapter blocks provider output that cites sources not supplied by AS
   assert.equal(result.ok, false);
   assert.equal(result.stage, 'provider');
 });
+
+
+const { buildQuestSuggestion, createGameMasterAdapter } = require('../src/ai/game-master.cjs');
+
+test('GAME MASTER derives a bounded quest from verified subject aggregates', () => {
+  const suggestion = buildQuestSuggestion({
+    weekStart: '2026-12-07',
+    weekEnd: '2026-12-13',
+    weeklyTargetMinutes: 600,
+    subjectMinutes: { 英語: 180, 数学: 240, 日本史: 120 }
+  });
+  assert.equal(suggestion.observed_minutes, 540);
+  assert.equal(suggestion.quest.subject, '日本史');
+  assert.equal(suggestion.quest.target_minutes, 60);
+  assert.equal(suggestion.reward.currency, 0);
+  assert.ok(suggestion.reward.xp <= 30);
+});
+
+test('GAME MASTER rejects malformed periods, targets, and impossible aggregates', () => {
+  const base = {
+    weekStart: '2026-12-07',
+    weekEnd: '2026-12-13',
+    weeklyTargetMinutes: 600,
+    subjectMinutes: { 英語: 180 }
+  };
+  assert.throws(() => buildQuestSuggestion({ ...base, weekStart: '2026-02-30' }));
+  assert.throws(() => buildQuestSuggestion({ ...base, weeklyTargetMinutes: 0 }));
+  assert.throws(() => buildQuestSuggestion({ ...base, subjectMinutes: { 英語: -1 } }));
+  assert.throws(() => buildQuestSuggestion({ ...base, subjectMinutes: { 英語: 10081 } }));
+});
+
+test('GAME MASTER returns separate confirmation-required quest and reward proposals', async () => {
+  const gameRequest = {
+    schema_version: 1,
+    request_id: 'game_req_01',
+    agent: 'GAME_MASTER',
+    task: 'game.quest_suggest',
+    context: {
+      weekStart: '2026-12-07',
+      weekEnd: '2026-12-13',
+      weeklyTargetMinutes: 600,
+      subjectMinutes: { 数学: 240, 英語: 180, 日本史: 120 }
+    },
+    constraints: { proposal_only: true },
+    created_at: '2026-12-12T07:00:00.000Z'
+  };
+  const result = await runAgent(gameRequest, { GAME_MASTER: createGameMasterAdapter() });
+  assert.equal(result.ok, true);
+  assert.deepEqual(result.response.proposals.map(item => item.action_type), ['quest.create', 'game.reward.propose']);
+  assert.ok(result.response.proposals.every(item => item.requires_confirmation === true));
+});
