@@ -1,0 +1,111 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aster.invalid/schemas/companion-memory-card.schema.json",
+  "title": "ASTER Provisional Companion Memory Card",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "status",
+    "runtime_eligible",
+    "ownerCharacterId",
+    "memoryClass",
+    "sourceType",
+    "sourceRef",
+    "summary",
+    "confidence",
+    "perspective",
+    "interpretation",
+    "privacy",
+    "disclosure",
+    "revisionOf"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9.-]+$"
+    },
+    "status": {
+      "const": "PROVISIONAL"
+    },
+    "runtime_eligible": {
+      "const": false
+    },
+    "ownerCharacterId": {
+      "enum": [
+        "lilia",
+        "kael",
+        "nagi",
+        "theo",
+        "serena",
+        "ren",
+        "mira",
+        "haru",
+        "yuna",
+        "noel",
+        "itsuki",
+        "akari"
+      ]
+    },
+    "memoryClass": {
+      "enum": [
+        "episodic",
+        "semantic",
+        "procedural",
+        "social",
+        "unresolved"
+      ]
+    },
+    "sourceType": {
+      "enum": [
+        "profile_anchor",
+        "direct_experience",
+        "authorized_disclosure",
+        "public_record",
+        "second_hand",
+        "inference"
+      ]
+    },
+    "sourceRef": {
+      "type": "string"
+    },
+    "summary": {
+      "type": "string"
+    },
+    "confidence": {
+      "enum": [
+        "high",
+        "medium",
+        "low",
+        "unknown"
+      ]
+    },
+    "perspective": {
+      "type": "string"
+    },
+    "interpretation": {
+      "type": "string"
+    },
+    "privacy": {
+      "enum": [
+        "private",
+        "participants",
+        "defined_group",
+        "public"
+      ]
+    },
+    "disclosure": {
+      "enum": [
+        "may_disclose",
+        "participants_only",
+        "may_not_disclose"
+      ]
+    },
+    "revisionOf": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  }
+}
