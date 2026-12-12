@@ -392,3 +392,30 @@ test('repair history write failure does not alter the primary data key', () => {
   assert.equal(result.ok, false);
   assert.equal(values.get('primary'), '{"safe":true}');
 });
+
+
+test('repair history read returns entries without changing stored bytes', () => {
+  const raw = JSON.stringify([{ timestamp: 10, status: 'completed', stage: 'complete' }]);
+  const values = new Map([['history', raw]]);
+  const storage = { getItem: key => values.get(key) ?? null, setItem() { throw new Error('must not write'); } };
+  const result = context.readAsterRepairHistory(storage, 'history');
+  assert.equal(result.ok, true);
+  assert.equal(result.entries.length, 1);
+  assert.equal(values.get('history'), raw);
+});
+
+test('repair history read reports malformed data without replacing it', () => {
+  const raw = '[{"timestamp":"bad","status":"completed","stage":"complete"}]';
+  const values = new Map([['history', raw]]);
+  const storage = { getItem: key => values.get(key) ?? null, setItem() { throw new Error('must not write'); } };
+  const result = context.readAsterRepairHistory(storage, 'history');
+  assert.equal(result.ok, false);
+  assert.equal(result.error, 'history-invalid-preserved');
+  assert.equal(values.get('history'), raw);
+});
+
+test('missing repair history is an empty read-only history', () => {
+  const storage = { getItem: () => null, setItem() { throw new Error('must not write'); } };
+  assert.deepEqual(JSON.parse(JSON.stringify(context.readAsterRepairHistory(storage, 'history'))),
+    { ok: true, entries: [] });
+});
