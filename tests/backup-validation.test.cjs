@@ -639,7 +639,7 @@ test('weekly stats handle empty history and never count future-dated records', (
 
 
 test('learning action summary counts review history and completed mistakes within the requested date window', () => {
-  const summary = summarizeLearningActions(
+  const summary = summarizeLearningActionsFn(
     [{ history: [{ date: '2026-12-06' }, { date: '2026-12-07' }, { date: '2026-12-12' }, { date: '2026-12-13' }] }],
     [
       { completed: true, completedAt: '2026-12-08T12:00:00.000Z' },
