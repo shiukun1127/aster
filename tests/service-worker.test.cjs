@@ -61,7 +61,7 @@ test('activate removes only obsolete ASTER shell caches', async () => {
   let wait;
   worker.handlers.activate({ waitUntil(promise) { wait = promise; } });
   await wait;
-  assert.deepEqual(worker.deleted, ['aster-shell-v75', 'aster-shell-v76']);
+  assert.deepEqual(worker.deleted, ['aster-shell-v75', 'aster-shell-v76', 'aster-shell-v78']);
 });
 
 test('fetch serves a cache hit without requesting the network', async () => {
