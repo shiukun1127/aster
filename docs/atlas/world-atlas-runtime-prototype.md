@@ -70,6 +70,10 @@ The detailed specifications are maintained separately:
 - [Off-Screen Simulation & World-Time Contract](off-screen-simulation-and-world-time.md): deterministic event-driven life updates, no wall-clock penalties, and save/replay boundaries.
 - [Resident Identity Dossier Framework](resident-identity-dossier-framework.md): individuality, independent lives, reciprocal relationships, knowledge boundaries, and canon gates for future residents.
 - [Resident Dialogue & Knowledge Boundaries](resident-dialogue-and-knowledge-boundaries.md): character-scoped knowledge retrieval, privacy, uncertainty, read-only dialogue generation, and safe fallback behavior.
+- [Character Interiority & Voice Bible](character-interiority-and-voice-bible.md): twelve distinct provisional inner-life profiles, voice principles, emotional continuity, and dialogue quality review.
+- `schemas/character-interiority.schema.json` and `data/characters/interiority.provisional.json`: twelve structured profiles with values, contradictions, blind spots, stress/recovery patterns, humor, speech, boundaries, and 36 voice-calibration lines.
+- `schemas/character-pair-scene.schema.json` and `data/characters/pair-scenes.provisional.json`: twelve nuanced scene seeds using existing profile links only, with differing perspectives and unresolved boundaries.
+- `scripts/validate-character-interiority.mjs` and `scripts/validate-character-pair-scenes.mjs`: coverage and non-canon relationship-boundary checks.
 - [Local Economy & Work Dependency Model](local-economy-and-work-dependency-model.md): role-based work cycles, labor/capability boundaries, information provenance, and non-punitive progression.
 - [Resident Actions & Local History Traces](resident-actions-and-local-history-traces.md): action-to-evidence lifecycle, custody, local history, corrections, and journal provenance.
 - [Resident Interaction & Ambient Scenes](resident-interaction-and-ambient-scenes.md): optional resident-to-resident scenes, player agency, privacy, and read-only rendering.
