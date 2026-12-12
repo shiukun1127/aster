@@ -310,3 +310,11 @@ test('recommendation buttons pass escaped data through dataset, not inline strin
  assert.ok(html.includes("data-title=\"'+esc(x.title)+'\""));
  assert.match(html, /addLearningPriorityTaskFromButton\(this\)/);
 });
+test('learning priorities skip an empty newest mock and use the latest usable score set', () => {
+ const result = buildLearningPriorities({ reviews: [], mistakes: [], records: [], mockTargets: { 英語: 80 }, bosses: [{ date: '2026-12-08', subjectScores: { 英語: 60 } }, { date: '2026-12-12', subjectScores: {} }] }, '2026-12-12', ['英語']);
+ assert.equal(result[0].subject, '英語'); assert.match(result[0].reasons.join(' '), /60%/);
+});
+test('learning priorities ignore out-of-range mock targets and scores', () => {
+ const result = buildLearningPriorities({ reviews: [], mistakes: [], records: [], mockTargets: { 英語: 120 }, bosses: [{ date: '2026-12-12', subjectScores: { 英語: 30 } }] }, '2026-12-12', ['英語']);
+ assert.deepEqual(result, []);
+});
