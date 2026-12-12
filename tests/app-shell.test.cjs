@@ -243,7 +243,7 @@ test('home and non-home navigation share the six supplied button images and equa
   const globalEnd = html.indexOf('</nav>', globalStart);
   const homeNav = html.slice(homeStart, homeEnd);
   const globalNav = html.slice(globalStart, globalEnd);
-  assert.equal((globalNav.match(/<button\\b/g) || []).length, 6);
+  assert.equal((globalNav.match(/<button\b/g) || []).length, 6);
   for (const asset of assets) {
     assert.ok(homeNav.includes(asset), 'HOME navigation must use supplied asset ' + asset);
     assert.ok(globalNav.includes(asset), 'Global navigation must use the same supplied asset ' + asset);
