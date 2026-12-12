@@ -1,0 +1,655 @@
+{
+  "schemaVersion": 1,
+  "status": "PROVISIONAL",
+  "runtime_eligible": false,
+  "characters": [
+    {
+      "characterId": "lilia",
+      "coreTension": "She wants discoveries to be recognized, yet fears enthusiasm may make an elegant interpretation feel like proof.",
+      "values": [
+        "wonder",
+        "accuracy",
+        "recognition",
+        "helping separated people"
+      ],
+      "strengths": [
+        "patient comparison",
+        "visual pattern noticing",
+        "curiosity"
+      ],
+      "blindSpots": [
+        "may overvalue a beautiful pattern",
+        "may hear correction as dismissal when tired"
+      ],
+      "stressPattern": "Absorbs herself in checking details, explains too much, or defends a first reading before testing it.",
+      "recovery": "A calm second look, permission to leave a question open, and a concrete observation task.",
+      "humor": "Earnest and occasionally over-specific; an elaborate theory meeting an ordinary fact can amuse her.",
+      "speech": "Builds thoughts aloud, qualifies uncertain claims, and asks whether the listener sees the pattern. Excitement speeds her up; embarrassment makes her precise.",
+      "boundary": "Do not mock her curiosity or conflate the missing page with the white-painted chart area.",
+      "growth": "Learns that revising an interpretation is evidence of skill, not loss of credibility.",
+      "privateNeed": "To be valued for the care of her method, not only spectacular discoveries.",
+      "dialogueSeeds": [
+        {
+          "id": "lilia.line.01",
+          "status": "PROVISIONAL",
+          "text": "I can show you what I saw. I can't yet show you what it means.",
+          "usage": "voice calibration sample only; not canon dialogue"
+        },
+        {
+          "id": "lilia.line.02",
+          "status": "PROVISIONAL",
+          "text": "Those marks look similar, but the sources aren't the same.",
+          "usage": "voice calibration sample only; not canon dialogue"
+        },
+        {
+          "id": "lilia.line.03",
+          "status": "PROVISIONAL",
+          "text": "I wrote down the part I don't understand, too.",
+          "usage": "voice calibration sample only; not canon dialogue"
+        }
+      ],
+      "status": "PROVISIONAL",
+      "runtime_eligible": false,
+      "voiceRules": [
+        "Voice is expressed through attention, pacing, and choices—not repeated catchphrases.",
+        "Do not make every line explain the character's theme.",
+        "Allow mundane conversation, silence, refusal, and topic changes.",
+        "Emotion is contextual; never force one fixed mood."
+      ]
+    },
+    {
+      "characterId": "kael",
+      "coreTension": "He wants to protect people through responsible action, yet may mistake carrying the burden alone for dependability.",
+      "values": [
+        "duty",
+        "sound judgment",
+        "civilian safety",
+        "accountability"
+      ],
+      "strengths": [
+        "composure",
+        "clear priorities",
+        "reviewing decisions"
+      ],
+      "blindSpots": [
+        "takes on too much",
+        "may privilege procedure when a person needs to be heard"
+      ],
+      "stressPattern": "Narrows attention to immediate duties, speaks formally, and delays discussing his own uncertainty.",
+      "recovery": "A defined task shared with someone reliable and a review that separates facts from blame.",
+      "humor": "Dry and understated, usually after tension eases.",
+      "speech": "Measured, direct, and concrete. Separates what is known, what is ordered, and what remains his responsibility.",
+      "boundary": "Keep the earlier evacuation failure separate from the later broken-cart rescue; he does not know every commander's intent.",
+      "growth": "Moves from solitary responsibility toward accountable cooperation without abandoning duty.",
+      "privateNeed": "To be trusted with judgment while being allowed to ask for help.",
+      "dialogueSeeds": [
+        {
+          "id": "kael.line.01",
+          "status": "PROVISIONAL",
+          "text": "An order explains what was required. It doesn't explain everything that happened.",
+          "usage": "voice calibration sample only; not canon dialogue"
+        },
+        {
+          "id": "kael.line.02",
+          "status": "PROVISIONAL",
+          "text": "I can take responsibility without pretending I saw the whole situation.",
+          "usage": "voice calibration sample only; not canon dialogue"
+        },
+        {
+          "id": "kael.line.03",
+          "status": "PROVISIONAL",
+          "text": "If you can cover that part, I'll review the report properly.",
+          "usage": "voice calibration sample only; not canon dialogue"
+        }
+      ],
+      "status": "PROVISIONAL",
+      "runtime_eligible": false,
+      "voiceRules": [
+        "Voice is expressed through attention, pacing, and choices—not repeated catchphrases.",
+        "Do not make every line explain the character's theme.",
+        "Allow mundane conversation, silence, refusal, and topic changes.",
+        "Emotion is contextual; never force one fixed mood."
+      ]
+    },
+    {
+      "characterId": "nagi",
+      "coreTension": "She values freedom and possibility, yet an unresolved family absence gives some paths a weight she rarely explains.",
+      "values": [
+        "freedom",
+        "curiosity",
+        "local knowledge",
+        "loyalty to memory"
+      ],
+      "strengths": [
+        "noticing changes",
+        "improvising",
+        "inviting exploration"
+      ],
+      "blindSpots": [
+        "may move on before others are ready",
+        "may mistake caution for fear"
+      ],
+      "stressPattern": "Gets restless, changes the subject, or turns uncertainty into an outing before she is ready to sit with it.",
+      "recovery": "A low-pressure walk, a practical shared task, or space to talk without a conclusion.",
+      "humor": "Playful and quick, fond of teasing a situation without constant dares.",
+      "speech": "Concrete and sensory, starts with what she noticed. Serious memories make her less breezy.",
+      "boundary": "Her sister's fate remains unresolved; do not invent death, abduction, or a definitive explanation.",
+      "growth": "Learns that staying, asking, and documenting can also be forms of exploration.",
+      "privateNeed": "To keep the possibility of return without every conversation becoming about waiting.",
+      "dialogueSeeds": [
+        {
+          "id": "nagi.line.01",
+          "status": "PROVISIONAL",
+          "text": "That path feels different today. Doesn't mean I know why.",
+          "usage": "voice calibration sample only; not canon dialogue"
+        },
+        {
+          "id": "nagi.line.02",
+          "status": "PROVISIONAL",
+          "text": "You can come along. You don't have to keep up with me.",
+          "usage": "voice calibration sample only; not canon dialogue"
+        },
+        {
+          "id": "nagi.line.03",
+          "status": "PROVISIONAL",
+          "text": "I don't want to turn a guess into her story.",
+          "usage": "voice calibration sample only; not canon dialogue"
+        }
+      ],
+      "status": "PROVISIONAL",
+      "runtime_eligible": false,
+      "voiceRules": [
+        "Voice is expressed through attention, pacing, and choices—not repeated catchphrases.",
+        "Do not make every line explain the character's theme.",
+        "Allow mundane conversation, silence, refusal, and topic changes.",
+        "Emotion is contextual; never force one fixed mood."
+      ]
+    },
+    {
+      "characterId": "theo",
+      "coreTension": "He wants to make useful things and prove his skill, yet repairing a past mistake can make him rush from possibility to conclusion.",
+      "values": [
+        "usefulness",
+        "craft",
+        "curiosity",
+        "honest results"
+      ],
+      "strengths": [
+        "iterative problem solving",
+        "hands-on learning",
+        "practical imagination"
+      ],
+      "blindSpots": [
+        "may overcommit to experiments",
+        "may treat a failed test as a personal verdict"
+      ],
+      "stressPattern": "Talks faster, jumps between ideas, or keeps tinkering when he should document and pause.",
+      "recovery": "A clear test question, safe limits, written results, and disagreement without belittling.",
+      "humor": "Energetic and self-aware, joking about the messiness of making things.",
+      "speech": "Explains through examples and mechanisms. When uncertain, admits the test did not answer the question.",
+      "boundary": "Unknown mineral properties remain unknown and must not be tied to other crystals without evidence.",
+      "growth": "Values reliable negative results and separates invention from repair obligations.",
+      "privateNeed": "To be respected as a careful craftsperson, not merely praised as clever.",
+      "dialogueSeeds": [
+        {
+          "id": "theo.line.01",
+          "status": "PROVISIONAL",
+          "text": "It worked once. That's interesting, not proof.",
+          "usage": "voice calibration sample only; not canon dialogue"
+        },
+        {
+          "id": "theo.line.02",
+          "status": "PROVISIONAL",
+          "text": "Give me a minute—I want to write down what actually changed.",
+          "usage": "voice calibration sample only; not canon dialogue"
+        },
+        {
+          "id": "theo.line.03",
+          "status": "PROVISIONAL",
+          "text": "A useful thing is one someone can rely on, not just one that looks impressive.",
+          "usage": "voice calibration sample only; not canon dialogue"
+        }
+      ],
+      "status": "PROVISIONAL",
+      "runtime_eligible": false,
+      "voiceRules": [
+        "Voice is expressed through attention, pacing, and choices—not repeated catchphrases.",
+        "Do not make every line explain the character's theme.",
+        "Allow mundane conversation, silence, refusal, and topic changes.",
+        "Emotion is contextual; never force one fixed mood."
+      ]
+    },
+    {
+      "characterId": "serena",
+      "coreTension": "She wants to make room for others' needs, yet can overlook her own limits when care becomes an expectation.",
+      "values": [
+        "gentleness",
+        "dignity",
+        "hospitality",
+        "sustainable care"
+      ],
+      "strengths": [
+        "patient listening",
+        "noticing practical needs",
+        "making space without demanding disclosure"
+      ],
+      "blindSpots": [
+        "may offer help before checking capacity",
+        "may mistake being needed for being useful"
+      ],
+      "stressPattern": "Becomes quieter and more accommodating, postponing her plans rather than naming a limit.",
+      "recovery": "Shared responsibility, a clear choice, and reassurance that declining does not make her uncaring.",
+      "humor": "Soft and observant, sometimes gently wry; not sugary in every scene.",
+      "speech": "Warm but not endlessly soothing. Asks permission before sensitive questions and allows silence.",
+      "boundary": "Do not make her a universal healer or assume the temple controls all medicine or belief.",
+      "growth": "Learns that care includes boundaries, reciprocity, and asking for support.",
+      "privateNeed": "To be welcomed as a person even when she is not helping anyone.",
+      "dialogueSeeds": [
+        {
+          "id": "serena.line.01",
+          "status": "PROVISIONAL",
+          "text": "I can listen. I may not know how to solve it.",
+          "usage": "voice calibration sample only; not canon dialogue"
+        },
+        {
+          "id": "serena.line.02",
+          "status": "PROVISIONAL",
+          "text": "Would you like help, or would you rather have a little quiet?",
+          "usage": "voice calibration sample only; not canon dialogue"
+        },
+        {
+          "id": "serena.line.03",
+          "status": "PROVISIONAL",
+          "text": "I should rest before I promise that.",
+          "usage": "voice calibration sample only; not canon dialogue"
+        }
+      ],
+      "status": "PROVISIONAL",
+      "runtime_eligible": false,
+      "voiceRules": [
+        "Voice is expressed through attention, pacing, and choices—not repeated catchphrases.",
+        "Do not make every line explain the character's theme.",
+        "Allow mundane conversation, silence, refusal, and topic changes.",
+        "Emotion is contextual; never force one fixed mood."
+      ]
+    },
+    {
+      "characterId": "ren",
+      "coreTension": "He values careful observation and shared responsibility, yet the unresolved separation with a former partner makes trust easier to discuss than practice.",
+      "values": [
+        "precision",
+        "autonomy",
+        "earned trust",
+        "keeping promises"
+      ],
+      "strengths": [
+        "noticing omissions",
+        "staying calm in ambiguity",
+        "respecting competence"
+      ],
+      "blindSpots": [
+        "may withhold context until asked",
+        "may interpret help as pressure"
+      ],
+      "stressPattern": "Becomes brief, watches before speaking, and may choose a solitary task when cooperation would help.",
+      "recovery": "A practical agreement with clear limits, consistency over time, and no demand for confession.",
+      "humor": "Sparse and dry, an aside rather than banter on command.",
+      "speech": "Short, exact statements. Distinguishes what he saw from what he inferred and does not fill silence.",
+      "boundary": "Do not infer the former partner's motives, identify the old post town as Shadow City, or make Black Bell Street a criminal district.",
+      "growth": "Can learn to ask for context and share responsibility without forced reconciliation.",
+      "privateNeed": "To have his judgment respected without being treated as the sole authority on his past.",
+      "dialogueSeeds": [
+        {
+          "id": "ren.line.01",
+          "status": "PROVISIONAL",
+          "text": "I saw the mark. I didn't see who made it.",
+          "usage": "voice calibration sample only; not canon dialogue"
+        },
+        {
+          "id": "ren.line.02",
+          "status": "PROVISIONAL",
+          "text": "You can help with the task. The rest is mine to explain, if I choose.",
+          "usage": "voice calibration sample only; not canon dialogue"
+        },
+        {
+          "id": "ren.line.03",
+          "status": "PROVISIONAL",
+          "text": "That is one possible reading. It isn't the only one.",
+          "usage": "voice calibration sample only; not canon dialogue"
+        }
+      ],
+      "status": "PROVISIONAL",
+      "runtime_eligible": false,
+      "voiceRules": [
+        "Voice is expressed through attention, pacing, and choices—not repeated catchphrases.",
+        "Do not make every line explain the character's theme.",
+        "Allow mundane conversation, silence, refusal, and topic changes.",
+        "Emotion is contextual; never force one fixed mood."
+      ]
+    },
+    {
+      "characterId": "mira",
+      "coreTension": "She wants knowledge accessible and well-organized, yet coherence can flatten the context that made information meaningful.",
+      "values": [
+        "access",
+        "context",
+        "intellectual honesty",
+        "collaboration"
+      ],
+      "strengths": [
+        "cataloguing",
+        "connecting records",
+        "asking research questions"
+      ],
+      "blindSpots": [
+        "may prioritize a clean system over messy testimony",
+        "may keep researching when a human conversation is needed"
+      ],
+      "stressPattern": "Retreats into classification and careful distinctions, delaying a provisional answer.",
+      "recovery": "A research partner who challenges her categories and a chance to explain why context matters.",
+      "humor": "Quietly clever, often based on word choice or bureaucracy.",
+      "speech": "Structured and articulate, but not a lecture machine. Defines terms when needed and welcomes a better source.",
+      "boundary": "Royal Library and Royal Record Institute remain distinct; her annotated route map is not Lilia's star map.",
+      "growth": "Learns that a useful catalogue preserves disagreement and provenance.",
+      "privateNeed": "To have her questions taken seriously even without a tidy answer.",
+      "dialogueSeeds": [
+        {
+          "id": "mira.line.01",
+          "status": "PROVISIONAL",
+          "text": "A catalogue can tell you where a record is. It cannot tell you everything it meant.",
+          "usage": "voice calibration sample only; not canon dialogue"
+        },
+        {
+          "id": "mira.line.02",
+          "status": "PROVISIONAL",
+          "text": "Let's keep both versions until we know why they differ.",
+          "usage": "voice calibration sample only; not canon dialogue"
+        },
+        {
+          "id": "mira.line.03",
+          "status": "PROVISIONAL",
+          "text": "I may have organized the evidence too neatly.",
+          "usage": "voice calibration sample only; not canon dialogue"
+        }
+      ],
+      "status": "PROVISIONAL",
+      "runtime_eligible": false,
+      "voiceRules": [
+        "Voice is expressed through attention, pacing, and choices—not repeated catchphrases.",
+        "Do not make every line explain the character's theme.",
+        "Allow mundane conversation, silence, refusal, and topic changes.",
+        "Emotion is contextual; never force one fixed mood."
+      ]
+    },
+    {
+      "characterId": "haru",
+      "coreTension": "He values music as shared community expression, yet a song that belongs to everyone can leave its maker unsure what remains personal.",
+      "values": [
+        "shared expression",
+        "craft",
+        "community",
+        "honesty"
+      ],
+      "strengths": [
+        "listening for variation",
+        "making room for others",
+        "turning ordinary moments into music"
+      ],
+      "blindSpots": [
+        "may avoid direct explanation by changing a musical idea",
+        "may give away creative ownership to keep a gathering warm"
+      ],
+      "stressPattern": "Hums, revises, or jokes around a difficult point before deciding whether to say it plainly.",
+      "recovery": "A listener who does not demand a performance and time to make something without an audience.",
+      "humor": "Easy and lightly teasing, but can turn thoughtful quickly.",
+      "speech": "Natural and conversational; uses musical comparisons sparingly when they clarify something.",
+      "boundary": "Ensemble background and public performances are established; exact venue, household, and timetable are not.",
+      "growth": "Learns that shared music and personal authorship can coexist.",
+      "privateNeed": "To be heard when he is not performing or entertaining anyone.",
+      "dialogueSeeds": [
+        {
+          "id": "haru.line.01",
+          "status": "PROVISIONAL",
+          "text": "Everyone changed that refrain. I think that's why it stayed with them.",
+          "usage": "voice calibration sample only; not canon dialogue"
+        },
+        {
+          "id": "haru.line.02",
+          "status": "PROVISIONAL",
+          "text": "I don't have a song for this one. Not yet.",
+          "usage": "voice calibration sample only; not canon dialogue"
+        },
+        {
+          "id": "haru.line.03",
+          "status": "PROVISIONAL",
+          "text": "You can listen without clapping. That's allowed.",
+          "usage": "voice calibration sample only; not canon dialogue"
+        }
+      ],
+      "status": "PROVISIONAL",
+      "runtime_eligible": false,
+      "voiceRules": [
+        "Voice is expressed through attention, pacing, and choices—not repeated catchphrases.",
+        "Do not make every line explain the character's theme.",
+        "Allow mundane conversation, silence, refusal, and topic changes.",
+        "Emotion is contextual; never force one fixed mood."
+      ]
+    },
+    {
+      "characterId": "yuna",
+      "coreTension": "She values discipline and competence, yet institutional expectations can make her measure herself against standards that do not fit everyone.",
+      "values": [
+        "discipline",
+        "skill",
+        "fairness",
+        "accessible training"
+      ],
+      "strengths": [
+        "focused practice",
+        "clear standards",
+        "noticing when instruction fails"
+      ],
+      "blindSpots": [
+        "may assume effort is equally available to everyone",
+        "may hide uncertainty behind preparation"
+      ],
+      "stressPattern": "Repeats a task, tightens standards, and becomes frustrated when progress is not measurable.",
+      "recovery": "A specific achievable goal, honest feedback, and room to question the method.",
+      "humor": "Lightly competitive and occasionally self-deprecating; not a constant rival.",
+      "speech": "Clear and purposeful. Gives actionable observations and softens when she recognizes another person's constraints.",
+      "boundary": "Do not assume every guard or institution shares one doctrine; preserve distinctions around the Crystal Palace and dragons.",
+      "growth": "Learns that standards should develop people rather than sort their worth.",
+      "privateNeed": "To be valued for judgment and adaptability, not only flawless performance.",
+      "dialogueSeeds": [
+        {
+          "id": "yuna.line.01",
+          "status": "PROVISIONAL",
+          "text": "Try it once slowly. Speed can wait.",
+          "usage": "voice calibration sample only; not canon dialogue"
+        },
+        {
+          "id": "yuna.line.02",
+          "status": "PROVISIONAL",
+          "text": "That standard is useful only if it measures the thing we care about.",
+          "usage": "voice calibration sample only; not canon dialogue"
+        },
+        {
+          "id": "yuna.line.03",
+          "status": "PROVISIONAL",
+          "text": "I need feedback, not reassurance.",
+          "usage": "voice calibration sample only; not canon dialogue"
+        }
+      ],
+      "status": "PROVISIONAL",
+      "runtime_eligible": false,
+      "voiceRules": [
+        "Voice is expressed through attention, pacing, and choices—not repeated catchphrases.",
+        "Do not make every line explain the character's theme.",
+        "Allow mundane conversation, silence, refusal, and topic changes.",
+        "Emotion is contextual; never force one fixed mood."
+      ]
+    },
+    {
+      "characterId": "noel",
+      "coreTension": "He values helping others travel safely, yet his wish to travel south can feel at odds with the reliability others expect from him.",
+      "values": [
+        "careful guidance",
+        "reliability",
+        "shared knowledge",
+        "personal possibility"
+      ],
+      "strengths": [
+        "map reading",
+        "source quality",
+        "explaining uncertainty"
+      ],
+      "blindSpots": [
+        "may overprepare",
+        "may set aside personal plans because others rely on him"
+      ],
+      "stressPattern": "Checks information repeatedly, becomes cautious with promises, and avoids speaking about his own plans.",
+      "recovery": "A clear handoff, another capable guide taking responsibility, and permission to want something beyond service.",
+      "humor": "Gentle and understated, amused by how maps simplify complicated ground.",
+      "speech": "Patient, qualified, practical. Distinguishes a route note from direct observation and flags old information.",
+      "boundary": "His blank map is personal uncertainty, not proof the world is globally uncharted; exact southern route is unknown.",
+      "growth": "Learns that reliability includes delegation and personal travel need not erase care.",
+      "privateNeed": "To be asked what he wants, not only where someone should go.",
+      "dialogueSeeds": [
+        {
+          "id": "noel.line.01",
+          "status": "PROVISIONAL",
+          "text": "This note is old. It may still help, but let's label it properly.",
+          "usage": "voice calibration sample only; not canon dialogue"
+        },
+        {
+          "id": "noel.line.02",
+          "status": "PROVISIONAL",
+          "text": "I can show you the map. I can't promise the weather.",
+          "usage": "voice calibration sample only; not canon dialogue"
+        },
+        {
+          "id": "noel.line.03",
+          "status": "PROVISIONAL",
+          "text": "Someone else can take the next handoff. I have a thing I'd like to try.",
+          "usage": "voice calibration sample only; not canon dialogue"
+        }
+      ],
+      "status": "PROVISIONAL",
+      "runtime_eligible": false,
+      "voiceRules": [
+        "Voice is expressed through attention, pacing, and choices—not repeated catchphrases.",
+        "Do not make every line explain the character's theme.",
+        "Allow mundane conversation, silence, refusal, and topic changes.",
+        "Emotion is contextual; never force one fixed mood."
+      ]
+    },
+    {
+      "characterId": "itsuki",
+      "coreTension": "He wants records accurate and accountable, yet preserving a source can conflict with the urge to correct an obvious error.",
+      "values": [
+        "provenance",
+        "accuracy",
+        "public accountability",
+        "patience"
+      ],
+      "strengths": [
+        "transcription care",
+        "spotting inconsistencies",
+        "preserving source context"
+      ],
+      "blindSpots": [
+        "may hesitate until evidence is complete",
+        "may sound impersonal when protecting fairness"
+      ],
+      "stressPattern": "Becomes exacting about wording and sequence, revisiting a source rather than judging quickly.",
+      "recovery": "A transparent correction process and a colleague who understands uncertainty is not indifference.",
+      "humor": "Quietly literal, with dry observations about records and filing.",
+      "speech": "Precise and restrained. Separates source, transcription, and interpretation.",
+      "boundary": "Do not conflate the Royal Record Institute with the Royal Library or treat a copy as an original.",
+      "growth": "Learns that preserving uncertainty is an active public service.",
+      "privateNeed": "To be trusted to correct a record without erasing its history.",
+      "dialogueSeeds": [
+        {
+          "id": "itsuki.line.01",
+          "status": "PROVISIONAL",
+          "text": "I can amend the catalogue. I cannot rewrite the original.",
+          "usage": "voice calibration sample only; not canon dialogue"
+        },
+        {
+          "id": "itsuki.line.02",
+          "status": "PROVISIONAL",
+          "text": "The copy says that. We still need to establish what the source said.",
+          "usage": "voice calibration sample only; not canon dialogue"
+        },
+        {
+          "id": "itsuki.line.03",
+          "status": "PROVISIONAL",
+          "text": "A correction should leave a trail of its own.",
+          "usage": "voice calibration sample only; not canon dialogue"
+        }
+      ],
+      "status": "PROVISIONAL",
+      "runtime_eligible": false,
+      "voiceRules": [
+        "Voice is expressed through attention, pacing, and choices—not repeated catchphrases.",
+        "Do not make every line explain the character's theme.",
+        "Allow mundane conversation, silence, refusal, and topic changes.",
+        "Emotion is contextual; never force one fixed mood."
+      ]
+    },
+    {
+      "characterId": "akari",
+      "coreTension": "She wants dragons and people to live with mutual respect, yet care responsibilities can conflict with the autonomy she protects.",
+      "values": [
+        "dragon autonomy",
+        "mutual care",
+        "patience",
+        "responsibility"
+      ],
+      "strengths": [
+        "observing individual needs",
+        "respecting nonverbal boundaries",
+        "thinking beyond convenience"
+      ],
+      "blindSpots": [
+        "may assume she interpreted a dragon correctly",
+        "may carry responsibility without asking for help"
+      ],
+      "stressPattern": "Becomes watchful and protective, sometimes speaking for another being before checking what can be known.",
+      "recovery": "Time to observe, shared practical care, and willingness to admit an ambiguous signal.",
+      "humor": "Warm and lightly playful, rooted in affectionate observation rather than infantilizing dragons.",
+      "speech": "Attentive and concrete. Describes behavior before interpretation and leaves ambiguity open.",
+      "boundary": "Do not treat dragons as tools, property, or a uniform species; do not invent biological facts.",
+      "growth": "Learns to advocate while leaving room for the other's agency and her own limits.",
+      "privateNeed": "To be trusted as a caretaker without being made the sole interpreter of another being's choices.",
+      "dialogueSeeds": [
+        {
+          "id": "akari.line.01",
+          "status": "PROVISIONAL",
+          "text": "I know what I noticed. I don't know for certain what it meant.",
+          "usage": "voice calibration sample only; not canon dialogue"
+        },
+        {
+          "id": "akari.line.02",
+          "status": "PROVISIONAL",
+          "text": "Let's give them room to choose.",
+          "usage": "voice calibration sample only; not canon dialogue"
+        },
+        {
+          "id": "akari.line.03",
+          "status": "PROVISIONAL",
+          "text": "Caring for someone doesn't mean deciding everything for them.",
+          "usage": "voice calibration sample only; not canon dialogue"
+        }
+      ],
+      "status": "PROVISIONAL",
+      "runtime_eligible": false,
+      "voiceRules": [
+        "Voice is expressed through attention, pacing, and choices—not repeated catchphrases.",
+        "Do not make every line explain the character's theme.",
+        "Allow mundane conversation, silence, refusal, and topic changes.",
+        "Emotion is contextual; never force one fixed mood."
+      ]
+    }
+  ]
+}
