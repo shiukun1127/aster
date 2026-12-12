@@ -214,3 +214,10 @@ A source-level inventory of the current persistence boundaries was completed on 
 The regular JSON backup is therefore not a complete device backup: it excludes the photo database and auxiliary localStorage state. A unified backup must use a versioned manifest, enumerate payloads and sizes, validate every component before restore, stage photo writes, verify all staged records, and retain a rollback path before replacing either primary state or photo data. Preserve compatibility with existing JSON backups and photo ZIP archives. Do not delete recovery or pre-repair snapshots as part of export.
 
 A separate audit also found and fixed an over-escaped ISO-date regular expression in daily-goal history pruning. The previous expression rejected valid `YYYY-MM-DD` suffixes, causing valid history keys to be treated as malformed during cleanup. A regression test now asserts that valid ISO dates pass and malformed dates fail.
+
+
+### Recovery snapshot collision safety
+
+- Recovery snapshots now choose a collision-free key when multiple preservation attempts occur within the same timestamp tick.
+- The helper verifies that the exact raw payload can be read back before reporting success; missing storage APIs, blocked reads, and silent write failures return false.
+- Added regression coverage proving existing snapshots are never overwritten and failed verification is reported.
