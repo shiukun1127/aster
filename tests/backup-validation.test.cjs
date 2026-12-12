@@ -516,7 +516,7 @@ test('unit-level priorities surface low-accuracy units with sufficient recent sa
 test('unit trend comparison requires ten questions in both 14-day windows and excludes future data', () => {
  const curricula=[{id:'c1',subject:'英語',name:'英文法',units:[{id:'u1',name:'時制'}]}];
  const records=[
-  {date:'2026-11-29',subject:'英語',curriculumId:'c1',unitId:'u1',practice:{questionCount:10,firstTryCorrect:8}},
+  {date:'2026-11-28',subject:'英語',curriculumId:'c1',unitId:'u1',practice:{questionCount:10,firstTryCorrect:8}},
   {date:'2026-12-10',subject:'英語',curriculumId:'c1',unitId:'u1',practice:{questionCount:10,firstTryCorrect:4}},
   {date:'2026-12-13',subject:'英語',curriculumId:'c1',unitId:'u1',practice:{questionCount:100,firstTryCorrect:100}}
  ];
