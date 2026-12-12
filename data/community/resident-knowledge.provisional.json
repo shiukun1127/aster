@@ -1,0 +1,63 @@
+{
+  "schemaVersion": 1,
+  "status": "PROVISIONAL",
+  "runtime_eligible": false,
+  "items": [
+    {
+      "id": "knowledge.sample.carrier-custody",
+      "status": "PROVISIONAL",
+      "runtime_eligible": false,
+      "ownerId": "windwait.message-carrier",
+      "subject": "A message was entrusted for delivery; its contents are sealed.",
+      "evidenceClass": "personal_experience",
+      "source": "Carrier accepted custody in an authored sample event.",
+      "confidence": "high",
+      "scope": "personal",
+      "privacy": "private",
+      "disclosure": "may_not_disclose",
+      "reviewCondition": "Until an authorized receipt or disclosure event."
+    },
+    {
+      "id": "knowledge.sample.traveler-report",
+      "status": "PROVISIONAL",
+      "runtime_eligible": false,
+      "ownerId": "windwait.route-note-keeper",
+      "subject": "A traveler reported difficulty on a route section.",
+      "evidenceClass": "second_hand",
+      "source": "Traveler's attributed report; exact route unspecified.",
+      "confidence": "medium",
+      "scope": "defined_group",
+      "privacy": "group",
+      "disclosure": "may_disclose",
+      "reviewCondition": "Review when newer direct observation is recorded."
+    },
+    {
+      "id": "knowledge.sample.public-notice",
+      "status": "PROVISIONAL",
+      "runtime_eligible": false,
+      "ownerId": "lumina.gathering-organizer",
+      "subject": "A gathering arrangement was publicly confirmed.",
+      "evidenceClass": "public_record",
+      "source": "Approved public notice; design sample.",
+      "confidence": "high",
+      "scope": "public",
+      "privacy": "public",
+      "disclosure": "may_disclose",
+      "reviewCondition": null
+    },
+    {
+      "id": "knowledge.sample-rumor",
+      "status": "PROVISIONAL",
+      "runtime_eligible": false,
+      "ownerId": "lumina.food-stall-regular",
+      "subject": "An unverified claim is circulating among some listeners.",
+      "evidenceClass": "rumor",
+      "source": "Unknown source; design sample.",
+      "confidence": "low",
+      "scope": "personal",
+      "privacy": "unknown",
+      "disclosure": "unknown",
+      "reviewCondition": "Only replace with a separately sourced record; do not upgrade by repetition."
+    }
+  ]
+}
