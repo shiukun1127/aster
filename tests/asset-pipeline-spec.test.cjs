@@ -1,0 +1,79 @@
+'use strict';
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const { validateManifest } = require('../scripts/validate-asset-specs.cjs');
+
+const root = path.join(__dirname, '..');
+const baseAsset = () => ({
+  id: 'lilia-home-halfbody',
+  characterId: 'lilia',
+  kind: 'character_halfbody',
+  purpose: 'Home screen character presentation',
+  reuseFirst: true,
+  references: [{ source: 'existing:lilia-canonical', role: 'identity reference' }],
+  output: { path: 'assets/companions/lilia-home.webp', format: 'webp', width: 1024, height: 1024, alpha: 'required' },
+  artDirection: {
+    composition: 'Waist-up, centered with safe margins',
+    pose: 'A distinct relaxed greeting pose',
+    background: 'transparent',
+    prompt: 'Preserve the approved character design while creating a clean waist-up greeting illustration.'
+  },
+  identity: {
+    preserveFace: true, preserveHair: true, preserveCostume: true, preservePalette: true,
+    notes: 'Match the canonical Lilia reference exactly.'
+  },
+  acceptance: { visualReview: true, alphaReview: true, identityReview: true, mobilePreview: true },
+  status: 'planned'
+});
+
+test('repository asset manifest is valid and deliberately contains no unapproved generation jobs', () => {
+  const manifest = JSON.parse(fs.readFileSync(path.join(root, 'docs/asset-pipeline/asset-specs.json'), 'utf8'));
+  assert.deepEqual(validateManifest(manifest), []);
+  assert.equal(manifest.assets.length, 0);
+});
+
+test('valid individual transparent character asset spec passes', () => {
+  assert.deepEqual(validateManifest({ schemaVersion: 1, assets: [baseAsset()] }), []);
+});
+
+test('rejects duplicate IDs and duplicate output destinations', () => {
+  const first = baseAsset();
+  const second = { ...baseAsset() };
+  assert.ok(validateManifest({ schemaVersion: 1, assets: [first, second] }).some(x => x.includes('duplicates')));
+});
+
+test('rejects unsafe paths, format mismatches, and missing identity locks', () => {
+  const asset = baseAsset();
+  asset.output.path = 'assets/../outside.webp';
+  asset.output.format = 'png';
+  asset.identity.preserveFace = false;
+  const errors = validateManifest({ schemaVersion: 1, assets: [asset] });
+  assert.ok(errors.some(x => x.includes('safe repository-relative')));
+  assert.ok(errors.some(x => x.includes('extension must match')));
+  assert.ok(errors.some(x => x.includes('preserveFace')));
+});
+
+test('transparent character cutouts require alpha and separate deliverables', () => {
+  const asset = baseAsset();
+  asset.output.alpha = 'forbidden';
+  const errors = validateManifest({ schemaVersion: 1, assets: [asset] });
+  assert.ok(errors.some(x => x.includes('transparent character art must require alpha')));
+});
+
+test('sprite sheets require regular rectangular cell geometry', () => {
+  const asset = baseAsset();
+  asset.kind = 'sprite_sheet';
+  asset.output = { path: 'assets/ui/icons.webp', format: 'webp', width: 1000, height: 1000, alpha: 'optional' };
+  asset.sheet = { rows: 2, columns: 4, cellWidth: 256, cellHeight: 256, uniformCells: true };
+  const errors = validateManifest({ schemaVersion: 1, assets: [asset] });
+  assert.ok(errors.some(x => x.includes('geometry must exactly match')));
+});
+
+test('approved assets require a named human reviewer', () => {
+  const asset = baseAsset();
+  asset.status = 'approved';
+  assert.ok(validateManifest({ schemaVersion: 1, assets: [asset] }).some(x => x.includes('named reviewer')));
+});
