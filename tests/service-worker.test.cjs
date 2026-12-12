@@ -6,7 +6,7 @@ const vm = require('node:vm');
 
 const source = fs.readFileSync(path.join(__dirname, '..', 'sw.js'), 'utf8');
 const CACHE_FILES = [
-  './', './index.html', './manifest.json', './styles.css',
+  './', './index.html', './manifest.json', './styles.css', './vendor/jszip/jszip.min.js',
   './js/photo-archive.js', './js/focus-timer.js', './js/study-tasks.js',
   './js/spaced-review.js', './js/curriculum.js', './js/learning-insights.js',
   './js/companions-data.js', './js/companions.js', './js/progression.js',
@@ -47,7 +47,7 @@ function createWorker({
   };
   const caches = {
     async open(name) {
-      if (name === 'aster-shell-v98') return shellCache;
+      if (name === 'aster-shell-v99') return shellCache;
       if (name === 'aster-images-v1') return images;
       throw new Error('Unexpected cache name: ' + name);
     },
@@ -85,7 +85,7 @@ test('activate removes only obsolete ASTER-owned caches', async () => {
   const worker = createWorker({
     cacheNames: [
       'aster-shell-v97', 'other-app-cache', 'aster-user-data',
-      'aster-shell-v98', 'aster-images-v0', 'aster-images-v1'
+      'aster-shell-v98', 'aster-shell-v99', 'aster-images-v0', 'aster-images-v1'
     ]
   });
   let wait;
