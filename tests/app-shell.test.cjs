@@ -140,3 +140,19 @@ test('remaining profile, appearance, and goal mutations roll back after storage 
     assert.ok(body.includes(guard), 'Missing rollback in ' + startText);
   }
 });
+
+
+test('stored database root shape is validated and corrupt data cannot be exported as a blank backup', () => {
+  const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  assert.match(html, /function isValidStoredData\(x\)/);
+  assert.match(html, /Object\.getPrototypeOf\(x\)!==Object\.prototype/);
+  assert.match(html, /for\(let k of \['records','reports','bosses'\]\)if\(!Array\.isArray\(x\[k\]\)\)return false/);
+  assert.match(html, /function preserveRecoveryData\(raw\)/);
+  assert.match(html, /function load\(\)\{let raw=null;try\{raw=localStorage\.getItem\(KEY\)/);
+  const exportStart = html.indexOf('function exportData()');
+  const exportEnd = html.indexOf('function validateBackup(', exportStart);
+  assert.notEqual(exportStart, -1);
+  const exportBody = html.slice(exportStart, exportEnd);
+  assert.match(exportBody, /if\(dataLoadError\)\{toast\(/);
+  assert.ok(exportBody.indexOf('if(dataLoadError)') < exportBody.indexOf('new Blob('));
+});
