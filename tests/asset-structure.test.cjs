@@ -112,3 +112,62 @@ test('focus timer keeps a finished session pending until the study record is sav
   assert.match(html, /if\(focusTimer\.pendingRecord\)completePendingFocusRecord\(\)/);
   assert.match(html, /restorePendingFocusRecord\(\);renderFocusTimer\(\);render\(\);/);
 });
+
+function createFocusTimerHarness(initialState, { failSet = false } = {}) {
+  const values = new Map();
+  if (initialState) values.set('aster-focus-timer-v1', JSON.stringify(initialState));
+  const ids = ['timerClock', 'timerState', 'timerStart', 'timerPause', 'timerFinish', 'timerFootnote', 'rDate', 'rSubject', 'rContent', 'rMinutes', 'recordForm'];
+  const elements = Object.fromEntries(ids.map(id => [id, { value: '', textContent: '', disabled: false, scrollIntoView() {} }]));
+  elements.rSubject.value = '英語';
+  const localStorage = {
+    getItem(key) { return values.has(key) ? values.get(key) : null; },
+    setItem(key, value) { if (failSet) throw new Error('quota exceeded'); values.set(key, value); },
+    removeItem(key) { values.delete(key); }
+  };
+  const context = {
+    localStorage,
+    document: { getElementById(id) { return elements[id] || (elements[id] = { value: '', textContent: '', disabled: false, scrollIntoView() {} }); } },
+    Date,
+    iso: () => '2026-12-13',
+    toast() {},
+    setInterval() { return 1; },
+    clearInterval() {}
+  };
+  const source = fs.readFileSync(path.join(root, 'js/focus-timer.js'), 'utf8');
+  vm.runInNewContext(source + ';globalThis.focusTimerTestApi={finishStudyTimer,restorePendingFocusRecord,completePendingFocusRecord,pauseStudyTimer,getState:()=>({...focusTimer})};', context);
+  return { api: context.focusTimerTestApi, values, elements };
+}
+
+test('finished focus time remains persisted until its study record is committed', () => {
+  const h = createFocusTimerHarness({ status: 'paused', elapsed: 120000, subject: '英語', content: '長文読解' });
+  h.api.finishStudyTimer();
+  const saved = JSON.parse(h.values.get('aster-focus-timer-v1'));
+  assert.equal(saved.pendingRecord, true);
+  assert.equal(saved.pendingMinutes, 2);
+  assert.equal(saved.status, 'paused');
+  assert.equal(h.elements.rMinutes.value, 2);
+  assert.equal(h.elements.timerState.textContent, '記録待ち');
+});
+
+test('a pending focus record is restored after reload and cleared after successful record save', () => {
+  const h = createFocusTimerHarness({
+    status: 'paused', elapsed: 120000, subject: '日本史',
+    content: '教科書精読', pendingRecord: true, pendingMinutes: 2
+  });
+  assert.equal(h.api.restorePendingFocusRecord(), true);
+  assert.equal(h.elements.rSubject.value, '日本史');
+  assert.equal(h.elements.rContent.value, '教科書精読');
+  assert.equal(h.elements.rMinutes.value, 2);
+  assert.equal(h.api.completePendingFocusRecord(), true);
+  assert.equal(h.values.has('aster-focus-timer-v1'), false);
+  assert.equal(h.api.getState().status, 'idle');
+});
+
+test('a failed pending-timer write preserves the previous timer state', () => {
+  const h = createFocusTimerHarness({ status: 'paused', elapsed: 60000, subject: '英語', content: '単語' }, { failSet: true });
+  h.api.finishStudyTimer();
+  const state = h.api.getState();
+  assert.equal(state.status, 'paused');
+  assert.equal(state.pendingRecord, undefined);
+  assert.equal(h.elements.rMinutes.value, '');
+});
