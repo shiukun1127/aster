@@ -3,6 +3,11 @@
   "private": true,
   "version": "1.0.0",
   "description": "ASTER study RPG",
-  "scripts": { "test": "node --test" },
-  "engines": { "node": ">=22" }
+  "scripts": {
+    "test": "node --test",
+    "assets:coverage": "node scripts/report-ui-asset-coverage.cjs"
+  },
+  "engines": {
+    "node": ">=22"
+  }
 }
