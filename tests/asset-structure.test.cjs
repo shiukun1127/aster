@@ -102,3 +102,13 @@ test('JSZip is vendored, version-pinned, licensed, and available offline', () =>
   assert.match(library, /JSZip v3\.10\.1/);
   assert.match(license, /The MIT License/);
 });
+
+test('focus timer keeps a finished session pending until the study record is saved', () => {
+  const timer = fs.readFileSync(path.join(root, 'js/focus-timer.js'), 'utf8');
+  assert.match(timer, /pendingRecord:true,pendingMinutes:minutes/);
+  assert.match(timer, /function restorePendingFocusRecord\(\)/);
+  assert.match(timer, /function completePendingFocusRecord\(\)/);
+  assert.doesNotMatch(timer.slice(timer.indexOf('function finishStudyTimer'), timer.indexOf('function restorePendingFocusRecord')), /localStorage\.removeItem\(TIMER_KEY\)/);
+  assert.match(html, /if\(focusTimer\.pendingRecord\)completePendingFocusRecord\(\)/);
+  assert.match(html, /restorePendingFocusRecord\(\);renderFocusTimer\(\);render\(\);/);
+});
