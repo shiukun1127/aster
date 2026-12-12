@@ -62,7 +62,8 @@ function createWorker({
   const context = {
     self: {
       location: { origin: 'https://aster.example' },
-      addEventListener(name, handler) { handlers[name] = handler; }
+      addEventListener(name, handler) { handlers[name] = handler; },
+      skipWaiting: async () => { context.skipWaitingCalled = true; }
     },
     caches,
     fetch: async request => {
@@ -74,7 +75,7 @@ function createWorker({
     Response: { error: () => ({ type: 'error' }) }
   };
   vm.runInNewContext(source, context, { filename: 'sw.js' });
-  return { handlers, deleted, imageDeleted, put, added, shellCache, images };
+  return { handlers, deleted, imageDeleted, put, added, shellCache, images, context };
 }
 
 test('install precaches every required application module and attempts optional artwork', async () => {
@@ -207,4 +208,28 @@ test('an external image is still returned when its runtime cache write fails', a
     respondWith(promise) { responsePromise = promise; }
   });
   assert.equal(await responsePromise, response);
+});
+
+
+test('a waiting service worker activates only after the explicit update message', async () => {
+  const worker = createWorker();
+  let activation;
+  worker.handlers.message({
+    data: { type: 'ASTER_SKIP_WAITING' },
+    waitUntil(promise) { activation = promise; }
+  });
+  await activation;
+  assert.equal(worker.context.skipWaitingCalled, true);
+});
+
+test('unknown service-worker messages do not activate the worker', async () => {
+  const worker = createWorker();
+  let activationRequested = false;
+  worker.handlers.message({
+    data: { type: 'UNRELATED_MESSAGE' },
+    waitUntil() { activationRequested = true; }
+  });
+  await Promise.resolve();
+  assert.equal(activationRequested, false);
+  assert.equal(worker.context.skipWaitingCalled, undefined);
 });
