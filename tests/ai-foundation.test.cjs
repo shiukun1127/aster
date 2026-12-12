@@ -63,3 +63,30 @@ test('response rejects oversized, deeply nested, and prototype-sensitive payload
   assert.equal(validateResponse({ ...response, proposals: [{ ...response.proposals[0], payload: prototypeKey }] }, 'req_001').valid, false);
   assert.equal(validateResponse({ ...response, proposals: [{ ...response.proposals[0], payload: { note: 'x'.repeat(2001) } }] }, 'req_001').valid, false);
 });
+
+const { runAgent } = require('../src/ai/runner.cjs');
+
+test('agent runner validates tasks and provider responses before returning results', async () => {
+  const adapters = {
+    ANALYST: async input => ({ ...response, request_id: input.request_id })
+  };
+  const result = await runAgent(request, adapters);
+  assert.equal(result.ok, true);
+  assert.equal(result.response.request_id, request.request_id);
+});
+
+test('agent runner blocks unregistered tasks and mismatched provider responses', async () => {
+  const wrongTask = await runAgent({ ...request, task: 'database.erase' }, { ANALYST: async () => response });
+  assert.equal(wrongTask.ok, false);
+  assert.equal(wrongTask.stage, 'task_authorization');
+
+  const mismatch = await runAgent(request, { ANALYST: async () => ({ ...response, request_id: 'other_request' }) });
+  assert.equal(mismatch.ok, false);
+  assert.equal(mismatch.stage, 'response_validation');
+});
+
+test('agent runner returns safe errors when no provider adapter is configured', async () => {
+  const result = await runAgent(request, {});
+  assert.equal(result.ok, false);
+  assert.equal(result.stage, 'adapter_resolution');
+});
