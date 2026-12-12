@@ -755,3 +755,37 @@ test('stable-ID array merge is deterministic and does not mutate source snapshot
   assert.deepEqual(JSON.parse(JSON.stringify(first)), JSON.parse(JSON.stringify(second)));
   assert.equal(JSON.stringify([base, local, remote]), before);
 });
+
+
+test('delete-versus-edit conflict is raised at the whole record and retains a complete remote candidate', () => {
+  const result = context.createAsterThreeWayMerge(
+    { records: [{ id: 'r1', date: '2026-12-01', minutes: 20, subject: '英語' }] },
+    { records: [] },
+    { records: [{ id: 'r1', date: '2026-12-01', minutes: 25, subject: '英語' }] }
+  );
+  assert.equal(result.ok, false);
+  assert.deepEqual(result.conflicts.map(x => x.path), ['$.records.0']);
+  assert.deepEqual(JSON.parse(JSON.stringify(result.merged.records[0])), {
+    id: 'r1', date: '2026-12-01', minutes: 25, subject: '英語'
+  });
+  assert.equal(result.conflicts[0].local, undefined);
+  assert.equal(result.conflicts[0].remote.minutes, 25);
+});
+
+test('deep equality ignores object key insertion order while preserving array order', () => {
+  const same = context.createAsterThreeWayMerge(
+    { records: [{ id: 'r1', meta: { a: 1, b: 2 } }] },
+    { records: [{ id: 'r1', meta: { a: 1, b: 2 } }] },
+    { records: [{ id: 'r1', meta: { b: 2, a: 1 } }] }
+  );
+  assert.equal(same.ok, true);
+  assert.equal(same.conflicts.length, 0);
+
+  const differentOrder = context.createAsterThreeWayMerge(
+    { settings: ['a', 'b'] },
+    { settings: ['b', 'a'] },
+    { settings: ['a', 'b'] }
+  );
+  assert.equal(differentOrder.ok, true);
+  assert.deepEqual(JSON.parse(JSON.stringify(differentOrder.merged.settings)), ['b', 'a']);
+});
