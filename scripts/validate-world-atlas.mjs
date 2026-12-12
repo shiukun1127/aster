@@ -15,7 +15,7 @@ const checks = [
   ["north and south anchors are source-labelled", html.includes("NORTHERN FRONTIER") && html.includes("SOUTHERN PORT")],
   ["capital placement is explicitly provisional", html.includes("PROVISIONAL PLACEMENT") && html.includes("王都の位置は設計上の仮説")],
   ["map makes no scale or route claim", html.includes("縮尺なし") && html.includes("道路を示さない模式図")],
-  ["unplaced locations remain listed separately", html.includes("位置を確定していない場所") && html.includes("影の都市・黒鐘通り")],
+  ["unplaced locations remain available in the searchable index", html.includes('id="atlasAnchorList"') && html.includes("位置未確定") && html.includes("影の都市・黒鐘通り")],
   ["bookmark action is not labelled as physical discovery", html.includes("旅のしおりに保存")],
   ["place search covers character and lore fields", html.includes('id="atlasSearch"') && html.includes("p.character,p.fact,p.unknown")],
   ["map index exposes all four filters", ["all","mapped","unplaced","saved"].every((key) => html.includes('data-atlas-filter="'+key+'"'))],
@@ -23,6 +23,7 @@ const checks = [
   ["searchable index includes all registered places", html.includes("const items=ATLAS_PLACES.filter(p=>{") && html.includes("items.length?items.map(")],
   ["world and all twelve character lenses are available", html.includes('data-atlas-lens="world"') && ["noel","haru","lilia","kyle","nagi","theo","serena","ren","mira","yuna","itsuki","akari"].every((id) => html.includes('data-atlas-lens="'+id+'"'))],
   ["character-linked place registry is explicit", html.includes("const ATLAS_CHARACTER_PLACES=")],
+  ["each companion has a source-linked place entry", ["noel:['noel']","haru:['haru']","lilia:['lilia']","kyle:['kyle','capital']","nagi:['nagi']","theo:['theo','capital']","serena:['serena']","ren:['ren']","mira:['mira','capital']","yuna:['yuna']","itsuki:['itsuki','capital']","akari:['akari']"].every((entry) => html.includes(entry))],
   ["character lens filters place index", html.includes("if(lensPlaces&&!lensPlaces.includes(p.id))return false")],
   ["unrelated map pins are hidden in character lens", html.includes("el.hidden=!!lensPlaces&&!lensPlaces.includes(id)") && html.includes(".atlas-marker[hidden]{display:none}")],
   ["character map knowledge boundary is explicit", html.includes("ここにない場所を知らないとは限らないよ")]
