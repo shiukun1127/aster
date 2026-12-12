@@ -144,15 +144,25 @@ async function readPhotoArchiveSnapshot(){
 async function replacePhotoArchive(records){
  await openPhotoDB();
  if(!Array.isArray(records)||records.length>ASTER_FULL_BACKUP_MAX_PHOTOS)throw new Error('invalid photo replacement');
+ const ids=new Set();
+ for(const record of records){
+  if(!record||typeof record.id!=='string'||!record.id||ids.has(record.id)||typeof record.name!=='string'||!(record.blob instanceof Blob)||!['image/jpeg','image/png','image/webp','image/gif'].includes(record.type)||record.blob.size<1||record.blob.size>ASTER_FULL_BACKUP_MAX_PHOTO_BYTES)throw new Error('invalid photo record');
+  ids.add(record.id);
+ }
  return new Promise((resolve,reject)=>{
   let tx;
   try{
    tx=photoDB.transaction('photosById','readwrite');
    const store=tx.objectStore('photosById');store.clear();
    for(const record of records)store.put(record);
+   const verify=store.getAllKeys();
+   verify.onsuccess=()=>{
+    const keys=verify.result||[];
+    if(keys.length!==ids.size||keys.some(id=>!ids.has(id)))tx.abort();
+   };
   }catch(error){reject(error);return}
   tx.oncomplete=()=>resolve(true);
-  tx.onabort=()=>reject(tx.error||new Error('photo archive transaction aborted'));
+  tx.onabort=()=>reject(tx.error||new Error('photo archive transaction aborted or verification failed'));
   tx.onerror=()=>{};
  });
 }
