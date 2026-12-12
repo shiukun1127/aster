@@ -18,7 +18,7 @@ npm test
 node scripts/inventory-image-assets.cjs > /tmp/aster-image-inventory.json\nnode scripts/validate-asset-specs.cjs\nnode scripts/validate-generated-assets.cjs
 ```
 
-The inventory command scans app source files for GitHub attachment image URLs and emits a deterministic JSON report with stable IDs, occurrence counts, file paths, line numbers, and source-line context. It does not download or alter assets. The spec validator uses only Node.js built-ins. It checks key contract invariants, unique IDs and output paths, safe repository-relative paths, per-asset file rules, and sprite-sheet geometry. The generated-file validator inspects PNG/WebP headers and SVG dimensions, then checks actual dimensions, format, alpha-channel requirements, and missing files for generated or approved specs. SVG alpha cannot be certified automatically and therefore requires a manual review with alpha set to optional.
+The inventory command scans app source files for GitHub attachment image URLs and emits a deterministic JSON report with stable IDs, occurrence counts, file paths, line numbers, and source-line context. It does not download or alter assets. `export-asset-prompts.cjs` validates the manifest and emits deterministic, provider-neutral prompt jobs for `planned` specs only. Use `--id=<asset-id>` to export one deliverable. Each job includes the exact output profile, references and roles, identity locks, art constraints, negative prompt, and human review checklist. The exporter never calls a provider and never creates image files. The spec validator uses only Node.js built-ins. It checks key contract invariants, unique IDs and output paths, safe repository-relative paths, per-asset file rules, and sprite-sheet geometry. The generated-file validator inspects PNG/WebP headers and SVG dimensions, then checks actual dimensions, format, alpha-channel requirements, and missing files for generated or approved specs. SVG alpha cannot be certified automatically and therefore requires a manual review with alpha set to optional.
 
 ## Non-negotiable art rules
 
@@ -32,4 +32,4 @@ The inventory command scans app source files for GitHub attachment image URLs an
 
 ## Status boundary
 
-This PR establishes the specification and validation layer. It does **not** call an image-generation API, create image binaries, or automatically alter runtime references. Those are later adapters and integration stages; keeping that boundary explicit prevents a planning document from being mistaken for working automation.
+This pipeline establishes inventory, specification, deterministic prompt export, and binary validation. It does **not** call an image-generation API, create image binaries, or automatically alter runtime references. Those are later adapters and integration stages; keeping that boundary explicit prevents a planning document from being mistaken for working automation.
