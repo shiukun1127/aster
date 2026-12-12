@@ -654,6 +654,34 @@ body:has(#home.active) .top,body:has(#home.active) .footer,body:has(#home.active
 .study-task-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}
 .study-task-actions button{font-size:11px;padding:7px 10px}
 .task-empty{padding:14px;text-align:center;color:#c9bed8;font-size:12px}
+
+/* Spaced review planner */
+.review-planner-panel{border:1px solid #b59b6c66;background:linear-gradient(145deg,#24203b,#342b49)}
+.review-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.review-heading h3{color:#fff;margin:4px 0}
+.review-heading .small{color:#d1c8df}
+.review-method{margin:12px 0;padding:11px;border:1px solid #c5a66b55;border-radius:11px;background:#c5a66b12;display:grid;gap:4px}
+.review-method b{font-size:12px;color:#f3dca8}
+.review-method span{font-size:12px;color:#fff;line-height:1.5}
+.review-method small{font-size:10px;color:#cfc4dc}
+.review-form{padding:12px;border:1px solid #ffffff20;border-radius:12px;background:#ffffff09}
+.review-form .field{margin-bottom:9px}
+.review-form label{color:#e4d9f2}
+.review-form input,.review-form select{background:#17172b;color:#fff;border-color:#74658c}
+.review-form button{width:100%}
+.review-filter{display:flex;gap:7px;margin:13px 0 8px}
+.review-tab{flex:1;padding:9px 6px;border:1px solid #ffffff25;border-radius:9px;background:#ffffff09;color:#d8cfe5;font-size:11px}
+.review-tab.active{background:#bda0dc28;border-color:#c5a7e8;color:#fff}
+.review-list{display:grid;gap:8px}
+.review-card{padding:11px;border:1px solid #ffffff20;border-radius:11px;background:#ffffff09}
+.review-card.overdue{border-color:#d9a36b88}
+.review-card-top{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.review-card-title{color:#fff;font-weight:700;font-size:13px;overflow-wrap:anywhere}
+.review-card-meta{font-size:10px;color:#c9bed8;margin-top:5px;line-height:1.5}
+.review-card-actions{display:flex;gap:7px;margin-top:9px}
+.review-card-actions button{flex:1;font-size:11px;padding:8px 5px}
+.review-stage{font-size:10px;color:#f0d49a;white-space:nowrap}
+.review-empty{padding:16px;text-align:center;color:#c9bed8;font-size:12px;line-height:1.7}
 </style></head>
 <body><main class="shell">
 <header class="top"><div><div class="brand">ASTER</div><div class="eyebrow">受験の旅路 / 2027</div></div><button class="iconbtn" onclick="go('settings')" aria-label="設定">⚙</button></header>
@@ -762,6 +790,17 @@ body:has(#home.active) .top,body:has(#home.active) .footer,body:has(#home.active
 <div class="timer-clock" id="timerClock" role="timer" aria-live="off">00:00:00</div>
 <div class="timer-controls"><button type="button" class="primary" id="timerStart" onclick="startStudyTimer()">▶ 開始</button><button type="button" class="secondary" id="timerPause" onclick="pauseStudyTimer()" disabled>Ⅱ 一時停止</button><button type="button" class="secondary" id="timerFinish" onclick="finishStudyTimer()" disabled>■ 記録に反映</button></div>
 <div class="timer-footnote" id="timerFootnote">科目と勉強内容を入力してから開始するとスムーズだよ。</div>
+</div>
+<div class="panel review-planner-panel" id="reviewPlanner">
+<div class="review-heading"><div><span class="event-kicker">MEMORY ARCHIVE</span><h3>復習スケジュール</h3><p class="small">学んだことを、忘れる前にもう一度。</p></div><span class="pill" id="reviewDueCount">0件 復習</span></div>
+<div class="review-method"><b>復習サイクル</b><span>1日後 → 3日後 → 7日後 → 14日後 → 30日後</span><small>復習を完了すると次の予定日へ進むよ。</small></div>
+<form id="reviewForm" class="review-form">
+<div class="row"><div class="field"><label for="reviewSubject">科目</label><select id="reviewSubject"></select></div><div class="field"><label for="reviewFirstDate">初回復習日</label><input id="reviewFirstDate" type="date" required></div></div>
+<div class="field"><label for="reviewTitle">復習する内容</label><input id="reviewTitle" maxlength="100" placeholder="例：数学Ⅱ 微分法の基本公式" required></div>
+<button class="secondary" type="submit">＋ 復習項目を登録</button>
+</form>
+<div class="review-filter"><button type="button" class="review-tab active" data-review-filter="due" onclick="setReviewFilter('due')">今日・期限超過</button><button type="button" class="review-tab" data-review-filter="all" onclick="setReviewFilter('all')">すべて</button></div>
+<div id="reviewList" class="review-list"></div>
 </div>
 <div class="panel study-planner-panel" id="studyPlanner">
 <div class="planner-heading"><div><span class="event-kicker">ADVENTURE PLAN</span><h3>今日の学習計画</h3><p class="small">やることを小さく分けて、終わったら記録につなげよう。</p></div><span class="pill" id="planSummary">0 / 0 完了</span></div>
@@ -1052,7 +1091,7 @@ function asterGoalKey(){return 'aster-home-goals-'+iso(new Date())}
 function readAsterGoals(){try{let v=JSON.parse(localStorage.getItem(asterGoalKey())||'[]');return Array.isArray(v)?v:[ ]}catch(e){return []}}
 function toggleAsterGoal(index){let done=readAsterGoals(),n=Number(index);if(!Number.isInteger(n)||n<0||n>=ASTER_HOME_GOALS.length)return;done=done.includes(n)?done.filter(x=>x!==n):[...done,n];localStorage.setItem(asterGoalKey(),JSON.stringify(done));updateAsterHome();toast(done.includes(n)?'目標をひとつ達成！':'目標を未達成に戻したよ')}
 function updateAsterHome(){let done=readAsterGoals(),labels=getAsterGoalLabels();document.querySelectorAll('.aster-v7-check').forEach(el=>{let n=Number(el.dataset.goal),yes=done.includes(n),label=labels[n]||ASTER_HOME_GOALS[n];el.textContent=yes?'✓':'□';el.setAttribute('aria-pressed',String(yes));el.setAttribute('aria-label',label+'を達成');let row=el.closest('.aster-v4-goal-list'),txt=row&&row.querySelector('span');if(txt)txt.textContent=label});let chapter=document.querySelector('.aster-v7-chapter small');if(chapter){let l=levelInfo(),ct=Math.max(0,dayDiff('2027-01-16')),ut=Math.max(0,dayDiff('2027-02-27'));chapter.textContent='Lv.'+String(l.lv).padStart(2,'0')+'  ·  '+(done.length===3?'TODAY COMPLETE':'共通テストまで '+ct+'日 ／ 北大二次まで '+ut+'日')}let dialogue=document.getElementById('asterHomeDialogue');if(dialogue){let hour=new Date().getHours(),st=streak().now;let line=done.length===3?'今日の目標、全部達成だね！本当におつかれさま ✧':hour<11?'おはよう！今日も一緒に、少しずつ理想の自分に近づいていこうね？ ✧':hour<17?'こんにちは！ここまでの一歩も、ちゃんと冒険の記録になっているよ。 ✧':hour<21?'おつかれさま！焦らず、今日できることをひとつずつ進めようね。 ✧':'今日も一日おつかれさま。休む時間も、明日の冒険の準備だよ。 ✧';if(st>=3&&done.length<3)line=' '+st+'日連続で冒険中！積み重ねた日々はちゃんと力になっているよ。 ✧';dialogue.textContent=line}}
-function init(){document.getElementById('bossSubjectFields').innerHTML=SUBJECTS.map(([s],i)=>'<div class="score-field"><label>'+s+'（得点率 %）</label><input id="bs_'+i+'" type="number" min="0" max="100" placeholder="例 75"></div>').join('');let opts=SUBJECTS.map(([s])=>'<option>'+s+'</option>').join('');rSubject.innerHTML=opts;filterSubject.innerHTML='<option value="">すべて</option>'+opts;rDate.value=iso(new Date());dDate.value=iso(new Date());bossDate.value=iso(new Date());dailyGoal.value=db.goal;document.getElementById('taskDate').value=iso(new Date());document.getElementById('taskSubject').innerHTML=opts;document.getElementById('studyTaskForm').addEventListener('submit',addStudyTask);document.getElementById('taskDate').addEventListener('change',renderStudyTasks);renderStudyTasks();document.getElementById('filterSubject').addEventListener('change',render);document.getElementById('sortRecords').addEventListener('change',render);render();loadPhotos();updateNotificationStatus();if(localStorage.getItem('aster-tutorial-complete')!=='1')setTimeout(startTutorial,650)}
+function init(){document.getElementById('bossSubjectFields').innerHTML=SUBJECTS.map(([s],i)=>'<div class="score-field"><label>'+s+'（得点率 %）</label><input id="bs_'+i+'" type="number" min="0" max="100" placeholder="例 75"></div>').join('');let opts=SUBJECTS.map(([s])=>'<option>'+s+'</option>').join('');rSubject.innerHTML=opts;filterSubject.innerHTML='<option value="">すべて</option>'+opts;rDate.value=iso(new Date());dDate.value=iso(new Date());bossDate.value=iso(new Date());dailyGoal.value=db.goal;document.getElementById('taskDate').value=iso(new Date());document.getElementById('taskSubject').innerHTML=opts;document.getElementById('reviewSubject').innerHTML=opts;document.getElementById('reviewFirstDate').value=iso(new Date());document.getElementById('reviewForm').addEventListener('submit',addReview);renderReviews();document.getElementById('studyTaskForm').addEventListener('submit',addStudyTask);document.getElementById('taskDate').addEventListener('change',renderStudyTasks);renderStudyTasks();document.getElementById('filterSubject').addEventListener('change',render);document.getElementById('sortRecords').addEventListener('change',render);render();loadPhotos();updateNotificationStatus();if(localStorage.getItem('aster-tutorial-complete')!=='1')setTimeout(startTutorial,650)}
 init();
 if('serviceWorker' in navigator && location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 
@@ -1075,4 +1114,17 @@ function addStudyTask(e){e.preventDefault();let title=document.getElementById('t
 function toggleStudyTask(id,done){ensureStudyTasks();let t=db.studyTasks.find(x=>x.id===id);if(!t)return;let old=t.done;t.done=!!done;t.completedAt=t.done?new Date().toISOString():null;if(!save()){t.done=old;return}renderStudyTasks()}
 function deleteStudyTask(id){ensureStudyTasks();let old=db.studyTasks;db.studyTasks=old.filter(t=>t.id!==id);if(!save()){db.studyTasks=old;return}renderStudyTasks();toast('計画を削除したよ')}
 function recordStudyTask(id){ensureStudyTasks();let t=db.studyTasks.find(x=>x.id===id);if(!t)return;document.getElementById('rDate').value=t.date;document.getElementById('rSubject').value=t.subject;document.getElementById('rContent').value=t.title;document.getElementById('rMinutes').value=t.minutes;document.getElementById('recordForm').scrollIntoView({behavior:'smooth',block:'center'});toast('実際に勉強した時間に直してから保存してね')}
+
+/* Spaced review scheduler: 1, 3, 7, 14, 30 days after each completion. */
+const REVIEW_INTERVALS=[1,3,7,14,30];
+let reviewFilter='due';
+function ensureReviews(){if(!Array.isArray(db.reviews))db.reviews=[]}
+function addLocalDays(date,days){let d=new Date(date+'T12:00:00');d.setDate(d.getDate()+days);return iso(d)}
+function reviewDueCount(){ensureReviews();let today=iso(new Date());return db.reviews.filter(x=>!x.completed&&x.dueDate<=today).length}
+function renderReviews(){let list=document.getElementById('reviewList');if(!list)return;ensureReviews();let today=iso(new Date()),items=db.reviews.filter(x=>!x.completed&&(reviewFilter==='all'||x.dueDate<=today)).sort((a,b)=>a.dueDate.localeCompare(b.dueDate)||String(a.createdAt).localeCompare(String(b.createdAt)));let count=document.getElementById('reviewDueCount');if(count)count.textContent=reviewDueCount()+'件 復習';document.querySelectorAll('[data-review-filter]').forEach(b=>b.classList.toggle('active',b.dataset.reviewFilter===reviewFilter));list.innerHTML=items.length?items.map(x=>{let late=x.dueDate<today,step=Math.min(Number(x.step)||0,REVIEW_INTERVALS.length-1);return '<article class="review-card '+(late?'overdue':'')+'"><div class="review-card-top"><div><div class="review-card-title">'+esc(x.title)+'</div><div class="review-card-meta">'+esc(x.subject)+' · '+(late?'期限超過：':'復習日：')+esc(x.dueDate)+'</div></div><span class="review-stage">'+(step+1)+'/5</span></div><div class="review-card-meta">次の間隔：'+REVIEW_INTERVALS[step]+'日後</div><div class="review-card-actions"><button type="button" class="primary" onclick="completeReview(\''+x.id+'\')">復習できた ✓</button><button type="button" class="secondary" onclick="snoozeReview(\''+x.id+'\')">明日に延期</button><button type="button" class="secondary" onclick="deleteReview(\''+x.id+'\')">削除</button></div></article>'}).join(''):'<div class="review-empty">'+(reviewFilter==='due'?'今日の復習は完了！よく頑張ったね ✦':'登録された復習項目はまだないよ。まずは一つ登録してみよう。')+'</div>'}
+function setReviewFilter(filter){reviewFilter=filter==='all'?'all':'due';renderReviews()}
+function addReview(e){e.preventDefault();let title=document.getElementById('reviewTitle').value.trim(),date=document.getElementById('reviewFirstDate').value;if(!title||!date)return toast('科目・内容・日付を確認してね');ensureReviews();let item={id:crypto.randomUUID(),subject:document.getElementById('reviewSubject').value,title,dueDate:date,step:0,completed:false,createdAt:new Date().toISOString(),history:[]};db.reviews.push(item);if(!save()){db.reviews.pop();return}document.getElementById('reviewTitle').value='';renderReviews();toast('復習項目を登録したよ！')}
+function completeReview(id){ensureReviews();let item=db.reviews.find(x=>x.id===id&&!x.completed);if(!item)return;let before={dueDate:item.dueDate,step:item.step,completed:item.completed,history:Array.isArray(item.history)?item.history.slice():[]};item.history.push({date:iso(new Date()),dueDate:item.dueDate});if(Number(item.step)>=REVIEW_INTERVALS.length-1)item.completed=true;else{item.step=(Number(item.step)||0)+1;item.dueDate=addLocalDays(iso(new Date()),REVIEW_INTERVALS[item.step])}if(!save()){Object.assign(item,before);return}renderReviews();toast(item.completed?'この項目の復習サイクル完了！':'復習完了！次の予定を登録したよ ✦')}
+function snoozeReview(id){ensureReviews();let item=db.reviews.find(x=>x.id===id&&!x.completed);if(!item)return;let old=item.dueDate;item.dueDate=addLocalDays(iso(new Date()),1);if(!save()){item.dueDate=old;return}renderReviews();toast('明日に予定を移したよ')}
+function deleteReview(id){ensureReviews();let old=db.reviews;db.reviews=old.filter(x=>x.id!==id);if(!save()){db.reviews=old;return}renderReviews();toast('復習項目を削除したよ')}
 </script></body></html>
