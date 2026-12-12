@@ -82,10 +82,10 @@ The pillars should reinforce one another. Game rewards must never undermine lear
 
 ### Initial ASTER Intelligence implementation
 
-- The home dashboard now ranks up to three subject recommendations from due reviews, due unfinished mistakes (including repeated themes), latest mock-score gaps against saved targets, and recent study-time balance.
+- The home dashboard now ranks up to three subject recommendations from due reviews, due unfinished mistakes (including repeated themes), latest usable mock-score gaps against saved targets, and recent study-time balance.
 - Each suggestion shows its evidence and can be added to today's plan as a 25-minute task. No existing records are overwritten and no new persisted fields are introduced.
-- Accuracy, retry outcomes, and retention are not inferred; they remain future instrumentation work. The activity-balance signal is low-weight and only appears when at least two subjects have recent records.
-- Four regression tests cover review priority, mock target gaps, recurring mistakes, and ignoring completed/future items.
+- The engine skips empty newest mock entries and rejects scores/targets outside 0–100. Accuracy, retry outcomes, and retention are not inferred; they remain future instrumentation work. The activity-balance signal is low-weight and only appears when at least two subjects have recent records.
+- Six regression tests cover review priority, mock target gaps, recurring mistakes, ignoring completed/future items, skipping an empty newest mock, and rejecting out-of-range mock values.
 
 ## Current technical risks to investigate
 
