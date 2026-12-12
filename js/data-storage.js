@@ -29,6 +29,20 @@ function normalizeStoryProgress(data){
   return next;
 }
 
+// Read a small auxiliary value without allowing blocked storage to break app startup.
+// A missing key returns the caller's fallback; storage errors remain distinguishable.
+function readAsterAuxiliary(storage, key, fallback = null) {
+  if (!storage || typeof storage.getItem !== 'function' || typeof key !== 'string' || !key) {
+    return { ok: false, value: fallback, error: 'invalid-input' };
+  }
+  try {
+    const value = storage.getItem(key);
+    return { ok: true, value: value === null ? fallback : value, error: null };
+  } catch (error) {
+    return { ok: false, value: fallback, error: 'read' };
+  }
+}
+
 function persistAsterData(storage,key,data){
   try{
     storage.setItem(key,JSON.stringify(data));
