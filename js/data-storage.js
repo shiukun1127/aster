@@ -62,18 +62,43 @@ function migrateAsterData(data){
 }
 
 function createAsterRepository(storage,key){
+  let lastRaw=null;
+  let hasBaseline=false;
+  let lastError=null;
   return Object.freeze({
     read(fallback){
       const result=readAsterData(storage,key,fallback);
-      if(result.error||result.raw===null)return result;
+      if(result.error){lastError=result.error;hasBaseline=false;return result;}
+      lastRaw=result.raw;
+      hasBaseline=true;
+      lastError=null;
+      if(result.raw===null)return result;
       const migration=migrateAsterData(result.data);
-      if(!migration.ok)return {...result,error:migration.error,migration};
+      if(!migration.ok){lastError=migration.error;return {...result,error:migration.error,migration};}
       return {...result,data:migration.data,migration};
     },
+    refresh(fallback){return this.read(fallback);},
     write(data){
+      if(!hasBaseline){lastError='baseline-unavailable';return false;}
       const migration=migrateAsterData(data);
-      return migration.ok&&persistAsterData(storage,key,migration.data);
+      if(!migration.ok){lastError=migration.error;return false;}
+      let currentRaw;
+      try{currentRaw=storage.getItem(key);}
+      catch(error){lastError='read';return false;}
+      if(currentRaw!==lastRaw){lastError='conflict';return false;}
+      let serialized;
+      try{serialized=JSON.stringify(migration.data);}
+      catch(error){lastError='serialize';return false;}
+      if(typeof serialized!=='string'){lastError='serialize';return false;}
+      try{
+        storage.setItem(key,serialized);
+        if(storage.getItem(key)!==serialized){lastError='write-unverified';return false;}
+      }catch(error){lastError='write';return false;}
+      lastRaw=serialized;
+      lastError=null;
+      return true;
     },
+    getLastError(){return lastError;},
     readRaw(){
       try{return {raw:storage.getItem(key),error:null}}
       catch(error){return {raw:null,error:'read'}}
