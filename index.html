@@ -561,7 +561,7 @@ document.getElementById('importFile').addEventListener('change',async e=>{
   if(!previousAuxiliary||!auxiliaryApplied)return {ok:true};
   const oldMap=new Map(previousAuxiliary.map(entry=>[entry.key,entry.value]));
   const keys=new Set([...oldMap.keys(),...importedAuxiliaryKeys]);
-  const rollback=writeAsterAuxiliaryBatch(localStorage,[...keys].map(key=>({key,value:oldMap.has(key)?oldMap.get(key):null})));
+  const rollback=if(keys.size)writeAsterAuxiliaryBatch(localStorage,[...keys].map(key=>({key,value:oldMap.has(key)?oldMap.get(key):null})));
   auxiliaryApplied=false;
   return rollback;
  };
