@@ -13,7 +13,9 @@ assert.notEqual(end, -1, 'validateBackup must have its expected end marker');
 const validatorSource = html.slice(start, end + endMarker.length);
 const SUBJECTS = [['英語'], ['日本史'], ['国語']];
 const SHOP_ITEMS = [];
-const PARTY = [];
+const PARTY = ['lilia','kael','nagi','theo','serena','ren','mira','haru','yuna','noel','itsuki','akari'].map(id => ({ id }));
+const COMPANION_EPISODES = Object.fromEntries(PARTY.map(({ id }) => [id, [{}, {}, {}]]));
+const STORY_CHAPTERS = ['prologue','forest','plains','summit'].map(id => ({ id }));
 const iso = date => {
   const y = date.getFullYear();
   const m = String(date.getMonth() + 1).padStart(2, '0');
@@ -21,9 +23,9 @@ const iso = date => {
   return y + '-' + m + '-' + d;
 };
 const validateBackup = new Function(
-  'SUBJECTS', 'SHOP_ITEMS', 'PARTY', 'iso',
+  'SUBJECTS', 'SHOP_ITEMS', 'PARTY', 'COMPANION_EPISODES', 'STORY_CHAPTERS', 'iso',
   validatorSource + '; return validateBackup;'
-)(SUBJECTS, SHOP_ITEMS, PARTY, iso);
+)(SUBJECTS, SHOP_ITEMS, PARTY, COMPANION_EPISODES, STORY_CHAPTERS, iso);
 
 const validBackup = () => ({ records: [], reports: [], bosses: [] });
 
@@ -134,4 +136,65 @@ test('spaced review intervals remain 1, 3, 7, 14, and 30 days', () => {
 test('review date calculation crosses month and year boundaries', () => {
   assert.equal(addLocalDays('2026-12-31', 1), '2027-01-01');
   assert.equal(addLocalDays('2027-01-30', 3), '2027-02-02');
+});
+
+
+const prepareBackupRestore = new Function(
+  'blank', extractFunctionSource('prepareBackupRestore') + '; return prepareBackupRestore;'
+)(() => ({
+  records: [], reports: [], studyTasks: [], bosses: [],
+  claimed: {}, inventory: [], partyMembers: ['lilia'],
+  equipped: { badge: null, cloak: null, title: null, head: null },
+  goal: 180, homeBackground: 'royal'
+}));
+
+test('accepts valid companion and story progress', () => {
+  const backup = validBackup();
+  backup.partyMembers = ['lilia', 'kael'];
+  backup.favoriteCompanion = 'kael';
+  backup.companionTalks = { lilia: 4, kael: 2 };
+  backup.companionEpisodeIndex = { lilia: 2 };
+  backup.companionBondScenes = { lilia: [2, 4, 8] };
+  backup.storyRead = ['prologue', 'forest'];
+  assert.equal(validateBackup(backup), true);
+});
+
+test('rejects unknown companion references and duplicate party members', () => {
+  const unknown = validBackup();
+  unknown.favoriteCompanion = 'unknown';
+  assert.throws(() => validateBackup(unknown), /invalid favorite companion/);
+  const duplicate = validBackup();
+  duplicate.partyMembers = ['lilia', 'lilia'];
+  assert.throws(() => validateBackup(duplicate), /invalid party member id/);
+});
+
+test('rejects malformed companion counters, episode indexes, and bond scenes', () => {
+  const talks = validBackup();
+  talks.companionTalks = { lilia: -1 };
+  assert.throws(() => validateBackup(talks), /invalid companion talk count/);
+  const episode = validBackup();
+  episode.companionEpisodeIndex = { lilia: 3 };
+  assert.throws(() => validateBackup(episode), /invalid companion episode index/);
+  const bond = validBackup();
+  bond.companionBondScenes = { lilia: [2, 2] };
+  assert.throws(() => validateBackup(bond), /invalid companion bond scenes/);
+});
+
+test('story read state must be a unique list of known chapter IDs', () => {
+  const wrongShape = validBackup();
+  wrongShape.storyRead = { prologue: true };
+  assert.throws(() => validateBackup(wrongShape), /invalid story read/);
+  const unknown = validBackup();
+  unknown.storyRead = ['missing-chapter'];
+  assert.throws(() => validateBackup(unknown), /invalid story read/);
+});
+
+test('backup restore merges defaults and drops legacy metadata without mutating input', () => {
+  const backup = { records: [], reports: [], bosses: [], created: 'legacy', favoriteCompanion: 'kael' };
+  const restored = prepareBackupRestore(backup);
+  assert.equal(restored.goal, 180);
+  assert.equal(restored.homeBackground, 'royal');
+  assert.equal(restored.favoriteCompanion, 'kael');
+  assert.equal(Object.hasOwn(restored, 'created'), false);
+  assert.equal(backup.created, 'legacy');
 });
