@@ -461,3 +461,38 @@ test('audit write failure is reported separately from successful repair', () => 
   assert.equal(result.audit.error, 'history-write-failed');
   assert.deepEqual(JSON.parse(values.get('primary')), { value: 2 });
 });
+
+
+test('live integrity check also runs the shared full backup schema validator', () => {
+  let called = 0;
+  context.validateBackup = data => {
+    called++;
+    assert.equal(data.marker, 'checked');
+    throw new Error('invalid nested practice result');
+  };
+  const result = context.validateAsterDataIntegrity({
+    marker: 'checked',
+    records: [], reports: [], studyTasks: [], bosses: [], inventory: [], partyMembers: [],
+    claimed: {}, equipped: {}, companionStoryRead: {}, goal: 180
+  });
+  assert.equal(called, 1);
+  assert.equal(result.healthy, false);
+  assert.ok(result.issues.some(issue =>
+    issue.code === 'schema.invalid' &&
+    issue.path === '$' &&
+    issue.message.includes('invalid nested practice result')
+  ));
+  delete context.validateBackup;
+});
+
+test('live integrity check stays healthy when the shared full schema validator accepts data', () => {
+  let called = 0;
+  context.validateBackup = () => { called++; return true; };
+  const result = context.validateAsterDataIntegrity({
+    records: [], reports: [], studyTasks: [], bosses: [], inventory: [], partyMembers: [],
+    claimed: {}, equipped: {}, companionStoryRead: {}, goal: 180
+  });
+  assert.equal(called, 1);
+  assert.equal(result.healthy, true);
+  delete context.validateBackup;
+});
