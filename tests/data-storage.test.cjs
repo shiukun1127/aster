@@ -819,3 +819,15 @@ test('live-data integrity delegates to backup validation and reports schema fail
     delete context.validateBackup;
   }
 });
+
+test('record IDs use a strict safe format before stored collections are rendered', () => {
+  assert.equal(context.isSafeRecordId('safe-id_123'), true);
+  assert.equal(context.isSafeRecordId('550e8400-e29b-41d4-a716-446655440000'), true);
+  assert.equal(context.isSafeRecordId("bad');alert(1);//"), false);
+  assert.equal(context.isSafeRecordId('<img src=x>'), false);
+  assert.equal(context.isSafeRecordId('a'.repeat(81)), false);
+  const safe = { records: [{ id: 'r1' }], bosses: [], studyTasks: [], mistakes: [], reviews: [], curricula: [] };
+  assert.equal(context.hasSafeAsterRecordIds(safe), true);
+  assert.equal(context.hasSafeAsterRecordIds({ ...safe, records: [{ id: 'bad id' }] }), false);
+  assert.equal(context.hasSafeAsterRecordIds({ ...safe, curricula: [{ id: 'c1', units: [{ id: 'bad/id' }] }] }), false);
+});
