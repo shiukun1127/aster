@@ -912,3 +912,70 @@ test('recovery snapshot creation reports verification and storage failures', () 
   assert.equal(context.preserveAsterRecoveryData(null, 'key', 'raw'), false);
   assert.equal(context.preserveAsterRecoveryData({ getItem() { throw new Error('blocked'); }, setItem() {} }, 'key', 'raw'), false);
 });
+
+
+test('auxiliary storage batch writes and verifies every value', () => {
+  const values = new Map([['tutorial-seen', '0']]);
+  const storage = {
+    getItem(key) { return values.has(key) ? values.get(key) : null; },
+    setItem(key, value) { values.set(key, String(value)); },
+    removeItem(key) { values.delete(key); }
+  };
+  const result = context.writeAsterAuxiliaryBatch(storage, [
+    { key: 'tutorial-seen', value: '1' },
+    { key: 'tutorial-complete', value: '1' }
+  ]);
+  assert.equal(result.ok, true);
+  assert.equal(values.get('tutorial-seen'), '1');
+  assert.equal(values.get('tutorial-complete'), '1');
+});
+
+test('auxiliary storage batch rolls back earlier writes after a later write fails', () => {
+  const values = new Map([['first', 'old-first'], ['second', 'old-second']]);
+  let failSecondWrite = true;
+  const storage = {
+    getItem(key) { return values.has(key) ? values.get(key) : null; },
+    setItem(key, value) {
+      if (key === 'second' && failSecondWrite) { failSecondWrite = false; throw new Error('quota exceeded'); }
+      values.set(key, String(value));
+    },
+    removeItem(key) { values.delete(key); }
+  };
+  const result = context.writeAsterAuxiliaryBatch(storage, [
+    { key: 'first', value: 'new-first' },
+    { key: 'second', value: 'new-second' }
+  ]);
+  assert.equal(result.ok, false);
+  assert.equal(result.rollbackOk, true);
+  assert.equal(values.get('first'), 'old-first');
+  assert.equal(values.get('second'), 'old-second');
+});
+
+test('auxiliary storage batch detects silent writes and restores the original value', () => {
+  const values = new Map([['goal-labels', 'old']]);
+  const storage = {
+    getItem(key) { return values.has(key) ? values.get(key) : null; },
+    setItem(key, value) { if (value !== 'new') values.set(key, String(value)); },
+    removeItem(key) { values.delete(key); }
+  };
+  const result = context.writeAsterAuxiliaryBatch(storage, [{ key: 'goal-labels', value: 'new' }]);
+  assert.equal(result.ok, false);
+  assert.equal(result.rollbackOk, true);
+  assert.equal(values.get('goal-labels'), 'old');
+});
+
+test('auxiliary storage batch rejects duplicate keys before making changes', () => {
+  const values = new Map([['same', 'original']]);
+  const storage = {
+    getItem(key) { return values.has(key) ? values.get(key) : null; },
+    setItem(key, value) { values.set(key, String(value)); },
+    removeItem(key) { values.delete(key); }
+  };
+  const result = context.writeAsterAuxiliaryBatch(storage, [
+    { key: 'same', value: 'one' },
+    { key: 'same', value: 'two' }
+  ]);
+  assert.equal(result.ok, false);
+  assert.equal(result.error, 'invalid-entry');
+  assert.equal(values.get('same'), 'original');
+});
