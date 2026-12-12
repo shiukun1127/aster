@@ -51,6 +51,12 @@ ASTER should borrow the interaction patterns, not reproduce the source games' gr
 
 ## Next map-development stages
 
+The detailed specifications are maintained separately:
+- [Regional Detail Maps & Place Interactions](regional-detail-and-place-interactions.md)
+- [Character Presence & Daily-Life Model](character-presence-and-daily-life-model.md)
+
+These documents are design contracts only; they do not add canon or runtime behavior.
+
 ### P0 — strengthen the current atlas
 
 1. Keep the searchable place index and its four filters (implemented in this prototype).
@@ -62,10 +68,10 @@ ASTER should borrow the interaction patterns, not reproduce the source games' gr
 
 ### P1 — make places feel inhabited
 
-1. Add a regional detail view for each approved region, with named settlements, institutions, services, and local points of interest.
+1. Add a regional detail view for each approved region, with named settlements, institutions, services, and local points of interest. Follow the regional map hierarchy, marker contract, and mobile acceptance criteria in the regional detail specification.
 2. Add character presence cards and short ambient scenes at places where a character is canonically connected.
 3. Expand the current character-linked place lenses into distinct map annotations: a northern route notebook for Noel, port and shipping notes for Haru, and observation/star records for Lilia. A blank area on one character's map means "not recorded by this character", not "unknown to the world".
-4. Add a lightweight daily/weekly schedule layer only after each character has a plausible routine, travel constraints, and off-screen continuity rules.
+4. Add a lightweight daily/weekly schedule layer only after each character has a plausible routine, travel constraints, and off-screen continuity rules. Use broad time bands, provenance, certainty labels, and deterministic off-screen fallbacks from the character-presence specification.
 5. Consider a home/camp/cafe-like shared space with character visits and unique object interactions, but make it a lived-in feature rather than an idle reward machine.
 
 ### P2 — exploration systems
