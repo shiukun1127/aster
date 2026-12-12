@@ -72,6 +72,9 @@ The detailed specifications are maintained separately:
 - [Resident Dialogue & Knowledge Boundaries](resident-dialogue-and-knowledge-boundaries.md): character-scoped knowledge retrieval, privacy, uncertainty, read-only dialogue generation, and safe fallback behavior.
 - [Character Interiority & Voice Bible](character-interiority-and-voice-bible.md): twelve distinct provisional inner-life profiles, voice principles, emotional continuity, and dialogue quality review.
 - [Companion Episodic Memory & Perspective](companion-episodic-memory-and-perspective.md): personal memory provenance, subjective interpretation, uncertainty, privacy, and non-destructive reinterpretation.
+- [Character Conversation Behavior Atlas](character-conversation-behavior-atlas.md): twelve distinct attention, reasoning, pacing, disagreement, trust, apology, silence, and everyday-scene behavior profiles.
+- `schemas/character-conversation-behavior.schema.json` and `data/characters/conversation-behavior.provisional.json`: structured conversation behavior rules for all twelve existing companions, kept provisional and runtime-ineligible.
+- `scripts/validate-conversation-behavior.mjs`: checks character coverage, behavioral dimensions, and ordinary scene seed coverage.
 - `schemas/companion-memory-card.schema.json` and `data/characters/memory-cards.provisional.json`: six source-bounded memory fixtures with owner, evidence, perspective, interpretation, and disclosure boundaries.
 - `scripts/validate-companion-memory.mjs`: checks memory ownership, provenance, uncertainty, and privacy.
 - `schemas/character-interiority.schema.json` and `data/characters/interiority.provisional.json`: twelve structured profiles with values, contradictions, blind spots, stress/recovery patterns, humor, speech, boundaries, and 36 voice-calibration lines.
