@@ -164,3 +164,8 @@ Avoid storing full prompts or raw personal data in logs unless strictly necessar
 ### Operational telemetry
 
 The control tower keeps a bounded, in-memory operational telemetry window. It records only timestamp, logical agent, normalized outcome/stage, and duration. It does not retain request IDs, prompts, model outputs, study records, or user identifiers. Per-agent snapshots expose request counts, success/failure counts, average latency, and p95 latency. The ring buffer is process-local and is not durable; production persistence, retention controls, and user-facing disclosure require a separate design review.
+
+
+### Learning outcome evaluation
+
+The outcome evaluator compares two chronological, non-overlapping seven-day read-model windows. It reports descriptive changes in total study minutes, active days, and subject coverage, with optional bounded categorical user feedback. It does not attribute changes to AI recommendations, infer mastery from time spent, or compare mock-exam scores across potentially different assessments. Evaluation is computed on demand and is not persisted automatically.

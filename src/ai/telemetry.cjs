@@ -5,7 +5,7 @@ const { AGENTS } = require('./agents.cjs');
 const DEFAULT_MAX_EVENTS = 500;
 const OUTCOMES = new Set(['success', 'failure']);
 const STAGES = new Set([
-  'completed', 'provider', 'response_validation', 'adapter_resolution', 'task_authorization',
+  'completed', 'provider', 'response_validation', 'adapter_resolution',
   'request_validation', 'task_authorization', 'quota', 'capacity', 'other'
 ]);
 
