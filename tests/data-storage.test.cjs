@@ -530,6 +530,40 @@ test('repository adapter reports storage failures and never invents empty succes
   assert.deepEqual(JSON.parse(JSON.stringify(repository.readRaw())), { raw: null, error: 'read' });
 });
 
+test('repository prevents a stale tab from overwriting another tab and can refresh its baseline', () => {
+  const values = new Map();
+  const storage = {
+    getItem(key) { return values.has(key) ? values.get(key) : null; },
+    setItem(key, value) { values.set(key, value); }
+  };
+  const fallback = () => ({ records: [] });
+  const firstTab = context.createAsterRepository(storage, 'aster-data-v1');
+  const secondTab = context.createAsterRepository(storage, 'aster-data-v1');
+  firstTab.read(fallback);
+  secondTab.read(fallback);
+
+  assert.equal(firstTab.write({ records: [{ id: 'first', minutes: 20 }] }), true);
+  const firstWrite = values.get('aster-data-v1');
+  assert.equal(secondTab.write({ records: [{ id: 'stale', minutes: 10 }] }), false);
+  assert.equal(secondTab.getLastError(), 'conflict');
+  assert.equal(values.get('aster-data-v1'), firstWrite);
+
+  const refreshed = secondTab.refresh(fallback);
+  assert.equal(refreshed.error, null);
+  assert.equal(refreshed.data.records[0].id, 'first');
+  assert.equal(secondTab.write({ records: [{ id: 'first', minutes: 20 }, { id: 'second', minutes: 15 }] }), true);
+  assert.equal(JSON.parse(values.get('aster-data-v1')).records.length, 2);
+});
+
+test('repository refuses writes until it has a successful baseline read', () => {
+  const repository = context.createAsterRepository({
+    getItem() { throw new Error('blocked'); },
+    setItem() { throw new Error('should not write'); }
+  }, 'aster-data-v1');
+  assert.equal(repository.write({ records: [] }), false);
+  assert.equal(repository.getLastError(), 'baseline-unavailable');
+});
+
 test('schema migration upgrades legacy unversioned data without mutating the source', () => {
   const legacy = { records: [{ id: 'r1' }], customField: { retained: true } };
   const before = JSON.stringify(legacy);
