@@ -318,3 +318,64 @@ test('learning priorities ignore out-of-range mock targets and scores', () => {
  const result = buildLearningPriorities({ reviews: [], mistakes: [], records: [], mockTargets: { 英語: 120 }, bosses: [{ date: '2026-12-12', subjectScores: { 英語: 30 } }] }, '2026-12-12', ['英語']);
  assert.deepEqual(result, []);
 });
+
+const validPracticeRecord = practice => ({
+  id: 'record-practice-1', date: '2026-12-12', subject: '英語',
+  content: '長文演習', minutes: 45, difficulty: 'normal',
+  practice
+});
+
+test('accepts optional practice outcome data in a study record', () => {
+  const backup = validBackup();
+  backup.records.push(validPracticeRecord({
+    questionCount: 20, firstTryCorrect: 12, retryCount: 8, retryCorrect: 6
+  }));
+  assert.equal(validateBackup(backup), true);
+});
+
+test('keeps old study records valid when practice data is absent', () => {
+  const backup = validBackup();
+  backup.records.push({
+    id: 'record-old-1', date: '2026-12-12', subject: '英語',
+    content: '単語復習', minutes: 20, difficulty: 'normal'
+  });
+  assert.equal(validateBackup(backup), true);
+});
+
+test('rejects practice correct count greater than question count', () => {
+  const backup = validBackup();
+  backup.records.push(validPracticeRecord({
+    questionCount: 10, firstTryCorrect: 11, retryCount: 0, retryCorrect: 0
+  }));
+  assert.throws(() => validateBackup(backup), /invalid practice result/);
+});
+
+test('rejects retry correct count greater than retry attempts', () => {
+  const backup = validBackup();
+  backup.records.push(validPracticeRecord({
+    questionCount: 10, firstTryCorrect: 4, retryCount: 3, retryCorrect: 4
+  }));
+  assert.throws(() => validateBackup(backup), /invalid practice result/);
+});
+
+test('rejects unknown practice outcome fields', () => {
+  const backup = validBackup();
+  backup.records.push(validPracticeRecord({
+    questionCount: 10, firstTryCorrect: 4, retryCount: 3, retryCorrect: 2, guessedField: 1
+  }));
+  assert.throws(() => validateBackup(backup), /invalid practice result/);
+});
+
+test('practice entry is optional and validates before saving', () => {
+  assert.ok(html.includes('function readPracticeEntry()'));
+  assert.ok(html.includes('if(practice&&practice.error)return toast(practice.error)'));
+  assert.ok(html.includes('if(practice)r.practice=practice'));
+  assert.ok(html.includes('setPracticeEntry(r.practice)'));
+  assert.ok(html.includes('setPracticeEntry(null)'));
+});
+
+test('weekly report aggregates first-attempt and retry results separately', () => {
+  assert.ok(html.includes('function summarizePractice(records)'));
+  assert.ok(html.includes('practice.firstRate'));
+  assert.ok(html.includes('practice.retryRate'));
+});
