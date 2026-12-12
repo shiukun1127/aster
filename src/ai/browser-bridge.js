@@ -47,7 +47,8 @@
 
   function createLocalAgentRequest(options = {}) {
     if (!isPlainObject(options)) throw new TypeError('options must be a plain object');
-    if (options.dataLoadError === true) throw new Error('ASTER data is in recovery mode; AI access is disabled');
+    if (typeof options.dataLoadError !== 'boolean') throw new TypeError('dataLoadError state must be provided explicitly');
+    if (options.dataLoadError) throw new Error('ASTER data is in recovery mode; AI access is disabled');
     if (!readModel || typeof readModel.buildReadOnlySnapshot !== 'function' || typeof readModel.selectAgentContext !== 'function') {
       throw new Error('ASTER AI read model is not loaded');
     }
