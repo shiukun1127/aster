@@ -1,0 +1,104 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+
+const root = path.join(__dirname, '..');
+const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+const sw = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
+const quests = fs.readFileSync(path.join(root, 'js/quests-calendar.js'), 'utf8');
+const storage = fs.readFileSync(path.join(root, 'js/data-storage.js'), 'utf8');
+
+test('application styles are loaded from an external stylesheet', () => {
+  assert.match(html, /<link rel="stylesheet" href="\.\/styles\.css">/);
+  assert.doesNotMatch(html, /<style(?:\s|>)/i);
+  const css = fs.readFileSync(path.join(root, 'styles.css'), 'utf8');
+  assert.ok(css.length > 10000, 'the extracted stylesheet should not be empty');
+});
+
+test('service worker precaches the extracted stylesheet under a new cache version', () => {
+  assert.match(sw, /const CACHE='aster-shell-v99'/);
+  assert.match(sw, /'\.\/styles\.css'/);
+  assert.match(sw, /const IMAGE_CACHE='aster-images-v1'/);
+  assert.match(sw, /MAX_RUNTIME_IMAGES=30/);
+});
+
+test('weekly learning stats uses the shared date-aware week boundary helper', () => {
+  assert.equal((html.match(/function weekStart\(/g) || []).length, 1);
+  assert.match(html, /function weekStart\(d=new Date\(\)\)/);
+  assert.match(quests, /function weeklyLearningStats\(today=iso\(new Date\(\)\)\)\{let start=weekStart\(new Date\(today\+'T12:00:00'\)\)/);
+});
+
+test('feature scripts load in dependency order and compile without global collisions', () => {
+  const paths = [...html.matchAll(/<script src="\.\/(js\/[^"]+)"><\/script>/g)].map(match => match[1]);
+  const expected = [
+    'js/data-storage.js',
+    'js/photo-archive.js',
+    'js/focus-timer.js',
+    'js/study-tasks.js',
+    'js/spaced-review.js',
+    'js/curriculum.js',
+    'js/learning-insights.js',
+    'js/companions-data.js',
+    'js/companions.js',
+    'js/progression.js',
+    'js/quests-calendar.js',
+    'js/story.js',
+    'js/backup-validation.js',
+    'js/app-boot.js'
+  ];
+  assert.deepEqual(paths, expected);
+  const inline = html.match(/<script>([\s\S]*?)<\/script>\s*<script src="\.\/js\//);
+  assert.ok(inline, 'the core application script should remain inline during this staged extraction');
+  assert.doesNotMatch(inline[1], /(^|\n)\s*init\(\);/);
+  assert.match(storage, /function normalizeStoryProgress\(/);
+  assert.match(storage, /function persistAsterData\(/);
+  assert.match(inline[1], /function load\(\).*normalizeStoryProgress/s);
+  const sources = [inline[1], ...paths.map(file => fs.readFileSync(path.join(root, file), 'utf8'))];
+  try { new vm.Script(sources.join('\n'), { filename: 'aster-script-bundle-check.js' }); } catch (error) { assert.fail(error.stack); }
+  for (const file of paths) assert.ok(sw.includes('./' + file), file + ' should be precached');
+});
+
+
+
+test('conflict resolution removes array entries with splice rather than leaving sparse holes', () => {
+  assert.ok(html.includes('cursor.splice(Number(key),1)'));
+});
+
+test('conflict resolution UI is present and requires explicit confirmation', () => {
+  assert.ok(html.includes('id="asterConflictPanel"'));
+  assert.ok(html.includes('function openAsterConflictResolution('));
+  assert.ok(html.includes('function applyAsterConflictResolution('));
+  assert.ok(html.includes('onclick="applyAsterConflictResolution()"'));
+  assert.ok(html.includes('validateAsterDataIntegrity(merged)'));
+  assert.ok(html.includes('asterRepository.refresh(blank)'));
+});
+
+test('repair history UI is read-only and offers an explicit export', () => {
+  assert.ok(html.includes('id="repairHistoryStatus"'));
+  assert.ok(html.includes('id="repairHistoryList"'));
+  assert.ok(html.includes('onclick="refreshRepairHistory()"'));
+  assert.ok(html.includes('onclick="exportRepairHistory()"'));
+  assert.ok(html.includes('function refreshRepairHistory()'));
+  assert.ok(html.includes('function exportRepairHistory()'));
+  assert.ok(html.includes('readAsterRepairHistory(localStorage,ASTER_REPAIR_HISTORY_KEY)'));
+  assert.ok(html.includes("ASTER_REPAIR_HISTORY_KEY='aster-data-repair-history-v1'"));
+});
+
+test('cross-tab storage changes are surfaced without silently reloading local state', () => {
+  assert.ok(html.includes("window.addEventListener('storage'"));
+  assert.ok(html.includes('別のタブで保存データが更新されたよ'));
+  assert.ok(html.includes('保存時に競合確認するね'));
+});
+
+test('JSZip is vendored, version-pinned, licensed, and available offline', () => {
+  const localPath = './vendor/jszip/jszip.min.js';
+  const library = fs.readFileSync(path.join(root, 'vendor/jszip/jszip.min.js'), 'utf8');
+  const license = fs.readFileSync(path.join(root, 'vendor/jszip/LICENSE.md'), 'utf8');
+  assert.ok(html.includes('<script src="' + localPath + '"></script>'));
+  assert.doesNotMatch(html, /cdn\.jsdelivr\.net\/npm\/jszip/i);
+  assert.ok(sw.includes(localPath));
+  assert.match(library, /JSZip v3\.10\.1/);
+  assert.match(license, /The MIT License/);
+});
