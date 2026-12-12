@@ -20,6 +20,7 @@ ASTER is a world inhabited independently of the player. The setting must support
 - [Regional network proposal v0.2](./regional-network-v0.2.md) — a provisional spatial model connecting existing anchors through watersheds, roads, ports, passes, and travel constraints.
 - [Physical systems and settlement viability](./physical-systems-and-settlement-viability.md) — climate, watershed alternatives, food systems, route reliability, capital-site criteria, and Shadow City placement constraints.
 - [Regional histories and institutional formation](./regional-histories-and-institutional-formation.md) — asynchronous regional development, material causes of institutions, trade networks, evidence, and character-level consequences.
+- [Historical artifacts and diegetic evidence](./historical-artifacts-and-diegetic-evidence.md) — artifact schema, four provisional sample records, provenance, player discovery loop, and mobile journal principles.
 - [Map design specification](./map-design-spec.md) — separates study progression, world atlas, regional travel, and character memory maps.
 - [Independent NPC and community life](./npc-and-community-design.md) — off-screen lives, community networks, schedules, relationship dimensions, and character AI boundaries.
 - [Canon and data model](./canon-schema.md) — lore status, stable IDs, proposed entry schema, character knowledge filtering, and continuity validation.
