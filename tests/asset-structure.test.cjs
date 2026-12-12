@@ -18,7 +18,7 @@ test('application styles are loaded from an external stylesheet', () => {
 });
 
 test('service worker precaches the extracted stylesheet under a new cache version', () => {
-  assert.match(sw, /const CACHE='aster-shell-v97'/);
+  assert.match(sw, /const CACHE='aster-shell-v98'/);
   assert.match(sw, /'\.\/styles\.css'/);
 });
 
