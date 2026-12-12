@@ -65,3 +65,35 @@ function listAsterRecoverySnapshots(storage,key){
     return {snapshots:[],error:'read'};
   }
 }
+
+
+function validateAsterDataIntegrity(data){
+  const issues=[];
+  let checked=0;
+  const add=(code,path,message)=>issues.push({code,path,message});
+  if(!data||typeof data!=='object'||Array.isArray(data))return {healthy:false,checked:0,issues:[{code:'root.invalid',path:'$',message:'保存データの最上位がオブジェクトではありません。'}]};
+  const collections=['records','reports','studyTasks','bosses','inventory','partyMembers'];
+  for(const key of collections){
+    if(!Array.isArray(data[key])){add('collection.invalid',key,'一覧データが配列ではありません。');continue;}
+    checked+=data[key].length;
+    data[key].forEach((item,index)=>{
+      const path=key+'['+index+']';
+      if(!item||typeof item!=='object'||Array.isArray(item)){add('item.invalid',path,'項目が正しいオブジェクトではありません。');return;}
+      if(key==='records'){
+        if(typeof item.date!=='string'||!/^\\d{4}-\\d{2}-\\d{2}$/.test(item.date)||!Number.isFinite(new Date(item.date+'T12:00:00').getTime())||new Date(item.date+'T12:00:00').toISOString().slice(0,10)!==item.date)add('record.date',path+'.date','日付が正しい YYYY-MM-DD 形式ではありません。');
+        if(!Number.isFinite(Number(item.minutes))||Number(item.minutes)<=0)add('record.minutes',path+'.minutes','勉強時間が正の数値ではありません。');
+        if(typeof item.subject!=='string'||!item.subject.trim())add('record.subject',path+'.subject','科目が入力されていません。');
+      }
+      if(key==='studyTasks'){
+        if(item.date!==undefined&&(typeof item.date!=='string'||!/^\\d{4}-\\d{2}-\\d{2}$/.test(item.date)))add('task.date',path+'.date','予定日が YYYY-MM-DD 形式ではありません。');
+        if(item.minutes!==undefined&&(!Number.isFinite(Number(item.minutes))||Number(item.minutes)<0))add('task.minutes',path+'.minutes','予定時間が数値として正しくありません。');
+      }
+    });
+  }
+  for(const key of ['claimed','equipped','companionStoryRead']){
+    if(data[key]===undefined)continue;
+    if(!data[key]||typeof data[key]!=='object'||Array.isArray(data[key]))add('object.invalid',key,'オブジェクト形式ではありません。');
+  }
+  if(data.goal!==undefined&&(!Number.isFinite(Number(data.goal))||Number(data.goal)<15||Number(data.goal)>1440))add('goal.invalid','goal','1日の目標時間が設定範囲外です。');
+  return {healthy:issues.length===0,checked,issues};
+}
