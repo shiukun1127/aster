@@ -1,0 +1,85 @@
+# ASTER Development Roadmap
+
+> Living development guide. Update this document when product decisions change.
+
+## Product vision
+
+ASTER is a study RPG that helps learners decide what to do next, makes effort visible, and turns consistent learning into a meaningful adventure.
+
+The product is built around three connected pillars:
+
+1. **STUDY** — study logs, planning, spaced review, materials, mistakes, and exam tracking.
+2. **ADVENTURE** — companions, bonds, quests, progression, collectibles, and story.
+3. **INTELLIGENCE** — evidence-based analysis that recommends the next useful learning action.
+
+The pillars should reinforce one another. Game rewards must never undermine learning quality, encourage unhealthy study habits, or punish rest days.
+
+## Product principles
+
+- Mobile-first: core flows must remain comfortable on a phone.
+- Reliable before expansive: protect user data before adding major systems.
+- Useful over noisy: every dashboard element should help the learner understand or act.
+- Evidence-based recommendations: distinguish measured facts from estimates and explain why a recommendation is made.
+- Preserve user agency: recommendations are suggestions, not commands.
+- No punitive streak mechanics: missed days and rest days must not erase progress.
+- Accessible presentation: readable typography, clear states, and usable contrast.
+- Incremental changes: avoid large rewrites unless tests and migration plans justify them.
+
+## Roadmap
+
+### Phase 1 — Stability (highest priority)
+- [x] Correct exam countdown labels so remaining days are not described as consecutive study days.
+- [ ] Audit every important save path and handle failed persistence explicitly.
+- [ ] Validate backup imports across every persisted data collection.
+- [ ] Add recovery guidance and a visible last-saved / backup status.
+- [ ] Add regression tests for calculations, persistence, and import/export.
+- [ ] Verify mobile layouts and PWA update behavior.
+
+### Phase 2 — ASTER Intelligence
+- [ ] Build a transparent learning-priority model using score gaps, error recurrence, review due dates, and recent activity.
+- [ ] Explain each recommendation with the underlying evidence.
+- [ ] Track learning quality (accuracy, retry outcomes, and retention), not only time spent.
+- [ ] Generate a practical daily plan that respects available time and rest.
+
+### Phase 3 — World Expansion
+- [ ] Expand companion stories and context-sensitive dialogue.
+- [ ] Tie unlocks to meaningful learning milestones, not just raw time.
+- [ ] Expand the map and world narrative while keeping progression non-punitive.
+- [ ] Keep currency and reward rules transparent and balanced.
+
+### Phase 4 — UX and Architecture
+- [ ] Split the monolithic page into maintainable modules in small, reversible steps.
+- [ ] Establish shared UI patterns and design tokens.
+- [ ] Improve touch targets, loading/empty/error states, and accessibility.
+- [ ] Add automated checks for PWA assets and release versioning.
+
+### Phase 5 — Cloud and Community
+- [ ] Evaluate optional account-based sync only after a privacy and threat-model review.
+- [ ] Keep local-first use available.
+- [ ] Define export, deletion, recovery, and conflict-resolution behavior before implementation.
+
+## Current technical risks to investigate
+
+1. **Persistence:** localStorage is simple and local-first, but quota errors and interrupted writes need explicit UX and recovery behavior.
+2. **Data validation:** backup import validation must cover the complete schema, reject malformed nested values, and avoid partially applying invalid data.
+3. **Monolithic source:** the large single-page implementation increases regression risk; modularize only with a test safety net.
+4. **PWA lifecycle:** users need clear version/update behavior and a safe way to reload after a new release.
+5. **Derived state:** XP, currency, streaks, and quest rewards should have tested invariants to prevent duplicate or inconsistent rewards.
+
+## Change workflow
+
+For each meaningful change:
+
+1. Read the current implementation and identify all callers and data dependencies.
+2. State the intended behavior and edge cases before editing.
+3. Make the smallest coherent change on a feature branch.
+4. Run focused tests or static checks; manually verify mobile behavior when possible.
+5. Review the diff for unrelated changes and data compatibility.
+6. Open a pull request with summary, risk, and test evidence.
+7. Update this roadmap when priorities or decisions change.
+
+## Decisions and notes
+
+- Current storage is primarily browser localStorage; do not imply cloud backup or cross-device sync exists.
+- The exam countdown currently targets the 2027 Common Test (2027-01-16) and Hokkaido University second-stage exam (2027-02-27). Keep these dates configurable if the app is intended for multiple exam cycles.
+- The initial Phase 1 code change fixes the countdown suffix from “日連続” to “日”.
