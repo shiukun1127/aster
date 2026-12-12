@@ -1,0 +1,73 @@
+let photoDB=null,photoItems=[],photoUrls=new Map(),photoOffset=0;
+let photoDBPromise=null;
+function openPhotoDB(){
+ if(photoDB)return Promise.resolve(photoDB);
+ if(photoDBPromise)return photoDBPromise;
+ if(!window.indexedDB)return Promise.reject(new Error('このブラウザは写真保存に対応していないよ'));
+ photoDBPromise=new Promise((resolve,reject)=>{
+  let req;
+  try{req=indexedDB.open('aster-photo-archive',1)}catch(e){photoDBPromise=null;reject(e);return}
+  req.onupgradeneeded=()=>{let d=req.result;if(!d.objectStoreNames.contains('photos'))d.createObjectStore('photos',{keyPath:'name'})};
+  req.onblocked=()=>{let status=document.getElementById('photoImportStatus');if(status)status.textContent='写真データベースを別の画面が使用中だよ。ほかのASTER画面を閉じてね。'};
+  req.onerror=()=>{photoDBPromise=null;reject(req.error||new Error('写真データベースを開けなかったよ'))};
+  req.onsuccess=()=>{photoDB=req.result;photoDB.onversionchange=()=>{photoDB.close();photoDB=null;photoDBPromise=null};photoDB.onclose=()=>{photoDB=null;photoDBPromise=null};photoDBPromise=null;resolve(photoDB)};
+ });
+ return photoDBPromise;
+}
+function photoTransaction(mode='readonly'){if(!photoDB)throw new Error('写真データベースが開いていないよ');return photoDB.transaction('photos',mode).objectStore('photos')}
+function photoStoreRequest(method,mode='readonly',value){
+ return new Promise((resolve,reject)=>{
+  let tx,req,result,settled=false;
+  const fail=e=>{if(settled)return;settled=true;reject(e instanceof Error?e:new Error('写真データベースの処理に失敗したよ'))};
+  try{let store=photoTransaction(mode);req=value===undefined?store[method]():store[method](value);tx=store.transaction}catch(e){fail(e);return}
+  req.onsuccess=()=>{result=req.result};
+  req.onerror=()=>fail(req.error||new Error('写真データの要求に失敗したよ'));
+  tx.oncomplete=()=>{if(!settled){settled=true;resolve(result)}};
+  tx.onabort=()=>fail(tx.error||req.error||new Error('写真データの保存が中断されたよ'));
+  tx.onerror=()=>{};
+ });
+}
+function photoStatus(message){let el=document.getElementById('photoImportStatus');if(el)el.textContent=message}
+async function loadPhotos(){try{await openPhotoDB();let all=await photoStoreRequest('getAll');photoItems=Array.isArray(all)?all:[];renderPhotos();photoStatus('写真アーカイブ：'+photoItems.length+'枚を読み込み済み（JSONバックアップとは別管理）')}catch(e){console.warn('photo archive unavailable',e);photoStatus('写真アーカイブを開けなかったよ。ブラウザの保存領域を確認してね。')}}
+function renderPhotos(){for(let u of photoUrls.values())URL.revokeObjectURL(u);photoUrls.clear();let wall=document.getElementById('photoWall'),count=document.getElementById('photoCount');if(!wall)return;if(count)count.textContent=photoItems.length+' PHOTOS';if(!photoItems.length){wall.innerHTML='<div class="photo-empty">写真を読み込むと、ここがASTERのアルバムになる ✦<br>設定から写真.zipを選んでね。</div>';return}let n=Math.min(3,photoItems.length),tiles=[];for(let i=0;i<n;i++){let item=photoItems[(photoOffset+i)%photoItems.length],url=URL.createObjectURL(item.blob);photoUrls.set(item.name,url);tiles.push('<div class="photo-tile"><img loading="lazy" src="'+url+'" alt="ASTER photo"></div>')}wall.innerHTML=tiles.join('')}
+function shufflePhotos(){if(photoItems.length<2)return toast('写真を2枚以上読み込むと入れ替えられるよ');photoOffset=(photoOffset+3)%photoItems.length;renderPhotos();toast('アルバムを入れ替えたよ ✦')}
+async function importPhotoZip(inputId='photoZip'){
+ let input=document.getElementById(inputId),file=input&&input.files&&input.files[0],btn=document.getElementById('importPhotos');
+ if(!file)return toast('先に写真.zipを選んでね');
+ if(!window.JSZip){let msg='ZIP読み込み機能を読み込めていないよ。通信状態を確認して再読み込みしてね。';photoStatus(msg);return toast(msg)}
+ if(btn){btn.disabled=true;btn.textContent='写真を読み込み中…'}photoStatus('ZIPを展開しているよ…');
+ try{
+  await openPhotoDB();
+  let zip=await JSZip.loadAsync(file,{checkCRC32:false}),entries=Object.values(zip.files).filter(f=>!f.dir&&!f.name.startsWith('__MACOSX/')&&!f.name.split('/').pop().startsWith('._')&&/\.(jpe?g|png|webp|gif)$/i.test(f.name));
+  let added=0,failed=0;
+  for(let i=0;i<entries.length;i++){
+   let entry=entries[i];
+   try{let blob=await entry.async('blob');if(blob.size>18*1024*1024){failed++;continue}let name=entry.name.split('/').pop(),record={name,blob,type:blob.type||'image/jpeg',addedAt:Date.now()};await photoStoreRequest('put','readwrite',record);added++}
+   catch(e){failed++;console.warn('photo import item failed',entry.name,e)}
+   if((i+1)%5===0||i===entries.length-1)photoStatus('写真を保存中… '+(i+1)+' / '+entries.length+'（成功 '+added+'・失敗 '+failed+'）');
+  }
+  let all=await photoStoreRequest('getAll');photoItems=Array.isArray(all)?all:[];photoOffset=0;renderPhotos();
+  let summary=entries.length?added+'枚を保存したよ'+(failed?'（'+failed+'枚は保存できなかったよ）':'')+'。合計 '+photoItems.length+'枚':'ZIP内に取り込める画像が見つからなかったよ';
+  photoStatus('写真アーカイブ：'+summary+' JSONバックアップとは別管理だよ。');toast(added+'枚の写真を保存したよ ✦');
+ }catch(e){console.error(e);photoStatus('写真の読み込みに失敗したよ。保存領域やZIPファイルを確認してね。');toast('写真を保存できなかったよ')}
+ finally{if(btn){btn.disabled=false;btn.textContent='ZIPから写真を取り込む ✦'}if(input)input.value=''}
+}
+async function exportPhotoZip(){
+ let btn=document.getElementById('exportPhotos');if(!window.JSZip){photoStatus('ZIP機能を読み込めていないよ。通信状態を確認してね。');return toast('ZIP機能が使えないよ')}
+ if(btn){btn.disabled=true;btn.textContent='書き出し中…'}
+ try{
+  await openPhotoDB();let all=await photoStoreRequest('getAll');if(!all.length){photoStatus('書き出せる写真がまだないよ。');return toast('写真がまだないよ')}
+  let zip=new JSZip();for(let item of all){if(item&&item.blob instanceof Blob&&typeof item.name==='string')zip.file(item.name,item.blob,{compression:'STORE'})}
+  let blob=await zip.generateAsync({type:'blob'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='aster-photo-archive-'+iso(new Date())+'.zip';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
+  photoStatus('写真 '+all.length+'枚のZIP書き出しを開始したよ。ダウンロード先でファイルを確認してね。');toast('写真アーカイブの書き出しを開始したよ ✦');
+ }catch(e){console.error(e);photoStatus('写真の書き出しに失敗したよ。保存領域や空き容量を確認してね。');toast('写真を書き出せなかったよ')}
+ finally{if(btn){btn.disabled=false;btn.textContent='写真アーカイブを書き出す'} }
+}
+async function clearPhotos(){
+ if(!confirm('ASTERに取り込んだ写真をすべて削除する？先に写真ZIPを書き出したか確認してね。'))return;
+ let btn=document.getElementById('clearPhotos');
+ if(btn){btn.disabled=true;btn.textContent='削除中…'}
+ try{await openPhotoDB();await photoStoreRequest('clear','readwrite');photoItems=[];photoOffset=0;renderPhotos();photoStatus('写真アーカイブを削除したよ。');toast('写真を削除したよ')}
+ catch(e){console.error(e);photoStatus('写真を削除できなかったよ。データは変更されていない可能性があるよ。');toast('削除できなかったよ')}
+ finally{if(btn){btn.disabled=false;btn.textContent='写真アーカイブを削除'}}
+}
