@@ -306,3 +306,37 @@ test('repair transaction detects source changes after backup and keeps the backu
   assert.equal(values.get('aster-data-v1'), changed);
   assert.equal(values.get(result.backupKey), original);
 });
+
+
+test('repair diff reports added, removed, and changed paths without mutating snapshots', () => {
+  const before = { records: [{ id: 'a', minutes: 20 }], goal: 60, settings: { sound: true } };
+  const after = { records: [{ id: 'a', minutes: 30 }, { id: 'b', minutes: 15 }], settings: { sound: false }, theme: 'night' };
+  const beforeRaw = JSON.stringify(before);
+  const afterRaw = JSON.stringify(after);
+  const diff = context.createAsterRepairDiff(before, after);
+  assert.equal(diff.changeCount, 5);
+  assert.deepEqual(JSON.parse(JSON.stringify(diff.changes.map(({ path, kind }) => ({ path, kind })))), [
+    { path: '$.goal', kind: 'removed' },
+    { path: '$.records[0].minutes', kind: 'changed' },
+    { path: '$.records[1]', kind: 'added' },
+    { path: '$.settings.sound', kind: 'changed' },
+    { path: '$.theme', kind: 'added' }
+  ]);
+  assert.equal(JSON.stringify(before), beforeRaw);
+  assert.equal(JSON.stringify(after), afterRaw);
+});
+
+test('repair diff treats a replaced array or primitive as a single exact change', () => {
+  const diff = context.createAsterRepairDiff({ records: [] , mode: 'old' }, { records: {}, mode: 'new' });
+  assert.equal(diff.changeCount, 2);
+  assert.deepEqual(JSON.parse(JSON.stringify(diff.changes.map(({ path, kind }) => ({ path, kind })))), [
+    { path: '$.mode', kind: 'changed' },
+    { path: '$.records', kind: 'changed' }
+  ]);
+});
+
+test('repair diff returns no changes for equivalent primitive snapshots', () => {
+  const diff = context.createAsterRepairDiff({ records: [1, 2], goal: 60 }, { records: [1, 2], goal: 60 });
+  assert.equal(diff.changeCount, 0);
+  assert.deepEqual(JSON.parse(JSON.stringify(diff.changes)), []);
+});
