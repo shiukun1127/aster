@@ -385,9 +385,9 @@ test('weekly report aggregates first-attempt and retry results separately', () =
 });
 
 
-const buildLearningPrioritiesWithOutcomes = new Function(
+const buildLearningPrioritiesWithOutcomes = new Function('buildUnitLearningSeries','buildUnitLearningTrends',
   extractFunctionSource('buildLearningPriorities') + '; return buildLearningPriorities;'
-)();
+)(buildUnitLearningSeries,buildUnitLearningTrends);
 
 test('learning priorities use recent first-attempt accuracy only with at least ten questions', () => {
   const data = { records: [{
