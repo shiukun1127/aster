@@ -191,6 +191,9 @@ test('stored database validation checks critical row shapes without requiring op
   assert.equal(run({ ...valid, reports: [{}] }), false);
   assert.equal(run({ ...valid, bosses: [{ id: 'b1', name: '模試', date: '2026-12-12', score: 'bad', full: 1000 }] }), false);
   assert.equal(run({ ...valid, studyTasks: {} }), false);
+  assert.equal(run({ ...valid, homeLayout: { main: 'lilia', sub: ['kael', null] } }), true);
+  assert.equal(run({ ...valid, homeLayout: { main: 'bad id', sub: [] } }), false);
+  assert.equal(run({ ...valid, homeLayout: { main: 'lilia', sub: ['lilia', null] } }), false);
 });
 
 
@@ -237,4 +240,21 @@ test('companion dialogue progress rolls back when persistence fails', () => {
   assert.match(body, /previousTalks=db\.companionTalks/);
   assert.match(body, /if\(!save\(\)\)\{if\(previousScenes===undefined\)delete db\.companionBondScenes/);
   assert.match(body, /else db\.companionTalks=previousTalks;return\}/);
+});
+
+
+test('home character layout is independent from party composition and uses character ids', () => {
+  const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  assert.match(html, /function homeLayoutMembers\(\)/);
+  assert.match(html, /db\.homeLayout=\{main,sub\}/);
+  assert.match(html, /function resetHomeLayout\(\)/);
+  assert.match(html, /homeLayoutMembers\(\),lead=/);
+  assert.match(html, /function saveHomeLayout\(\)/);
+  assert.match(html, /if\(!save\(\)\)\{if\(previous===undefined\)delete db\.homeLayout;else db\.homeLayout=previous;return\}/);
+  assert.match(html, /homeLayoutModal/);
+  const backupStart = html.indexOf('function validateBackup(');
+  const backupEnd = html.indexOf("document.getElementById('importFile')", backupStart);
+  assert.notEqual(backupStart, -1, 'Expected backup validator');
+  assert.notEqual(backupEnd, -1, 'Expected backup import handler');
+  assert.match(html.slice(backupStart, backupEnd), /invalid home layout/);
 });
