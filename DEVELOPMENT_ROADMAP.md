@@ -176,3 +176,10 @@ For each meaningful change:
 - Weekly calculations are bounded from Monday through the current local date, so future-dated records cannot prematurely complete a challenge.
 - All metrics are derived from local records and existing history; no new persisted state or network service is introduced.
 - Added regression tests for weekly boundaries, future-date exclusion, and the new learning metrics.
+
+
+### Weekly report: learning actions
+
+- The seven-day report now includes the number of spaced-review actions and resolved mistake notes, in addition to study time, planning, and practice outcomes.
+- The action summary uses the actual completion history dates rather than counting items merely due during the period.
+- Added date-window regression coverage; all reporting remains local and derived.
