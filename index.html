@@ -742,6 +742,23 @@ body:has(#home.active) .top,body:has(#home.active) .footer,body:has(#home.active
 .market-gacha h3{margin:5px 0;color:#f5dfae;font-family:Georgia,serif;font-size:18px}
 .market-gacha p{margin:0 0 12px;color:#c5cfe0;font-size:11px}
 .market-gacha .primary{margin:8px 0}
+/* ASTER NAV FIX — share the supplied button artwork across HOME and every other screen. */
+.nav.aster-image-nav{gap:clamp(0px,.8vw,10px);padding:3px 8px calc(3px + env(safe-area-inset-bottom))}
+.nav.aster-image-nav button{
+  flex:1 1 0!important;width:auto!important;min-width:0!important;max-width:none!important;
+  height:100%;padding:0!important;display:flex;align-items:center;justify-content:center;
+  background-image:none!important;background-size:auto!important;background-position:center!important;
+  overflow:hidden;
+}
+.nav.aster-image-nav button img{
+  display:block;width:100%;height:100%;max-width:128px;object-fit:contain;object-position:center;
+  mix-blend-mode:screen;
+}
+@media(max-width:560px){
+  .nav.aster-image-nav{height:68px;gap:0;padding-left:2px;padding-right:2px}
+  .nav.aster-image-nav button{height:60px}
+}
+
 </style></head>
 <body><main class="shell">
 <header class="top"><div><div class="brand">ASTER</div><div class="eyebrow">受験の旅路 / 2027</div></div><button class="iconbtn" onclick="go('settings')" aria-label="設定">⚙</button></header>
@@ -920,12 +937,12 @@ body:has(#home.active) .top,body:has(#home.active) .footer,body:has(#home.active
 <div class="footer">ASTER / 受験の旅路 ✦ 自分のペースで、進み続けよう。</div>
 </main>
 <nav class="nav aster-image-nav" aria-label="メインナビゲーション">
-<button type="button" data-page="home" onclick="go('home')" aria-label="ホーム" title="ホーム"><img src="https://github.com/user-attachments/assets/0ef81d59-2460-4082-ba68-df8792d1dd44" alt="ホーム"></button>
-<button type="button" data-page="party" onclick="go('party')" aria-label="仲間" title="仲間"><img src="https://github.com/user-attachments/assets/5cdbb148-ef4a-4585-95e9-4bb73cfe2f9d" alt="仲間"></button>
-<button type="button" data-page="record" onclick="go('record')" aria-label="記録" title="記録"><img src="https://github.com/user-attachments/assets/ef30d208-eac0-4b94-9e9b-5d32650752fb" alt="記録"></button>
-<button type="button" data-page="quest" onclick="go('quest')" aria-label="クエスト" title="クエスト"><img src="https://github.com/user-attachments/assets/1d8a79f4-2c7b-458a-a467-2cbb9d6a5cdc" alt="クエスト"></button>
-<button type="button" data-page="map" onclick="go('map')" aria-label="マップ" title="マップ"><img src="https://github.com/user-attachments/assets/63d08815-49a2-4378-95fa-3a66e49da4a7" alt="マップ"></button>
-<button type="button" data-page="shop" onclick="go('shop')" aria-label="ショップ" title="ショップ"><img src="https://github.com/user-attachments/assets/49be5dae-78f6-416c-9cb8-e2e7e161f546" alt="ショップ"></button>
+<button type="button" data-page="home" onclick="go('home')" aria-label="ホーム" title="ホーム"><img src="https://github.com/user-attachments/assets/0ef81d59-2460-4082-ba68-df8792d1dd44" alt=""></button>
+<button type="button" data-page="party" onclick="go('party')" aria-label="仲間" title="仲間"><img src="https://github.com/user-attachments/assets/5cdbb148-ef4a-4585-95e9-4bb73cfe2f9d" alt=""></button>
+<button type="button" data-page="record" onclick="go('record')" aria-label="記録" title="記録"><img src="https://github.com/user-attachments/assets/ef30d208-eac0-4b94-9e9b-5d32650752fb" alt=""></button>
+<button type="button" data-page="quest" onclick="go('quest')" aria-label="クエスト" title="クエスト"><img src="https://github.com/user-attachments/assets/1d8a79f4-2c7b-458a-a467-2cbb9d6a5cdc" alt=""></button>
+<button type="button" data-page="map" onclick="go('map')" aria-label="マップ" title="マップ"><img src="https://github.com/user-attachments/assets/63d08815-49a2-4378-95fa-3a66e49da4a7" alt=""></button>
+<button type="button" data-page="shop" onclick="go('shop')" aria-label="ショップ" title="ショップ"><img src="https://github.com/user-attachments/assets/49be5dae-78f6-416c-9cb8-e2e7e161f546" alt=""></button>
 </nav><div id="asterMenu" class="aster-menu" onclick="if(event.target===this)toggleMenu(false)"><div class="aster-menu-panel"><div class="aster-menu-head"><b>ASTER MENU</b><button onclick="toggleMenu(false)">✕</button></div><div class="aster-menu-grid"><button onclick="menuGo('home')"><img src="https://github.com/user-attachments/assets/0ef81d59-2460-4082-ba68-df8792d1dd44" alt=""><span>ホーム</span></button><button onclick="menuGo('record')"><img src="https://github.com/user-attachments/assets/ef30d208-eac0-4b94-9e9b-5d32650752fb" alt=""><span>勉強記録</span></button><button onclick="menuGo('quest')"><img src="https://github.com/user-attachments/assets/1d8a79f4-2c7b-458a-a467-2cbb9d6a5cdc" alt=""><span>クエスト</span></button><button onclick="menuGo('status')"><img src="https://github.com/user-attachments/assets/f4e81afd-dcdc-4ad2-b100-9dc56dcc6ba1" alt=""><span>ステータス</span></button><button onclick="menuGo('calendar')"><img src="https://github.com/user-attachments/assets/c50c799e-ecbd-4751-9a70-f0a9b34a676b" alt=""><span>カレンダー</span></button><button onclick="menuGo('party')"><img src="https://github.com/user-attachments/assets/5cdbb148-ef4a-4585-95e9-4bb73cfe2f9d" alt=""><span>仲間</span></button><button onclick="menuGo('map')"><img src="https://github.com/user-attachments/assets/63d08815-49a2-4378-95fa-3a66e49da4a7" alt=""><span>冒険マップ</span></button><button onclick="menuGo('shop')"><img src="https://github.com/user-attachments/assets/49be5dae-78f6-416c-9cb8-e2e7e161f546" alt=""><span>ショップ</span></button><button onclick="menuGo('settings')"><img src="https://github.com/user-attachments/assets/1c74a354-4949-4fc8-b0c8-7edaa277de02" alt=""><span>設定</span></button></div></div></div><div class="orientation-lock" id="orientationLock"><div class="rotate-symbol">▱<span>↻</span></div><b>ASTERは横画面で冒険しよう</b><p>端末を横向きにすると、星の世界が広がるよ。</p></div>
 <div class="toast" id="toast"></div><div class="tutorial-backdrop" id="tutorialModal"><article class="tutorial-card"><div class="tutorial-top"><span>✦ ASTER FIELD GUIDE</span><span id="tutorialCount">01 / 05</span></div><h2 id="tutorialTitle">ようこそ、冒険者！</h2><p id="tutorialText"></p><div class="tutorial-step" id="tutorialHint"></div><div class="tutorial-actions"><button class="skip" onclick="closeTutorial(true)">あとで</button><button id="tutorialPrev" onclick="moveTutorial(-1)">戻る</button><button id="tutorialNext" onclick="moveTutorial(1)">次へ →</button></div></article></div><div class="profile-backdrop" id="profileModal" onclick="closeProfile(event)"><article class="profile-sheet"><button class="profile-close" onclick="closeProfile()" aria-label="閉じる"><img src="https://github.com/user-attachments/assets/03bffd9e-3622-4eed-b1ea-5963df23b2e9" alt="閉じる"></button><div class="profile-portrait" id="profilePortrait"><span class="profile-art-kicker">✦ ASTER CHARACTER ARCHIVE ✦</span></div><div class="profile-identity"><small id="profileRole"></small><h2 id="profileName"></h2><b id="profileJob"></b></div><blockquote id="profileQuote"></blockquote><div class="profile-detail-grid" id="profileDetails"></div><button class="secondary" id="profileStoryButton" onclick="openCompanionStory(&quot;lilia&quot;)">個別ストーリーを読む ✦</button><button class="primary" id="profileAction">この仲間をお気に入りにする</button></article></div><div class="story-backdrop" id="storyModal" onclick="closeStory(event)"><article class="story-book"><div class="eyebrow" id="storyEyebrow">ASTER CHRONICLE</div><h2 id="storyTitle">星を辿る旅</h2><div class="story-divider">✦　✧　✦</div><p id="storyText"></p><button onclick="closeStory()">本を閉じる</button></article></div><div class="levelup-backdrop" id="levelupModal" onclick="closeLevelUp(event)"><div class="levelup-card"><div class="levelup-spark">✦</div><div class="eyebrow">LEVEL UP</div><h2>LEVEL <span id="levelupNumber">02</span></h2><p>新しい力が目覚めた！<br>ここまでの積み重ねが、君を強くした。</p><button onclick="closeLevelUp()">冒険を続ける</button></div></div>
 <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
