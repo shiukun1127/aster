@@ -16,6 +16,7 @@ ASTER is a world inhabited independently of the player. The setting must support
 - [Existing story continuity audit](./existing-story-continuity.md) — all 36 companion episodes, established facts, continuity distinctions, and unresolved links.
 - [Opening journey and chapter continuity audit](./opening-journey-continuity.md) — source-grounded review of the four opening chapters, six study-map nodes, symbolic vs physical geography, and future atlas invariants.
 - [Central cities and civic life](./central-cities-and-civic-life.md) — evidence-led design for the Royal Capital, Lumina, the Shadow City, institutional boundaries, everyday work, and character routines.
+- [Ren and Shadow City continuity audit](./ren-shadow-city-continuity-audit.md) — source-level audit of Ren's profile and three episodes, unsupported links, and regional-network validation rules.
 - [Regional network proposal v0.2](./regional-network-v0.2.md) — a provisional spatial model connecting existing anchors through watersheds, roads, ports, passes, and travel constraints.
 - [Map design specification](./map-design-spec.md) — separates study progression, world atlas, regional travel, and character memory maps.
 - [Independent NPC and community life](./npc-and-community-design.md) — off-screen lives, community networks, schedules, relationship dimensions, and character AI boundaries.
