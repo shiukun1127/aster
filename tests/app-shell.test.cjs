@@ -288,3 +288,29 @@ test('companion archive supports search, status and role filters without changin
   assert.match(html, /STORY · 背景と夢/);
   assert.match(html, /DESIGN · 表現とデザイン/);
 });
+
+
+test('home companion dialogue rotates through multiple party partners and lines', () => {
+  const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  const start = html.indexOf('function homeDialogueLines(ch){');
+  const end = html.indexOf('\\nfunction homePartyTalk(){', start);
+  assert.notEqual(start, -1, 'Expected home dialogue helper');
+  assert.notEqual(end, -1, 'Expected home dialogue helper boundary');
+  const helper = html.slice(start, end);
+  const context = {
+    db: { homeDialogueIndex: 0, goal: 180 },
+    PARTY: [{ id: 'lilia', name: 'リリア' }, { id: 'kael', name: 'カイル' }, { id: 'nagi', name: 'ナギ' }],
+    partyMembers: () => ['lilia', 'kael', 'nagi'],
+    mins: () => 0,
+    iso: () => '2026-12-12'
+  };
+  vm.runInNewContext(helper + '; globalThis.homeDialogueLines = homeDialogueLines', context);
+  const firstPartner = context.homeDialogueLines(context.PARTY[0]);
+  context.db.homeDialogueIndex = 3;
+  const secondPartner = context.homeDialogueLines(context.PARTY[0]);
+  assert.equal(firstPartner.length, 3);
+  assert.equal(secondPartner.length, 3);
+  assert.match(firstPartner[0], /カイル/);
+  assert.match(secondPartner[0], /ナギ/);
+  assert.notEqual(firstPartner[0], firstPartner[1]);
+});
