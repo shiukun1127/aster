@@ -126,11 +126,13 @@ Avoid storing full prompts or raw personal data in logs unless strictly necessar
 - Start with aggregated study statistics.
 - Return evidence-backed findings only.
 - No database mutation.
+- Implemented first deterministic seven-day analyzer and validated adapter.
 
 ### Phase 2 — PLANNER proposals
 - Generate draft plans.
 - Show rationale and trade-offs.
 - Require user approval before applying.
+- Implemented a bounded seven-day planner with daily availability caps and 15-minute blocks; plans remain proposals.
 
 ### Phase 3 — ARCHIVIST
 - Propose concise memory candidates.
