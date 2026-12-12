@@ -60,6 +60,15 @@ test('feature scripts load in dependency order and compile without global collis
 
 
 
+test('conflict resolution UI is present and requires explicit confirmation', () => {
+  assert.ok(html.includes('id="asterConflictPanel"'));
+  assert.ok(html.includes('function openAsterConflictResolution('));
+  assert.ok(html.includes('function applyAsterConflictResolution('));
+  assert.ok(html.includes('onclick="applyAsterConflictResolution()"'));
+  assert.ok(html.includes('validateAsterDataIntegrity(merged)'));
+  assert.ok(html.includes('asterRepository.refresh(blank)'));
+});
+
 test('repair history UI is read-only and offers an explicit export', () => {
   assert.ok(html.includes('id="repairHistoryStatus"'));
   assert.ok(html.includes('id="repairHistoryList"'));
