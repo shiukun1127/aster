@@ -265,10 +265,12 @@ test('repair transaction rejects candidates that become invalid after JSON seria
   let calls = 0;
   const result = context.applyAsterRepairCandidate(
     storage, 'aster-data-v1', original, { records: [], hidden: undefined },
-    value => { calls++; return calls === 1 || value.hidden === undefined; }
+    value => { calls++; return calls === 1 ? true : Object.prototype.hasOwnProperty.call(value, 'hidden'); }
   );
-  assert.equal(result.ok, true);
-  assert.equal(values.get(result.backupKey), original);
+  assert.equal(result.ok, false);
+  assert.equal(result.stage, 'validate-serialized');
+  assert.equal(values.size, 1);
+  assert.equal(values.get('aster-data-v1'), original);
 });
 
 test('repair transaction stops if the backup cannot be verified', () => {
