@@ -655,7 +655,17 @@ function validateAsterAuxiliaryBackup(values) {
     let parsed;
     try { parsed = JSON.parse(raw); } catch (error) { return false; }
     if (key === 'aster-focus-timer-v1') {
-      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return false;
+      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed) ||
+          Object.keys(parsed).some(field => !['status', 'elapsed', 'startedAt', 'subject', 'content', 'pendingRecord', 'pendingMinutes'].includes(field)) ||
+          !['idle', 'running', 'paused'].includes(parsed.status) ||
+          !Number.isFinite(parsed.elapsed) || parsed.elapsed < 0 || parsed.elapsed > 365 * 24 * 60 * 60 * 1000 ||
+          (parsed.subject !== undefined && (typeof parsed.subject !== 'string' || parsed.subject.length > 100)) ||
+          (parsed.content !== undefined && (typeof parsed.content !== 'string' || parsed.content.length > 100)) ||
+          (parsed.status === 'running' && (!Number.isFinite(parsed.startedAt) || parsed.startedAt <= 0)) ||
+          (parsed.status !== 'running' && parsed.startedAt !== undefined) ||
+          (parsed.pendingRecord !== undefined && typeof parsed.pendingRecord !== 'boolean') ||
+          (parsed.pendingRecord === true && (parsed.status !== 'paused' || !Number.isInteger(parsed.pendingMinutes) || parsed.pendingMinutes < 1 || parsed.pendingMinutes > 1440)) ||
+          (parsed.pendingRecord !== true && parsed.pendingMinutes !== undefined)) return false;
     } else if (key === 'aster-data-repair-history-v1') {
       if (!Array.isArray(parsed) || parsed.length > 5000) return false;
     } else if (key === 'aster-home-goal-labels-v1') {
