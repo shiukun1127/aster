@@ -106,8 +106,10 @@ async function createAsterFullBackupZip(envelope,photos){
  }
  const checked=validateAsterFullBackupManifest(manifest);
  if(!checked.ok)throw new Error('invalid photo manifest');
+ const backupText=JSON.stringify(envelope,null,2);
+ if(backupText.length>10*1024*1024)throw new Error('backup data too large');
  zip.file('manifest.json',JSON.stringify(manifest));
- zip.file('backup.json',JSON.stringify(envelope,null,2));
+ zip.file('backup.json',backupText);
  return zip.generateAsync({type:'blob'});
 }
 async function readAsterFullBackupZip(file){
