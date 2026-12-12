@@ -130,5 +130,5 @@ test('scene-only episodes retain a readable legacy text fallback with real line 
     title: '本文なし',
     scenes: [{ id: 's1', text: '第一場面' }, { id: 's2', text: '第二場面' }]
   });
-  assert.equal(result.text, '第一場面\\n\\n第二場面');
+  assert.equal(result.text, '第一場面\n\n第二場面');
 });
