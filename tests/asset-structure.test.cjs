@@ -36,6 +36,6 @@ test('feature scripts load in dependency order and compile without global collis
   assert.ok(inline, 'the core application script should remain inline during this staged extraction');
   assert.doesNotMatch(inline[1], /(^|\n)\s*init\(\);/);
   const sources = [inline[1], ...paths.map(file => fs.readFileSync(path.join(root, file), 'utf8'))];
-  assert.doesNotThrow(() => new vm.Script(sources.join('\n'), { filename: 'aster-script-bundle-check.js' }));
+  try { new vm.Script(sources.join('\n'), { filename: 'aster-script-bundle-check.js' }); } catch (error) { assert.fail(error.stack); }
   for (const file of paths) assert.ok(sw.includes('./' + file), file + ' should be precached');
 });
