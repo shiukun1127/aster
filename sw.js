@@ -22,6 +22,13 @@ self.addEventListener('install',event=>{
   })());
 });
 
+// A waiting worker activates only after the user explicitly chooses to update.
+self.addEventListener('message',event=>{
+  if(event.data&&event.data.type==='ASTER_SKIP_WAITING'){
+    event.waitUntil(self.skipWaiting());
+  }
+});
+
 self.addEventListener('activate',event=>{
   event.waitUntil(caches.keys().then(keys=>Promise.all(
     keys.filter(key=>
