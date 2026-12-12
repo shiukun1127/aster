@@ -1,5 +1,22 @@
 // Shared persistence-boundary helpers. Keep these side-effect free so the app can
 // validate and migrate stored data without changing the live state prematurely.
+function isSafeRecordId(id){return typeof id==='string'&&/^[A-Za-z0-9_-]{1,80}$/.test(id)}
+function hasSafeAsterRecordIds(data){
+  if(!data||typeof data!=='object'||Array.isArray(data))return false;
+  for(const key of ['records','bosses','studyTasks','mistakes','reviews','curricula']){
+    const items=data[key];
+    if(items===undefined&&key!=='records'&&key!=='bosses')continue;
+    if(!Array.isArray(items))return false;
+    for(const item of items){
+      if(!item||typeof item!=='object'||Array.isArray(item)||!isSafeRecordId(item.id))return false;
+      if(key==='curricula'){
+        if(!Array.isArray(item.units))return false;
+        for(const unit of item.units)if(!unit||typeof unit!=='object'||Array.isArray(unit)||!isSafeRecordId(unit.id))return false;
+      }
+    }
+  }
+  return true;
+}
 function normalizeStoryProgress(data){
   let next={...data};
   if(!Array.isArray(next.storyRead)){
