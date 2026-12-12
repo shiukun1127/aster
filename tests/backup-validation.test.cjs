@@ -740,8 +740,8 @@ test('party and dialogue UI only update after persistence succeeds', () => {
 test('unreadable local data is protected from ordinary saves until backup restore', () => {
   const saveSource = extractFunctionSource('save');
   const loadSource = extractFunctionSource('load');
-  assert.match(loadSource, /readAsterData\\(localStorage,KEY,blank\\)/);
+  assert.match(loadSource, /readAsterData\(localStorage,KEY,blank\)/);
   assert.match(saveSource, /asterDataLoadError&&!allowRecovery/);
-  assert.match(saveSource, /preserveAsterRecoveryData\\(localStorage,KEY,asterDataRecoveryRaw\\)/);
-  assert.match(html, /if\\(!save\\(true\\)\\)\\{db=previous;return\\}/);
+  assert.match(saveSource, /preserveAsterRecoveryData\(localStorage,KEY,asterDataRecoveryRaw\)/);
+  assert.match(html, /if\(!save\(true\)\)\{db=previous;return\}/);
 });
