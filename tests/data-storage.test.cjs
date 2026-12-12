@@ -66,3 +66,18 @@ test('storage read errors are surfaced instead of being treated as empty data', 
   assert.equal(result.raw, null);
   assert.deepEqual(JSON.parse(JSON.stringify(result.data)), { records: [] });
 });
+
+test('recovery snapshot is retained before a corrupt primary value can be replaced', () => {
+  const values = new Map();
+  const storage = { setItem(key, value) { values.set(key, value); } };
+  assert.equal(context.preserveAsterRecoveryData(storage, 'aster-data-v1', '{broken'), true);
+  const entries = [...values.entries()];
+  assert.equal(entries.length, 1);
+  assert.match(entries[0][0], /^aster-data-v1-recovery-\\d+$/);
+  assert.equal(entries[0][1], '{broken');
+});
+
+test('recovery snapshot failure is reported and does not throw', () => {
+  const storage = { setItem() { throw new Error('quota exceeded'); } };
+  assert.equal(context.preserveAsterRecoveryData(storage, 'aster-data-v1', '{broken'), false);
+});
