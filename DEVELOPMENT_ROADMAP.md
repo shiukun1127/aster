@@ -120,3 +120,11 @@ For each meaningful change:
 - Weekly reporting keeps first-attempt accuracy and retry accuracy separate; it does not label either as long-term retention or mastery.
 - The optional nested field is validated during backup import. Existing records without practice data remain valid and unchanged.
 - Next intelligence step: use sufficiently sized, recent outcome samples as one cautious signal alongside due reviews, mistakes, mock targets, and study balance. Avoid strong conclusions from tiny samples or one session.
+
+
+### Outcome-aware ASTER Intelligence
+
+- The local recommendation engine now considers recent practice outcomes in addition to due reviews, mistakes, mock targets, and study-time balance.
+- First-attempt accuracy contributes only after at least 10 recorded questions in the previous 14 days. Retry accuracy is a separate, lower-weight signal and requires at least 5 retry attempts.
+- The engine reports the recorded sample size and observed rate; it does not claim that a small sample proves mastery, long-term retention, or a fixed ability.
+- Added tests for minimum sample thresholds, separate retry signals, and the 14-day recency window.
