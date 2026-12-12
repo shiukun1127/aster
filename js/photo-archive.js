@@ -1,20 +1,53 @@
 let photoDB=null,photoItems=[],photoUrls=new Map(),photoOffset=0;
 let photoDBPromise=null;
+function createPhotoArchiveId(){
+ if(typeof crypto!=='undefined'&&typeof crypto.randomUUID==='function')return crypto.randomUUID();
+ return 'photo-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,12);
+}
+function createUniquePhotoExportName(name,usedNames){
+ let safe=String(name||'photo').split('/').pop().split('\\\\').pop()||'photo';
+ let dot=safe.lastIndexOf('.'),base=dot>0?safe.slice(0,dot):safe,ext=dot>0?safe.slice(dot):'';
+ let candidate=safe,index=2;
+ while(usedNames.has(candidate.toLocaleLowerCase())){
+  candidate=base+' ('+index+')'+ext;
+  index++;
+ }
+ usedNames.add(candidate.toLocaleLowerCase());
+ return candidate;
+}
 function openPhotoDB(){
  if(photoDB)return Promise.resolve(photoDB);
  if(photoDBPromise)return photoDBPromise;
  if(!window.indexedDB)return Promise.reject(new Error('このブラウザは写真保存に対応していないよ'));
  photoDBPromise=new Promise((resolve,reject)=>{
   let req;
-  try{req=indexedDB.open('aster-photo-archive',1)}catch(e){photoDBPromise=null;reject(e);return}
-  req.onupgradeneeded=()=>{let d=req.result;if(!d.objectStoreNames.contains('photos'))d.createObjectStore('photos',{keyPath:'name'})};
+  try{req=indexedDB.open('aster-photo-archive',2)}catch(e){photoDBPromise=null;reject(e);return}
+  req.onupgradeneeded=event=>{
+   let d=req.result,tx=req.transaction;
+   if(!d.objectStoreNames.contains('photos'))d.createObjectStore('photos',{keyPath:'name'});
+   if(!d.objectStoreNames.contains('photosById')){
+    let target=d.createObjectStore('photosById',{keyPath:'id'});
+    if(event.oldVersion<2&&d.objectStoreNames.contains('photos')){
+     let cursor=tx.objectStore('photos').openCursor();
+     cursor.onsuccess=()=>{
+      let item=cursor.result;
+      if(!item)return;
+      let record=item.value;
+      if(record&&typeof record.name==='string'&&record.blob){
+       target.put({...record,id:'legacy:'+record.name});
+      }
+      item.continue();
+     };
+    }
+   }
+  };
   req.onblocked=()=>{let status=document.getElementById('photoImportStatus');if(status)status.textContent='写真データベースを別の画面が使用中だよ。ほかのASTER画面を閉じてね。'};
   req.onerror=()=>{photoDBPromise=null;reject(req.error||new Error('写真データベースを開けなかったよ'))};
   req.onsuccess=()=>{photoDB=req.result;photoDB.onversionchange=()=>{photoDB.close();photoDB=null;photoDBPromise=null};photoDB.onclose=()=>{photoDB=null;photoDBPromise=null};photoDBPromise=null;resolve(photoDB)};
  });
  return photoDBPromise;
 }
-function photoTransaction(mode='readonly'){if(!photoDB)throw new Error('写真データベースが開いていないよ');return photoDB.transaction('photos',mode).objectStore('photos')}
+function photoTransaction(mode='readonly'){if(!photoDB)throw new Error('写真データベースが開いていないよ');return photoDB.transaction('photosById',mode).objectStore('photosById')}
 function photoStoreRequest(method,mode='readonly',value){
  return new Promise((resolve,reject)=>{
   let tx,req,result,settled=false;
@@ -29,7 +62,7 @@ function photoStoreRequest(method,mode='readonly',value){
 }
 function photoStatus(message){let el=document.getElementById('photoImportStatus');if(el)el.textContent=message}
 async function loadPhotos(){try{await openPhotoDB();let all=await photoStoreRequest('getAll');photoItems=Array.isArray(all)?all:[];renderPhotos();photoStatus('写真アーカイブ：'+photoItems.length+'枚を読み込み済み（JSONバックアップとは別管理）')}catch(e){console.warn('photo archive unavailable',e);photoStatus('写真アーカイブを開けなかったよ。ブラウザの保存領域を確認してね。')}}
-function renderPhotos(){for(let u of photoUrls.values())URL.revokeObjectURL(u);photoUrls.clear();let wall=document.getElementById('photoWall'),count=document.getElementById('photoCount');if(!wall)return;if(count)count.textContent=photoItems.length+' PHOTOS';if(!photoItems.length){wall.innerHTML='<div class="photo-empty">写真を読み込むと、ここがASTERのアルバムになる ✦<br>設定から写真.zipを選んでね。</div>';return}let n=Math.min(3,photoItems.length),tiles=[];for(let i=0;i<n;i++){let item=photoItems[(photoOffset+i)%photoItems.length],url=URL.createObjectURL(item.blob);photoUrls.set(item.name,url);tiles.push('<div class="photo-tile"><img loading="lazy" src="'+url+'" alt="ASTER photo"></div>')}wall.innerHTML=tiles.join('')}
+function renderPhotos(){for(let u of photoUrls.values())URL.revokeObjectURL(u);photoUrls.clear();let wall=document.getElementById('photoWall'),count=document.getElementById('photoCount');if(!wall)return;if(count)count.textContent=photoItems.length+' PHOTOS';if(!photoItems.length){wall.innerHTML='<div class="photo-empty">写真を読み込むと、ここがASTERのアルバムになる ✦<br>設定から写真.zipを選んでね。</div>';return}let n=Math.min(3,photoItems.length),tiles=[];for(let i=0;i<n;i++){let item=photoItems[(photoOffset+i)%photoItems.length],url=URL.createObjectURL(item.blob);photoUrls.set(item.id||item.name,url);tiles.push('<div class="photo-tile"><img loading="lazy" src="'+url+'" alt="ASTER photo"></div>')}wall.innerHTML=tiles.join('')}
 function shufflePhotos(){if(photoItems.length<2)return toast('写真を2枚以上読み込むと入れ替えられるよ');photoOffset=(photoOffset+3)%photoItems.length;renderPhotos();toast('アルバムを入れ替えたよ ✦')}
 async function importPhotoZip(inputId='photoZip'){
  let input=document.getElementById(inputId),file=input&&input.files&&input.files[0],btn=document.getElementById('importPhotos');
@@ -42,7 +75,7 @@ async function importPhotoZip(inputId='photoZip'){
   let added=0,failed=0;
   for(let i=0;i<entries.length;i++){
    let entry=entries[i];
-   try{let blob=await entry.async('blob');if(blob.size>18*1024*1024){failed++;continue}let name=entry.name.split('/').pop(),record={name,blob,type:blob.type||'image/jpeg',addedAt:Date.now()};await photoStoreRequest('put','readwrite',record);added++}
+   try{let blob=await entry.async('blob');if(blob.size>18*1024*1024){failed++;continue}let name=entry.name.split('/').pop(),record={id:createPhotoArchiveId(),name,blob,type:blob.type||'image/jpeg',addedAt:Date.now()};await photoStoreRequest('put','readwrite',record);added++}
    catch(e){failed++;console.warn('photo import item failed',entry.name,e)}
    if((i+1)%5===0||i===entries.length-1)photoStatus('写真を保存中… '+(i+1)+' / '+entries.length+'（成功 '+added+'・失敗 '+failed+'）');
   }
@@ -57,7 +90,7 @@ async function exportPhotoZip(){
  if(btn){btn.disabled=true;btn.textContent='書き出し中…'}
  try{
   await openPhotoDB();let all=await photoStoreRequest('getAll');if(!all.length){photoStatus('書き出せる写真がまだないよ。');return toast('写真がまだないよ')}
-  let zip=new JSZip();for(let item of all){if(item&&item.blob instanceof Blob&&typeof item.name==='string')zip.file(item.name,item.blob,{compression:'STORE'})}
+  let zip=new JSZip(),usedNames=new Set();for(let item of all){if(item&&item.blob instanceof Blob&&typeof item.name==='string')zip.file(createUniquePhotoExportName(item.name,usedNames),item.blob,{compression:'STORE'})}
   let blob=await zip.generateAsync({type:'blob'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='aster-photo-archive-'+iso(new Date())+'.zip';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
   photoStatus('写真 '+all.length+'枚のZIP書き出しを開始したよ。ダウンロード先でファイルを確認してね。');toast('写真アーカイブの書き出しを開始したよ ✦');
  }catch(e){console.error(e);photoStatus('写真の書き出しに失敗したよ。保存領域や空き容量を確認してね。');toast('写真を書き出せなかったよ')}
