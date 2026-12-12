@@ -30,6 +30,7 @@ The pillars should reinforce one another. Game rewards must never undermine lear
 ### Phase 1 — Stability (highest priority)
 - [x] Correct exam countdown labels so remaining days are not described as consecutive study days.
 - [ ] Audit every important save path and handle failed persistence explicitly.
+- [x] Prune inaccessible daily-goal completion keys older than 30 days (best-effort cleanup; preserve recent history).
 - [ ] Validate backup imports across every persisted data collection.
 - [ ] Add recovery guidance and a visible last-saved / backup status.
 - [ ] Add regression tests for calculations, persistence, and import/export.
