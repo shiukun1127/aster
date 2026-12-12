@@ -1364,9 +1364,16 @@ function renderAtlasList(){
 function renderAtlas(){
  const root=document.getElementById('atlasDetail');if(!root)return;
  const lensPlaces=atlasLens==='world'?null:ATLAS_CHARACTER_PLACES[atlasLens];
- const available=ATLAS_PLACES.filter(x=>!lensPlaces||lensPlaces.includes(x.id));
- if(!available.some(x=>x.id===selectedAtlasPlace))selectedAtlasPlace=available[0]?.id||'noel';
- const p=ATLAS_PLACES.find(x=>x.id===selectedAtlasPlace)||ATLAS_PLACES[0],saved=atlasBookmarks().includes(p.id);
+ const available=ATLAS_PLACES.filter(x=>(!lensPlaces||lensPlaces.includes(x.id))&&(atlasRegionFilter==='all'||x.region===atlasRegionFilter));
+ if(!available.length){
+  selectedAtlasPlace='';
+  root.innerHTML='<div class="eyebrow">NO REGISTERED PLACE</div><h3>この組み合わせの記録はまだないよ</h3><p>選択した人物と地域の組み合わせでは、既存設定に紐づく場所がまだ登録されていないよ。地理的な位置を推測で補わず、記録が増えたときに表示するね。</p>';
+  renderAtlasList();
+  ['noel','capital','haru'].forEach(id=>{let el=document.getElementById(id==='noel'?'atlasPinNorth':id==='capital'?'atlasPinCapital':'atlasPinLumina');if(el)el.hidden=true});
+  return;
+ }
+ if(!available.some(x=>x.id===selectedAtlasPlace))selectedAtlasPlace=available[0].id;
+ const p=ATLAS_PLACES.find(x=>x.id===selectedAtlasPlace)||available[0],saved=atlasBookmarks().includes(p.id);
  const lensLabel=atlasLens==='world'?'WORLD ATLAS':({noel:'ノエルのゆかりの地',haru:'ハルのゆかりの地',lilia:'リリアのゆかりの地',kyle:'カイルのゆかりの地',nagi:'ナギのゆかりの地',theo:'テオのゆかりの地',serena:'セレナのゆかりの地',ren:'レンのゆかりの地',mira:'ミラのゆかりの地',yuna:'ユナのゆかりの地',itsuki:'イツキのゆかりの地',akari:'アカリのゆかりの地'})[atlasLens];
  root.innerHTML='<div class="eyebrow">'+lensLabel+' · '+p.status+'</div><h3>'+p.name+'</h3><div class="atlas-status">'+p.kind+'　/　関係人物：'+p.character+'</div><p>'+p.fact+'</p><p class="atlas-unknown">未確定：'+p.unknown+'</p><p class="atlas-lens-note">'+(atlasLens==='world'?'世界全体の登録地点を表示中。':'この人物の既存設定に紐づく場所を表示中。ここにない場所を知らないとは限らないよ。')+'</p><button class="atlas-save '+(saved?'saved':'')+'" type="button" onclick="toggleAtlasBookmark(&quot;'+p.id+'&quot;)">'+(saved?'✓ 旅のしおりに保存済み':'＋ 旅のしおりに保存')+'</button>';
  renderAtlasList();
