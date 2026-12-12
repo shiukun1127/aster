@@ -73,6 +73,9 @@ The detailed specifications are maintained separately:
 - [Local Economy & Work Dependency Model](local-economy-and-work-dependency-model.md): role-based work cycles, labor/capability boundaries, information provenance, and non-punitive progression.
 - [Resident Actions & Local History Traces](resident-actions-and-local-history-traces.md): action-to-evidence lifecycle, custody, local history, corrections, and journal provenance.
 - [Resident Interaction & Ambient Scenes](resident-interaction-and-ambient-scenes.md): optional resident-to-resident scenes, player agency, privacy, and read-only rendering.
+- `schemas/community-work-cycle.schema.json` and `data/community/work-cycles.provisional.json`: four role-linked work cycles that can proceed without player intervention and preserve non-punitive fallback states.
+- `schemas/local-history-trace.schema.json` and `data/world/local-history-traces.provisional.json`: five event-linked local evidence traces with explicit custody, visibility, confidence, and status.
+- `scripts/validate-work-and-traces.mjs`: checks resident/event references, privacy, and non-punitive work-cycle outcomes.
 - `schemas/ambient-scene.schema.json` and `data/community/ambient-scenes.provisional.json`: four source-bounded sample scenes for Lumina and Windwait; runtime-ineligible.
 - `scripts/validate-ambient-scenes.mjs`: dependency-free participant, region, privacy, and state-effect checks.
 - `schemas/resident-knowledge-item.schema.json` and `data/community/resident-knowledge.provisional.json`: four source-bounded knowledge examples, including sealed-message and rumor boundaries.
