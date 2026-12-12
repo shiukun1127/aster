@@ -128,6 +128,29 @@ function createAsterThreeWayMerge(base,local,remote){
       lastError=null;
       return true;
     },
+    getConflictPreview(localData){
+      if(!hasBaseline){return {ok:false,error:'baseline-unavailable'};}
+      let remoteRaw;
+      try{remoteRaw=storage.getItem(key);}
+      catch(error){return {ok:false,error:'read'};}
+      if(remoteRaw===lastRaw)return {ok:false,error:'no-conflict'};
+      const parseVersioned=(raw)=>{
+        if(raw===null)return {ok:true,data:{}};
+        let parsed;
+        try{parsed=JSON.parse(raw)}catch(error){return {ok:false,error:'parse'};}
+        const migrated=migrateAsterData(parsed);
+        return migrated.ok?{ok:true,data:migrated.data}:{ok:false,error:migrated.error};
+      };
+      const base=parseVersioned(lastRaw),remote=parseVersioned(remoteRaw),local=migrateAsterData(localData);
+      if(!base.ok||!remote.ok||!local.ok)return {ok:false,error:base.error||remote.error||local.error||'migration'};
+      return {
+        ok:true,
+        base:base.data,
+        local:local.data,
+        remote:remote.data,
+        merge:createAsterThreeWayMerge(base.data,local.data,remote.data)
+      };
+    },
     getLastError(){return lastError;},
     readRaw(){
       try{return {raw:storage.getItem(key),error:null}}
