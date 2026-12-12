@@ -88,7 +88,7 @@ test('a missing optional artwork file does not cancel the service-worker install
   const worker = createWorker({ failPrecache: ['./assets/home-scenes.webp'] });
   let wait;
   worker.handlers.install({ waitUntil(promise) { wait = promise; } });
-  await assert.doesNotReject(wait);
+  await assert.doesNotReject(() => wait);
   assert.ok(worker.added.includes('./index.html'));
   assert.ok(worker.added.includes('./js/data-storage.js'));
   assert.ok(!worker.added.includes('./assets/home-scenes.webp'));
