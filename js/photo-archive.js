@@ -1,5 +1,12 @@
 let photoDB=null,photoItems=[],photoUrls=new Map(),photoOffset=0;
 let photoDBPromise=null;
+const MAX_PHOTO_IMPORT_BYTES=100*1024*1024;
+function photoImportBudget(estimate){
+ const quota=Number(estimate&&estimate.quota)||0;
+ const usage=Number(estimate&&estimate.usage)||0;
+ if(!quota)return MAX_PHOTO_IMPORT_BYTES;
+ return Math.min(MAX_PHOTO_IMPORT_BYTES,Math.max(0,Math.floor(quota*0.85)-usage));
+}
 function createPhotoArchiveId(){
  if(typeof crypto!=='undefined'&&typeof crypto.randomUUID==='function')return crypto.randomUUID();
  return 'photo-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,12);
@@ -68,15 +75,23 @@ async function importPhotoZip(inputId='photoZip'){
  let input=document.getElementById(inputId),file=input&&input.files&&input.files[0],btn=document.getElementById('importPhotos');
  if(!file)return toast('先に写真.zipを選んでね');
  if(!window.JSZip){let msg='ZIP読み込み機能を読み込めていないよ。通信状態を確認して再読み込みしてね。';photoStatus(msg);return toast(msg)}
- if(btn){btn.disabled=true;btn.textContent='写真を読み込み中…'}photoStatus('ZIPを展開しているよ…');
+ if(btn){btn.disabled=true;btn.textContent='写真を読み込み中…'}photoStatus('ZIPを展開しているよ…（1回最大100MB、保存領域に余裕を残して取り込むよ）');
  try{
   await openPhotoDB();
   let zip=await JSZip.loadAsync(file,{checkCRC32:false}),entries=Object.values(zip.files).filter(f=>!f.dir&&!f.name.startsWith('__MACOSX/')&&!f.name.split('/').pop().startsWith('._')&&/\.(jpe?g|png|webp|gif)$/i.test(f.name));
-  let added=0,failed=0;
+  let estimate=null;
+  try{if(typeof navigator!=='undefined'&&navigator.storage&&typeof navigator.storage.estimate==='function')estimate=await navigator.storage.estimate()}catch(e){}
+  const importBudget=photoImportBudget(estimate);
+  let added=0,failed=0,addedBytes=0,quotaSkipped=0;
   for(let i=0;i<entries.length;i++){
    let entry=entries[i];
-   try{let blob=await entry.async('blob');if(blob.size>18*1024*1024){failed++;continue}let name=entry.name.split('/').pop(),record={id:createPhotoArchiveId(),name,blob,type:blob.type||'image/jpeg',addedAt:Date.now()};await photoStoreRequest('put','readwrite',record);added++}
-   catch(e){failed++;console.warn('photo import item failed',entry.name,e)}
+   try{
+    let blob=await entry.async('blob');
+    if(blob.size>18*1024*1024){failed++;continue}
+    if(addedBytes+blob.size>importBudget){failed++;quotaSkipped++;continue}
+    let name=entry.name.split('/').pop(),record={id:createPhotoArchiveId(),name,blob,type:blob.type||'image/jpeg',addedAt:Date.now()};
+    await photoStoreRequest('put','readwrite',record);added++;addedBytes+=blob.size;
+   }catch(e){failed++;console.warn('photo import item failed',entry.name,e)}
    if((i+1)%5===0||i===entries.length-1)photoStatus('写真を保存中… '+(i+1)+' / '+entries.length+'（成功 '+added+'・失敗 '+failed+'）');
   }
   let all=await photoStoreRequest('getAll');photoItems=Array.isArray(all)?all:[];photoOffset=0;renderPhotos();
