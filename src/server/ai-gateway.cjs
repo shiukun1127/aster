@@ -81,6 +81,7 @@ function createAiGateway(options = {}) {
   const audit = typeof options.audit === 'function' ? options.audit : () => {};
   const controlTower = options.controlTower || createAiControlTower(options.limits || {});
   const buckets = new Map();
+  let rateCheckCount = 0;
 
   function recordAudit(event) {
     try {
@@ -122,6 +123,7 @@ function createAiGateway(options = {}) {
     let bucket = buckets.get(address);
     if (!bucket || current - bucket.startedAt >= rateWindowMs) {
       bucket = { startedAt: current, count: 1 };
+      buckets.delete(address);
       buckets.set(address, bucket);
     } else {
       bucket.count += 1;
@@ -140,7 +142,8 @@ function createAiGateway(options = {}) {
       if (oldestAddress !== undefined) buckets.delete(oldestAddress);
     }
     // Opportunistically remove expired entries without an unbounded timer.
-    if (buckets.size > 0 && current % 256 < 2) {
+    rateCheckCount += 1;
+    if (buckets.size > 0 && rateCheckCount % 256 === 0) {
       for (const [trackedAddress, trackedBucket] of buckets) {
         if (current - trackedBucket.startedAt >= rateWindowMs) buckets.delete(trackedAddress);
       }
