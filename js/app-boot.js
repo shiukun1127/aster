@@ -21,7 +21,8 @@ function applyAsterUpdate(){
 if('serviceWorker' in navigator && location.protocol.startsWith('http')){
   asterHadController=!!navigator.serviceWorker.controller;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{
-    if(!asterHadController||asterReloadingForUpdate)return;
+    if(!asterHadController){asterHadController=true;return;}
+    if(asterReloadingForUpdate)return;
     asterReloadingForUpdate=true;
     location.reload();
   });
