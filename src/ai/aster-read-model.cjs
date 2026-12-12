@@ -121,10 +121,10 @@ function normalizeClaims(claimed) {
   let coins = 0;
   for (const [key, reward] of Object.entries(claimed)) {
     if (!/^[A-Za-z0-9:_-]{1,120}$/.test(key) || !hasSafeKeys(reward)) throw new TypeError('claimed contains an invalid reward');
-    if (reward.exp !== undefined && (!Number.isFinite(Number(reward.exp)) || Number(reward.exp) < 0 || Number(reward.exp) > 1000000)) {
+    if (reward.exp !== undefined && (!Number.isFinite(Number(reward.exp)) || Number(reward.exp) < 0 || Number(reward.exp) > 100000)) {
       throw new TypeError('claimed contains invalid experience');
     }
-    if (reward.coins !== undefined && (!Number.isFinite(Number(reward.coins)) || Number(reward.coins) < 0 || Number(reward.coins) > 1000000)) {
+    if (reward.coins !== undefined && (!Number.isFinite(Number(reward.coins)) || Number(reward.coins) < 0 || Number(reward.coins) > 100000)) {
       throw new TypeError('claimed contains invalid coins');
     }
     exp += Number(reward.exp) || 0;
@@ -203,7 +203,7 @@ function buildReadOnlySnapshot(database, options = {}) {
   const mistakes = normalizeDatedStatusRows(database.mistakes, 'mistakes', MAX_MISTAKES);
   const curricula = normalizeCurricula(database.curricula);
   const claims = normalizeClaims(database.claimed);
-  const bosses = normalizeBosses(database.bosses || []);
+  const bosses = normalizeBosses(database.bosses === undefined ? [] : database.bosses);
 
   const startCurrent = shiftDate(today, -6);
   const startPrevious = shiftDate(today, -13);
