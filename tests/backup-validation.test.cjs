@@ -93,3 +93,45 @@ test('critical save flows roll back after a failed write', () => {
   assert.ok(html.includes('if(!save()){db.reports=previousReports;return}'));
   assert.ok(html.includes('if(!save()){db.bosses=previousBosses;return}'));
 });
+
+
+function extractFunctionSource(name) {
+  const marker = `function ${name}(`;
+  const start = html.indexOf(marker);
+  assert.notEqual(start, -1, name + ' must exist in index.html');
+  const open = html.indexOf('{', start);
+  let depth = 0;
+  for (let i = open; i < html.length; i++) {
+    if (html[i] === '{') depth++;
+    if (html[i] === '}') {
+      depth--;
+      if (depth === 0) return html.slice(start, i + 1);
+    }
+  }
+  assert.fail(name + ' must have a complete function body');
+}
+
+const expOf = new Function(extractFunctionSource('expOf') + '; return expOf;')();
+const addLocalDays = new Function('iso', extractFunctionSource('addLocalDays') + '; return addLocalDays;')(iso);
+const levelInfo = new Function('totalExp', extractFunctionSource('levelInfo') + '; return levelInfo;');
+
+test('EXP calculation respects difficulty multipliers', () => {
+  assert.equal(expOf({ minutes: 60, difficulty: 'easy' }), 54);
+  assert.equal(expOf({ minutes: 60, difficulty: 'normal' }), 60);
+  assert.equal(expOf({ minutes: 60, difficulty: 'hard' }), 90);
+});
+
+test('level progression handles exact level thresholds', () => {
+  assert.deepEqual(levelInfo(() => 0)(), { lv: 1, e: 0, need: 100 });
+  assert.deepEqual(levelInfo(() => 100)(), { lv: 2, e: 0, need: 125 });
+  assert.deepEqual(levelInfo(() => 225)(), { lv: 3, e: 0, need: 150 });
+});
+
+test('spaced review intervals remain 1, 3, 7, 14, and 30 days', () => {
+  assert.match(html, /const REVIEW_INTERVALS=\[1,3,7,14,30\]/);
+});
+
+test('review date calculation crosses month and year boundaries', () => {
+  assert.equal(addLocalDays('2026-12-31', 1), '2027-01-01');
+  assert.equal(addLocalDays('2027-01-30', 3), '2027-02-02');
+});
