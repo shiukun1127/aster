@@ -55,8 +55,18 @@ test('critical rewards and purchases roll back when persistence fails', () => {
     assert.ok(body.includes(guard), 'Missing persistence rollback in ' + functionStart);
   }
 });
-test('backup validation rejects impossible calendar dates for mistakes and reviews', () => {
+test('backup validation accepts real dates and rejects impossible mistake and review dates', () => {
   const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-  assert.ok(html.includes("iso(new Date(m.dueDate+'T12:00:00'))!==m.dueDate"));
-  assert.ok(html.includes("iso(new Date(v.dueDate+'T12:00:00'))!==v.dueDate"));
+  const validator = html.split('\n').find(line => line.startsWith('function validateBackup('));
+  assert.ok(validator, 'Expected backup validator in the application');
+  const context = {
+    SUBJECTS: [['英語']], SHOP_ITEMS: [], PARTY: [],
+    iso: date => date.toISOString().slice(0, 10)
+  };
+  const run = input => { context.input = input; return vm.runInNewContext(validator + '; validateBackup(input)', context); };
+  const base = { records: [], reports: [], bosses: [] };
+  assert.equal(run({ ...base, mistakes: [{ id: 'm1', subject: '英語', title: '確認', error: '原因', solution: '', dueDate: '2026-12-13', completed: false }] }), true);
+  assert.throws(() => run({ ...base, mistakes: [{ id: 'm1', subject: '英語', title: '確認', error: '原因', solution: '', dueDate: '2026-02-30', completed: false }] }));
+  assert.equal(run({ ...base, reviews: [{ id: 'r1', subject: '英語', title: '復習', dueDate: '2026-12-13', step: 0, completed: false }] }), true);
+  assert.throws(() => run({ ...base, reviews: [{ id: 'r1', subject: '英語', title: '復習', dueDate: '2026-02-30', step: 0, completed: false }] }));
 });
