@@ -269,11 +269,11 @@ test('save status labels timestamps as current-session information', () => {
 });
 
 
-const photoStoreStart = html.indexOf('function photoStoreRequest(method,mode=\'readonly\',value){');
-const photoStoreEnd = html.indexOf('function photoStatus(', photoStoreStart);
+const photoStoreStart = applicationSource.indexOf('function photoStoreRequest(method,mode=\'readonly\',value){');
+const photoStoreEnd = applicationSource.indexOf('function photoStatus(', photoStoreStart);
 assert.notEqual(photoStoreStart, -1, 'photoStoreRequest must exist');
 assert.notEqual(photoStoreEnd, -1, 'photoStoreRequest must have an end boundary');
-const photoStoreSource = html.slice(photoStoreStart, photoStoreEnd).trim();
+const photoStoreSource = applicationSource.slice(photoStoreStart, photoStoreEnd).trim();
 function createPhotoRequestHarness() {
   const request = {};
   const transaction = {};
