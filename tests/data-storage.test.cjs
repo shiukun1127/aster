@@ -73,7 +73,7 @@ test('recovery snapshot is retained before a corrupt primary value can be replac
   assert.equal(context.preserveAsterRecoveryData(storage, 'aster-data-v1', '{broken'), true);
   const entries = [...values.entries()];
   assert.equal(entries.length, 1);
-  assert.match(entries[0][0], /^aster-data-v1-recovery-\\d+$/);
+  assert.match(entries[0][0], /^aster-data-v1-recovery-\d+$/);
   assert.equal(entries[0][1], '{broken');
 });
 
