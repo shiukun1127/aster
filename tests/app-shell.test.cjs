@@ -156,3 +156,19 @@ test('stored database root shape is validated and corrupt data cannot be exporte
   assert.match(exportBody, /if\(dataLoadError\)\{toast\(/);
   assert.ok(exportBody.indexOf('if(dataLoadError)') < exportBody.indexOf('new Blob('));
 });
+
+
+test('stored database validation checks critical row shapes without requiring optional legacy fields', () => {
+  const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  const validator = html.split('\n').find(line => line.startsWith('function isValidStoredData('));
+  assert.ok(validator, 'Expected stored database validator');
+  const valid = { records: [], reports: [], bosses: [] };
+  const run = input => { const context = { input }; return vm.runInNewContext(validator + '; isValidStoredData(input)', context); };
+  assert.equal(run(valid), true);
+  assert.equal(run({ ...valid, records: [{ id: 'r1', date: '2026-12-12', subject: '英語', content: '長文', minutes: 30 }] }), true);
+  assert.equal(run({ ...valid, records: [null] }), false);
+  assert.equal(run({ ...valid, records: [{ id: 'r1', date: '2026-12-12', subject: '英語', content: '長文', minutes: 'not-a-number' }] }), false);
+  assert.equal(run({ ...valid, reports: [{}] }), false);
+  assert.equal(run({ ...valid, bosses: [{ id: 'b1', name: '模試', date: '2026-12-12', score: 'bad', full: 1000 }] }), false);
+  assert.equal(run({ ...valid, studyTasks: {} }), false);
+});
