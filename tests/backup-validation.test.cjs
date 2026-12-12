@@ -827,6 +827,8 @@ test('full ZIP restore validates and confirms before writes, then replaces photo
   assert.ok(handler.indexOf('if(!confirm(') < handler.indexOf('writeAsterAuxiliaryBatch(localStorage,nextEntries)'));
   assert.ok(handler.indexOf('if(!save(true))') < handler.indexOf('await replacePhotoArchive(fullBackup.photos)'));
   assert.match(handler, /primaryRollbackOk=save\(true\)/);
+  assert.ok(handler.indexOf('committed=true') > handler.indexOf('await replacePhotoArchive(fullBackup.photos)'));
+  assert.ok(handler.indexOf('committed=true') < handler.indexOf('renderPhotos()'));
   assert.match(handler, /if\(!committed\)/);
 });
 
