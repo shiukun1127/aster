@@ -877,6 +877,6 @@ test('three-way merge reports field-level conflicts for the same mistake or revi
       { [collection]: [{ id: 'item-1', status: 'deferred' }] }
     );
     assert.equal(result.ok, false);
-    assert.deepEqual(result.conflicts.map(item => item.path), ['$(' + '.' + collection + '.0.status)']);
+    assert.deepEqual(result.conflicts.map(item => item.path), ['$.' + collection + '.0.status']);
   }
 });
