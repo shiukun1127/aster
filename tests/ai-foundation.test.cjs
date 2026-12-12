@@ -195,3 +195,10 @@ test('planner adapter returns a validated confirmation-required proposal', async
   assert.equal(result.response.proposals[0].requires_confirmation, true);
   assert.equal(result.response.proposals[0].payload.allocated_minutes, 600);
 });
+
+test('request validation bounds context and constraints before agent execution', () => {
+  const hugeContext = { ...request, context: { note: 'x'.repeat(2001) } };
+  const unsafeConstraints = { ...request, constraints: JSON.parse('{"constructor":{"prototype":{"polluted":true}}}') };
+  assert.equal(validateRequest(hugeContext).valid, false);
+  assert.equal(validateRequest(unsafeConstraints).valid, false);
+});
