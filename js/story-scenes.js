@@ -106,9 +106,7 @@
   }
 
   function getProgress(episode, index) {
-    const normalized = episode && Array.isArray(episode.scenes)
-      ? episode
-      : normalizeEpisode(episode);
+    const normalized = normalizedEpisodes.has(episode) ? episode : normalizeEpisode(episode);
     const total = normalized.scenes.length;
     const safeIndex = Number.isInteger(index) ? Math.min(total - 1, Math.max(0, index)) : 0;
     return Object.freeze({
