@@ -111,7 +111,7 @@ test('the story dialog exposes both its title and readable description to assist
 });
 
 test('all inline JavaScript blocks in index.html parse successfully', () => {
-  const scripts = Array.from(html.matchAll(/<script\\b[^>]*>([\\s\\S]*?)<\\/script>/gi))
+  const scripts = Array.from(html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi))
     .map(match => match[1])
     .filter(source => source.trim().length > 0);
   assert.ok(scripts.length > 0, 'Expected at least one inline script block');
