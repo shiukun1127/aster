@@ -74,3 +74,20 @@ test('backup validation accepts real dates and rejects impossible mistake and re
   assert.equal(run({ ...base, reviews: [{ id: 'r1', subject: '英語', title: '復習', dueDate: '2026-12-13', step: 0, completed: false }] }), true);
   assert.throws(() => run({ ...base, reviews: [{ id: 'r1', subject: '英語', title: '復習', dueDate: '2026-02-30', step: 0, completed: false }] }));
 });
+
+test('focus timer is retained until its study record is successfully saved', () => {
+  const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  const timerStart = html.indexOf('function finishStudyTimer()');
+  const timerEnd = html.indexOf('\n\n/* Daily study plan', timerStart);
+  assert.notEqual(timerStart, -1, 'Expected focus timer finish handler');
+  const finish = html.slice(timerStart, timerEnd);
+  assert.match(finish, /pendingRecord:true/);
+  assert.match(finish, /if\(!persistFocusTimer\(\)\)\{focusTimer=previous;return\}/);
+  assert.doesNotMatch(finish, /localStorage\.removeItem\(TIMER_KEY\)/);
+
+  const submitStart = html.indexOf("document.getElementById('recordForm').addEventListener('submit'");
+  const submitEnd = html.indexOf('\n', submitStart);
+  const submit = html.slice(submitStart, submitEnd);
+  assert.ok(submit.indexOf('if(!save())') < submit.indexOf('localStorage.removeItem(TIMER_KEY)'));
+  assert.match(submit, /if\(focusTimer\.pendingRecord\)/);
+});
