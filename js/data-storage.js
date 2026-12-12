@@ -279,7 +279,14 @@ function validateAsterDataIntegrity(data){
       validateBackup(data);
     }catch(error){
       const detail=error&&typeof error.message==='string'?error.message:'unknown validation error';
-      add('schema.invalid',' No values are guessed and no source data is changed.
+      add('schema.invalid','root','Backup validation failed: '+detail);
+    }
+  }
+  return {healthy:issues.length===0,checked,issues};
+}
+
+
+// Build a read-only repair proposal. No values are guessed and no source data is changed.
 function createAsterRepairPlan(data,validation){
   const result=validation||validateAsterDataIntegrity(data);
   const readPath=(path)=>{
