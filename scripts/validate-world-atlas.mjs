@@ -20,7 +20,12 @@ const checks = [
   ["place search covers character and lore fields", html.includes('id="atlasSearch"') && html.includes("p.character,p.fact,p.unknown")],
   ["map index exposes all four filters", ["all","mapped","unplaced","saved"].every((key) => html.includes('data-atlas-filter="'+key+'"'))],
   ["saved-place filter uses existing bookmarks", html.includes("atlasListFilter==='saved'") && html.includes("atlasBookmarks()")],
-  ["searchable index includes all registered places", html.includes("const items=ATLAS_PLACES.filter(p=>{") && html.includes("items.length?items.map(")]
+  ["searchable index includes all registered places", html.includes("const items=ATLAS_PLACES.filter(p=>{") && html.includes("items.length?items.map(")],
+  ["world and all twelve character lenses are available", html.includes('data-atlas-lens="world"') && ["noel","haru","lilia","kyle","nagi","theo","serena","ren","mira","yuna","itsuki","akari"].every((id) => html.includes('data-atlas-lens="'+id+'"'))],
+  ["character-linked place registry is explicit", html.includes("const ATLAS_CHARACTER_PLACES=")],
+  ["character lens filters place index", html.includes("if(lensPlaces&&!lensPlaces.includes(p.id))return false")],
+  ["unrelated map pins are hidden in character lens", html.includes("el.hidden=!!lensPlaces&&!lensPlaces.includes(id)") && html.includes(".atlas-marker[hidden]{display:none}")],
+  ["character map knowledge boundary is explicit", html.includes("ここにない場所を知らないとは限らないよ")]
 ];
 
 const failed = checks.filter(([, ok]) => !ok);
