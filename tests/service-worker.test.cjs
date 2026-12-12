@@ -11,13 +11,13 @@ const CACHE_FILES = [
   './js/spaced-review.js', './js/curriculum.js', './js/learning-insights.js',
   './js/companions-data.js', './js/companions.js', './js/progression.js',
   './js/quests-calendar.js', './js/story.js', './js/backup-validation.js',
-  './js/data-storage.js', './js/app-boot.js', './icon.svg',
-  './assets/home-scenes.webp', './assets/lilia.webp'
+  './js/data-storage.js', './js/app-boot.js', './icon.svg'
 ];
+const OPTIONAL_ARTWORK = ['./assets/home-scenes.webp', './assets/lilia.webp'];
 
 function createWorker({
   cacheNames = [], cachedResponse = null, networkResponse = null,
-  networkError = null, imageCacheKeys = []
+  networkError = null, imageCacheKeys = [], failPrecache = []
 } = {}) {
   const handlers = {};
   const deleted = [];
@@ -25,7 +25,10 @@ function createWorker({
   const put = [];
   const added = [];
   const shellCache = {
-    async addAll(files) { added.push(...files); },
+    async addAll(files) {
+      if (files.some(file => failPrecache.includes(file))) throw new Error('precache failed: ' + files.join(','));
+      added.push(...files);
+    },
     async match(request) {
       if (request === './index.html' || request.url?.endsWith('/index.html')) return cachedResponse;
       return null;
@@ -47,7 +50,7 @@ function createWorker({
   };
   const caches = {
     async open(name) {
-      if (name === 'aster-shell-v99') return shellCache;
+      if (name === 'aster-shell-v100') return shellCache;
       if (name === 'aster-images-v1') return images;
       throw new Error('Unexpected cache name: ' + name);
     },
@@ -73,19 +76,37 @@ function createWorker({
   return { handlers, deleted, imageDeleted, put, added, shellCache, images };
 }
 
-test('install precaches every extracted application module and shell asset', async () => {
+test('install precaches every required application module and attempts optional artwork', async () => {
   const worker = createWorker();
   let wait;
   worker.handlers.install({ waitUntil(promise) { wait = promise; } });
   await wait;
-  assert.deepEqual(worker.added, CACHE_FILES);
+  assert.deepEqual(worker.added, [...CACHE_FILES, ...OPTIONAL_ARTWORK]);
+});
+
+test('a missing optional artwork file does not cancel the service-worker install', async () => {
+  const worker = createWorker({ failPrecache: ['./assets/home-scenes.webp'] });
+  let wait;
+  worker.handlers.install({ waitUntil(promise) { wait = promise; } });
+  await assert.doesNotReject(wait);
+  assert.ok(worker.added.includes('./index.html'));
+  assert.ok(worker.added.includes('./js/data-storage.js'));
+  assert.ok(!worker.added.includes('./assets/home-scenes.webp'));
+  assert.ok(worker.added.includes('./assets/lilia.webp'));
+});
+
+test('a missing required application file still fails installation instead of activating an incomplete shell', async () => {
+  const worker = createWorker({ failPrecache: ['./js/data-storage.js'] });
+  let wait;
+  worker.handlers.install({ waitUntil(promise) { wait = promise; } });
+  await assert.rejects(wait, /precache failed/);
 });
 
 test('activate removes only obsolete ASTER-owned caches', async () => {
   const worker = createWorker({
     cacheNames: [
       'aster-shell-v97', 'other-app-cache', 'aster-user-data',
-      'aster-shell-v98', 'aster-shell-v99', 'aster-images-v0', 'aster-images-v1'
+      'aster-shell-v98', 'aster-shell-v100', 'aster-images-v0', 'aster-images-v1'
     ]
   });
   let wait;
