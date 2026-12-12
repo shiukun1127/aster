@@ -56,6 +56,9 @@ The detailed specifications are maintained separately:
 - [Windwait Village Regional Blueprint](regions/windwait-regional-blueprint.md): frontier services, route guidance, postal relays, shelters, and Noel's community role.
 - [Regional Detail Maps & Place Interactions](regional-detail-and-place-interactions.md)
 - [Character Presence & Daily-Life Model](character-presence-and-daily-life-model.md)
+- [Community Network & Local Life Model](community-network-model.md)
+- [Lumina Community & Workforce Blueprint](regions/lumina-community-and-workforce.md)
+- [Windwait Community & Workforce Blueprint](regions/windwait-community-and-workforce.md)
 
 These documents are design contracts only; they do not add canon or runtime behavior.
 
