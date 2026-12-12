@@ -3,6 +3,6 @@
   "private": true,
   "version": "1.0.0",
   "description": "ASTER study RPG",
-  "scripts": { "test": "node --test" },
+  "scripts": { "test": "node --test", "start:ai": "node src/server/ai-server.cjs" },
   "engines": { "node": ">=22" }
 }

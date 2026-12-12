@@ -72,3 +72,25 @@ The adapter is compatible with the Chat Completions JSON response shape; endpoin
 - The in-memory rate limiter and quotas are suitable only for a single process; production deployments need a shared store and infrastructure-level abuse protection.
 - Provider usage/cost metering, retry policy, moderation policy, and operational monitoring remain to be implemented.
 - Configure an explicit origin allowlist before browser integration.
+
+
+## Optional gateway process
+
+The optional Node gateway entrypoint is `src/server/ai-server.cjs` and can be started with `npm run start:ai`. It is deliberately disabled unless `ASTER_AI_EXTERNAL_PROCESSING=true` is set. Provider credentials and the gateway bearer token are read only from server environment variables; never place them in the static client, repository, or browser storage.
+
+Required server variables:
+- `ASTER_AI_EXTERNAL_PROCESSING=true` — explicit operator opt-in.
+- `ASTER_AI_API_KEY` — provider key, server-side only.
+- `ASTER_AI_GATEWAY_TOKEN` — random secret of at least 32 characters.
+- `ASTER_AI_MODEL` — provider model identifier.
+- `ASTER_AI_ALLOWED_ORIGINS` — comma-separated exact HTTPS origins.
+
+Optional variables:
+- `ASTER_AI_ENDPOINT` — HTTPS-compatible Chat Completions endpoint.
+- `ASTER_AI_ALLOWED_HOSTS` — comma-separated hostname allowlist.
+- `ASTER_AI_MAX_TOKENS` — output cap, default 2400.
+- `ASTER_AI_TIMEOUT_MS` — provider timeout, default 30000.
+- `ASTER_AI_PORT` — listening port, default 8787.
+- `ASTER_AI_HOST` — bind address, default 127.0.0.1.
+
+This process entrypoint does not itself establish end-user identity, issue browser credentials, or implement an authenticated session/cookie exchange. Do not expose it to the public internet or connect the static browser client until a deployment-specific identity layer and explicit user consent/revocation flow are implemented. A bearer token must never be embedded in `index.html`.
