@@ -1,0 +1,82 @@
+'use strict';
+
+(function exposeAsterLocalAiBridge(root, factory) {
+  const readModel = typeof module !== 'undefined' && module.exports
+    ? require('./aster-read-model.js')
+    : root && root.ASTERReadModel;
+  const api = factory(readModel);
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  if (root) Object.defineProperty(root, 'ASTERLocalAiBridge', { value: api, configurable: true });
+})(typeof globalThis !== 'undefined' ? globalThis : null, function createBridge(readModel) {
+  const AGENT_TASKS = Object.freeze({
+    ANALYST: Object.freeze(['study.analyze', 'study.compare_periods']),
+    PLANNER: Object.freeze(['plan.draft', 'plan.review']),
+    TUTOR: Object.freeze(['tutor.explain', 'tutor.practice']),
+    GAME_MASTER: Object.freeze(['game.quest_suggest', 'game.progress_review']),
+    ARCHIVIST: Object.freeze(['memory.summarize', 'memory.review_candidates'])
+  });
+  const DANGEROUS_KEYS = new Set(['__proto__', 'prototype', 'constructor']);
+
+  function isPlainObject(value) {
+    if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
+    const prototype = Object.getPrototypeOf(value);
+    return prototype === Object.prototype || prototype === null;
+  }
+
+  function isBoundedJson(value, state = { nodes: 0 }, depth = 0) {
+    state.nodes += 1;
+    if (state.nodes > 500 || depth > 6) return false;
+    if (value === null || typeof value === 'boolean') return true;
+    if (typeof value === 'number') return Number.isFinite(value);
+    if (typeof value === 'string') return value.length <= 2000;
+    if (Array.isArray(value)) return value.length <= 50 && value.every(item => isBoundedJson(item, state, depth + 1));
+    if (!isPlainObject(value)) return false;
+    const keys = Object.keys(value);
+    return keys.length <= 50 && keys.every(key =>
+      key.length <= 80 && !DANGEROUS_KEYS.has(key) && isBoundedJson(value[key], state, depth + 1)
+    );
+  }
+
+  function freezeDeep(value) {
+    if (value && typeof value === 'object' && !Object.isFrozen(value)) {
+      for (const child of Object.values(value)) freezeDeep(child);
+      Object.freeze(value);
+    }
+    return value;
+  }
+
+  function createLocalAgentRequest(options = {}) {
+    if (!isPlainObject(options)) throw new TypeError('options must be a plain object');
+    if (options.dataLoadError === true) throw new Error('ASTER data is in recovery mode; AI access is disabled');
+    if (!readModel || typeof readModel.buildReadOnlySnapshot !== 'function' || typeof readModel.selectAgentContext !== 'function') {
+      throw new Error('ASTER AI read model is not loaded');
+    }
+    const { database, today, agent, task, requestId, createdAt } = options;
+    if (!readModel.isValidDate(today)) throw new TypeError('today must be a valid YYYY-MM-DD date');
+    if (typeof requestId !== 'string' || !/^[A-Za-z0-9_-]{1,100}$/.test(requestId)) {
+      throw new TypeError('requestId must be a safe non-empty identifier');
+    }
+    if (typeof createdAt !== 'string' || createdAt.length > 40 || !Number.isFinite(Date.parse(createdAt))) {
+      throw new TypeError('createdAt must be a valid timestamp');
+    }
+    if (!Object.prototype.hasOwnProperty.call(AGENT_TASKS, agent) || !AGENT_TASKS[agent].includes(task)) {
+      throw new TypeError('task is not registered for this agent');
+    }
+    const constraints = options.constraints === undefined ? {} : options.constraints;
+    if (!isPlainObject(constraints) || !isBoundedJson(constraints)) {
+      throw new TypeError('constraints must be a bounded JSON object');
+    }
+    const snapshot = readModel.buildReadOnlySnapshot(database, { today });
+    const context = readModel.selectAgentContext(snapshot, agent);
+    const request = {
+      schema_version: 1, request_id: requestId, agent, task, context,
+      constraints, created_at: createdAt
+    };
+    if (!isBoundedJson(context) || !isBoundedJson(request)) {
+      throw new TypeError('AI request exceeds the shared JSON contract limits');
+    }
+    return freezeDeep(request);
+  }
+
+  return Object.freeze({ AGENT_TASKS, createLocalAgentRequest });
+});
