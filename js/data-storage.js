@@ -20,3 +20,20 @@ function persistAsterData(storage,key,data){
     return false;
   }
 }
+
+function readAsterData(storage,key,fallback){
+  let raw;
+  try{
+    raw=storage.getItem(key);
+  }catch(error){
+    return {data:fallback(),raw:null,error:'read'};
+  }
+  if(raw===null)return {data:fallback(),raw:null,error:null};
+  try{
+    const parsed=JSON.parse(raw);
+    if(!parsed||typeof parsed!=='object'||Array.isArray(parsed))throw new Error('invalid stored root');
+    return {data:parsed,raw,error:null};
+  }catch(error){
+    return {data:fallback(),raw,error:'parse'};
+  }
+}
