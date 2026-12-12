@@ -819,15 +819,14 @@ test('full backup export includes the validated app envelope and photo archive',
   assert.match(html, /aster-full-backup-/);
 });
 
-test('full ZIP restore validates first, confirms, snapshots photos, then replaces them', () => {
+test('full ZIP restore validates and confirms before writes, then replaces photos last', () => {
   const start = html.indexOf("document.getElementById('importFile').addEventListener");
   const end = html.indexOf('function clearData()', start);
   const handler = html.slice(start, end);
   assert.ok(handler.indexOf('readAsterFullBackupZip(file)') < handler.indexOf('if(!confirm('));
-  assert.ok(handler.indexOf('if(!confirm(') < handler.indexOf('readPhotoArchiveSnapshot()'));
-  assert.match(handler, /await replacePhotoArchive\(fullBackup\.photos\)/);
-  assert.match(handler, /const rollbackPhotos=async\(\)=>/);
-  assert.match(handler, /await rollbackPhotos\(\)/);
+  assert.ok(handler.indexOf('if(!confirm(') < handler.indexOf('writeAsterAuxiliaryBatch(localStorage,nextEntries)'));
+  assert.ok(handler.indexOf('if(!save(true))') < handler.indexOf('await replacePhotoArchive(fullBackup.photos)'));
+  assert.match(handler, /primaryRollbackOk=save\(true\)/);
   assert.match(handler, /if\(!committed\)/);
 });
 
