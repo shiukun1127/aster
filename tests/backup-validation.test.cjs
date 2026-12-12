@@ -502,3 +502,30 @@ test('unit analytics require ten recent questions and group by selected curricul
   assert.equal(rows[0].questions, 10);
   assert.equal(rows[0].accuracy, 40);
 });
+
+
+const buildUnitLearningTrends = new Function('iso', extractFunctionSource('buildUnitLearningTrends') + '; return buildUnitLearningTrends;')(iso);
+
+test('unit-level priorities surface low-accuracy units with sufficient recent samples', () => {
+ const curricula=[{id:'c1',subject:'英語',name:'英文法',units:[{id:'u1',name:'時制'}]}];
+ const records=[{date:'2026-12-10',subject:'英語',curriculumId:'c1',unitId:'u1',practice:{questionCount:20,firstTryCorrect:8,retryCount:0,retryCorrect:0}}];
+ const rows=buildLearningPriorities({records,curricula,reviews:[],mistakes:[],bosses:[],mockTargets:{}},'2026-12-12',['英語']);
+ assert.equal(rows[0].subject,'英語'); assert.match(rows[0].title,/英文法：時制/); assert.match(rows[0].reasons.join(' '),/20問・初回正答率 40%/);
+});
+
+test('unit trend comparison requires ten questions in both 14-day windows and excludes future data', () => {
+ const curricula=[{id:'c1',subject:'英語',name:'英文法',units:[{id:'u1',name:'時制'}]}];
+ const records=[
+  {date:'2026-11-29',subject:'英語',curriculumId:'c1',unitId:'u1',practice:{questionCount:10,firstTryCorrect:8}},
+  {date:'2026-12-10',subject:'英語',curriculumId:'c1',unitId:'u1',practice:{questionCount:10,firstTryCorrect:4}},
+  {date:'2026-12-13',subject:'英語',curriculumId:'c1',unitId:'u1',practice:{questionCount:100,firstTryCorrect:100}}
+ ];
+ const rows=buildUnitLearningTrends(records,curricula,'2026-12-12');
+ assert.equal(rows.length,1); assert.equal(rows[0].delta,-40); assert.equal(rows[0].beforeQuestions,10); assert.equal(rows[0].nowQuestions,10);
+});
+
+test('unit trend comparison omits units without enough data in either window', () => {
+ const curricula=[{id:'c1',subject:'英語',name:'英文法',units:[{id:'u1',name:'時制'}]}];
+ const records=[{date:'2026-12-10',subject:'英語',curriculumId:'c1',unitId:'u1',practice:{questionCount:9,firstTryCorrect:4}}];
+ assert.equal(buildUnitLearningTrends(records,curricula,'2026-12-12').length,0);
+});
