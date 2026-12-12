@@ -1,0 +1,152 @@
+{
+  "schemaVersion": 1,
+  "status": "PROVISIONAL",
+  "runtime_eligible": false,
+  "packets": [
+    {
+      "id": "contact.sample.port-song-variation",
+      "status": "PROVISIONAL",
+      "runtime_eligible": false,
+      "channel": "shared_practice",
+      "source": {
+        "kind": "unknown",
+        "label": "Unattributed melody; design sample",
+        "sourceReference": null
+      },
+      "claim": "A melody with a similar refrain is heard in two communities; origin and transmission path are unknown.",
+      "scope": "unknown",
+      "confidence": "unknown",
+      "privacy": "public",
+      "transmission": [
+        {
+          "state": "shared",
+          "custody": "Unspecified public performance contexts",
+          "note": "Similarity is observable; no carrier or route is established."
+        }
+      ],
+      "geography_assertions": [],
+      "knownLimitations": [
+        "No named settlements or route are specified.",
+        "Similarity does not establish a shared origin."
+      ]
+    },
+    {
+      "id": "contact.sample.route-testimony",
+      "status": "PROVISIONAL",
+      "runtime_eligible": false,
+      "channel": "personal_testimony",
+      "source": {
+        "kind": "person",
+        "label": "Unnamed traveler; design sample",
+        "sourceReference": null
+      },
+      "claim": "A traveler reports that a section of a route was difficult during their own journey.",
+      "scope": "direct_observation",
+      "confidence": "medium",
+      "privacy": "defined_group",
+      "transmission": [
+        {
+          "state": "created",
+          "custody": "Traveler's own account",
+          "note": "The observation is limited to the traveler's experience."
+        },
+        {
+          "state": "shared",
+          "custody": "A small listening group; sample only",
+          "note": "No wider circulation is implied."
+        }
+      ],
+      "geography_assertions": [],
+      "knownLimitations": [
+        "No route, region, distance, season, or travel time is defined.",
+        "The report may become outdated."
+      ]
+    },
+    {
+      "id": "contact.sample.copied-ledger",
+      "status": "PROVISIONAL",
+      "runtime_eligible": false,
+      "channel": "public_record",
+      "source": {
+        "kind": "document",
+        "label": "Unidentified copied ledger; design sample",
+        "sourceReference": null
+      },
+      "claim": "A copied entry appears to describe a material exchange, but its original context is missing.",
+      "scope": "public_record",
+      "confidence": "low",
+      "privacy": "defined_group",
+      "transmission": [
+        {
+          "state": "received",
+          "custody": "Archive reader; sample only",
+          "note": "Receipt of a copy does not establish authenticity of the original."
+        },
+        {
+          "state": "questioned",
+          "custody": "Research discussion; sample only",
+          "note": "Provenance and terminology require review."
+        }
+      ],
+      "geography_assertions": [],
+      "knownLimitations": [
+        "No institution, town, material origin, or date is canonized.",
+        "The entry may be incomplete or copied incorrectly."
+      ]
+    },
+    {
+      "id": "contact.sample.private-letter",
+      "status": "PROVISIONAL",
+      "runtime_eligible": false,
+      "channel": "carried_message",
+      "source": {
+        "kind": "person",
+        "label": "Unidentified sender; design sample",
+        "sourceReference": null
+      },
+      "claim": "A private letter is entrusted to a carrier for a named recipient.",
+      "scope": "unknown",
+      "confidence": "unknown",
+      "privacy": "recipient_only",
+      "transmission": [
+        {
+          "state": "created",
+          "custody": "Sender",
+          "note": "The carrier has not yet accepted custody."
+        }
+      ],
+      "geography_assertions": [],
+      "knownLimitations": [
+        "No sender, recipient, relay, route, or delivery duration is specified.",
+        "The carrier does not automatically know the letter's contents."
+      ]
+    },
+    {
+      "id": "contact.sample-rumor",
+      "status": "PROVISIONAL",
+      "runtime_eligible": false,
+      "channel": "rumor",
+      "source": {
+        "kind": "unknown",
+        "label": "Unknown source",
+        "sourceReference": null
+      },
+      "claim": "A claim circulates without a verifiable first-hand source.",
+      "scope": "rumor",
+      "confidence": "low",
+      "privacy": "public",
+      "transmission": [
+        {
+          "state": "shared",
+          "custody": "Unspecified listeners",
+          "note": "Repeated retelling does not upgrade the claim's evidence status."
+        }
+      ],
+      "geography_assertions": [],
+      "knownLimitations": [
+        "The claim is not a fact.",
+        "No named character or region is attached to it."
+      ]
+    }
+  ]
+}
