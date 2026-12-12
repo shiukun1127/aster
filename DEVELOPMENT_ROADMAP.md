@@ -128,3 +128,12 @@ For each meaningful change:
 - First-attempt accuracy contributes only after at least 10 recorded questions in the previous 14 days. Retry accuracy is a separate, lower-weight signal and requires at least 5 retry attempts.
 - The engine reports the recorded sample size and observed rate; it does not claim that a small sample proves mastery, long-term retention, or a fixed ability.
 - Added tests for minimum sample thresholds, separate retry signals, and the 14-day recency window.
+
+
+### Growth visualization (local-first)
+
+- Added a six-week study-time trend to the profile's growth panel.
+- Weekly first-attempt accuracy is displayed only when at least 10 questions were recorded in that week.
+- Added subject-level comparison of the previous 14 days against the latest 14 days; both periods must contain at least 10 questions for that subject.
+- Growth charts are derived from existing local study records and do not add persistent data fields. Small samples are intentionally left unscored.
+- Added tests for weekly buckets, future-record exclusion, minimum sample sizes, and subject comparisons.
