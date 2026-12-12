@@ -178,7 +178,7 @@
 <div class="panel map-reward"><h3>旅の記録</h3><div class="big" id="mapProgressText">0 / 50時間</div><div class="bar"><i id="journeyBar" style="width:0%"></i></div><p class="notice">休む日があっても冒険は失敗にならない。積み上げた経験は消えないよ。</p></div>
 <div class="section"><h2>ASTER CHRONICLE</h2><span class="pill">旅の物語</span></div><div id="storyChapters" class="story-chapters"></div><div class="section"><h2>宝箱の探索</h2><span class="pill">累計修行の節目</span></div><div class="treasure-grid" id="treasureGrid"></div><div class="panel map-reward"><h3>次に解放されるもの</h3><div id="nextUnlock" class="small">最初の冒険を記録しよう。</div></div>
 </section><section id="achievements" class="page"><div class="section"><h2>実績・勲章</h2><span class="pill">コレクション</span></div><div id="achievementSummary" class="small" style="margin:0 0 10px"></div><div id="achievementList" class="list"></div></section>
-<section id="settings" class="page"><div class="section"><h2>設定</h2></div><div class="panel" id="pwaUpdatePanel" style="display:none;margin-top:12px"><h3>ASTERの更新</h3><p class="notice" id="pwaUpdateStatus">新しいバージョンを準備できたよ。</p><button class="primary" type="button" id="pwaApplyUpdate" onclick="applyAsterUpdate()">更新して再読み込み</button></div><div class="panel home-bg-settings" style="margin-top:12px"><h3>ホーム背景 — HOME SCENERY</h3><p class="notice">ホーム画面の景色を選べるよ。選択はこの端末に保存されるよ。</p><div class="home-bg-options"><button type="button" class="home-bg-option" data-bg="royal" onclick="setHomeBackground('royal')"><i class="bg-thumb bg-royal"></i><b>星降る王都</b><small>STARLIGHT CAPITAL</small></button><button type="button" class="home-bg-option" data-bg="academy" onclick="setHomeBackground('academy')"><i class="bg-thumb bg-academy"></i><b>魔法学院</b><small>ARCANE ACADEMY</small></button><button type="button" class="home-bg-option" data-bg="garden" onclick="setHomeBackground('garden')"><i class="bg-thumb bg-garden"></i><b>星見の庭園</b><small>MOONLIT GARDEN</small></button></div><div class="small" id="homeBgStatus" style="margin-top:9px">現在：星降る王都</div></div><div class="panel" style="margin-top:12px"><h3>冒険のお知らせ 🔔</h3><p class="notice">通知を許可すると、ASTERを開いている間のレベルアップやクエスト達成をお知らせできるよ。ブラウザを閉じている間の定時通知・プッシュ通知には対応していないよ。</p><div class="setting-inline"><span class="small" id="notificationStatus">通知：未設定</span><button class="secondary" type="button" onclick="enableNotifications()">通知を有効にする</button><button class="secondary" type="button" onclick="testNotification()">テスト通知</button></div></div><div class="panel"><h3>1日の勉強目標</h3><div class="field"><label>目標勉強時間（分）</label><input id="dailyGoal" type="number" min="15" max="1440" step="15"></div><button class="primary" onclick="saveGoal()">設定を保存</button></div><div class="panel" style="margin-top:12px"><h3>はじめてガイド</h3><p class="notice">ASTERの使い方をいつでも確認できるよ。</p><button class="secondary" type="button" onclick="startTutorial()">チュートリアルをもう一度見る</button></div><div class="panel" style="margin-top:12px"><h3>データ管理</h3><p class="notice">勉強記録・タイマー状態・ホーム目標などはこのiPhoneのブラウザ内に保存されるよ。JSONバックアップにはこれらの補助設定も含まれるけど、写真アーカイブは別ZIPでの保存が必要。SafariのWebサイトデータ削除や端末変更の前に、両方を書き出してね。</p><div class="notice" id="persistenceStatus" role="status" aria-live="polite" style="margin:10px 0">保存状態：起動中</div><section id="asterConflictPanel" class="panel" aria-labelledby="asterConflictTitle" hidden style="margin:12px 0;border:1px solid var(--line,#64748b)"><h3 id="asterConflictTitle">DATA CONFLICT — 変更内容の確認</h3><p class="notice">別タブで更新された内容と、このタブでの変更を比較しているよ。項目ごとに採用する側を選んでね。確認するまで保存データは変更しないよ。</p><div id="asterConflictSummary" class="small" role="status" aria-live="polite"></div><div id="asterConflictChoices"></div><button class="primary" type="button" onclick="applyAsterConflictResolution()" style="margin-top:10px">選択した内容で統合して保存</button><button class="secondary" type="button" onclick="dismissAsterConflictResolution()" style="margin:8px 0 0 8px">あとで確認する</button></section><button class="primary" onclick="exportData()">バックアップを書き出す</button><button class="secondary" type="button" onclick="exportRecoveryData()" style="margin-top:8px">保護された復旧データを書き出す</button><div class="small" id="recoveryExportStatus" role="status" aria-live="polite" style="margin:8px 0">読み込み異常時に退避した元データを、削除せずに別ファイルへ保存できるよ。</div><div class="panel" style="margin-top:12px"><h3>DATA GUARDIAN — データ健康診断</h3><p class="notice">保存データの形式や記録内容の不整合をチェックするよ。診断は読み取り専用で、データの修正・削除は行わないよ。</p><button class="secondary" type="button" onclick="runDataIntegrityCheck()">データ健康診断を実行</button><div id="dataIntegrityStatus" class="small" role="status" aria-live="polite" style="margin-top:10px">まだ診断していません。</div><ul id="dataIntegrityIssues" class="small" style="margin:8px 0 0;padding-left:20px"></ul><div style="border-top:1px solid var(--line,#334155);margin-top:14px;padding-top:12px"><b>修復案プレビュー</b><p class="notice">診断結果から確認手順を作成するよ。ここでは保存データを変更しないよ。</p><button class="secondary" type="button" onclick="previewDataRepairs()">修復案を作成・確認</button><div id="dataRepairPreview" class="small" role="status" aria-live="polite" style="margin-top:10px">修復案はまだありません。</div></div></div><div style="border-top:1px solid var(--line,#334155);margin-top:14px;padding-top:12px"><b>修復履歴</b><p class="notice">Data Guardianが記録した修復操作の履歴を読み取り専用で確認・書き出しできるよ。履歴の読み込みでは保存データを変更しないよ。</p><button class="secondary" type="button" onclick="refreshRepairHistory()">修復履歴を確認</button><button class="secondary" type="button" onclick="exportRepairHistory()" style="margin-left:6px">履歴を書き出す</button><div id="repairHistoryStatus" class="small" role="status" aria-live="polite" style="margin-top:10px">まだ読み込んでいません。</div><ol id="repairHistoryList" class="small" style="padding-left:20px;margin-top:8px"></ol></div><div class="field"><label>バックアップを読み込む</label><input type="file" id="importFile" accept="application/json"></div><button class="secondary danger" onclick="clearData()">すべてのデータを削除</button></div><div class="panel" style="margin-top:12px"><h3>PHOTO ARCHIVE — 写真をまとめて追加</h3><p class="notice">写真.zipを選ぶと、中の画像をまとめて取り込んでASTERのホームに表示するよ。写真はこの端末のIndexedDBに保存され、通常のJSONバックアップには含まれないよ。写真も残したい場合は、専用ZIPを書き出して別に保管してね。動画やMacの管理ファイルは自動で除外するよ。</p><div class="field"><label>写真ZIPファイル</label><input type="file" id="photoZip" accept=".zip,application/zip"></div><button class="primary" id="importPhotos" type="button" onclick="importPhotoZip()">ZIPから写真を取り込む ✦</button><button class="secondary" id="exportPhotos" type="button" onclick="exportPhotoZip()" style="margin-top:8px">写真アーカイブを書き出す</button><div class="small" id="photoImportStatus" role="status" aria-live="polite" style="margin-top:8px">写真アーカイブはJSONバックアップとは別管理だよ。</div><button class="secondary danger" id="clearPhotos" type="button" onclick="clearPhotos()" style="margin-top:10px">写真アーカイブを削除</button></div><div class="panel" style="margin-top:12px"><h3>ASTERについて</h3><div class="small">ASTER v1.0 · 受験の旅路</div><p class="notice">勉強記録・編集削除・EXP/コイン・日次/週次クエスト・日報分析・模試アーカイブ・科目別得点率・カレンダー・実績・進行マップ・JSONバックアップを搭載。データはこのブラウザ内に保存。</p></div></section>
+<section id="settings" class="page"><div class="section"><h2>設定</h2></div><div class="panel" id="pwaUpdatePanel" style="display:none;margin-top:12px"><h3>ASTERの更新</h3><p class="notice" id="pwaUpdateStatus">新しいバージョンを準備できたよ。</p><button class="primary" type="button" id="pwaApplyUpdate" onclick="applyAsterUpdate()">更新して再読み込み</button></div><div class="panel home-bg-settings" style="margin-top:12px"><h3>ホーム背景 — HOME SCENERY</h3><p class="notice">ホーム画面の景色を選べるよ。選択はこの端末に保存されるよ。</p><div class="home-bg-options"><button type="button" class="home-bg-option" data-bg="royal" onclick="setHomeBackground('royal')"><i class="bg-thumb bg-royal"></i><b>星降る王都</b><small>STARLIGHT CAPITAL</small></button><button type="button" class="home-bg-option" data-bg="academy" onclick="setHomeBackground('academy')"><i class="bg-thumb bg-academy"></i><b>魔法学院</b><small>ARCANE ACADEMY</small></button><button type="button" class="home-bg-option" data-bg="garden" onclick="setHomeBackground('garden')"><i class="bg-thumb bg-garden"></i><b>星見の庭園</b><small>MOONLIT GARDEN</small></button></div><div class="small" id="homeBgStatus" style="margin-top:9px">現在：星降る王都</div></div><div class="panel" style="margin-top:12px"><h3>冒険のお知らせ 🔔</h3><p class="notice">通知を許可すると、ASTERを開いている間のレベルアップやクエスト達成をお知らせできるよ。ブラウザを閉じている間の定時通知・プッシュ通知には対応していないよ。</p><div class="setting-inline"><span class="small" id="notificationStatus">通知：未設定</span><button class="secondary" type="button" onclick="enableNotifications()">通知を有効にする</button><button class="secondary" type="button" onclick="testNotification()">テスト通知</button></div></div><div class="panel"><h3>1日の勉強目標</h3><div class="field"><label>目標勉強時間（分）</label><input id="dailyGoal" type="number" min="15" max="1440" step="15"></div><button class="primary" onclick="saveGoal()">設定を保存</button></div><div class="panel" style="margin-top:12px"><h3>はじめてガイド</h3><p class="notice">ASTERの使い方をいつでも確認できるよ。</p><button class="secondary" type="button" onclick="startTutorial()">チュートリアルをもう一度見る</button></div><div class="panel" style="margin-top:12px"><h3>データ管理</h3><p class="notice">勉強記録・タイマー状態・ホーム目標などはこのiPhoneのブラウザ内に保存されるよ。JSONバックアップにはこれらの補助設定も含まれるけど、写真アーカイブは別ZIPでの保存が必要。SafariのWebサイトデータ削除や端末変更の前に、両方を書き出してね。</p><div class="notice" id="persistenceStatus" role="status" aria-live="polite" style="margin:10px 0">保存状態：起動中</div><section id="asterConflictPanel" class="panel" aria-labelledby="asterConflictTitle" hidden style="margin:12px 0;border:1px solid var(--line,#64748b)"><h3 id="asterConflictTitle">DATA CONFLICT — 変更内容の確認</h3><p class="notice">別タブで更新された内容と、このタブでの変更を比較しているよ。項目ごとに採用する側を選んでね。確認するまで保存データは変更しないよ。</p><div id="asterConflictSummary" class="small" role="status" aria-live="polite"></div><div id="asterConflictChoices"></div><button class="primary" type="button" onclick="applyAsterConflictResolution()" style="margin-top:10px">選択した内容で統合して保存</button><button class="secondary" type="button" onclick="dismissAsterConflictResolution()" style="margin:8px 0 0 8px">あとで確認する</button></section><button class="primary" onclick="exportData()">JSONバックアップを書き出す（記録＋設定）</button><button class="primary" id="exportFullBackup" type="button" onclick="exportFullBackup()" style="margin-top:8px">完全バックアップ（記録＋設定＋写真）を書き出す</button><button class="secondary" type="button" onclick="exportRecoveryData()" style="margin-top:8px">保護された復旧データを書き出す</button><div class="small" id="recoveryExportStatus" role="status" aria-live="polite" style="margin:8px 0">読み込み異常時に退避した元データを、削除せずに別ファイルへ保存できるよ。</div><div class="panel" style="margin-top:12px"><h3>DATA GUARDIAN — データ健康診断</h3><p class="notice">保存データの形式や記録内容の不整合をチェックするよ。診断は読み取り専用で、データの修正・削除は行わないよ。</p><button class="secondary" type="button" onclick="runDataIntegrityCheck()">データ健康診断を実行</button><div id="dataIntegrityStatus" class="small" role="status" aria-live="polite" style="margin-top:10px">まだ診断していません。</div><ul id="dataIntegrityIssues" class="small" style="margin:8px 0 0;padding-left:20px"></ul><div style="border-top:1px solid var(--line,#334155);margin-top:14px;padding-top:12px"><b>修復案プレビュー</b><p class="notice">診断結果から確認手順を作成するよ。ここでは保存データを変更しないよ。</p><button class="secondary" type="button" onclick="previewDataRepairs()">修復案を作成・確認</button><div id="dataRepairPreview" class="small" role="status" aria-live="polite" style="margin-top:10px">修復案はまだありません。</div></div></div><div style="border-top:1px solid var(--line,#334155);margin-top:14px;padding-top:12px"><b>修復履歴</b><p class="notice">Data Guardianが記録した修復操作の履歴を読み取り専用で確認・書き出しできるよ。履歴の読み込みでは保存データを変更しないよ。</p><button class="secondary" type="button" onclick="refreshRepairHistory()">修復履歴を確認</button><button class="secondary" type="button" onclick="exportRepairHistory()" style="margin-left:6px">履歴を書き出す</button><div id="repairHistoryStatus" class="small" role="status" aria-live="polite" style="margin-top:10px">まだ読み込んでいません。</div><ol id="repairHistoryList" class="small" style="padding-left:20px;margin-top:8px"></ol></div><div class="field"><label>バックアップを読み込む（JSON / 完全バックアップZIP）</label><input type="file" id="importFile" accept="application/json,.zip,application/zip"></div><button class="secondary danger" onclick="clearData()">すべてのデータを削除</button></div><div class="panel" style="margin-top:12px"><h3>PHOTO ARCHIVE — 写真をまとめて追加</h3><p class="notice">写真.zipを選ぶと、中の画像をまとめて取り込んでASTERのホームに表示するよ。写真はこの端末のIndexedDBに保存され、通常のJSONバックアップには含まれないよ。写真も残したい場合は、専用ZIPを書き出して別に保管してね。動画やMacの管理ファイルは自動で除外するよ。</p><div class="field"><label>写真ZIPファイル</label><input type="file" id="photoZip" accept=".zip,application/zip"></div><button class="primary" id="importPhotos" type="button" onclick="importPhotoZip()">ZIPから写真を取り込む ✦</button><button class="secondary" id="exportPhotos" type="button" onclick="exportPhotoZip()" style="margin-top:8px">写真アーカイブを書き出す</button><div class="small" id="photoImportStatus" role="status" aria-live="polite" style="margin-top:8px">写真アーカイブはJSONバックアップとは別管理だよ。</div><button class="secondary danger" id="clearPhotos" type="button" onclick="clearPhotos()" style="margin-top:10px">写真アーカイブを削除</button></div><div class="panel" style="margin-top:12px"><h3>ASTERについて</h3><div class="small">ASTER v1.0 · 受験の旅路</div><p class="notice">勉強記録・編集削除・EXP/コイン・日次/週次クエスト・日報分析・模試アーカイブ・科目別得点率・カレンダー・実績・進行マップ・JSONバックアップを搭載。データはこのブラウザ内に保存。</p></div></section>
 <div class="footer">ASTER / 受験の旅路 ✦ 自分のペースで、進み続けよう。</div>
 </main>
 <nav class="nav aster-image-nav" aria-label="メインナビゲーション">
@@ -444,6 +444,28 @@ function renderAchievements(){let defs=achievementDefs(),claimed=defs.filter(a=>
 function saveGoal(){let n=Number(dailyGoal.value);if(n<15||n>1440)return toast('15〜1440分で設定してね');let old=db.goal;db.goal=n;if(!save()){db.goal=old;return}render();toast('目標を保存したよ')}
 function exportData(){if(asterDataLoadError){updatePersistenceStatus('保存データに異常があるため通常バックアップを停止中。復旧用データを書き出してね。');toast('異常のある状態から空のバックアップを作らないよう、通常の書き出しを停止したよ');return}try{if(typeof validateBackup==='function')validateBackup(db);const auxiliary=collectAsterAuxiliaryBackup(localStorage);if(!auxiliary.ok)throw new Error('補助データを読み込めなかったよ');const envelope=createAsterBackupEnvelope(db,auxiliary.values);if(!envelope.ok)throw new Error('バックアップ形式を作成できなかったよ');let blob=new Blob([JSON.stringify(envelope.backup,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='aster-backup-'+iso(new Date())+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);lastBackupAt=new Date();updatePersistenceStatus();toast('バックアップの書き出しを開始したよ')}catch(e){updatePersistenceStatus('バックアップの作成に失敗したよ。端末の空き容量やブラウザ設定を確認してね。');toast('バックアップを書き出せなかったよ')}}
 
+async function exportFullBackup(){
+ if(asterDataLoadError){updatePersistenceStatus('保存データに異常があるため完全バックアップを停止中。復旧用データを書き出してね。');return toast('通常データの読み込み異常を確認してね')}
+ const btn=document.getElementById('exportFullBackup');
+ if(btn){btn.disabled=true;btn.textContent='完全バックアップを作成中…'}
+ try{
+  if(typeof validateBackup==='function')validateBackup(db);
+  const auxiliary=collectAsterAuxiliaryBackup(localStorage);
+  if(!auxiliary.ok)throw new Error('auxiliary data unavailable');
+  const envelope=createAsterBackupEnvelope(db,auxiliary.values);
+  if(!envelope.ok)throw new Error('invalid backup envelope');
+  const photos=await readPhotoArchiveSnapshot();
+  const blob=await createAsterFullBackupZip(envelope.backup,photos);
+  const url=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=url;a.download='aster-full-backup-'+iso(new Date())+'.zip';
+  document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
+  photoStatus('完全バックアップを書き出したよ。記録・補助設定・写真 '+photos.length+'枚を1つのZIPにまとめたよ。');
+  toast('完全バックアップの書き出しを開始したよ ✦');
+ }catch(error){
+  updatePersistenceStatus('完全バックアップを作成できなかったよ。データ形式・写真アーカイブ・空き容量を確認してね。');
+  toast('完全バックアップを書き出せなかったよ');
+ }finally{if(btn){btn.disabled=false;btn.textContent='完全バックアップ（記録＋設定＋写真）を書き出す'}}
+}
 function runDataIntegrityCheck(){
   const result=validateAsterDataIntegrity(db);
   const status=document.getElementById('dataIntegrityStatus');
@@ -558,6 +580,7 @@ document.getElementById('importFile').addEventListener('change',async e=>{
  const file=e.target.files[0];if(!file)return;
  const previous=db;
  let previousAuxiliary=null,importedAuxiliaryKeys=[],auxiliaryApplied=false,committed=false;
+ let previousPhotos=null,photosApplied=false;
  const rollbackAuxiliary=()=>{
   if(!previousAuxiliary||!auxiliaryApplied)return {ok:true};
   const oldMap=new Map(previousAuxiliary.map(entry=>[entry.key,entry.value]));
@@ -567,14 +590,35 @@ document.getElementById('importFile').addEventListener('change',async e=>{
   auxiliaryApplied=false;
   return result;
  };
+ const rollbackPhotos=async()=>{
+  if(!photosApplied)return true;
+  try{await replacePhotoArchive(previousPhotos||[]);photosApplied=false;return true}
+  catch(error){return false}
+ };
  try{
-  if(file.size>10*1024*1024)throw new Error('too large');
-  const parsed=JSON.parse(await file.text());
+  const isFullZip=/\\.zip$/i.test(file.name||'')||file.type==='application/zip';
+  let parsed,fullBackup=null;
+  if(isFullZip){
+   fullBackup=await readAsterFullBackupZip(file);
+   parsed=fullBackup.backup;
+  }else{
+   if(file.size>10*1024*1024)throw new Error('too large');
+   parsed=JSON.parse(await file.text());
+  }
   const envelope=normalizeAsterBackupEnvelope(parsed);
   if(!envelope.ok)throw new Error('invalid backup envelope');
   validateBackup(envelope.data);
   if(envelope.auxiliary&&!validateAsterAuxiliaryBackup(envelope.auxiliary))throw new Error('invalid auxiliary backup');
-  if(!confirm('バックアップを復元すると、現在のASTERデータと端末内の補助設定が置き換わるよ。写真アーカイブは別管理だよ。先に現在のデータをエクスポートした？'))return;
+  if(!confirm(fullBackup?'完全バックアップを復元すると、現在の勉強記録・補助設定・写真アーカイブが置き換わるよ。先に現在のデータを保存した？':'バックアップを復元すると、現在のASTERデータと端末内の補助設定が置き換わるよ。写真アーカイブは変更されないよ。先に現在のデータをエクスポートした？'))return;
+  if(fullBackup){
+   let estimate=null;
+   try{if(navigator.storage&&typeof navigator.storage.estimate==='function')estimate=await navigator.storage.estimate()}catch(error){}
+   const incomingBytes=fullBackup.photos.reduce((sum,item)=>sum+item.blob.size,0);
+   if(incomingBytes>photoImportBudget(estimate))throw new Error('insufficient photo storage');
+   previousPhotos=await readPhotoArchiveSnapshot();
+   await replacePhotoArchive(fullBackup.photos);
+   photosApplied=true;
+  }
   if(envelope.auxiliary){
    const snapshot=snapshotAsterAuxiliaryStorage(localStorage);
    if(!snapshot.ok)throw new Error('cannot snapshot current auxiliary data');
@@ -593,18 +637,21 @@ document.getElementById('importFile').addEventListener('change',async e=>{
   if(!save(true)){
    db=previous;
    const rollback=rollbackAuxiliary();
-   if(!rollback.ok)updatePersistenceStatus('本体データは復元されていないよ。補助設定の巻き戻しも確認できなかったため、設定を確認してね。');
+   const photosRollbackOk=await rollbackPhotos();
+   if(!rollback.ok||!photosRollbackOk)updatePersistenceStatus('本体データの復元に失敗したよ。補助設定または写真の巻き戻しも確認できなかったため、保存状態を確認してね。');
    return;
   }
   committed=true;
-  render();toast('バックアップを安全に復元したよ ✦');
+  if(fullBackup){photoItems=fullBackup.photos;photoOffset=0;renderPhotos();photoStatus('完全バックアップから写真 '+photoItems.length+'枚も復元したよ。')}
+  render();toast(fullBackup?'記録・設定・写真をまとめて復元したよ ✦':'バックアップを安全に復元したよ ✦');
  }catch(err){
   if(!committed){
    db=previous;
    const rollback=rollbackAuxiliary();
-   if(!rollback.ok)updatePersistenceStatus('復元に失敗し、補助設定の巻き戻しも確認できなかったよ。保存データを確認してね。');
+   const photosRollbackOk=await rollbackPhotos();
+   if(!rollback.ok||!photosRollbackOk)updatePersistenceStatus('復元に失敗し、補助設定または写真の巻き戻しも確認できなかったよ。保存データを確認してね。');
   }
-  toast('復元できないファイルだよ。JSON形式・記録内容を確認してね');
+  toast('復元できないファイルだよ。JSON/ZIP形式・記録内容・保存容量を確認してね');
  }finally{e.target.value=''}
 });
 function clearData(){if(!confirm('すべての勉強記録・日報・模試結果を削除する？この操作は取り消せないよ。'))return;if(!confirm('本当に削除する？先にバックアップを取ることをおすすめするよ。'))return;let previous=db;db=blank();if(!save()){db=previous;render();return}render();toast('データを削除したよ')}
