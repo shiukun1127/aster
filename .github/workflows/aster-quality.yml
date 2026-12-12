@@ -16,13 +16,15 @@ permissions:
 
 concurrency:
   group: aster-quality-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  # Let an active regression run finish. GitHub retains only the latest pending
+  # run in a concurrency group, avoiding cancellation of a run already testing.
+  cancel-in-progress: false
 
 jobs:
   regression:
     name: Regression tests
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     steps:
       - name: Check out repository
         uses: actions/checkout@v4

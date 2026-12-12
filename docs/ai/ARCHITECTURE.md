@@ -1,6 +1,6 @@
 # ASTER AI Foundation — Architecture Draft
 
-> Status: design baseline (not yet connected to production AI services).
+> Status: safety foundation and opt-in provider transport adapter implemented; production model processing remains disabled.
 > Branch: `feature/ai-foundation-design`
 
 ## 1. Product goal
@@ -118,32 +118,34 @@ Avoid storing full prompts or raw personal data in logs unless strictly necessar
 ## 10. Delivery phases
 
 ### Phase 0 — Contract and safety foundation
-- Document request/response contracts.
-- Define policy and audit event formats.
-- Add schema validation tests.
+- Shared request/response contracts, deterministic policies, and schema tests.
+- Read-only snapshots and per-agent least-privilege projections.
+- Browser-local request bridge with explicit recovery-mode guard.
+- Backend gateway, control tower, approval gate, and audit metadata.
 
-### Phase 1 — Read-only ANALYST
+### Phase 1 — Provider transport and offline verification
+- Provider-agnostic timeout/output wrapper.
+- Opt-in Chat Completions-compatible HTTP adapter.
+- Mock-fetch tests for consent, transport, request minimization, and malformed responses.
+- Production external processing remains disabled until disclosure, consent UI, and server deployment exist.
+
+### Phase 2 — Read-only ANALYST and PLANNER proposals
 - Start with aggregated study statistics.
-- Return evidence-backed findings only.
-- No database mutation.
-- Implemented first deterministic seven-day analyzer and validated adapter.
-
-### Phase 2 — PLANNER proposals
-- Generate draft plans.
-- Show rationale and trade-offs.
-- Require user approval before applying.
-- Implemented a bounded seven-day planner with daily availability caps and 15-minute blocks; plans remain proposals.
+- Return evidence-backed findings and bounded plan drafts.
+- No database mutation without explicit approval.
 
 ### Phase 3 — ARCHIVIST
 - Propose concise memory candidates.
 - Support review, correction, expiry, and deletion.
-- Implemented evidence-linked candidates with confidence, review date, and an explicit unapproved state.
+- Keep candidates unapproved until user review.
 
 ### Phase 4 — TUTOR and GAME MASTER
 - TUTOR validates explanations and practice questions against source references supplied by ASTER. Provider output cannot introduce uncited source IDs; content remains a confirmation-required proposal.
 - GAME MASTER derives bounded quest and XP proposals from supplied weekly aggregates. Quest creation and rewards are separate, confirmation-required proposals; no XP or currency is granted automatically.
 
-### Phase 5 — Scheduled workflows
+### Phase 5 — Production integration and scheduled workflows
+- User-facing disclosure and consent controls.
+- Production identity, shared quotas, usage/cost metering, monitoring, and rollback.
 - Only after consent, observability, rate limits, and rollback are proven.
 
 ## 11. MVP acceptance criteria
