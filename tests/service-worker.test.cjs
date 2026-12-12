@@ -20,7 +20,7 @@ function createWorker({ cacheNames = [], cachedResponse = null, networkResponse 
     async put(request, response) { put.push({ request, response }); }
   };
   const caches = {
-    async open(name) { assert.equal(name, 'aster-shell-v77'); return cache; },
+    async open(name) { assert.equal(name, 'aster-shell-v78'); return cache; },
     async keys() { return cacheNames; },
     async delete(name) { deleted.push(name); return true; },
     async match() { throw new Error('Global cache lookup should only be a final fallback'); }
@@ -56,7 +56,7 @@ test('install precaches the application shell under the current version', async 
 
 test('activate removes only obsolete ASTER shell caches', async () => {
   const worker = createWorker({
-    cacheNames: ['aster-shell-v75', 'other-app-cache', 'aster-user-data', 'aster-shell-v76', 'aster-shell-v77']
+    cacheNames: ['aster-shell-v75', 'other-app-cache', 'aster-user-data', 'aster-shell-v76', 'aster-shell-v78']
   });
   let wait;
   worker.handlers.activate({ waitUntil(promise) { wait = promise; } });
