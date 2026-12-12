@@ -13,6 +13,9 @@ ASTER is a world inhabited independently of the player. The setting must support
 - [Character-world links](./character-world-links.md) — existing character origins, homes, relationships, and worldbuilding implications.
 - [History and cultures](./history-and-cultures.md) — plural historical eras, cultural variation, language contact, festivals, and shared memory.
 - [Existing place register](./place-register.md) — existing locations and institutions, their known links, and unresolved design questions.
+- [Existing story continuity audit](./existing-story-continuity.md) — all 36 companion episodes, established facts, continuity distinctions, and unresolved links.
+- [Map design specification](./map-design-spec.md) — separates study progression, world atlas, regional travel, and character-specific maps.
+- [Independent NPC and community life](./npc-and-community-design.md) — off-screen lives, community networks, schedules, relationship dimensions, and safe character AI boundaries.
 - [Canon and data model](./canon-schema.md) — identifiers, status rules, continuity checks, and future machine-readable structure.
 
 ## Design principles
