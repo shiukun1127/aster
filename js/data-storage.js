@@ -84,12 +84,12 @@ function validateAsterDataIntegrity(data){
       }
       if(!item||typeof item!=='object'||Array.isArray(item)){add('item.invalid',path,'項目が正しいオブジェクトではありません。');return;}
       if(key==='records'){
-        if(typeof item.date!=='string'||!/^\\d{4}-\\d{2}-\\d{2}$/.test(item.date)||!Number.isFinite(new Date(item.date+'T12:00:00').getTime())||new Date(item.date+'T12:00:00').toISOString().slice(0,10)!==item.date)add('record.date',path+'.date','日付が正しい YYYY-MM-DD 形式ではありません。');
+        if(typeof item.date!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(item.date)||!Number.isFinite(new Date(item.date+'T12:00:00').getTime())||new Date(item.date+'T12:00:00').toISOString().slice(0,10)!==item.date)add('record.date',path+'.date','日付が正しい YYYY-MM-DD 形式ではありません。');
         if(!Number.isFinite(Number(item.minutes))||Number(item.minutes)<=0)add('record.minutes',path+'.minutes','勉強時間が正の数値ではありません。');
         if(typeof item.subject!=='string'||!item.subject.trim())add('record.subject',path+'.subject','科目が入力されていません。');
       }
       if(key==='studyTasks'){
-        if(item.date!==undefined&&(typeof item.date!=='string'||!/^\\d{4}-\\d{2}-\\d{2}$/.test(item.date)))add('task.date',path+'.date','予定日が YYYY-MM-DD 形式ではありません。');
+        if(item.date!==undefined&&(typeof item.date!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(item.date)))add('task.date',path+'.date','予定日が YYYY-MM-DD 形式ではありません。');
         if(item.minutes!==undefined&&(!Number.isFinite(Number(item.minutes))||Number(item.minutes)<0))add('task.minutes',path+'.minutes','予定時間が数値として正しくありません。');
       }
     });
