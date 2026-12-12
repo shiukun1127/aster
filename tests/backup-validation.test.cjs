@@ -288,6 +288,37 @@ test('photo import, load, and deletion await transaction completion helper', () 
   assert.match(html, /await photoStoreRequest\('clear','readwrite'\)/);
 });
 
+
+const calculateCompanionBond = new Function('db', extractFunctionSource('companionBond') + '; return companionBond;');
+
+test('companion bond preserves study-minute progress and adds a transparent practice-session bonus', () => {
+ const db={records:[
+  {minutes:100,companions:['lilia'],practice:{questionCount:10,firstTryCorrect:6}},
+  {minutes:20,companions:['lilia'],practice:{questionCount:9,firstTryCorrect:9}},
+  {minutes:40,companions:['other'],practice:{questionCount:20,firstTryCorrect:15}},
+  {minutes:30,companions:['lilia'],practice:{questionCount:12,firstTryCorrect:0}}
+ ]};
+ const bond=calculateCompanionBond(db)('lilia');
+ assert.equal(bond.minutes,150);
+ assert.equal(bond.practiceSessions,2);
+ assert.equal(bond.points,190);
+ assert.equal(bond.level,2);
+ assert.equal(bond.progress,70);
+});
+
+test('companion bond ignores missing or invalid practice outcomes and keeps legacy records compatible', () => {
+ const db={records:[
+  {minutes:119,companions:['lilia']},
+  {minutes:1,companions:['lilia'],practice:{questionCount:10,firstTryCorrect:11}},
+  {minutes:5,companions:['lilia'],practice:{questionCount:10,firstTryCorrect:5}}
+ ]};
+ const bond=calculateCompanionBond(db)('lilia');
+ assert.equal(bond.minutes,125);
+ assert.equal(bond.practiceSessions,1);
+ assert.equal(bond.points,145);
+ assert.equal(bond.level,2);
+});
+
 const buildUnitLearningSeries = new Function('iso', extractFunctionSource('buildUnitLearningSeries') + '; return buildUnitLearningSeries;')(iso);
 
 const buildUnitLearningTrends = new Function('iso', extractFunctionSource('buildUnitLearningTrends') + '; return buildUnitLearningTrends;')(iso);
