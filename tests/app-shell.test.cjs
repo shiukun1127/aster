@@ -211,3 +211,16 @@ test('backup validation checks study task fields and safe task identifiers', () 
   assert.throws(() => run({ ...base, studyTasks: [{ ...task, minutes: 999 }] }));
   assert.throws(() => run({ ...base, studyTasks: [{ ...task, title: '' }] }));
 });
+
+
+test('companion dialogue progress rolls back when persistence fails', () => {
+  const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  const start = html.indexOf('function talkCompanion(');
+  const end = html.indexOf('\n\nfunction characterArt(', start);
+  assert.notEqual(start, -1, 'Expected companion dialogue handler');
+  const body = html.slice(start, end);
+  assert.match(body, /previousScenes=db\.companionBondScenes/);
+  assert.match(body, /previousTalks=db\.companionTalks/);
+  assert.match(body, /if\(!save\(\)\)\{if\(previousScenes===undefined\)delete db\.companionBondScenes/);
+  assert.match(body, /else db\.companionTalks=previousTalks;return\}/);
+});
