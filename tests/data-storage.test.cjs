@@ -979,3 +979,15 @@ test('auxiliary storage batch rejects duplicate keys before making changes', () 
   assert.equal(result.error, 'invalid-entry');
   assert.equal(values.get('same'), 'original');
 });
+
+test('auxiliary storage reads return fallback for missing keys', () => {
+  const result = context.readAsterAuxiliary({ getItem() { return null; } }, 'tutorial-complete', '0');
+  assert.deepEqual(result, { ok: true, value: '0', error: null });
+});
+
+test('auxiliary storage reads fail safely when storage is blocked or unavailable', () => {
+  const blocked = context.readAsterAuxiliary({ getItem() { throw new Error('blocked'); } }, 'tutorial-complete', '0');
+  assert.deepEqual(blocked, { ok: false, value: '0', error: 'read' });
+  const unavailable = context.readAsterAuxiliary(null, 'tutorial-complete', '0');
+  assert.deepEqual(unavailable, { ok: false, value: '0', error: 'invalid-input' });
+});
