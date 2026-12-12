@@ -519,3 +519,52 @@ function applyAsterRepairCandidateWithHistory(storage, key, expectedRaw, candida
 
 
 // Build a read-only repair proposal. No values are guessed and no source data is changed.
+
+
+// Atomically update small auxiliary localStorage values. If any write or read-back
+// verification fails, restore every touched key to its exact prior raw value.
+function writeAsterAuxiliaryBatch(storage, entries) {
+  if (!storage || typeof storage.getItem !== 'function' ||
+      typeof storage.setItem !== 'function' || typeof storage.removeItem !== 'function' ||
+      !Array.isArray(entries) || entries.length === 0) {
+    return { ok: false, error: 'invalid-input', rollbackOk: true };
+  }
+  const seen = new Set();
+  const before = [];
+  try {
+    for (const entry of entries) {
+      if (!entry || typeof entry.key !== 'string' || !entry.key ||
+          (entry.value !== null && typeof entry.value !== 'string') ||
+          seen.has(entry.key)) {
+        return { ok: false, error: 'invalid-entry', rollbackOk: true };
+      }
+      seen.add(entry.key);
+      before.push({ key: entry.key, raw: storage.getItem(entry.key) });
+    }
+  } catch (error) {
+    return { ok: false, error: 'read', rollbackOk: true };
+  }
+  const touched = [];
+  try {
+    for (let index = 0; index < entries.length; index++) {
+      const entry = entries[index];
+      touched.push(before[index]);
+      if (entry.value === null) storage.removeItem(entry.key);
+      else storage.setItem(entry.key, entry.value);
+      if (storage.getItem(entry.key) !== entry.value) throw new Error('write verification failed');
+    }
+    return { ok: true, error: null, rollbackOk: true };
+  } catch (error) {
+    let rollbackOk = true;
+    for (const snapshot of touched.reverse()) {
+      try {
+        if (snapshot.raw === null) storage.removeItem(snapshot.key);
+        else storage.setItem(snapshot.key, snapshot.raw);
+        if (storage.getItem(snapshot.key) !== snapshot.raw) rollbackOk = false;
+      } catch (rollbackError) {
+        rollbackOk = false;
+      }
+    }
+    return { ok: false, error: 'write', rollbackOk };
+  }
+}
