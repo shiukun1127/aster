@@ -1,9 +1,9 @@
-const CACHE='aster-shell-v98';
+const CACHE='aster-shell-v99';
 const CACHE_PREFIX='aster-shell-';
 const IMAGE_CACHE='aster-images-v1';
 const IMAGE_CACHE_PREFIX='aster-images-';
 const MAX_RUNTIME_IMAGES=30;
-const FILES=['./','./index.html','./manifest.json','./styles.css','./js/photo-archive.js','./js/focus-timer.js','./js/study-tasks.js','./js/spaced-review.js','./js/curriculum.js','./js/learning-insights.js','./js/companions-data.js','./js/companions.js','./js/progression.js','./js/quests-calendar.js','./js/story.js','./js/backup-validation.js','./js/data-storage.js','./js/app-boot.js','./icon.svg','./assets/home-scenes.webp','./assets/lilia.webp'];
+const FILES=['./','./index.html','./manifest.json','./styles.css','./vendor/jszip/jszip.min.js','./js/photo-archive.js','./js/focus-timer.js','./js/study-tasks.js','./js/spaced-review.js','./js/curriculum.js','./js/learning-insights.js','./js/companions-data.js','./js/companions.js','./js/progression.js','./js/quests-calendar.js','./js/story.js','./js/backup-validation.js','./js/data-storage.js','./js/app-boot.js','./icon.svg','./assets/home-scenes.webp','./assets/lilia.webp'];
 
 self.addEventListener('install',event=>{
   event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(FILES)));
