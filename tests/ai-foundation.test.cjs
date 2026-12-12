@@ -91,7 +91,7 @@ test('agent runner returns safe errors when no provider adapter is configured', 
   assert.equal(result.stage, 'adapter_resolution');
 });
 
-const { analyzeStudyRecords } = require('../src/ai/analyst.cjs');
+const { analyzeStudyRecords, SUBJECTS } = require('../src/ai/analyst.cjs');
 
 test('read-only analyst summarizes seven-day study totals by subject', () => {
   const result = analyzeStudyRecords([
@@ -140,4 +140,58 @@ test('ANALYST adapter runs through the shared validator without exposing raw stu
   assert.equal(result.ok, true);
   assert.equal(result.response.findings.length, 2);
   assert.equal(JSON.stringify(result.response).includes('private note'), false);
+});
+
+const { draftStudyPlan, createPlannerAdapter } = require('../src/ai/planner.cjs');
+
+test('planner creates a seven-day plan within daily availability and workload caps', () => {
+  const plan = draftStudyPlan({
+    startDate: '2026-12-14',
+    availableMinutes: [120, 90, 180, 0, 120, 60, 180],
+    targetWeeklyMinutes: 900,
+    priorities: { 数学: 5, 英語: 4, 国語: 2 }
+  });
+  assert.equal(plan.days.length, 7);
+  assert.equal(plan.allocated_minutes, plan.target_minutes);
+  assert.ok(plan.allocated_minutes <= 900);
+  for (const day of plan.days) {
+    const total = day.tasks.reduce((sum, task) => sum + task.minutes, 0);
+    assert.ok(total <= Math.min(day.available_minutes, 240));
+    assert.ok(total % 15 === 0);
+    for (const task of day.tasks) {
+      assert.ok(SUBJECTS.includes(task.subject));
+      assert.ok(task.minutes >= 15 && task.minutes <= 60);
+      assert.ok(task.minutes % 15 === 0);
+    }
+  }
+  assert.ok(plan.subject_minutes['数学'] >= plan.subject_minutes['国語']);
+});
+
+test('planner rejects invalid dates, availability, and empty capacity', () => {
+  assert.throws(() => draftStudyPlan({ startDate: '2026-02-30', availableMinutes: [60,60,60,60,60,60,60] }));
+  assert.throws(() => draftStudyPlan({ startDate: '2026-12-14', availableMinutes: [60,60] }));
+  assert.throws(() => draftStudyPlan({ startDate: '2026-12-14', availableMinutes: [0,0,0,0,0,0,0] }));
+  assert.throws(() => draftStudyPlan({ startDate: '2026-12-14', availableMinutes: [600,60,60,60,60,60,60] }));
+});
+
+test('planner adapter returns a validated confirmation-required proposal', async () => {
+  const plannerRequest = {
+    schema_version: 1,
+    request_id: 'plan_req_01',
+    agent: 'PLANNER',
+    task: 'plan.draft',
+    context: {
+      startDate: '2026-12-14',
+      availableMinutes: [120, 120, 120, 120, 120, 120, 120],
+      targetWeeklyMinutes: 600,
+      priorities: { 数学: 5, 英語: 3 }
+    },
+    constraints: { proposal_only: true },
+    created_at: '2026-12-12T07:00:00.000Z'
+  };
+  const result = await runAgent(plannerRequest, { PLANNER: createPlannerAdapter() });
+  assert.equal(result.ok, true);
+  assert.equal(result.response.proposals[0].action_type, 'plan.draft');
+  assert.equal(result.response.proposals[0].requires_confirmation, true);
+  assert.equal(result.response.proposals[0].payload.allocated_minutes, 600);
 });
