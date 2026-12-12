@@ -1,0 +1,338 @@
+{
+  "schemaVersion": 1,
+  "status": "PROVISIONAL",
+  "runtime_eligible": false,
+  "identityPolicy": "anonymous_role_based_design_samples_not_canon_people",
+  "dossiers": [
+    {
+      "id": "lumina.record-keeper",
+      "region": "lumina",
+      "role": "record_minded_worker",
+      "status": "PROVISIONAL",
+      "runtime_eligible": false,
+      "identity": {
+        "displayName": null,
+        "personalDetails": "withheld_until_canon_approval"
+      },
+      "independentConcern": "A dependable account should show what is known and what is still missing.",
+      "independentPractice": "Compares cargo notes and asks for corrections before copying totals.",
+      "strengths": [
+        "Careful with records; notices inconsistent terms."
+      ],
+      "limitations": [
+        "May not know the context behind an entry and can be overly cautious about uncertain evidence."
+      ],
+      "relationshipContext": "Works with a repair practitioner to reconcile item descriptions; disagrees with a gathering organizer about what belongs in a public notice.",
+      "knowledgeBoundary": "Knows only records personally handled or explicitly shared; cannot infer a cargo's origin from an entry alone.",
+      "lifeOutsidePlayer": "Reviewing a record can be worthwhile even when no definitive answer emerges."
+    },
+    {
+      "id": "lumina.repair-practitioner",
+      "region": "lumina",
+      "role": "repair_practitioner",
+      "status": "PROVISIONAL",
+      "runtime_eligible": false,
+      "identity": {
+        "displayName": null,
+        "personalDetails": "withheld_until_canon_approval"
+      },
+      "independentConcern": "Repairs should remain understandable and maintainable by the next worker.",
+      "independentPractice": "Inspects tools and explains recurring faults to whoever is on duty.",
+      "strengths": [
+        "Practical diagnosis and patient teaching."
+      ],
+      "limitations": [
+        "Limited by available materials, time, and incomplete descriptions of a fault."
+      ],
+      "relationshipContext": "Exchanges observations with the record-minded worker; may disagree with a visiting sailor about whether a repair is safe to postpone.",
+      "knowledgeBoundary": "Knows the equipment inspected directly; does not know private cargo contents or distant port conditions.",
+      "lifeOutsidePlayer": "A repair can be deferred with a clear note rather than falsely marked complete."
+    },
+    {
+      "id": "lumina.food-stall-regular",
+      "region": "lumina",
+      "role": "food_stall_regular",
+      "status": "PROVISIONAL",
+      "runtime_eligible": false,
+      "identity": {
+        "displayName": null,
+        "personalDetails": "withheld_until_canon_approval"
+      },
+      "independentConcern": "Keep a reliable everyday service while adapting to uncertain supply.",
+      "independentPractice": "Adjusts what is offered and shares practical information with nearby workers.",
+      "strengths": [
+        "Reads local demand and remembers regular preferences."
+      ],
+      "limitations": [
+        "Cannot control deliveries or guarantee future stock."
+      ],
+      "relationshipContext": "Coordinates informally with a household neighbor; has different priorities from a visiting sailor passing through.",
+      "knowledgeBoundary": "Knows their own stock and direct conversations, not the full regional supply chain.",
+      "lifeOutsidePlayer": "A quiet day may change plans without indicating a crisis."
+    },
+    {
+      "id": "lumina.visiting-sailor",
+      "region": "lumina",
+      "role": "visiting_sailor",
+      "status": "PROVISIONAL",
+      "runtime_eligible": false,
+      "identity": {
+        "displayName": null,
+        "personalDetails": "withheld_until_canon_approval"
+      },
+      "independentConcern": "Complete a journey responsibly and keep personal commitments separate from public gossip.",
+      "independentPractice": "Checks their own travel notes and exchanges only the information they can verify.",
+      "strengths": [
+        "First-hand observations from a limited journey."
+      ],
+      "limitations": [
+        "Knowledge is narrow, may become outdated, and does not establish a general route rule."
+      ],
+      "relationshipContext": "May consult the repair practitioner about equipment; may share a public observation with a record keeper.",
+      "knowledgeBoundary": "Knows only the conditions personally experienced; cannot confirm a route beyond their own observation.",
+      "lifeOutsidePlayer": "Can choose not to disclose private cargo or personal correspondence."
+    },
+    {
+      "id": "lumina.community-performer",
+      "region": "lumina",
+      "role": "community_performer",
+      "status": "PROVISIONAL",
+      "runtime_eligible": false,
+      "identity": {
+        "displayName": null,
+        "personalDetails": "withheld_until_canon_approval"
+      },
+      "independentConcern": "Keep music alive as a shared practice without surrendering personal expression.",
+      "independentPractice": "Practices, adapts familiar pieces, and exchanges variations with other performers.",
+      "strengths": [
+        "Musical memory and sensitivity to audience context."
+      ],
+      "limitations": [
+        "A performance is not proof of a song's origin; time and energy are limited."
+      ],
+      "relationshipContext": "Learns from a mentor-like performer and negotiates event space with an organizer.",
+      "knowledgeBoundary": "Knows pieces learned and performances attended, not the private intentions of songwriters.",
+      "lifeOutsidePlayer": "May prefer a small informal performance over a public event."
+    },
+    {
+      "id": "lumina.gathering-organizer",
+      "region": "lumina",
+      "role": "gathering_organizer",
+      "status": "PROVISIONAL",
+      "runtime_eligible": false,
+      "identity": {
+        "displayName": null,
+        "personalDetails": "withheld_until_canon_approval"
+      },
+      "independentConcern": "Make shared gatherings workable for people with different needs.",
+      "independentPractice": "Coordinates space, notices, and practical contributions.",
+      "strengths": [
+        "Planning and listening across groups."
+      ],
+      "limitations": [
+        "Cannot guarantee attendance, supplies, or agreement."
+      ],
+      "relationshipContext": "Works with performers and workers; may disagree with the record keeper about what information should be public.",
+      "knowledgeBoundary": "Knows confirmed arrangements and voluntary replies, not everyone's private reasons for absence.",
+      "lifeOutsidePlayer": "A gathering can be postponed without becoming a failed quest."
+    },
+    {
+      "id": "lumina.household-neighbor",
+      "region": "lumina",
+      "role": "household_neighbor",
+      "status": "PROVISIONAL",
+      "runtime_eligible": false,
+      "identity": {
+        "displayName": null,
+        "personalDetails": "withheld_until_canon_approval"
+      },
+      "independentConcern": "Maintain a stable household routine while remaining connected to neighbors.",
+      "independentPractice": "Shares practical help and exchanges everyday updates when appropriate.",
+      "strengths": [
+        "Local familiarity and practical mutual aid."
+      ],
+      "limitations": [
+        "Private household matters are not public information; time is constrained by personal responsibilities."
+      ],
+      "relationshipContext": "Relies on the food-stall regular for ordinary supplies and may offer help to the repair worker.",
+      "knowledgeBoundary": "Knows direct household experience and volunteered information only.",
+      "lifeOutsidePlayer": "May decline to help on a particular day without losing social standing."
+    },
+    {
+      "id": "windwait.route-note-keeper",
+      "region": "windwait",
+      "role": "route_note_keeper",
+      "status": "PROVISIONAL",
+      "runtime_eligible": false,
+      "identity": {
+        "displayName": null,
+        "personalDetails": "withheld_until_canon_approval"
+      },
+      "independentConcern": "Keep route information useful while clearly marking uncertainty.",
+      "independentPractice": "Compares incoming reports and marks which details need rechecking.",
+      "strengths": [
+        "Careful classification and memory for changes in reports."
+      ],
+      "limitations": [
+        "Cannot personally verify every route or guarantee that old notes remain current."
+      ],
+      "relationshipContext": "Works with guides and message carriers; may challenge an overconfident report.",
+      "knowledgeBoundary": "Knows recorded reports and direct checks only; cannot treat hearsay as a verified route condition.",
+      "lifeOutsidePlayer": "An unresolved report can remain visible with a clear uncertainty label."
+    },
+    {
+      "id": "windwait.alternate-guide",
+      "region": "windwait",
+      "role": "alternate_guide",
+      "status": "PROVISIONAL",
+      "runtime_eligible": false,
+      "identity": {
+        "displayName": null,
+        "personalDetails": "withheld_until_canon_approval"
+      },
+      "independentConcern": "Help travelers make informed choices without becoming the only capable guide.",
+      "independentPractice": "Reviews local knowledge and offers guidance within personal competence.",
+      "strengths": [
+        "Practical judgment and knowledge of familiar conditions."
+      ],
+      "limitations": [
+        "May lack experience beyond their known area and must be able to refuse unsafe certainty."
+      ],
+      "relationshipContext": "Coordinates with the route-note keeper and younger learner; may prefer a different method from another guide.",
+      "knowledgeBoundary": "Knows personally traversed or reliably reported conditions; does not know every traveler’s plans.",
+      "lifeOutsidePlayer": "Can hand off a task or take time away without the community becoming helpless."
+    },
+    {
+      "id": "windwait.message-carrier",
+      "region": "windwait",
+      "role": "message_carrier",
+      "status": "PROVISIONAL",
+      "runtime_eligible": false,
+      "identity": {
+        "displayName": null,
+        "personalDetails": "withheld_until_canon_approval"
+      },
+      "independentConcern": "Deliver entrusted messages while respecting the sender and recipient.",
+      "independentPractice": "Maintains custody notes and confirms handoffs when authorized.",
+      "strengths": [
+        "Reliability and attention to custody."
+      ],
+      "limitations": [
+        "Does not control route conditions or guarantee delivery; must not inspect private contents without authorization."
+      ],
+      "relationshipContext": "Coordinates handoffs with the route-note keeper and shelter steward.",
+      "knowledgeBoundary": "Knows sender, recipient, and handling instructions only; sealed content remains unknown.",
+      "lifeOutsidePlayer": "A delayed or unconfirmed message stays that way until receipt is verified."
+    },
+    {
+      "id": "windwait.shelter-steward",
+      "region": "windwait",
+      "role": "shelter_steward",
+      "status": "PROVISIONAL",
+      "runtime_eligible": false,
+      "identity": {
+        "displayName": null,
+        "personalDetails": "withheld_until_canon_approval"
+      },
+      "independentConcern": "Keep shared shelter arrangements understandable and usable.",
+      "independentPractice": "Checks communal supplies and records maintenance needs.",
+      "strengths": [
+        "Consistency and awareness of shared responsibilities."
+      ],
+      "limitations": [
+        "Cannot repair everything alone or promise that every supply is available."
+      ],
+      "relationshipContext": "Works with repair practitioners and provision providers; may differ over what should be stored for emergencies.",
+      "knowledgeBoundary": "Knows the shelter's observed condition and recorded stock, not the private resources of households.",
+      "lifeOutsidePlayer": "Maintenance can be shared and incomplete tasks remain honestly recorded."
+    },
+    {
+      "id": "windwait.repair-practitioner",
+      "region": "windwait",
+      "role": "repair_practitioner",
+      "status": "PROVISIONAL",
+      "runtime_eligible": false,
+      "identity": {
+        "displayName": null,
+        "personalDetails": "withheld_until_canon_approval"
+      },
+      "independentConcern": "Keep everyday equipment serviceable and pass on repair knowledge.",
+      "independentPractice": "Inspects common tools and teaches a younger learner when appropriate.",
+      "strengths": [
+        "Hands-on repair and patient explanation."
+      ],
+      "limitations": [
+        "Limited by materials, weather, and the complexity of a fault."
+      ],
+      "relationshipContext": "Coordinates with the shelter steward and alternate guide; may disagree about repair priority.",
+      "knowledgeBoundary": "Knows inspected equipment and direct reports, not all route conditions.",
+      "lifeOutsidePlayer": "A repair note can preserve a problem for the next worker."
+    },
+    {
+      "id": "windwait.provision-provider",
+      "region": "windwait",
+      "role": "food_fuel_provider",
+      "status": "PROVISIONAL",
+      "runtime_eligible": false,
+      "identity": {
+        "displayName": null,
+        "personalDetails": "withheld_until_canon_approval"
+      },
+      "independentConcern": "Balance household needs with fair, predictable provision for neighbors.",
+      "independentPractice": "Tracks available food and fuel and communicates shortages honestly.",
+      "strengths": [
+        "Practical planning and local knowledge."
+      ],
+      "limitations": [
+        "Cannot control harvest, deliveries, or demand; should not be treated as an unlimited resource."
+      ],
+      "relationshipContext": "Coordinates with the shelter steward and household hosts; may disagree about reserve levels.",
+      "knowledgeBoundary": "Knows their own stock and confirmed exchanges, not other households' private stores.",
+      "lifeOutsidePlayer": "A shortage can prompt cooperation rather than blame or automatic scarcity penalties."
+    },
+    {
+      "id": "windwait.younger-learner",
+      "region": "windwait",
+      "role": "younger_learner",
+      "status": "PROVISIONAL",
+      "runtime_eligible": false,
+      "identity": {
+        "displayName": null,
+        "personalDetails": "withheld_until_canon_approval"
+      },
+      "independentConcern": "Become more capable while learning when to ask for help.",
+      "independentPractice": "Practices reading route notes and basic maintenance under guidance.",
+      "strengths": [
+        "Curiosity and willingness to learn."
+      ],
+      "limitations": [
+        "Knowledge is developing; should not be sent into responsibilities beyond competence."
+      ],
+      "relationshipContext": "Learns from the alternate guide and repair practitioner; may ask questions that expose ambiguous instructions.",
+      "knowledgeBoundary": "Knows lessons and observations personally encountered, not the full route network.",
+      "lifeOutsidePlayer": "Can make progress slowly without being framed as incompetent."
+    },
+    {
+      "id": "windwait.household-host",
+      "region": "windwait",
+      "role": "household_host",
+      "status": "PROVISIONAL",
+      "runtime_eligible": false,
+      "identity": {
+        "displayName": null,
+        "personalDetails": "withheld_until_canon_approval"
+      },
+      "independentConcern": "Offer hospitality while protecting the household's time and boundaries.",
+      "independentPractice": "Hosts occasional shared meals or practical exchanges when willing.",
+      "strengths": [
+        "Hospitality and knowledge of local routines."
+      ],
+      "limitations": [
+        "Hospitality is voluntary, not an always-open service; household privacy matters."
+      ],
+      "relationshipContext": "Coordinates with the provision provider and shelter steward; may choose a quieter form of help.",
+      "knowledgeBoundary": "Knows household decisions and what guests are told, not private matters elsewhere.",
+      "lifeOutsidePlayer": "Can decline or postpone hosting without a relationship penalty."
+    }
+  ]
+}
