@@ -66,7 +66,9 @@ The pillars should reinforce one another. Game rewards must never undermine lear
 - Study records, plans, reviews, curricula, mistakes, mock results, rewards, inventory, equipment, companion state, and story-read state all have active references in the current implementation.
 - The top-level `created` timestamp had no active reader and was removed from new persisted state. Older saves and backups are normalized by dropping it.
 - Daily home-goal completion keys are only read for the matching date. The app now keeps a rolling 30-day window and prunes older or malformed keys on startup. This is a conservative retention policy, not a general cleanup of user study records.
-- Photo archive data lives separately in IndexedDB (`aster-photo-archive`) and is intentionally untouched because it contains user-imported images.
+- Photo archive data lives separately in IndexedDB (`aster-photo-archive`) and is intentionally excluded from the normal JSON backup.
+- Photo archive requests now wait for IndexedDB transaction completion (not only individual request success); database version changes close the cached connection safely.
+- Settings now provide a dedicated ZIP export for the photo archive and explicitly explain that it must be backed up separately. Import, load, and clear operations report failures without updating the visible archive state before a transaction commits.
 
 ## Recent Phase 1 hardening
 
@@ -76,12 +78,12 @@ The pillars should reinforce one another. Game rewards must never undermine lear
 - Settings now show a live, accessible persistence status. Successful saves and exports show timestamps scoped explicitly to the current app session; failures display a clear warning.
 - Data deletion now rolls back in-memory state if persistence fails. The shared persistence helper is tested for both successful writes and simulated quota/storage exceptions.
 - GitHub Actions runs regression tests on pushes, pull requests, manual dispatch, and nightly at 03:00 JST.
-- The current 23-test suite covers backup validation (including companion/story state), restore normalization, save rollback smoke checks, EXP multipliers, level thresholds, and spaced-review intervals/date boundaries. Storage failure behavior is now tested with a simulated quota exception. Browser, real-device storage quota, and mobile-device tests have not yet been run.
+- The current 27-test suite covers backup validation (including companion/story state), restore normalization, save rollback smoke checks, EXP multipliers, level thresholds, spaced-review intervals/date boundaries, simulated storage failures, and IndexedDB transaction-completion behavior. Browser, real-device storage quota, and mobile-device tests have not yet been run.
 
 ## Current technical risks to investigate
 
-1. **Persistence:** localStorage is simple and local-first, but quota errors and interrupted writes need explicit UX and recovery behavior.
-2. **Data validation:** backup import validation must cover the complete schema, reject malformed nested values, and avoid partially applying invalid data.
+1. **Persistence:** localStorage save failures now have visible UX and rollback safeguards. Real-browser quota testing and a durable recovery-snapshot strategy remain open.
+2. **Data validation:** backup import validation should continue to cover the complete schema and reject malformed nested values. The photo archive now has its own ZIP export/import path; test large archives and interrupted transfers in real browsers.
 3. **Monolithic source:** the large single-page implementation increases regression risk; modularize only with a test safety net.
 4. **PWA lifecycle:** users need clear version/update behavior and a safe way to reload after a new release.
 5. **Derived state:** XP, currency, streaks, and quest rewards should have tested invariants to prevent duplicate or inconsistent rewards.
