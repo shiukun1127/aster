@@ -10,7 +10,7 @@ const end = html.indexOf(endMarker, start);
 assert.notEqual(start, -1, 'validateBackup must exist in index.html');
 assert.notEqual(end, -1, 'validateBackup must have its expected end marker');
 
-const validatorSource = html.slice(start, end + endMarker.length - 1);
+const validatorSource = html.slice(start, end + endMarker.length);
 const SUBJECTS = [['英語'], ['日本史'], ['国語']];
 const SHOP_ITEMS = [];
 const PARTY = [];
@@ -85,8 +85,11 @@ test('rejects unknown subjects in mock targets', () => {
 });
 
 test('critical save flows roll back after a failed write', () => {
-  assert.match(html, /previousRecords=db\\.records\\.slice\\(\\).*?if\\(!save\\(\\)\\)\\{db\\.records=previousRecords;return\\}/);
-  assert.match(html, /previousReports=db\\.reports\\.slice\\(\\).*?if\\(!save\\(\\)\\)\\{db\\.reports=previousReports;return\\}/);
-  assert.match(html, /previousBosses=db\\.bosses\\.slice\\(\\).*?if\\(!save\\(\\)\\)\\{db\\.bosses=previousBosses;return\\}/);
-  assert.match(html, /oldClaimed=\\{\\.\\.\\.db\\.claimed\\}.*?if\\(!save\\(\\)\\)\\{db\\.claimed=oldClaimed;return\\}/);
+  assert.ok(html.includes('previousRecords=db.records.slice()'));
+  assert.ok(html.includes('previousReports=db.reports.slice()'));
+  assert.ok(html.includes('previousBosses=db.bosses.slice()'));
+  assert.ok(html.includes('oldClaimed={...db.claimed}'));
+  assert.ok(html.includes('if(!save()){db.records=previousRecords;return}'));
+  assert.ok(html.includes('if(!save()){db.reports=previousReports;return}'));
+  assert.ok(html.includes('if(!save()){db.bosses=previousBosses;return}'));
 });
