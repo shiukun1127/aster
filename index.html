@@ -390,39 +390,92 @@ body:has(#home.active)>.nav.aster-image-nav{display:none!important}
 .aster-v3-bottom-nav{position:absolute;left:0;right:0;bottom:0;height:clamp(66px,10vh,92px);display:flex;align-items:center;justify-content:center;gap:clamp(2px,1.4vw,22px);padding:4px 10px max(4px,env(safe-area-inset-bottom));background:linear-gradient(180deg,rgba(8,13,32,.7),rgba(5,9,24,.97));border-top:1px solid rgba(225,193,127,.8);box-shadow:0 -5px 22px #05081788;z-index:10}.aster-v3-bottom-nav button{height:100%;flex:1 1 0;max-width:150px;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;border:0;background:transparent;color:#fff0d1;font-size:clamp(8px,.9vw,11px);text-shadow:0 2px 5px #050817;padding:0}.aster-v3-bottom-nav img{width:100%;height:75%;object-fit:contain;filter:drop-shadow(0 3px 6px #050817)}.aster-v3-bottom-nav span{margin-top:-6px;letter-spacing:.08em}.aster-v3-bottom-nav button:active{transform:scale(.95);filter:brightness(1.2)}
 @media(max-width:700px){.aster-v3-header{height:54px;padding:5px 9px;gap:5px}.aster-v3-brand{min-width:90px;gap:4px}.aster-v3-brand>span{font-size:21px}.aster-v3-brand b{font-size:19px}.aster-v3-brand small{font-size:6px}.aster-v3-resources{gap:6px;padding:5px 8px;font-size:10px}.aster-v3-resources small{font-size:7px}.aster-v3-tools{gap:4px}.aster-v3-tools button{width:28px;height:28px;font-size:14px}.aster-v3-title{left:18px;top:19%;max-width:52%}.aster-v3-title h1{font-size:clamp(24px,5vw,36px);margin:8px 0}.aster-v3-title small{font-size:7px}.aster-v3-title>span{font-size:8px}.aster-v3-left{left:6px;top:47%;width:75px;gap:0}.aster-v3-image-link{min-height:53px}.aster-v3-image-link img{height:43px}.aster-v3-image-link span{font-size:8px}.aster-v3-right{right:7px;top:18%;width:105px;gap:2px}.aster-v3-feature{min-height:50px;padding:1px 4px 4px;border-radius:9px}.aster-v3-feature img{height:35px}.aster-v3-feature span{font-size:7px}.aster-v3-goal{right:8px;bottom:clamp(70px,12vh,100px);width:112px;padding:7px 8px}.aster-v3-goal-head{font-size:8px}.aster-v3-goal-head b{font-size:11px}.aster-v3-goal>small{font-size:7px}.aster-v3-start{right:8px;bottom:66px;width:145px;height:62px}.aster-v3-bottom-nav{height:64px;gap:0;padding-left:3px;padding-right:3px}.aster-v3-bottom-nav button{font-size:7px}.aster-v3-bottom-nav img{height:72%}.aster-v3-bottom-nav span{margin-top:-4px}}
 @media(max-height:500px) and (orientation:landscape){.aster-v3-header{height:43px}.aster-v3-title{top:16%}.aster-v3-title h1{font-size:clamp(24px,5vh,40px)}.aster-v3-left{top:43%;gap:0}.aster-v3-image-link{min-height:44px}.aster-v3-image-link img{height:34px}.aster-v3-right{top:15%;gap:0}.aster-v3-feature{min-height:42px}.aster-v3-feature img{height:29px}.aster-v3-goal{bottom:76px}.aster-v3-start{bottom:65px;height:58px}.aster-v3-bottom-nav{height:60px}}
+
+/* ASTER HOME v4: fixed 1179x666 reference canvas. Every overlay is positioned in this coordinate space. */
+.aster-home-v3{display:none!important}
+body:has(#home.active){overflow:hidden!important}
+body:has(#home.active) .shell{width:100vw!important;max-width:none!important;height:100dvh!important;min-height:0!important;margin:0!important;padding:0!important;overflow:hidden!important}
+body:has(#home.active) .top,body:has(#home.active) .footer,body:has(#home.active)>.nav{display:none!important}
+#home.active{display:block!important;position:relative!important;width:100vw!important;height:100dvh!important;min-height:0!important;overflow:hidden!important;margin:0!important;padding:0!important}
+.aster-home-legacy{display:none!important}
+.aster-home-v4{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(100vw,177.027027vh);height:min(100dvh,56.48855vw);max-width:100vw;aspect-ratio:1179/666;overflow:hidden;isolation:isolate;background:#10152d;color:#fff2d5;font-family:Georgia,"Noto Serif JP",serif;container-type:size;box-shadow:0 0 40px #030716}
+.aster-v4-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;z-index:-3}
+.aster-v4-overlay{position:absolute;inset:0;z-index:-2;background:linear-gradient(180deg,#090e2770,transparent 22%,transparent 72%,#090e2780),linear-gradient(90deg,#090e2750,transparent 30%,transparent 75%,#090e2760)}
+.aster-v4-header{position:absolute;left:1.6%;right:1.4%;top:1.3%;height:10.5%;display:flex;align-items:center;justify-content:space-between;gap:1%;z-index:5}
+.aster-v4-logo{display:flex;align-items:center;gap:1%;width:31%;height:100%;text-shadow:0 2px 8px #050817}.aster-v4-star{font-size:clamp(19px,3.2cqh,38px);color:#f4d48b}.aster-v4-logo b{display:block;font-size:clamp(21px,5.1cqh,43px);font-weight:500;letter-spacing:.1em;line-height:1}.aster-v4-logo small{display:block;font:clamp(6px,1.6cqh,11px) Arial,sans-serif;letter-spacing:.16em;margin-top:2px}
+.aster-v4-resources{display:flex;align-items:center;justify-content:center;gap:1.4%;width:40%;height:54%;padding:0 1%;border:1px solid #d9bd7e;border-radius:99px;background:#111b39db;box-shadow:0 2px 10px #03071699;font-size:clamp(10px,2.1cqh,17px);white-space:nowrap}.aster-v4-resources span{display:flex;align-items:center;gap:4px}.aster-v4-resources b{font-weight:500}.aster-v4-resources small{font:clamp(6px,1.2cqh,9px) Arial,sans-serif;opacity:.8}
+.aster-v4-tools{display:flex;align-items:center;justify-content:flex-end;gap:1.3%;width:24%}.aster-v4-tools button{width:12%;aspect-ratio:1;border:0;background:transparent;color:#fff2d5;font-size:clamp(16px,3.2cqh,28px);text-shadow:0 2px 8px #050817}
+.aster-v4-player{position:absolute;left:1.8%;top:13.2%;width:17%;height:11%;display:flex;align-items:center;gap:4%;z-index:4;text-shadow:0 2px 6px #050817}.aster-v4-avatar{width:29%;height:100%;border:2px solid #d9bd7e;border-radius:50%;background:radial-gradient(circle at 35% 30%,#a7a0d2,#29264b 60%,#10162d);display:grid;place-items:center;font-size:clamp(16px,4cqh,32px)}.aster-v4-player>div:last-child{flex:1;display:grid;gap:2px}.aster-v4-player b{font-size:clamp(10px,2.4cqh,19px)}.aster-v4-player small{font:clamp(8px,1.7cqh,13px) Arial,sans-serif}.aster-v4-player i{display:block;width:100%;height:7px;border-radius:9px;border:1px solid #b9b8d2;background:#222a47;overflow:hidden}.aster-v4-player i em{display:block;width:0;height:100%;background:linear-gradient(90deg,#66c9f6,#d8e8ff)}
+.aster-v4-left{position:absolute;left:1.7%;top:26%;width:13.3%;height:39%;display:flex;flex-direction:column;justify-content:space-between;z-index:5}.aster-v4-left button{height:18%;width:100%;display:flex;align-items:center;gap:8%;padding:0 6%;border:1px solid #c9ad75;border-radius:12px;background:linear-gradient(110deg,#111a35e8,#1c2446dc);color:#fff1d0;box-shadow:0 2px 9px #03071688;text-align:left}.aster-v4-left button b{width:24%;font-size:clamp(13px,3cqh,24px);color:#f1d28b;text-align:center}.aster-v4-left button span{font-size:clamp(9px,2.1cqh,16px);white-space:nowrap}.aster-v4-left button i{display:none}
+.aster-v4-center-title{position:absolute;top:8%;left:28%;width:43%;text-align:center;text-shadow:0 2px 10px #090c24;pointer-events:none}.aster-v4-center-title small{display:block;font-size:clamp(9px,2.2cqh,17px);letter-spacing:.25em;color:#f6dfaa}.aster-v4-center-title span{display:block;font:clamp(6px,1.2cqh,10px) Arial,sans-serif;letter-spacing:.22em;margin-top:3px;opacity:.88}
+.aster-v4-party{position:absolute;right:1.4%;top:11.5%;width:20%;height:25%;padding:2% 1% 1%;border:1.5px solid #dfc17e;border-radius:17px;background:linear-gradient(145deg,#121a35e8,#151d3be8);box-shadow:0 4px 16px #04091caa;display:flex;flex-direction:column;align-items:center;z-index:5}.aster-v4-party>b,.aster-v4-goal>b{font-size:clamp(10px,2.3cqh,18px);font-weight:500;letter-spacing:.08em}.aster-v4-party-slots{display:flex;justify-content:center;gap:4%;width:100%;margin:4% 0}.aster-v4-party-slots span{width:27%;aspect-ratio:1;border:1px solid #d9bd7e;border-radius:9px;background:linear-gradient(135deg,#4b477b,#151d3c);display:grid;place-items:center;color:#f6d98f;font-size:clamp(15px,3.8cqh,30px)}.aster-v4-party button{width:90%;height:24%;border:1px solid #e4c985;border-radius:12px;background:linear-gradient(90deg,#24335e,#35436f);color:#fff1d4;font-size:clamp(8px,1.9cqh,14px)}
+.aster-v4-goal{position:absolute;right:1.4%;top:38.5%;width:20%;height:26.5%;padding:1.5% 1.2%;border:1.5px solid #dfc17e;border-radius:16px;background:linear-gradient(145deg,#121a35ed,#151d3bed);box-shadow:0 4px 16px #04091caa;z-index:5}.aster-v4-goal>b{display:block;text-align:center;margin-bottom:5%}.aster-v4-goal-list{display:flex;align-items:center;gap:4%;font-size:clamp(7px,1.7cqh,13px);white-space:nowrap}.aster-v4-goal-list span:first-child{color:#f4d48b;font-size:clamp(12px,2.4cqh,18px)}.aster-v4-goal-progress{display:flex;justify-content:space-between;align-items:center;margin-top:7%;font-size:clamp(7px,1.5cqh,11px)}.aster-v4-goal-progress b{font-size:clamp(9px,2cqh,15px)}.aster-v4-goal-track{height:7px;margin:4% 0;background:#3b4565;border-radius:8px;overflow:hidden}.aster-v4-goal-track i{display:block;width:0;height:100%;background:linear-gradient(90deg,#d3ad65,#fff0b5)}.aster-v4-goal>small{font:clamp(6px,1.3cqh,10px) Arial,sans-serif;opacity:.85}
+.aster-v4-event{position:absolute;left:1%;bottom:5.2%;width:21.5%;height:16%;border:1px solid #dfc17e;border-radius:12px;background:linear-gradient(110deg,#141b3ce8,#2c2552e8);box-shadow:0 4px 14px #03071699;padding:1% 1.2%;display:flex;flex-direction:column;justify-content:center;gap:3%;z-index:5}.aster-v4-event small{font-size:clamp(7px,1.5cqh,11px);color:#f5d88f}.aster-v4-event b{font-size:clamp(12px,2.8cqh,21px);font-weight:500}.aster-v4-event span{font-size:clamp(7px,1.4cqh,10px)}
+.aster-v4-dialogue{position:absolute;left:22.4%;bottom:17.5%;width:29%;height:15%;border:1px solid #c9b78c;border-radius:16px;background:linear-gradient(135deg,#fff8e9f5,#e8e3d7f2);color:#29314b;padding:1.1% 1.6%;box-shadow:0 5px 18px #05081766;z-index:6}.aster-v4-dialogue>b{display:inline-block;margin-top:-5%;padding:2px 18px;border:1px solid #d9bd7e;border-radius:20px;background:#18213f;color:#f8e6bd;font-size:clamp(8px,1.8cqh,13px)}.aster-v4-dialogue p{margin:2% 0 0;font-size:clamp(8px,1.8cqh,13px);line-height:1.5;font-weight:600}
+.aster-v4-start{position:absolute;right:1%;bottom:4%;width:21%;height:24%;padding:0;border:0;background:transparent;z-index:8;filter:drop-shadow(0 4px 10px #050817aa)}.aster-v4-start img{width:100%;height:100%;object-fit:contain}
+.aster-v4-bottom{position:absolute;left:23.5%;right:21.5%;bottom:1.2%;height:14%;display:flex;align-items:center;justify-content:space-between;gap:.5%;padding:0 .4%;background:linear-gradient(180deg,#111a34aa,#0b1129e8);border-top:1px solid #d6b977;border-radius:18px 18px 0 0;z-index:9}.aster-v4-bottom button{height:100%;flex:1;min-width:0;border:0;padding:0;background:transparent;display:flex;align-items:center;justify-content:center}.aster-v4-crop{position:relative;display:block;width:100%;height:100%;overflow:hidden}.aster-v4-crop img{position:absolute;max-width:none;object-fit:fill}
+.crop-home img{width:219.12%;height:143.06%;left:-50.07%;top:-20.76%}.crop-party img{width:351.26%;height:293.41%;left:-5.26%;top:-102.58%}.crop-record img{width:208.98%;height:100%;left:-5.03%;top:0}.crop-quest img{width:408.51%;height:406.35%;left:-209.31%;top:0}.crop-map img{width:378.33%;height:430.25%;left:-101.23%;top:-188.24%}.crop-shop img{width:365.71%;height:191.76%;left:0;top:-48.69%}
+@media(max-width:700px){.aster-v4-left button{border-radius:7px}.aster-v4-party,.aster-v4-goal{border-radius:9px}.aster-v4-dialogue{border-radius:9px}}
 </style></head>
 <body><main class="shell">
 <header class="top"><div><div class="brand">ASTER</div><div class="eyebrow">受験の旅路 / 2027</div></div><button class="iconbtn" onclick="go('settings')" aria-label="設定">⚙</button></header>
 <section id="home" class="page active">
-<div class="aster-home-v3" aria-label="ASTER ホーム">
-  <img class="aster-home-v3-bg" src="https://github.com/user-attachments/assets/a60f0d66-783f-45af-85fa-3f96887f4b28" alt="" fetchpriority="high">
-  <div class="aster-home-v3-shade"></div>
-  <header class="aster-v3-header">
-    <div class="aster-v3-brand"><span>✦</span><div><b>ASTER</b><small>STUDY × ADVENTURE</small></div></div>
-    <div class="aster-v3-resources"><span>✧ <b id="v3Exp">0</b> <small>EXP</small></span><span>◉ <b id="v3Coins">0</b> <small>COIN</small></span><span>⚡ <b id="v3Level">01</b></span></div>
-    <div class="aster-v3-tools"><button type="button" onclick="go('quest')" aria-label="お知らせ">✉</button><button type="button" onclick="go('settings')" aria-label="設定">⚙</button><button type="button" onclick="toggleMenu(true)" aria-label="メニュー">☰</button></div>
+<div class="aster-home-v4" aria-label="ASTER ホーム">
+  <img class="aster-v4-bg" src="https://github.com/user-attachments/assets/a60f0d66-783f-45af-85fa-3f96887f4b28" alt="" fetchpriority="high">
+  <div class="aster-v4-overlay"></div>
+  <header class="aster-v4-header">
+    <div class="aster-v4-logo"><span class="aster-v4-star">✧</span><div><b>ASTER</b><small>STUDY × ADVENTURE</small></div></div>
+    <div class="aster-v4-resources">
+      <span>✦ <b id="v3Exp">0</b> <small>EXP</small></span>
+      <span>◉ <b id="v3Coins">0</b> <small>COIN</small></span>
+      <span>⚡ <b id="v3Level">01</b></span>
+    </div>
+    <div class="aster-v4-tools">
+      <button type="button" onclick="go('quest')" aria-label="お知らせ">✉</button>
+      <button type="button" onclick="go('quest')" aria-label="通知">♟</button>
+      <button type="button" onclick="go('settings')" aria-label="設定">⚙</button>
+      <button type="button" onclick="toggleMenu(true)" aria-label="メニュー">☰</button>
+    </div>
   </header>
-  <div class="aster-v3-title"><small>YOUR JOURNEY TO HOKKAIDO UNIVERSITY</small><h1>星を辿る、<br><em>君だけの冒険。</em></h1><span>DESTINATION : 北海道大学 文学部</span></div>
-  <div class="aster-v3-left">
-    <button type="button" class="aster-v3-image-link" onclick="go('calendar')" aria-label="カレンダー"><img src="https://github.com/user-attachments/assets/73e2b057-a05d-4ce9-97a6-4b7e161dc8e6" alt=""><span>カレンダー</span></button>
-    <button type="button" class="aster-v3-image-link" onclick="go('quest')" aria-label="クエスト"><img src="https://github.com/user-attachments/assets/7754468c-fa0c-4d8f-94d1-69ea85eb6c40" alt=""><span>クエスト</span></button>
-    <button type="button" class="aster-v3-image-link" onclick="go('map')" aria-label="マップ"><img src="https://github.com/user-attachments/assets/4b9b2c82-1773-433b-a8c9-8a230927c597" alt=""><span>マップ</span></button>
+  <div class="aster-v4-player">
+    <div class="aster-v4-avatar">✦</div>
+    <div><b>Lv.<span id="v3LevelSmall">01</span></b><small>EXP <span id="v4ExpPercent">0</span>%</small><i><em id="v4ExpBar"></em></i></div>
   </div>
-  <div class="aster-v3-right">
-    <button type="button" class="aster-v3-feature" onclick="go('party')"><img src="https://github.com/user-attachments/assets/9ee0df14-bffc-4db6-9379-61e26aac1d16" alt="パーティ"><span>仲間を編成する　›</span></button>
-    <button type="button" class="aster-v3-feature" onclick="go('status')"><img src="https://github.com/user-attachments/assets/aea25304-a61e-4e65-adf7-c76f7cbeef30" alt="ステータス"><span>ステータスを見る　›</span></button>
-    <button type="button" class="aster-v3-feature" onclick="go('report')"><img src="https://github.com/user-attachments/assets/602ab4cd-4c71-4f5f-ad58-dc7b83308de5" alt="レポート"><span>学習レポート　›</span></button>
+  <aside class="aster-v4-left" aria-label="冒険メニュー">
+    <button onclick="go('quest')"><b>✉</b><span>お知らせ</span><i>NEWS</i></button>
+    <button onclick="go('quest')"><b>▣</b><span>ミッション</span><i>MISSION</i></button>
+    <button onclick="go('quest')"><b>⚑</b><span>クエスト</span><i>QUEST</i></button>
+    <button onclick="go('shop')"><b>♧</b><span>ショップ</span><i>SHOP</i></button>
+    <button onclick="go('calendar')"><b>▦</b><span>イベント</span><i>EVENT</i></button>
+  </aside>
+  <div class="aster-v4-center-title"><small>✦ ASTER CHRONICLE ✦</small><span>YOUR JOURNEY TO HOKKAIDO UNIVERSITY</span></div>
+  <aside class="aster-v4-party">
+    <b>✦ パーティー ✦</b>
+    <div class="aster-v4-party-slots"><span>✧</span><span>✦</span><span>✧</span></div>
+    <button onclick="go('party')">♟　編成を変更</button>
+  </aside>
+  <aside class="aster-v4-goal">
+    <b>✦ 今日の目標 ✦</b>
+    <div class="aster-v4-goal-list"><span>☑</span><span>今日の勉強を積み重ねよう</span></div>
+    <div class="aster-v4-goal-progress"><span>達成率</span><b id="v3Percent">0%</b></div>
+    <div class="aster-v4-goal-track"><i id="v3GoalBar"></i></div>
+    <small id="v3GoalText">今日の目標 180分</small>
+  </aside>
+  <div class="aster-v4-event" onclick="go('quest')"><small>期間限定イベント</small><b>星灯祭の夜</b><span>特別ストーリー＆限定キャラ登場！</span></div>
+  <div class="aster-v4-dialogue">
+    <b>リリア</b><p>おはよう！<br>今日も一緒に、<br>少しずつ理想の自分に近づいていこうね？ ✧</p>
   </div>
-  <div class="aster-v3-goal"><div class="aster-v3-goal-head"><span>✦ TODAY'S GOAL</span><b id="v3Percent">0%</b></div><div class="aster-v3-goal-track"><i id="v3GoalBar"></i></div><small id="v3GoalText">今日の目標 180分</small></div>
-  <button type="button" class="aster-v3-start" onclick="go('record')"><img src="https://github.com/user-attachments/assets/dec80d75-73c7-48d2-a90d-5ecefc9454e8" alt="勉強を始める"></button>
-  <div class="aster-v3-bottom-nav" aria-label="メインメニュー">
-    <button type="button" onclick="go('home')" aria-label="ホーム"><img src="https://github.com/user-attachments/assets/23808824-8635-4271-8eb2-df6677ac5662" alt=""><span>ホーム</span></button>
-    <button type="button" onclick="go('party')" aria-label="仲間"><img src="https://github.com/user-attachments/assets/9ee0df14-bffc-4db6-9379-61e26aac1d16" alt=""><span>仲間</span></button>
-    <button type="button" onclick="go('record')" aria-label="記録"><img src="https://github.com/user-attachments/assets/9fc4d6ef-6519-4931-9b36-ff8ff5a7cb78" alt=""><span>記録</span></button>
-    <button type="button" onclick="go('quest')" aria-label="クエスト"><img src="https://github.com/user-attachments/assets/7754468c-fa0c-4d8f-94d1-69ea85eb6c40" alt=""><span>クエスト</span></button>
-    <button type="button" onclick="go('map')" aria-label="マップ"><img src="https://github.com/user-attachments/assets/4b9b2c82-1773-433b-a8c9-8a230927c597" alt=""><span>マップ</span></button>
-    <button type="button" onclick="go('shop')" aria-label="ショップ"><img src="https://github.com/user-attachments/assets/07bd04fe-7f2c-40fe-8b44-8d03a6f48896" alt=""><span>ショップ</span></button>
-  </div>
+  <button class="aster-v4-start" onclick="go('record')" aria-label="勉強を始める">
+    <img src="https://github.com/user-attachments/assets/dec80d75-73c7-48d2-a90d-5ecefc9454e8" alt="勉強を始める">
+  </button>
+  <nav class="aster-v4-bottom" aria-label="メインメニュー">
+    <button onclick="go('home')" aria-label="ホーム"><span class="aster-v4-crop crop-home"><img src="https://github.com/user-attachments/assets/23808824-8635-4271-8eb2-df6677ac5662" alt=""></span></button>
+    <button onclick="go('party')" aria-label="仲間"><span class="aster-v4-crop crop-party"><img src="https://github.com/user-attachments/assets/9ee0df14-bffc-4db6-9379-61e26aac1d16" alt=""></span></button>
+    <button onclick="go('record')" aria-label="記録"><span class="aster-v4-crop crop-record"><img src="https://github.com/user-attachments/assets/9fc4d6ef-6519-4931-9b36-ff8ff5a7cb78" alt=""></span></button>
+    <button onclick="go('quest')" aria-label="クエスト"><span class="aster-v4-crop crop-quest"><img src="https://github.com/user-attachments/assets/7754468c-fa0c-4d8f-94d1-69ea85eb6c40" alt=""></span></button>
+    <button onclick="go('map')" aria-label="マップ"><span class="aster-v4-crop crop-map"><img src="https://github.com/user-attachments/assets/4b9b2c82-1773-433b-a8c9-8a230927c597" alt=""></span></button>
+    <button onclick="go('shop')" aria-label="ショップ"><span class="aster-v4-crop crop-shop"><img src="https://github.com/user-attachments/assets/07bd04fe-7f2c-40fe-8b44-8d03a6f48896" alt=""></span></button>
+  </nav>
 </div>
 <div class="aster-home aster-home-legacy">
   <div class="home-topbar">
@@ -665,7 +718,7 @@ document.getElementById('todayLabel').textContent=new Date().toLocaleDateString(
 document.getElementById('ctDays').textContent=Math.max(0,dayDiff('2027-01-16'))+' 日連続';document.getElementById('uniDays').textContent=Math.max(0,dayDiff('2027-02-27'))+' 日連続';
 document.getElementById('level').textContent=String(l.lv).padStart(2,'0');document.getElementById('levelBar').style.width=(l.e/l.need*100)+'%';document.getElementById('expText').textContent=l.e+' / '+l.need+' 経験値';document.getElementById('totalExp').textContent=totalExp().toLocaleString();document.getElementById('coins').textContent=coins().toLocaleString();document.getElementById('streak').innerHTML=st.now+' <small style="font-size:12px">日連続</small>';document.getElementById('bestStreak').textContent='最長 '+st.best+' 日連続';document.getElementById('titlePill').textContent=title(l.lv);
 document.getElementById('todayHours').textContent=fmt(tm);document.getElementById('todayPercent').textContent=Math.min(100,Math.round(tm/goal*100))+'%';document.getElementById('todayBar').style.width=Math.min(100,tm/goal*100)+'%';document.getElementById('goalText').textContent='今日の目標：'+goal+'分';document.getElementById('todayQuest').textContent=questDefs(today).filter(q=>q.done).length+'/'+questDefs(today).length;let ev=weeklyEvent();document.getElementById('homeEventName').textContent=ev.name;document.getElementById('homeEventProgress').textContent=ev.progress+' · '+(ev.done?'報酬を受け取ろう →':'イベントに挑戦 →');let owl=document.getElementById('companionLine');if(owl){owl.textContent=tm>=goal?'🦉「今日の目標達成！ここまでの努力、ちゃんと見届けたよ。」':tm>0?'🦉「いい調子。小さな積み重ねが、地図の先を照らすんだ。」':st.now>0?'🦉「昨日までの歩みは消えないよ。今日は小さく始めよう。」':'🦉「冒険の始まりは、いつだって小さな一歩から。」';}
-renderHomeParty();renderRecentLogs();let hre=document.getElementById('homeResourceExp');if(hre)hre.textContent=totalExp().toLocaleString();let hrc=document.getElementById('homeResourceCoins');if(hrc)hrc.textContent=coins().toLocaleString();let hrl=document.getElementById('homeResourceLevel');if(hrl)hrl.textContent=String(l.lv).padStart(2,'0');let v3e=document.getElementById('v3Exp');if(v3e)v3e.textContent=totalExp().toLocaleString();let v3c=document.getElementById('v3Coins');if(v3c)v3c.textContent=coins().toLocaleString();let v3l=document.getElementById('v3Level');if(v3l)v3l.textContent=String(l.lv).padStart(2,'0');let v3p=document.getElementById('v3Percent');if(v3p)v3p.textContent=Math.min(100,Math.round(tm/goal*100))+'%';let v3b=document.getElementById('v3GoalBar');if(v3b)v3b.style.width=Math.min(100,tm/goal*100)+'%';let v3t=document.getElementById('v3GoalText');if(v3t)v3t.textContent='今日の目標 '+goal+'分';
+renderHomeParty();renderRecentLogs();let hre=document.getElementById('homeResourceExp');if(hre)hre.textContent=totalExp().toLocaleString();let hrc=document.getElementById('homeResourceCoins');if(hrc)hrc.textContent=coins().toLocaleString();let hrl=document.getElementById('homeResourceLevel');if(hrl)hrl.textContent=String(l.lv).padStart(2,'0');let v4s=0;let v4p=document.getElementById('v4ExpPercent');if(v4p)v4p.textContent=v4s;let v4b=document.getElementById('v4ExpBar');if(v4b)v4b.style.width=v4s+'%';let v4l=document.getElementById('v3LevelSmall');if(v4l)v4l.textContent=String(l.lv).padStart(2,'0');let v3e=document.getElementById('v3Exp');if(v3e)v3e.textContent=totalExp().toLocaleString();let v3c=document.getElementById('v3Coins');if(v3c)v3c.textContent=coins().toLocaleString();let v3l=document.getElementById('v3Level');if(v3l)v3l.textContent=String(l.lv).padStart(2,'0');let v3p=document.getElementById('v3Percent');if(v3p)v3p.textContent=Math.min(100,Math.round(tm/goal*100))+'%';let v3b=document.getElementById('v3GoalBar');if(v3b)v3b.style.width=Math.min(100,tm/goal*100)+'%';let v3t=document.getElementById('v3GoalText');if(v3t)v3t.textContent='今日の目標 '+goal+'分';
 document.getElementById('recordList').innerHTML=recordCards(filteredRecords());
 document.getElementById('allTime').textContent=fmt(total());document.getElementById('weekMonth').textContent='今週 '+fmt(weekMins())+' · 今月 '+fmt(monthMins());document.getElementById('monthDays').textContent=datesWithStudy().filter(d=>d.startsWith(today.slice(0,7))).length;document.getElementById('longest').textContent=st.best;
 document.getElementById('subjectStats').innerHTML=SUBJECTS.map(([s,c],i)=>{let m=db.records.filter(r=>r.subject===s).reduce((a,r)=>a+r.minutes,0),lv=Math.floor(m/180)+1,progress=(m%180)/180*100,labels=['知識','戦略','洞察','伝承','精神','研究','技術'];return '<div class="ability-card"><div class="ability-head"><b><span style="color:'+c+'">✦</span> '+s+' <span class="small">'+labels[i]+'</span></b><strong>熟練 LV.'+String(lv).padStart(2,'0')+'</strong></div><div class="bar"><i style="width:'+progress+'%;background:'+c+'"></i></div><div class="ability-meta"><span>'+fmt(m)+' の修行</span><span>次の熟練度まで '+(180-m%180)+'分</span></div></div>'}).join('');document.getElementById('statusTitle').textContent=title(l.lv);document.getElementById('statusLevel').textContent=String(l.lv).padStart(2,'0');document.getElementById('statusTotal').textContent=fmt(total());document.getElementById('statusExp').textContent=totalExp().toLocaleString();document.getElementById('statusCoins').textContent=coins().toLocaleString();document.getElementById('statusStreak').textContent=st.now+'日';document.getElementById('growthInsight').textContent=total()?'これまでに '+db.records.length+' 回の修行を記録。'+SUBJECTS.map(([name])=>({name,m:db.records.filter(r=>r.subject===name).reduce((a,r)=>a+r.minutes,0)})).sort((a,b)=>b.m-a.m)[0].name+' がいちばん時間を重ねているよ。':'最初の記録を残すと、ここに成長の軌跡が現れるよ。';
