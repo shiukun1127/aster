@@ -3,7 +3,7 @@
 const SUBJECTS = Object.freeze(['国語', '数学', '英語', '日本史', '倫理', '理科基礎', '情報']);
 
 function validDate(value) {
-  if (typeof value !== 'string' || !/^\\d{4}-\\d{2}-\\d{2}$/.test(value)) return false;
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
   const date = new Date(value + 'T00:00:00.000Z');
   return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value;
 }
@@ -25,6 +25,7 @@ function buildQuestSuggestion(input) {
     return [subject, value];
   }));
   const totalMinutes = Object.values(totals).reduce((sum, value) => sum + value, 0);
+  if (totalMinutes === 0) throw new RangeError('at least one verified subject total is required');
   if (totalMinutes > 10080) throw new RangeError('weekly total exceeds seven days');
   const subject = SUBJECTS.filter(name => totals[name] > 0).sort((a, b) => totals[a] - totals[b])[0] || '英語';
   const gap = Math.max(15, input.weeklyTargetMinutes - totalMinutes);

@@ -375,6 +375,7 @@ test('GAME MASTER rejects malformed periods, targets, and impossible aggregates'
   assert.throws(() => buildQuestSuggestion({ ...base, weeklyTargetMinutes: 0 }));
   assert.throws(() => buildQuestSuggestion({ ...base, subjectMinutes: { 英語: -1 } }));
   assert.throws(() => buildQuestSuggestion({ ...base, subjectMinutes: { 英語: 10081 } }));
+  assert.throws(() => buildQuestSuggestion({ ...base, subjectMinutes: {} }));
 });
 
 test('GAME MASTER returns separate confirmation-required quest and reward proposals', async () => {
