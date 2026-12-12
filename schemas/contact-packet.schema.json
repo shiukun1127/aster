@@ -1,0 +1,142 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aster.invalid/schemas/contact-packet.schema.json",
+  "title": "ASTER Interregional Contact Packet",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "status",
+    "runtime_eligible",
+    "channel",
+    "source",
+    "claim",
+    "scope",
+    "confidence",
+    "privacy",
+    "transmission",
+    "geography_assertions"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9.-]+$"
+    },
+    "status": {
+      "const": "PROVISIONAL"
+    },
+    "runtime_eligible": {
+      "const": false
+    },
+    "channel": {
+      "enum": [
+        "personal_testimony",
+        "carried_message",
+        "public_record",
+        "trade_object",
+        "shared_practice",
+        "institutional_exchange",
+        "rumor"
+      ]
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "label"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "person",
+            "document",
+            "object",
+            "institution",
+            "unknown"
+          ]
+        },
+        "label": {
+          "type": "string"
+        },
+        "sourceReference": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "claim": {
+      "type": "string",
+      "minLength": 1
+    },
+    "scope": {
+      "enum": [
+        "direct_observation",
+        "second_hand",
+        "public_record",
+        "inference",
+        "rumor",
+        "unknown"
+      ]
+    },
+    "confidence": {
+      "enum": [
+        "high",
+        "medium",
+        "low",
+        "unknown"
+      ]
+    },
+    "privacy": {
+      "enum": [
+        "private",
+        "recipient_only",
+        "defined_group",
+        "public",
+        "unknown"
+      ]
+    },
+    "transmission": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "state",
+          "custody",
+          "note"
+        ],
+        "properties": {
+          "state": {
+            "enum": [
+              "created",
+              "in_transit",
+              "received",
+              "shared",
+              "questioned",
+              "superseded",
+              "lost_or_unconfirmed"
+            ]
+          },
+          "custody": {
+            "type": "string"
+          },
+          "note": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "geography_assertions": {
+      "const": []
+    },
+    "knownLimitations": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  }
+}
