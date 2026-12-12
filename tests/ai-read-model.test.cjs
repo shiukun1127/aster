@@ -103,6 +103,10 @@ test('rejects malformed planning, review, mistake, curriculum, reward, and mock 
     claimed: { 'daily:first': { exp: -1, coins: 2 } }
   }), { today }));
   assert.throws(() => buildReadOnlySnapshot(baseDatabase({
+    claimed: { 'daily:first': { exp: 100001, coins: 2 } }
+  }), { today }));
+  assert.throws(() => buildReadOnlySnapshot(baseDatabase({ bosses: null }), { today }));
+  assert.throws(() => buildReadOnlySnapshot(baseDatabase({
     bosses: [{ date: today, score: 101, full: 100 }]
   }), { today }));
 });
