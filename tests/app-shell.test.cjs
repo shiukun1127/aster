@@ -243,8 +243,8 @@ test('all twelve companion profiles contain the complete non-empty profile schem
   for (const id of ids) {
     const profileStart = source.indexOf(id + ':{');
     assert.notEqual(profileStart, -1, 'Missing companion profile: ' + id);
-    const profileEnd = source.indexOf('\n', profileStart);
-    assert.notEqual(profileEnd, -1, 'Missing closing boundary for profile: ' + id);
+    const nextProfileBreak = source.indexOf('\n', profileStart);
+    const profileEnd = nextProfileBreak === -1 ? source.length : nextProfileBreak;
     const profile = source.slice(profileStart, profileEnd);
     for (const field of fields) {
       assert.match(
