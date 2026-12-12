@@ -33,6 +33,31 @@ const checks = [
   ["empty region and character intersections do not show unrelated places", html.includes("if(!available.length)") && html.includes("この組み合わせの記録はまだないよ")]
 ];
 
+
+const docs = [
+  ["community network model exists", "docs/atlas/community-network-model.md"],
+  ["community event chain specification exists", "docs/atlas/community-event-chain-spec.md"],
+  ["Lumina community and social blueprints exist", "docs/atlas/regions/lumina-community-and-workforce.md", "docs/atlas/regions/lumina-social-network.md"],
+  ["Windwait community and social blueprints exist", "docs/atlas/regions/windwait-community-and-workforce.md", "docs/atlas/regions/windwait-social-network.md"]
+];
+for (const [label, ...paths] of docs) {
+  const exists = paths.every((path) => fs.existsSync(path));
+  checks.push([label, exists]);
+}
+const communityDocs = [
+  "docs/atlas/community-network-model.md",
+  "docs/atlas/community-event-chain-spec.md",
+  "docs/atlas/regions/lumina-community-and-workforce.md",
+  "docs/atlas/regions/lumina-social-network.md",
+  "docs/atlas/regions/windwait-community-and-workforce.md",
+  "docs/atlas/regions/windwait-social-network.md"
+];
+for (const path of communityDocs) {
+  if (!fs.existsSync(path)) continue;
+  const content = fs.readFileSync(path, "utf8");
+  checks.push([path + " explicitly marks provisional status", /PROVISIONAL/.test(content)]);
+}
+
 const failed = checks.filter(([, ok]) => !ok);
 for (const [label, ok] of checks) console.log((ok ? "PASS " : "FAIL ") + label);
 if (failed.length) process.exitCode = 1;
