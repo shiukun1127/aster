@@ -9,6 +9,8 @@ Status: prototype UI and authoring boundary. The atlas is separate from the stud
 - A searchable place index covering every registered location, including both mapped anchors and locations whose physical positions remain unresolved.
 - Four index filters: all places, currently mapped anchors, unplaced anchors, and player-bookmarked places.
 - Search across place name, region, facility type, associated character, source-grounded summary, and unresolved questions.
+- Character-linked map lenses for all 12 existing companions, showing only locations explicitly linked to each character in the current source material.
+- In a character lens, unrelated mapped pins are hidden; the UI explicitly distinguishes "not recorded in this character-linked index" from "the character does not know this place".
 - Detail panels showing the existing source anchor and what remains unknown.
 - A player-controlled bookmark list stored additively in `db.atlasBookmarks`, included in the existing JSON backup flow.
 - Validation of imported bookmark IDs against the known atlas registry.
@@ -53,12 +55,13 @@ ASTER should borrow the interaction patterns, not reproduce the source games' gr
 2. Add place-type categories and richer detail cards only when the source registry can supply stable metadata.
 3. Add a dedicated saved-travel-notes view with optional player-authored notes and images; keep it local and exportable.
 4. Add mobile touch targets, keyboard accessibility, empty states, and browser rendering checks.
+5. Expand character-linked views only from explicit source links; current first-pass lenses are implemented for all 12 companions.
 
 ### P1 — make places feel inhabited
 
 1. Add a regional detail view for each approved region, with named settlements, institutions, services, and local points of interest.
 2. Add character presence cards and short ambient scenes at places where a character is canonically connected.
-3. Add character-specific memory-map overlays: a northern route notebook for Noel, port and shipping notes for Haru, and observation/star records for Lilia. A blank area on one character's map means "not recorded by this character", not "unknown to the world".
+3. Expand the current character-linked place lenses into distinct map annotations: a northern route notebook for Noel, port and shipping notes for Haru, and observation/star records for Lilia. A blank area on one character's map means "not recorded by this character", not "unknown to the world".
 4. Add a lightweight daily/weekly schedule layer only after each character has a plausible routine, travel constraints, and off-screen continuity rules.
 5. Consider a home/camp/cafe-like shared space with character visits and unique object interactions, but make it a lived-in feature rather than an idle reward machine.
 
