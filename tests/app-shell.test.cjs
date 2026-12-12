@@ -238,3 +238,34 @@ test('companion dialogue progress rolls back when persistence fails', () => {
   assert.match(body, /if\(!save\(\)\)\{if\(previousScenes===undefined\)delete db\.companionBondScenes/);
   assert.match(body, /else db\.companionTalks=previousTalks;return\}/);
 });
+
+test('all twelve companion profiles contain the complete non-empty profile schema', () => {
+  const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  const start = html.indexOf('const COMPANION_PROFILES={');
+  const end = html.indexOf('\n};', start);
+  assert.notEqual(start, -1, 'Expected companion profile data');
+  assert.notEqual(end, -1, 'Expected the end of companion profile data');
+  const source = html.slice(start, end);
+  const ids = ['lilia', 'kael', 'nagi', 'theo', 'serena', 'ren', 'mira', 'haru', 'yuna', 'noel', 'itsuki', 'akari'];
+  const fields = [
+    'title', 'origin', 'personality', 'belief', 'appearance', 'strength', 'flaw',
+    'likes', 'likesDetail', 'voice', 'age', 'birthday', 'race', 'home', 'height',
+    'dislikes', 'habit', 'secret', 'dream', 'voiceStyle', 'visual', 'palette',
+    'relationships', 'growth'
+  ];
+
+  for (const id of ids) {
+    const profileStart = source.indexOf(id + ':{');
+    assert.notEqual(profileStart, -1, 'Missing companion profile: ' + id);
+    const nextProfileBreak = source.indexOf('\n', profileStart);
+    const profileEnd = nextProfileBreak === -1 ? source.length : nextProfileBreak;
+    const profile = source.slice(profileStart, profileEnd);
+    for (const field of fields) {
+      assert.match(
+        profile,
+        new RegExp('(?:^|[,{])' + field + ':"[^"]+"'),
+        'Profile ' + id + ' must have a non-empty ' + field
+      );
+    }
+  }
+});
