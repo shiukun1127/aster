@@ -52,6 +52,7 @@ test('approval executor does not pass mutable proposal data to handlers', async 
   const p = proposal();
   await executor.apply(p, approval(p));
   assert.equal(Object.isFrozen(received), true);
+  assert.equal(Object.isFrozen(received.payload), true);
   assert.equal(p.payload.title, 'Review algebra');
 });
 

@@ -9,6 +9,14 @@ function cloneJson(value) {
   return JSON.parse(JSON.stringify(value));
 }
 
+function deepFreeze(value) {
+  if (value && typeof value === 'object' && !Object.isFrozen(value)) {
+    for (const child of Object.values(value)) deepFreeze(child);
+    Object.freeze(value);
+  }
+  return value;
+}
+
 function validateProposalForApply(proposal) {
   if (!proposal || typeof proposal !== 'object' || Array.isArray(proposal)) {
     return { valid: false, reason: 'invalid_proposal' };
@@ -73,13 +81,14 @@ function createApprovalExecutor(options = {}) {
 
     records.set(key, { status: 'pending' });
     try {
-      const safeProposal = Object.freeze(cloneJson(proposal));
+      const safeProposal = deepFreeze(cloneJson(proposal));
       const result = await handler(safeProposal, Object.freeze({ idempotency_key: key }));
+      const safeResult = result ?? null;
       let encoded;
-      try { encoded = JSON.stringify(result ?? null); } catch { throw new Error('invalid_action_result'); }
-      if (encoded.length > MAX_RESULT_BYTES) throw new Error('action_result_too_large');
+      try { encoded = JSON.stringify(safeResult); } catch { throw new Error('invalid_action_result'); }
+      if (typeof encoded !== 'string' || encoded.length > MAX_RESULT_BYTES) throw new Error('action_result_too_large');
       records.set(key, { status: 'applied' });
-      return { ok: true, status: 'applied', idempotency_key: key, result: result ?? null };
+      return { ok: true, status: 'applied', idempotency_key: key, result: safeResult };
     } catch {
       records.set(key, { status: 'failed' });
       return { ok: false, status: 'action_failed', idempotency_key: key };
