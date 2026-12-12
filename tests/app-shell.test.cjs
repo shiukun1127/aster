@@ -293,7 +293,7 @@ test('companion archive supports search, status and role filters without changin
 test('home companion dialogue rotates through multiple party partners and lines', () => {
   const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
   const start = html.indexOf('function homeDialogueLines(ch){');
-  const end = html.indexOf('\\nfunction homePartyTalk(){', start);
+  const end = html.indexOf('function homePartyTalk(){', start);
   assert.notEqual(start, -1, 'Expected home dialogue helper');
   assert.notEqual(end, -1, 'Expected home dialogue helper boundary');
   const helper = html.slice(start, end);
