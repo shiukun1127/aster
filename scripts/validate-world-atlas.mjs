@@ -16,7 +16,11 @@ const checks = [
   ["capital placement is explicitly provisional", html.includes("PROVISIONAL PLACEMENT") && html.includes("王都の位置は設計上の仮説")],
   ["map makes no scale or route claim", html.includes("縮尺なし") && html.includes("道路を示さない模式図")],
   ["unplaced locations remain listed separately", html.includes("位置を確定していない場所") && html.includes("影の都市・黒鐘通り")],
-  ["bookmark action is not labelled as physical discovery", html.includes("旅のしおりに保存")]
+  ["bookmark action is not labelled as physical discovery", html.includes("旅のしおりに保存")],
+  ["place search covers character and lore fields", html.includes('id="atlasSearch"') && html.includes("p.character,p.fact,p.unknown")],
+  ["map index exposes all four filters", ["all","mapped","unplaced","saved"].every((key) => html.includes('data-atlas-filter="'+key+'"'))],
+  ["saved-place filter uses existing bookmarks", html.includes("atlasListFilter==='saved'") && html.includes("atlasBookmarks()")],
+  ["searchable index includes all registered places", html.includes("const items=ATLAS_PLACES.filter(p=>{") && html.includes("items.length?items.map(")]
 ];
 
 const failed = checks.filter(([, ok]) => !ok);
