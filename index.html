@@ -496,6 +496,39 @@ body:has(#home.active) .top,body:has(#home.active) .footer,body:has(#home.active
 @media(prefers-reduced-motion:reduce){.aster-v7-stars i{animation:none;opacity:.65}.aster-v4-tools button,.aster-v4-left button,.aster-v4-bottom button,.aster-v4-start{transition:none}}
 
 /* ASTER HOME v7 */
+
+/* ASTER HOME v8 — issue assets integrated */
+.aster-v8-hero{position:absolute;z-index:2;left:25.2%;top:7%;width:49%;height:91%;object-fit:cover;object-position:50% 27%;opacity:.96;pointer-events:none;filter:drop-shadow(0 8px 24px #090c2b88);mask-image:radial-gradient(ellipse 62% 58% at 50% 44%,#000 42%,#000b 66%,transparent 100%);-webkit-mask-image:radial-gradient(ellipse 62% 58% at 50% 44%,#000 42%,#000b 66%,transparent 100%)}
+.aster-v4-avatar{overflow:hidden;background:#211c49}
+.aster-v4-avatar img{width:100%;height:100%;object-fit:cover;object-position:50% 20%;transform:scale(1.25)}
+.aster-v4-party-slots .portrait-lilia{background-image:url("https://github.com/user-attachments/assets/01c62be4-69d1-48f9-aba2-0a9f21c155a7");background-size:cover;background-position:50% 22%}
+.aster-v4-party-slots .portrait-locked{position:relative;background:radial-gradient(circle at 50% 40%,#4a4c7d,#17203f 72%);color:#f4d995;font-family:Georgia,serif;font-size:clamp(17px,3.4cqh,27px);font-weight:600;border-style:dashed;opacity:.88}
+.aster-v4-party-slots .portrait-locked:after{content:"LOCKED";position:absolute;bottom:5%;font:clamp(4px,.75cqh,6px) Arial,sans-serif;letter-spacing:.08em;color:#d9d2f0}
+.aster-v4-tools .aster-v8-tool{width:15%;aspect-ratio:1;display:grid;place-items:center;padding:0;border:0;background:transparent;cursor:pointer}
+.aster-v8-icon,.aster-v8-sprite{display:block;background-image:url("https://github.com/user-attachments/assets/d01a8ef1-9710-44b7-8714-5c9baa17c223");background-repeat:no-repeat;background-size:460px 307px;mix-blend-mode:screen;filter:drop-shadow(0 1px 4px #050817)}
+.aster-v8-icon{width:clamp(17px,3.3cqh,28px);height:clamp(17px,3.3cqh,28px)}
+.icon-mail{background-position:-352px -7px}.icon-bell{background-position:-382px -7px}.icon-settings{background-position:-411px -7px}.icon-menu{background-position:-439px -7px}
+.aster-v4-left button b.aster-v8-sprite{width:clamp(17px,3.2cqh,26px);height:clamp(17px,3.2cqh,26px);flex:0 0 24%;background-size:460px 307px}
+.sprite-scroll{background-position:-9px -231px}.sprite-calendar{background-position:-48px -231px}.sprite-laurel{background-position:-129px -231px}.sprite-swords{background-position:-239px -8px}.sprite-cart{background-position:-287px -8px}
+.aster-v4-left button{position:relative;z-index:4}
+.aster-v4-left button span{position:relative;z-index:4}
+.aster-v4-event{background-image:linear-gradient(90deg,#101833f2 0%,#182043e8 60%,#252052a8 100%),url("https://github.com/user-attachments/assets/01c62be4-69d1-48f9-aba2-0a9f21c155a7");background-size:cover,cover;background-position:center,54% 28%}
+.aster-v4-dialogue{background:linear-gradient(135deg,#fffaf0f5,#e9e2d4f3);backdrop-filter:blur(8px)}
+.aster-v4-bottom button img{mix-blend-mode:screen;filter:drop-shadow(0 1px 5px #050817);transition:transform .18s ease,filter .18s ease}
+.aster-v4-bottom button:active img{transform:scale(.94);filter:brightness(1.18) drop-shadow(0 0 8px #f4d995)}
+.aster-v4-start img{filter:drop-shadow(0 0 9px #a68aff88)}
+.aster-v4-resources span{filter:drop-shadow(0 0 4px #f4d48b55)}
+@media(max-width:700px){
+ .aster-v8-hero{left:21%;width:56%;top:10%;height:86%;object-position:50% 25%;opacity:.9}
+ .aster-v4-tools .aster-v8-tool{width:17%}
+ .aster-v8-icon{width:clamp(14px,3cqh,22px);height:clamp(14px,3cqh,22px)}
+ .aster-v8-sprite{background-size:390px 260px}
+ .icon-mail{background-position:-298px -6px}.icon-bell{background-position:-324px -6px}.icon-settings{background-position:-349px -6px}.icon-menu{background-position:-373px -6px}
+ .sprite-scroll{background-position:-8px -196px}.sprite-calendar{background-position:-41px -196px}.sprite-laurel{background-position:-110px -196px}.sprite-swords{background-position:-203px -7px}.sprite-cart{background-position:-244px -7px}
+}
+@media(prefers-reduced-motion:reduce){.aster-v4-bottom button img{transition:none}}
+
+/* ASTER HOME v8 — issue assets integrated */
 </style></head>
 <body><main class="shell">
 <header class="top"><div><div class="brand">ASTER</div><div class="eyebrow">受験の旅路 / 2027</div></div><button class="iconbtn" onclick="go('settings')" aria-label="設定">⚙</button></header>
@@ -503,6 +536,7 @@ body:has(#home.active) .top,body:has(#home.active) .footer,body:has(#home.active
 <div class="aster-home-v4" aria-label="ASTER ホーム">
   <img class="aster-v4-bg" src="https://github.com/user-attachments/assets/a0b5dbbc-2f97-42d3-93a1-caa223ae2be8" alt="" fetchpriority="high">
   <div class="aster-v4-overlay"></div>
+  <img class="aster-v8-hero" src="https://github.com/user-attachments/assets/01c62be4-69d1-48f9-aba2-0a9f21c155a7" alt="リリア" fetchpriority="high">
   <div class="aster-v7-stars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
   <div class="aster-v7-chapter"><span>✦ STARLIGHT ACADEMY ✦</span><b>星灯祭の夜</b><small>YOUR JOURNEY, ONE DAY AT A TIME</small></div>
   <header class="aster-v4-header">
@@ -513,27 +547,27 @@ body:has(#home.active) .top,body:has(#home.active) .footer,body:has(#home.active
       <span>⚡ <b id="v3Level">01</b></span>
     </div>
     <div class="aster-v4-tools">
-      <button type="button" onclick="go('quest')" aria-label="お知らせ">✉</button>
-      <button type="button" onclick="go('quest')" aria-label="通知">♟</button>
-      <button type="button" onclick="go('settings')" aria-label="設定">⚙</button>
-      <button type="button" onclick="toggleMenu(true)" aria-label="メニュー">☰</button>
+      <button type="button" class="aster-v8-tool" onclick="go('quest')" aria-label="お知らせ"><span class="aster-v8-icon icon-mail"></span></button>
+      <button type="button" class="aster-v8-tool" onclick="go('quest')" aria-label="通知"><span class="aster-v8-icon icon-bell"></span></button>
+      <button type="button" class="aster-v8-tool" onclick="go('settings')" aria-label="設定"><span class="aster-v8-icon icon-settings"></span></button>
+      <button type="button" class="aster-v8-tool" onclick="toggleMenu(true)" aria-label="メニュー"><span class="aster-v8-icon icon-menu"></span></button>
     </div>
   </header>
   <div class="aster-v4-player">
-    <div class="aster-v4-avatar">✦</div>
+    <div class="aster-v4-avatar"><img src="https://github.com/user-attachments/assets/01c62be4-69d1-48f9-aba2-0a9f21c155a7" alt=""></div>
     <div><b>Lv.<span id="v3LevelSmall">01</span></b><small>EXP <span id="v4ExpPercent">0</span>%</small><i><em id="v4ExpBar"></em></i></div>
   </div>
   <aside class="aster-v4-left" aria-label="冒険メニュー">
-    <button onclick="go('quest')"><b>✉</b><span>お知らせ</span><i>NEWS</i></button>
-    <button onclick="go('quest')"><b>▣</b><span>ミッション</span><i>MISSION</i></button>
-    <button onclick="go('quest')"><b>⚑</b><span>クエスト</span><i>QUEST</i></button>
-    <button onclick="go('shop')"><b>♧</b><span>ショップ</span><i>SHOP</i></button>
-    <button onclick="go('calendar')"><b>▦</b><span>イベント</span><i>EVENT</i></button>
+    <button onclick="go('quest')"><b class="aster-v8-sprite sprite-scroll"></b><span>お知らせ</span><i>NEWS</i></button>
+    <button onclick="go('quest')"><b class="aster-v8-sprite sprite-laurel"></b><span>ミッション</span><i>MISSION</i></button>
+    <button onclick="go('quest')"><b class="aster-v8-sprite sprite-swords"></b><span>クエスト</span><i>QUEST</i></button>
+    <button onclick="go('shop')"><b class="aster-v8-sprite sprite-cart"></b><span>ショップ</span><i>SHOP</i></button>
+    <button onclick="go('calendar')"><b class="aster-v8-sprite sprite-calendar"></b><span>イベント</span><i>EVENT</i></button>
   </aside>
   <div class="aster-v4-center-title"><small>✦ ASTER CHRONICLE ✦</small><span>YOUR JOURNEY TO HOKKAIDO UNIVERSITY</span></div>
   <aside class="aster-v4-party">
     <b>✦ パーティー ✦</b>
-    <div class="aster-v4-party-slots" aria-label="編成中の仲間"><span class="aster-v4-portrait portrait-lilia" aria-label="リリア"></span><span class="aster-v4-portrait portrait-knight" aria-label="騎士"></span><span class="aster-v4-portrait portrait-witch" aria-label="魔法使い"></span></div>
+    <div class="aster-v4-party-slots" aria-label="編成中の仲間"><span class="aster-v4-portrait portrait-lilia" aria-label="リリア"></span><span class="aster-v4-portrait portrait-locked" aria-label="仲間枠・未解放">?</span><span class="aster-v4-portrait portrait-locked" aria-label="仲間枠・未解放">?</span></div>
     <button onclick="go('party')">♟　編成を変更</button>
   </aside>
   <aside class="aster-v4-goal">
