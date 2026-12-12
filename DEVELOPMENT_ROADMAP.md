@@ -145,3 +145,10 @@ For each meaningful change:
 - Backup validation checks that both IDs exist, belong together, and match the record subject.
 - The profile growth panel can surface up to five lowest-accuracy curriculum units from the last 30 days, but only when each unit has at least 10 recorded questions. This is a recent observed result, not a mastery label.
 - Unit analysis is derived locally from study records; no cloud service or new persisted collection is introduced.
+
+
+### Unit-aware recommendations and trend reporting
+
+- ASTER INTELLIGENCE now adds curriculum-unit evidence to today's ranked recommendations when a unit has at least 10 recorded questions in the latest 30 days and first-attempt accuracy is below 75%.
+- Unit trends compare the latest 14 days with the preceding 14 days, require at least 10 questions in each window, and exclude future-dated records. A decline of at least 8 percentage points adds a priority signal.
+- The weekly report displays up to three unit-level changes when sample thresholds are met. These are observed short-term results, not claims of mastery or durable improvement.
