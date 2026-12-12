@@ -1088,3 +1088,11 @@ test('auxiliary backup validates focus timer state shape and timing fields', () 
   assert.equal(context.validateAsterAuxiliaryBackup({ 'aster-focus-timer-v1': JSON.stringify({ status: 'paused', elapsed: 10, pendingRecord: true, pendingMinutes: 0 }) }), false);
   assert.equal(context.validateAsterAuxiliaryBackup({ 'aster-focus-timer-v1': JSON.stringify({ status: 'idle', elapsed: 0, unexpected: true }) }), false);
 });
+
+
+test('auxiliary backup accepts the normalized paused focus timer state', () => {
+  const paused = { status: 'paused', elapsed: 120000, subject: '英語', content: '長文', pendingRecord: false, pendingMinutes: 0 };
+  assert.equal(context.validateAsterAuxiliaryBackup({
+    'aster-focus-timer-v1': JSON.stringify(paused)
+  }), true);
+});
