@@ -123,3 +123,12 @@ test('raw episodes are normalized before progress is calculated', () => {
   assert.deepEqual(scenes.getProgress(raw, 0), { current: 1, total: 1, percent: 100 });
   assert.equal(scenes.getScene(raw, 0).text, '旧本文を表示する');
 });
+
+test('scene-only episodes retain a readable legacy text fallback with real line breaks', () => {
+  const result = scenes.normalizeEpisode({
+    id: 'scene-only',
+    title: '本文なし',
+    scenes: [{ id: 's1', text: '第一場面' }, { id: 's2', text: '第二場面' }]
+  });
+  assert.equal(result.text, '第一場面\\n\\n第二場面');
+});
