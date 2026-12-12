@@ -228,3 +228,10 @@ A separate audit also found and fixed an over-escaped ISO-date regular expressio
 - Added tests for Cache Storage open failures and runtime image-cache write failures.
 - The expected invariant is that a successful network response is still returned when optional runtime caching is unavailable; caching must not become a page-load dependency.
 - These are automated harness tests; browser lifecycle, iOS Safari, and real-device offline checks remain outstanding.
+
+
+### Focus timer recovery and CI trigger coverage
+
+- Added dedicated focus-timer regression tests for reload recovery (running becomes paused with elapsed time retained), malformed/negative stored state, storage write failures, and rollback when pausing cannot persist.
+- Restored push-triggered quality-gate runs for `improve/**` and `foundation/**` branches so incremental PR branch commits receive direct regression feedback, not only pull-request event coverage.
+- CI results for this commit are pending; test definitions are not treated as passing until Actions reports success.
