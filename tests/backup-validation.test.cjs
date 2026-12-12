@@ -560,3 +560,41 @@ test('unit trend comparison omits units without enough data in either window', (
  const records=[{date:'2026-12-10',subject:'英語',curriculumId:'c1',unitId:'u1',practice:{questionCount:9,firstTryCorrect:4}}];
  assert.equal(buildUnitLearningTrends(records,curricula,'2026-12-12').length,0);
 });
+
+
+const questDefs = new Function('db', extractFunctionSource('questDefs') + '; return questDefs;');
+test('learning quests respond to recorded practice, unit work, reviews, and resolved mistakes', () => {
+  const day = '2026-12-12';
+  const db = {
+    records: [
+      { date: day, minutes: 25, subject: '数学', practice: { questionCount: 12, firstTryCorrect: 5 } },
+      { date: day, minutes: 30, subject: '英語', curriculumId: 'math-course', unitId: 'unit-1', practice: { questionCount: 10, firstTryCorrect: 0 } }
+    ],
+    reviews: [{ history: [{ date: day, dueDate: '2026-12-11' }] }],
+    mistakes: [{ completed: true, completedAt: day + 'T12:00:00.000Z' }]
+  };
+  const quests = questDefs(db)(day);
+  const byId = Object.fromEntries(quests.map(q => [q.id, q]));
+  assert.equal(byId.practice10.done, true);
+  assert.equal(byId.unitPractice.done, true);
+  assert.equal(byId.reviewStep.done, true);
+  assert.equal(byId.resolveMistake.done, true);
+});
+test('learning quests ignore invalid practice and activity from other dates', () => {
+  const day = '2026-12-12';
+  const db = {
+    records: [
+      { date: day, minutes: 25, subject: '数学', practice: { questionCount: 9, firstTryCorrect: 9 } },
+      { date: day, minutes: 25, subject: '数学', practice: { questionCount: 10, firstTryCorrect: 11 }, curriculumId: 'c', unitId: 'u' },
+      { date: '2026-12-11', minutes: 25, subject: '数学', practice: { questionCount: 20, firstTryCorrect: 20 }, curriculumId: 'c', unitId: 'u' }
+    ],
+    reviews: [{ history: [{ date: '2026-12-11' }] }],
+    mistakes: [{ completed: true, completedAt: '2026-12-11T12:00:00.000Z' }]
+  };
+  const quests = questDefs(db)(day);
+  const byId = Object.fromEntries(quests.map(q => [q.id, q]));
+  assert.equal(byId.practice10.done, false);
+  assert.equal(byId.unitPractice.done, false);
+  assert.equal(byId.reviewStep.done, false);
+  assert.equal(byId.resolveMistake.done, false);
+});
