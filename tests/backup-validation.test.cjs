@@ -666,3 +666,20 @@ test('weekly event can rotate to a learning challenge and calculate its progress
   assert.equal(event.done, true);
   assert.equal(event.key, '2026-12-28:weekly-event');
 });
+
+
+test('daily event rotation includes learning-based practice, review, and mistake actions', () => {
+  const db = {
+    records: [{ date: '2026-12-12', minutes: 20, subject: '数学', practice: { questionCount: 12, firstTryCorrect: 6 } }],
+    reviews: [],
+    mistakes: []
+  };
+  const eventFn = new Function('db','summarizeLearningActions','iso',extractFunctionSource('dailyEvent')+'; return dailyEvent;')(
+    db, summarizeLearningActionsFn, d => [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')
+  );
+  const event = eventFn('2026-12-12');
+  assert.equal(event.name, '今日の演習者');
+  assert.equal(event.value, 12);
+  assert.equal(event.done, true);
+  assert.equal(event.key, '2026-12-12:daily-event');
+});
