@@ -797,3 +797,16 @@ test('backup restore asks for confirmation before mutating auxiliary settings', 
   assert.match(handler, /const rollbackAuxiliary=\(\)=>/);
   assert.match(handler, /if\(!committed\)\{\s*db=previous/);
 });
+
+
+test('all inline auxiliary localStorage writes use the atomic persistence boundary', () => {
+  assert.doesNotMatch(html, /localStorage\.setItem\s*\(/);
+  assert.match(html, /function saveAsterAuxiliary\(entries\)/);
+  assert.match(html, /writeAsterAuxiliaryBatch\(localStorage,entries\)/);
+});
+
+test('focus timer auxiliary writes report storage failures rather than silently succeeding', () => {
+  const focusSource = fs.readFileSync(path.join(__dirname, '..', 'js/focus-timer.js'), 'utf8');
+  assert.match(focusSource, /function persistFocusTimer\(\)\{try\{localStorage\.setItem/);
+  assert.match(focusSource, /catch\(e\)\{toast\('タイマー状態を保存できなかったよ'\);return false\}/);
+});
