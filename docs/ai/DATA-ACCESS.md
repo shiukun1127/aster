@@ -57,3 +57,23 @@ The source database is never modified. The snapshot is a separate object contain
 \`tests/ai-read-model.test.cjs\` covers aggregation, privacy exclusions, immutability, date handling, invalid input rejection, collection bounds, and empty-account behavior.
 
 The read-model module is a foundation for a later integration; it is not evidence that AI model calls or browser-to-server data transfer are enabled.
+
+## Per-agent least-privilege projections
+
+`src/ai/agent-context.cjs` exports `selectAgentContext(snapshot, agent)`. It accepts only a validated read-only snapshot and one of the five registered agent names, then returns a recursively frozen, allowlisted projection:
+
+| Agent | Permitted projection |
+|---|---|
+| ANALYST | Lifetime/current/previous study aggregates, streak, latest mock score aggregates |
+| PLANNER | Current study distribution and upcoming task/review/mistake counts plus curriculum progress |
+| TUTOR | Subject-level study aggregates and curriculum completion counts |
+| GAME_MASTER | Current study aggregates and game/quest/event progress |
+| ARCHIVIST | Coarse current-period subject aggregates, active days, and streak |
+
+The projection deliberately excludes fields belonging to other agents. In particular, TUTOR and ARCHIVIST do not receive task details, game rewards, or mock-exam results. No projection includes raw record text, identifiers, or private notes.
+
+This is a deterministic data-minimization boundary, not an authorization substitute. The caller must still authenticate the user, obtain explicit external-processing consent where applicable, validate the task, and enforce the existing approval boundary for all mutations. The projections are not yet wired into the live browser-to-gateway path.
+
+## Additional tests
+
+`tests/ai-agent-context.test.cjs` verifies the per-agent allowlists, absence of cross-agent sections and raw private text, immutability, and rejection of unknown agents or malformed snapshots.
