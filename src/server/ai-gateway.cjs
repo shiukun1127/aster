@@ -16,17 +16,26 @@ function safeEqual(left, right) {
 function readJsonBody(request, maxBytes) {
   return new Promise((resolve, reject) => {
     let size = 0;
+    let oversized = false;
+    let settled = false;
     const chunks = [];
     request.on('data', chunk => {
+      if (settled) return;
       size += chunk.length;
       if (size > maxBytes) {
-        reject(Object.assign(new Error('body_too_large'), { statusCode: 413 }));
-        request.destroy();
+        oversized = true;
+        chunks.length = 0;
         return;
       }
-      chunks.push(chunk);
+      if (!oversized) chunks.push(chunk);
     });
     request.on('end', () => {
+      if (settled) return;
+      settled = true;
+      if (oversized) {
+        reject(Object.assign(new Error('body_too_large'), { statusCode: 413 }));
+        return;
+      }
       if (size === 0) {
         reject(Object.assign(new Error('empty_body'), { statusCode: 400 }));
         return;
@@ -37,7 +46,11 @@ function readJsonBody(request, maxBytes) {
         reject(Object.assign(new Error('invalid_json'), { statusCode: 400 }));
       }
     });
-    request.on('error', () => reject(Object.assign(new Error('request_error'), { statusCode: 400 })));
+    request.on('error', () => {
+      if (settled) return;
+      settled = true;
+      reject(Object.assign(new Error('request_error'), { statusCode: 400 }));
+    });
   });
 }
 
@@ -111,6 +124,13 @@ function createAiGateway(options = {}) {
       response.writeHead(401, { 'content-type': 'application/json; charset=utf-8' });
       response.end(JSON.stringify({ error: 'unauthorized' }));
       recordAudit({ event: 'authentication', outcome: 'denied' });
+      return;
+    }
+
+    const contentType = request.headers['content-type'] || '';
+    if (!contentType.toLowerCase().startsWith('application/json')) {
+      response.writeHead(415, { 'content-type': 'application/json; charset=utf-8' });
+      response.end(JSON.stringify({ error: 'content_type_must_be_json' }));
       return;
     }
 

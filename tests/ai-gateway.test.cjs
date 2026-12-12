@@ -120,3 +120,20 @@ test('gateway audit events contain metadata but never request context', async t 
   assert.equal(events[0].outcome, 'accepted');
   assert.equal(JSON.stringify(events).includes('never log this'), false);
 });
+
+test('gateway rejects oversized and non-JSON request bodies with clear status codes', async t => {
+  const { server, url } = await startServer({ maxBodyBytes: 128 });
+  t.after(() => server.close());
+  const oversized = await fetch(url + '/v1/ai/run', {
+    method: 'POST',
+    headers: { authorization: 'Bearer ' + TOKEN, 'content-type': 'application/json' },
+    body: JSON.stringify({ value: 'x'.repeat(256) })
+  });
+  assert.equal(oversized.status, 413);
+  const wrongType = await fetch(url + '/v1/ai/run', {
+    method: 'POST',
+    headers: { authorization: 'Bearer ' + TOKEN, 'content-type': 'text/plain' },
+    body: '{}'
+  });
+  assert.equal(wrongType.status, 415);
+});
