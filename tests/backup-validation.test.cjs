@@ -379,3 +379,43 @@ test('weekly report aggregates first-attempt and retry results separately', () =
   assert.ok(html.includes('practice.firstRate'));
   assert.ok(html.includes('practice.retryRate'));
 });
+
+
+const buildLearningPriorities = new Function(
+  extractFunctionSource('buildLearningPriorities') + '; return buildLearningPriorities;'
+)();
+
+test('learning priorities use recent first-attempt accuracy only with at least ten questions', () => {
+  const data = { records: [{
+    id: 'practice-low', date: '2026-12-10', subject: '英語',
+    minutes: 30, practice: { questionCount: 10, firstTryCorrect: 3, retryCount: 0, retryCorrect: 0 }
+  }] };
+  const rows = buildLearningPriorities(data, '2026-12-12', ['英語', '日本史']);
+  assert.equal(rows[0].subject, '英語');
+  assert.match(rows[0].reasons.join(' '), /初回正答率 30%/);
+});
+
+test('learning priorities ignore tiny practice samples', () => {
+  const data = { records: [{
+    id: 'practice-tiny', date: '2026-12-10', subject: '英語',
+    minutes: 30, practice: { questionCount: 9, firstTryCorrect: 1, retryCount: 0, retryCorrect: 0 }
+  }] };
+  assert.deepEqual(buildLearningPriorities(data, '2026-12-12', ['英語']), []);
+});
+
+test('learning priorities treat retry accuracy as a separate signal', () => {
+  const data = { records: [{
+    id: 'practice-retry', date: '2026-12-10', subject: '日本史',
+    minutes: 30, practice: { questionCount: 10, firstTryCorrect: 8, retryCount: 5, retryCorrect: 1 }
+  }] };
+  const rows = buildLearningPriorities(data, '2026-12-12', ['日本史']);
+  assert.match(rows[0].reasons.join(' '), /解き直し 5問：正答率 20%/);
+});
+
+test('learning priorities ignore practice results older than fourteen days', () => {
+  const data = { records: [{
+    id: 'practice-old', date: '2026-11-20', subject: '英語',
+    minutes: 30, practice: { questionCount: 20, firstTryCorrect: 2, retryCount: 0, retryCorrect: 0 }
+  }] };
+  assert.deepEqual(buildLearningPriorities(data, '2026-12-12', ['英語']), []);
+});
