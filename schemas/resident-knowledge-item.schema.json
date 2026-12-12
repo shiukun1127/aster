@@ -1,0 +1,93 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aster.invalid/schemas/resident-knowledge-item.schema.json",
+  "title": "ASTER Provisional Resident Knowledge Item",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "status",
+    "runtime_eligible",
+    "ownerId",
+    "subject",
+    "evidenceClass",
+    "source",
+    "confidence",
+    "scope",
+    "privacy",
+    "disclosure"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9.-]+$"
+    },
+    "status": {
+      "const": "PROVISIONAL"
+    },
+    "runtime_eligible": {
+      "const": false
+    },
+    "ownerId": {
+      "type": "string"
+    },
+    "subject": {
+      "type": "string"
+    },
+    "evidenceClass": {
+      "enum": [
+        "direct_observation",
+        "personal_experience",
+        "authorized_message",
+        "public_record",
+        "second_hand",
+        "inference",
+        "rumor",
+        "unknown"
+      ]
+    },
+    "source": {
+      "type": "string"
+    },
+    "confidence": {
+      "enum": [
+        "high",
+        "medium",
+        "low",
+        "unknown"
+      ]
+    },
+    "scope": {
+      "enum": [
+        "personal",
+        "participants",
+        "defined_group",
+        "public",
+        "unknown"
+      ]
+    },
+    "privacy": {
+      "enum": [
+        "private",
+        "restricted",
+        "group",
+        "public",
+        "unknown"
+      ]
+    },
+    "disclosure": {
+      "enum": [
+        "may_disclose",
+        "participants_only",
+        "may_not_disclose",
+        "unknown"
+      ]
+    },
+    "reviewCondition": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  }
+}
