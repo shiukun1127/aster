@@ -37,3 +37,13 @@ function readAsterData(storage,key,fallback){
     return {data:fallback(),raw,error:'parse'};
   }
 }
+
+function preserveAsterRecoveryData(storage,key,raw){
+  if(typeof raw!=='string')return false;
+  try{
+    storage.setItem(key+'-recovery-'+Date.now(),raw);
+    return true;
+  }catch(error){
+    return false;
+  }
+}
