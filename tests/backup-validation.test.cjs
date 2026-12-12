@@ -773,3 +773,16 @@ test('ordinary backup export is blocked when primary data could not be loaded', 
   assert.match(html, /復旧用データを書き出してね/);
   assert.match(html, /if\(typeof validateBackup==='function'\)validateBackup\(db\)/);
 });
+
+
+test('backup import accepts the versioned envelope and validates its app-data payload', () => {
+  assert.match(html, /const envelope=normalizeAsterBackupEnvelope\(parsed\)/);
+  assert.match(html, /validateBackup\(envelope\.data\)/);
+  assert.match(html, /writeAsterAuxiliaryBatch\(localStorage,nextEntries\)/);
+  assert.match(html, /const rollback=writeAsterAuxiliaryBatch/);
+});
+
+test('backup export includes validated auxiliary local state', () => {
+  assert.match(html, /collectAsterAuxiliaryBackup\(localStorage\)/);
+  assert.match(html, /createAsterBackupEnvelope\(db,auxiliary\.values\)/);
+});
