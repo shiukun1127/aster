@@ -1,12 +1,25 @@
-const CACHE='aster-shell-v99';
+const CACHE='aster-shell-v100';
 const CACHE_PREFIX='aster-shell-';
 const IMAGE_CACHE='aster-images-v1';
 const IMAGE_CACHE_PREFIX='aster-images-';
 const MAX_RUNTIME_IMAGES=30;
-const FILES=['./','./index.html','./manifest.json','./styles.css','./vendor/jszip/jszip.min.js','./js/photo-archive.js','./js/focus-timer.js','./js/study-tasks.js','./js/spaced-review.js','./js/curriculum.js','./js/learning-insights.js','./js/companions-data.js','./js/companions.js','./js/progression.js','./js/quests-calendar.js','./js/story.js','./js/backup-validation.js','./js/data-storage.js','./js/app-boot.js','./icon.svg','./assets/home-scenes.webp','./assets/lilia.webp'];
+
+// The application shell is required for a usable offline launch.
+// Artwork is optional: one missing image must not cancel the entire SW install.
+const REQUIRED_FILES=['./','./index.html','./manifest.json','./styles.css','./vendor/jszip/jszip.min.js','./js/photo-archive.js','./js/focus-timer.js','./js/study-tasks.js','./js/spaced-review.js','./js/curriculum.js','./js/learning-insights.js','./js/companions-data.js','./js/companions.js','./js/progression.js','./js/quests-calendar.js','./js/story.js','./js/backup-validation.js','./js/data-storage.js','./js/app-boot.js','./icon.svg'];
+const OPTIONAL_FILES=['./assets/home-scenes.webp','./assets/lilia.webp'];
 
 self.addEventListener('install',event=>{
-  event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(FILES)));
+  event.waitUntil((async()=>{
+    const cache=await caches.open(CACHE);
+    // Fail installation if core application code cannot be cached.
+    await cache.addAll(REQUIRED_FILES);
+    // Cache optional artwork independently so a missing asset cannot block
+    // the new worker or strand an otherwise complete offline application.
+    await Promise.all(OPTIONAL_FILES.map(async file=>{
+      try{await cache.addAll([file])}catch(error){/* Optional art may load online later. */}
+    }));
+  })());
 });
 
 self.addEventListener('activate',event=>{
