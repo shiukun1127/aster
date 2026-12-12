@@ -1,21 +1,27 @@
-name: ASTER checks
-# Run the regression suite against the current branch head.
+name: ASTER quality gates
 
 on:
-  schedule:
-    - cron: '0 18 * * *' # Daily at 03:00 JST
-  workflow_dispatch:
   pull_request:
     branches: [main]
   push:
-    branches: [main, "improve/**"]
+    branches:
+      - main
+      - "foundation/**"
+      - "improve/**"
+  workflow_dispatch:
 
 permissions:
   contents: read
 
+concurrency:
+  group: aster-quality-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
-  test:
+  regression:
+    name: Regression tests
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -23,5 +29,5 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Run regression tests
+      - name: Run regression suite
         run: npm test
