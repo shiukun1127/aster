@@ -179,3 +179,12 @@ The proposal lifecycle module tracks explicit user decisions using a bounded, in
 ### Read-only data integrity audit
 
 `src/ai/data-integrity.cjs` provides a bounded, non-mutating structural audit for study records. It reports invalid dates, subjects, durations, duplicate IDs, possible duplicate rows, unusually long sessions, and legacy rows without IDs. Findings contain only collection names, row indexes, field names, severity, and stable issue codes; free-text study content is never copied into the report. Possible duplicates and unusual durations are warnings only because identical sessions can be legitimate. The audit never repairs, deletes, or rewrites data, and explicitly reports that automatic repair is unsafe. The scan is capped at 20,000 records and 500 findings by default.
+
+
+### Backup and restore safety
+
+`src/ai/backup.cjs` creates versioned JSON backup envelopes with a SHA-256 integrity checksum, canonical serialization, strict structural limits, and a 5 MiB payload cap. Parsing and validation happen before a restore preview is produced. Restore preparation compares the live database fingerprint to the caller's expected fingerprint to detect concurrent changes. The module deliberately has no persistence adapter and performs zero writes: the returned candidate still requires a separate explicit confirmation and an application-level atomic swap/rollback implementation before production restore can be enabled.
+
+### AI usage budgets
+
+`src/ai/usage-budget.cjs` provides process-local daily request and token budgets, per-agent request caps, bounded outstanding reservations, estimated-token reservation before provider execution, and settlement using actual token usage. Failed pre-provider requests may release reserved tokens, but request quota remains consumed to resist repeated probing. Counters reset at UTC day boundaries. This is a guardrail primitive, not durable or distributed billing; production enforcement must also exist at the shared gateway/provider account layer.
