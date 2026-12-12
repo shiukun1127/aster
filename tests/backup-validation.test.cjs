@@ -307,6 +307,6 @@ test('learning priorities ignore completed and future-due items', () => {
  assert.deepEqual(result, []);
 });
 test('recommendation buttons pass escaped data through dataset, not inline string arguments', () => {
- assert.match(html, /data-title="\'+esc\(x\.title\)\+'"/);
+ assert.ok(html.includes("data-title=\"'+esc(x.title)+'\""));
  assert.match(html, /addLearningPriorityTaskFromButton\(this\)/);
 });
