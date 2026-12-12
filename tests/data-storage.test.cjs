@@ -81,3 +81,37 @@ test('recovery snapshot failure is reported and does not throw', () => {
   const storage = { setItem() { throw new Error('quota exceeded'); } };
   assert.equal(context.preserveAsterRecoveryData(storage, 'aster-data-v1', '{broken'), false);
 });
+
+
+test('recovery snapshots can be listed without changing stored values', () => {
+  const values = new Map([
+    ['aster-data-v1', '{"records":[]}'],
+    ['aster-data-v1-recovery-100', '{broken-old'],
+    ['aster-data-v1-recovery-200', '{broken-new'],
+    ['other-key-recovery-300', 'unrelated']
+  ]);
+  const storage = {
+    get length() { return values.size; },
+    key(index) { return [...values.keys()][index] ?? null; },
+    getItem(key) { return values.has(key) ? values.get(key) : null; },
+    setItem(key, value) { values.set(key, value); }
+  };
+  const result = context.listAsterRecoverySnapshots(storage, 'aster-data-v1');
+  assert.equal(result.error, null);
+  assert.deepEqual(JSON.parse(JSON.stringify(result.snapshots)), [
+    { key: 'aster-data-v1-recovery-200', raw: '{broken-new' },
+    { key: 'aster-data-v1-recovery-100', raw: '{broken-old' }
+  ]);
+  assert.equal(values.get('aster-data-v1-recovery-100'), '{broken-old');
+  assert.equal(values.get('aster-data-v1-recovery-200'), '{broken-new');
+});
+
+test('recovery snapshot listing fails closed when storage cannot be read', () => {
+  const storage = {
+    get length() { return 1; },
+    key() { throw new Error('blocked'); },
+    getItem() { return null; }
+  };
+  const result = context.listAsterRecoverySnapshots(storage, 'aster-data-v1');
+  assert.deepEqual(JSON.parse(JSON.stringify(result)), { snapshots: [], error: 'read' });
+});
