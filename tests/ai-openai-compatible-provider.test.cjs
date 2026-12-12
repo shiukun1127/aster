@@ -5,7 +5,8 @@ const assert = require('node:assert/strict');
 const {
   createOpenAiCompatibleAdapter,
   createOpenAiCompatibleAdapters,
-  DEFAULT_ENDPOINT
+  DEFAULT_ENDPOINT,
+  MAX_PROVIDER_RESPONSE_BYTES
 } = require('../src/ai/openai-compatible-provider.cjs');
 
 const request = Object.freeze({
@@ -145,4 +146,47 @@ test('rejects unregistered agent tasks before making a network request', async (
   });
   await assert.rejects(adapter({ ...request, task: 'admin.execute' }), /provider_request_not_authorized/);
   assert.equal(called, false);
+});
+
+
+test('enforces the provider response limit while streaming and cancels oversized bodies', async () => {
+  let cancelled = false;
+  const oversizedBody = new ReadableStream({
+    start(controller) {
+      controller.enqueue(new Uint8Array(MAX_PROVIDER_RESPONSE_BYTES + 1));
+    },
+    cancel() {
+      cancelled = true;
+    }
+  });
+  const adapter = createAdapter(async () => ({
+    ok: true,
+    status: 200,
+    headers: { get: () => null },
+    body: oversizedBody
+  }));
+  await assert.rejects(adapter(request), /provider_response_too_large/);
+  assert.equal(cancelled, true);
+});
+
+test('accepts a streamed provider response split across chunks', async () => {
+  const json = JSON.stringify({
+    choices: [{ message: { content: JSON.stringify(validResult) } }]
+  });
+  const bytes = Buffer.from(json, 'utf8');
+  const split = Math.floor(bytes.length / 2);
+  const body = new ReadableStream({
+    start(controller) {
+      controller.enqueue(bytes.subarray(0, split));
+      controller.enqueue(bytes.subarray(split));
+      controller.close();
+    }
+  });
+  const adapter = createAdapter(async () => ({
+    ok: true,
+    status: 200,
+    headers: { get: () => null },
+    body
+  }));
+  assert.deepEqual(await adapter(request), validResult);
 });

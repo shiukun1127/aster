@@ -26,6 +26,42 @@ function validateEndpoint(value, allowedHosts) {
   return url.toString().replace(/\/$/, '');
 }
 
+
+async function readBoundedResponseBody(response, maxBytes) {
+  const stream = response.body;
+  if (stream && typeof stream.getReader === 'function') {
+    const reader = stream.getReader();
+    const chunks = [];
+    let total = 0;
+    try {
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        const chunk = Buffer.from(value);
+        total += chunk.length;
+        if (total > maxBytes) {
+          try { await reader.cancel(); } catch {}
+          throw new Error('provider_response_too_large');
+        }
+        chunks.push(chunk);
+      }
+      return Buffer.concat(chunks, total).toString('utf8');
+    } finally {
+      try { reader.releaseLock(); } catch {}
+    }
+  }
+
+  // Compatibility fallback for lightweight test doubles and non-streaming fetch implementations.
+  if (typeof response.text !== 'function') {
+    throw new Error('provider_invalid_http_response');
+  }
+  const body = await response.text();
+  if (Buffer.byteLength(body, 'utf8') > maxBytes) {
+    throw new Error('provider_response_too_large');
+  }
+  return body;
+}
+
 function createOpenAiCompatibleAdapter(options = {}) {
   if (options.allowExternalProcessing !== true) {
     throw new Error('external AI processing requires explicit allowExternalProcessing consent');
@@ -92,13 +128,16 @@ function createOpenAiCompatibleAdapter(options = {}) {
     }
     const declaredLength = Number(response.headers?.get?.('content-length'));
     if (Number.isFinite(declaredLength) && declaredLength > MAX_PROVIDER_RESPONSE_BYTES) {
+      try { await response.body?.cancel?.(); } catch {}
       throw new Error('provider_response_too_large');
     }
-    const body = await response.text();
-    if (Buffer.byteLength(body, 'utf8') > MAX_PROVIDER_RESPONSE_BYTES) {
-      throw new Error('provider_response_too_large');
+    if (!response.ok) {
+      // Do not buffer an untrusted error body; the status is sufficient for safe diagnostics.
+      try { await response.body?.cancel?.(); } catch {}
+      throw new Error('provider_http_' + response.status);
     }
-    if (!response.ok) throw new Error('provider_http_' + response.status);
+
+    const body = await readBoundedResponseBody(response, MAX_PROVIDER_RESPONSE_BYTES);
 
     let envelope;
     try {
