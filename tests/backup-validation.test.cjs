@@ -786,3 +786,14 @@ test('backup export includes validated auxiliary local state', () => {
   assert.match(html, /collectAsterAuxiliaryBackup\(localStorage\)/);
   assert.match(html, /createAsterBackupEnvelope\(db,auxiliary\.values\)/);
 });
+
+
+test('backup restore asks for confirmation before mutating auxiliary settings', () => {
+  const handlerStart = html.indexOf("document.getElementById('importFile').addEventListener");
+  const handlerEnd = html.indexOf('function clearData()', handlerStart);
+  const handler = html.slice(handlerStart, handlerEnd);
+  assert.ok(handler.indexOf('if(!confirm(') < handler.indexOf('writeAsterAuxiliaryBatch(localStorage,nextEntries)'));
+  assert.match(handler, /let previous=db,previousAuxiliary=null,importedAuxiliaryKeys=\[\],auxiliaryApplied=false,committed=false/);
+  assert.match(handler, /const rollbackAuxiliary=\(\)=>/);
+  assert.match(handler, /if\(!committed\)\{\s*db=previous/);
+});
