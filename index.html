@@ -550,6 +550,15 @@ body:has(#home.active) .top,body:has(#home.active) .footer,body:has(#home.active
 @media(prefers-reduced-motion:reduce){.aster-v8-hero{animation:none}}
 
 /* ASTER HOME v9 — party sync and real progress */
+
+/* ASTER HOME v10 — editable daily goals */
+.aster-v10-goal-heading{position:relative;display:flex!important;align-items:center;justify-content:center;gap:5px}
+.aster-v10-goal-heading button{width:clamp(16px,2.5cqh,23px);height:clamp(16px,2.5cqh,23px);padding:0;border:1px solid #c9ae77;border-radius:5px;background:linear-gradient(145deg,#4b477b,#202849);color:#ffe8b3;font-size:clamp(10px,1.8cqh,14px);line-height:1;cursor:pointer;box-shadow:inset 0 1px #fff4,0 1px 4px #02071888}
+.aster-v10-goal-heading button:active{transform:scale(.94);filter:brightness(1.2)}
+.aster-v4-goal-list span{overflow:hidden;text-overflow:ellipsis}
+.aster-v7-check[aria-pressed="true"]+span{color:#f6e7bd;text-decoration:line-through;text-decoration-color:#e4c77e88}
+
+/* ASTER HOME v10 — editable daily goals */
 </style></head>
 <body><main class="shell">
 <header class="top"><div><div class="brand">ASTER</div><div class="eyebrow">受験の旅路 / 2027</div></div><button class="iconbtn" onclick="go('settings')" aria-label="設定">⚙</button></header>
@@ -592,7 +601,7 @@ body:has(#home.active) .top,body:has(#home.active) .footer,body:has(#home.active
     <button onclick="go('party')">♟　編成を変更</button>
   </aside>
   <aside class="aster-v4-goal">
-    <b>✦ 今日の目標 ✦</b>
+    <b class="aster-v10-goal-heading">✦ 今日の目標 <button type="button" onclick="editAsterGoals()" aria-label="今日の目標を編集" title="目標を編集">✎</button> ✦</b>
     <div class="aster-v4-goal-list"><button type="button" class="aster-v7-check" data-goal="0" aria-label="英単語100語を達成" aria-pressed="false" onclick="toggleAsterGoal(0)">□</button><span>英単語　100語</span></div><div class="aster-v4-goal-list"><button type="button" class="aster-v7-check" data-goal="1" aria-label="数学II 1単元を達成" aria-pressed="false" onclick="toggleAsterGoal(1)">□</button><span>数学 II　1単元</span></div><div class="aster-v4-goal-list"><button type="button" class="aster-v7-check" data-goal="2" aria-label="日本史 教科書36から54ページを達成" aria-pressed="false" onclick="toggleAsterGoal(2)">□</button><span>日本史　教科書 p.36–54</span></div>
     <div class="aster-v4-goal-progress"><span>達成率</span><b id="v3Percent">0%</b></div>
     <div class="aster-v4-goal-track"><i id="v3GoalBar"></i></div>
@@ -903,10 +912,13 @@ document.getElementById('importFile').addEventListener('change',async e=>{let f=
 function clearData(){if(!confirm('すべての勉強記録・日報・模試結果を削除する？この操作は取り消せないよ。'))return;if(!confirm('本当に削除する？先にバックアップを取ることをおすすめするよ。'))return;db=blank();save();render();toast('データを削除したよ')}
 
 const ASTER_HOME_GOALS=['英単語100語','数学II 1単元','日本史 教科書 p.36–54'];
+const ASTER_HOME_GOAL_LABELS_KEY='aster-home-goal-labels-v1';
+function getAsterGoalLabels(){try{let v=JSON.parse(localStorage.getItem(ASTER_HOME_GOAL_LABELS_KEY)||'null');return Array.isArray(v)&&v.length===3?v.map((x,i)=>String(x||ASTER_HOME_GOALS[i]).slice(0,38)):ASTER_HOME_GOALS.slice()}catch(e){return ASTER_HOME_GOALS.slice()}}
+function editAsterGoals(){let current=getAsterGoalLabels(),raw=prompt('今日の目標を3行で入力してね（1行につき1つ）',current.join('\\n'));if(raw===null)return;let next=raw.split(/\\r?\\n/).map(x=>x.trim()).filter(Boolean);if(next.length!==3)return toast('目標は3行で入力してね');if(next.some(x=>x.length>38))return toast('各目標は38文字以内にしてね');localStorage.setItem(ASTER_HOME_GOAL_LABELS_KEY,JSON.stringify(next));updateAsterHome();toast('今日の目標を更新したよ ✦')}
 function asterGoalKey(){return 'aster-home-goals-'+iso(new Date())}
 function readAsterGoals(){try{let v=JSON.parse(localStorage.getItem(asterGoalKey())||'[]');return Array.isArray(v)?v:[ ]}catch(e){return []}}
 function toggleAsterGoal(index){let done=readAsterGoals(),n=Number(index);if(!Number.isInteger(n)||n<0||n>=ASTER_HOME_GOALS.length)return;done=done.includes(n)?done.filter(x=>x!==n):[...done,n];localStorage.setItem(asterGoalKey(),JSON.stringify(done));updateAsterHome();toast(done.includes(n)?'目標をひとつ達成！':'目標を未達成に戻したよ')}
-function updateAsterHome(){let done=readAsterGoals();document.querySelectorAll('.aster-v7-check').forEach(el=>{let n=Number(el.dataset.goal),yes=done.includes(n);el.textContent=yes?'✓':'□';el.setAttribute('aria-pressed',String(yes))});let chapter=document.querySelector('.aster-v7-chapter small');if(chapter){let l=levelInfo(),ct=Math.max(0,dayDiff('2027-01-16')),ut=Math.max(0,dayDiff('2027-02-27'));chapter.textContent='Lv.'+String(l.lv).padStart(2,'0')+'  ·  '+(done.length===3?'TODAY COMPLETE':'共通テストまで '+ct+'日 ／ 北大二次まで '+ut+'日')}let dialogue=document.getElementById('asterHomeDialogue');if(dialogue){let hour=new Date().getHours(),st=streak().now;let line=done.length===3?'今日の目標、全部達成だね！本当におつかれさま ✧':hour<11?'おはよう！今日も一緒に、少しずつ理想の自分に近づいていこうね？ ✧':hour<17?'こんにちは！ここまでの一歩も、ちゃんと冒険の記録になっているよ。 ✧':hour<21?'おつかれさま！焦らず、今日できることをひとつずつ進めようね。 ✧':'今日も一日おつかれさま。休む時間も、明日の冒険の準備だよ。 ✧';if(st>=3&&done.length<3)line=' '+st+'日連続で冒険中！積み重ねた日々はちゃんと力になっているよ。 ✧';dialogue.textContent=line}}
+function updateAsterHome(){let done=readAsterGoals(),labels=getAsterGoalLabels();document.querySelectorAll('.aster-v7-check').forEach(el=>{let n=Number(el.dataset.goal),yes=done.includes(n),label=labels[n]||ASTER_HOME_GOALS[n];el.textContent=yes?'✓':'□';el.setAttribute('aria-pressed',String(yes));el.setAttribute('aria-label',label+'を達成');let row=el.closest('.aster-v4-goal-list'),txt=row&&row.querySelector('span');if(txt)txt.textContent=label});let chapter=document.querySelector('.aster-v7-chapter small');if(chapter){let l=levelInfo(),ct=Math.max(0,dayDiff('2027-01-16')),ut=Math.max(0,dayDiff('2027-02-27'));chapter.textContent='Lv.'+String(l.lv).padStart(2,'0')+'  ·  '+(done.length===3?'TODAY COMPLETE':'共通テストまで '+ct+'日 ／ 北大二次まで '+ut+'日')}let dialogue=document.getElementById('asterHomeDialogue');if(dialogue){let hour=new Date().getHours(),st=streak().now;let line=done.length===3?'今日の目標、全部達成だね！本当におつかれさま ✧':hour<11?'おはよう！今日も一緒に、少しずつ理想の自分に近づいていこうね？ ✧':hour<17?'こんにちは！ここまでの一歩も、ちゃんと冒険の記録になっているよ。 ✧':hour<21?'おつかれさま！焦らず、今日できることをひとつずつ進めようね。 ✧':'今日も一日おつかれさま。休む時間も、明日の冒険の準備だよ。 ✧';if(st>=3&&done.length<3)line=' '+st+'日連続で冒険中！積み重ねた日々はちゃんと力になっているよ。 ✧';dialogue.textContent=line}}
 function init(){document.getElementById('bossSubjectFields').innerHTML=SUBJECTS.map(([s],i)=>'<div class="score-field"><label>'+s+'（得点率 %）</label><input id="bs_'+i+'" type="number" min="0" max="100" placeholder="例 75"></div>').join('');let opts=SUBJECTS.map(([s])=>'<option>'+s+'</option>').join('');rSubject.innerHTML=opts;filterSubject.innerHTML='<option value="">すべて</option>'+opts;rDate.value=iso(new Date());dDate.value=iso(new Date());bossDate.value=iso(new Date());dailyGoal.value=db.goal;document.getElementById('filterSubject').addEventListener('change',render);document.getElementById('sortRecords').addEventListener('change',render);render();loadPhotos();updateNotificationStatus();if(localStorage.getItem('aster-tutorial-complete')!=='1')setTimeout(startTutorial,650)}
 init();
 if('serviceWorker' in navigator && location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
