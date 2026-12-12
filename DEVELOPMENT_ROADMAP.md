@@ -152,3 +152,10 @@ For each meaningful change:
 - ASTER INTELLIGENCE now adds curriculum-unit evidence to today's ranked recommendations when a unit has at least 10 recorded questions in the latest 30 days and first-attempt accuracy is below 75%.
 - Unit trends compare the latest 14 days with the preceding 14 days, require at least 10 questions in each window, and exclude future-dated records. A decline of at least 8 percentage points adds a priority signal.
 - The weekly report displays up to three unit-level changes when sample thresholds are met. These are observed short-term results, not claims of mastery or durable improvement.
+
+
+### Learning-based companion bonds
+
+- Companion bond keeps the existing study-minute contribution, preserving all existing levels and progress.
+- Each linked study record with a valid practice result and at least 10 questions adds a transparent +20 bond-point practice milestone. The score does not depend on accuracy, so difficult practice is not punished.
+- The party UI and companion profile show the breakdown (study minutes + qualifying practice sessions). This is derived from existing records; no new persisted fields or online service are required.
