@@ -29,6 +29,13 @@ const baseAsset = () => ({
   status: 'planned'
 });
 
+test('JSON Schema contract is valid JSON and rejects undeclared top-level fields by design', () => {
+  const schema = JSON.parse(fs.readFileSync(path.join(root, 'docs/asset-pipeline/asset-spec.schema.json'), 'utf8'));
+  assert.equal(schema.$schema, 'https://json-schema.org/draft/2020-12/schema');
+  assert.equal(schema.additionalProperties, false);
+  assert.equal(schema.$defs.asset.additionalProperties, false);
+});
+
 test('repository asset manifest is valid and deliberately contains no unapproved generation jobs', () => {
   const manifest = JSON.parse(fs.readFileSync(path.join(root, 'docs/asset-pipeline/asset-specs.json'), 'utf8'));
   assert.deepEqual(validateManifest(manifest), []);
