@@ -460,3 +460,45 @@ test('growth chart is rendered from local records in the profile', () => {
   assert.ok(html.includes('renderGrowthCharts(db.records,iso(new Date()))'));
   assert.ok(html.includes('id="growthCharts"'));
 });
+
+
+const buildUnitLearningSeries = new Function('iso', extractFunctionSource('buildUnitLearningSeries') + '; return buildUnitLearningSeries;')(iso);
+
+test('study record form can associate a curriculum and unit', () => {
+  assert.ok(html.includes('id="rCurriculum"'));
+  assert.ok(html.includes('id="rCurriculumUnit"'));
+  assert.match(html, /updateRecordCurriculumOptions\(r\.curriculumId\|\|''/);
+  assert.match(html, /r\.curriculumId=curriculum\.curriculumId;r\.unitId=curriculum\.unitId/);
+});
+
+test('backup validation accepts a valid curriculum-linked practice record', () => {
+  const backup = validBackup();
+  backup.curricula = [{ id: 'course-1', subject: '英語', name: '英文法', units: [{ id: 'unit-1', name: '時制', done: false }] }];
+  backup.records.push({ ...validPracticeRecord({ questionCount: 20, firstTryCorrect: 12, retryCount: 5, retryCorrect: 4 }), curriculumId: 'course-1', unitId: 'unit-1' });
+  assert.equal(validateBackup(backup), true);
+});
+
+test('backup validation rejects unknown or subject-mismatched curriculum links', () => {
+  const unknown = validBackup();
+  unknown.curricula = [{ id: 'course-1', subject: '英語', name: '英文法', units: [{ id: 'unit-1', name: '時制', done: false }] }];
+  unknown.records.push({ ...validPracticeRecord({ questionCount: 10, firstTryCorrect: 5, retryCount: 0, retryCorrect: 0 }), curriculumId: 'missing', unitId: 'unit-1' });
+  assert.throws(() => validateBackup(unknown), /invalid record curriculum reference/);
+  const mismatch = validBackup();
+  mismatch.curricula = [{ id: 'course-2', subject: '日本史', name: '通史', units: [{ id: 'unit-2', name: '古代', done: false }] }];
+  mismatch.records.push({ ...validPracticeRecord({ questionCount: 10, firstTryCorrect: 5, retryCount: 0, retryCorrect: 0 }), curriculumId: 'course-2', unitId: 'unit-2' });
+  assert.throws(() => validateBackup(mismatch), /invalid record curriculum reference/);
+});
+
+test('unit analytics require ten recent questions and group by selected curriculum unit', () => {
+  const records = [
+    { date: '2026-12-10', subject: '英語', curriculumId: 'c1', unitId: 'u1', practice: { questionCount: 10, firstTryCorrect: 4 } },
+    { date: '2026-12-10', subject: '英語', curriculumId: 'c1', unitId: 'u2', practice: { questionCount: 9, firstTryCorrect: 2 } },
+    { date: '2026-11-01', subject: '英語', curriculumId: 'c1', unitId: 'u1', practice: { questionCount: 20, firstTryCorrect: 2 } }
+  ];
+  const curricula = [{ id: 'c1', subject: '英語', name: '英文法', units: [{ id: 'u1', name: '時制' }, { id: 'u2', name: '仮定法' }] }];
+  const rows = buildUnitLearningSeries(records, curricula, '2026-12-12');
+  assert.equal(rows.length, 1);
+  assert.equal(rows[0].unit, '時制');
+  assert.equal(rows[0].questions, 10);
+  assert.equal(rows[0].accuracy, 40);
+});
