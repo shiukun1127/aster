@@ -991,3 +991,25 @@ test('auxiliary storage reads fail safely when storage is blocked or unavailable
   const unavailable = context.readAsterAuxiliary(null, 'tutorial-complete', '0');
   assert.deepEqual(unavailable, { ok: false, value: '0', error: 'invalid-input' });
 });
+
+
+test('repository restores the previous persisted snapshot when write verification fails', () => {
+  const values = new Map([['aster-data-v1', JSON.stringify({ records: [], keep: 'original' })]]);
+  let failVerification = false;
+  const storage = {
+    getItem(key) {
+      if (failVerification) { failVerification = false; return 'unverified-value'; }
+      return values.has(key) ? values.get(key) : null;
+    },
+    setItem(key, value) {
+      values.set(key, value);
+      if (JSON.parse(value).keep !== 'original') failVerification = true;
+    },
+    removeItem(key) { values.delete(key); }
+  };
+  const repository = context.createAsterRepository(storage, 'aster-data-v1');
+  repository.read(() => ({ records: [] }));
+  assert.equal(repository.write({ records: [{ id: 'new' }], keep: 'changed' }), false);
+  assert.equal(repository.getLastError(), 'write-unverified');
+  assert.deepEqual(JSON.parse(values.get('aster-data-v1')), { records: [], keep: 'original' });
+});
