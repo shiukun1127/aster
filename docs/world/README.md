@@ -11,6 +11,8 @@ ASTER is a world inhabited independently of the player. The setting must support
 - [Geography and spatial model](./geography.md) — landforms, climate logic, water systems, travel network, and provisional regional anchors.
 - [Polities and institutions](./polities.md) — political entities, civic institutions, trade, faith, research, and unresolved questions.
 - [Character-world links](./character-world-links.md) — existing character origins, homes, relationships, and worldbuilding implications.
+- [History and cultures](./history-and-cultures.md) — plural historical eras, cultural variation, language contact, festivals, and shared memory.
+- [Existing place register](./place-register.md) — existing locations and institutions, their known links, and unresolved design questions.
 - [Canon and data model](./canon-schema.md) — identifiers, status rules, continuity checks, and future machine-readable structure.
 
 ## Design principles
