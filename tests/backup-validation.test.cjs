@@ -683,3 +683,25 @@ test('daily event rotation includes learning-based practice, review, and mistake
   assert.equal(event.done, true);
   assert.equal(event.key, '2026-12-12:daily-event');
 });
+
+test('unchecked save operations are not allowed in story, party, and report flows', () => {
+  const guarded = [
+    ['deleteReport', 'if(!save()){db.reports=previousReports;return}'],
+    ['openStory', 'if(!save()){db.storyRead=previousStoryRead;return}'],
+    ['openArchiveEpisode', 'if(!save()){if(previousStoryRead===undefined)delete db.storyRead;else db.storyRead=previousStoryRead;return}'],
+    ['openCompanionStory', 'if(!save()){if(previousEpisodeIndex===undefined)delete db.companionEpisodeIndex;else db.companionEpisodeIndex=previousEpisodeIndex;return}'],
+    ['togglePartyMember', 'if(!save()){db.partyMembers=previousMembers;'],
+    ['chooseCompanion', 'if(!save()){if(previousFavorite===undefined)delete db.favoriteCompanion;'],
+    ['homePartyTalk', 'if(!save()){db.homeDialogueIndex=previousIndex;return}'],
+    ['talkCompanion', 'if(!save()){if(previousScenes===undefined)delete db.companionBondScenes;']
+  ];
+  for (const [name, expected] of guarded) {
+    assert.ok(extractFunctionSource(name).includes(expected), name + ' must roll back state when saving fails');
+  }
+});
+
+test('party and dialogue UI only update after persistence succeeds', () => {
+  assert.match(extractFunctionSource('togglePartyMember'), /if\(!save\(\)\)[\s\S]*?return\}renderParty\(\)/);
+  assert.match(extractFunctionSource('chooseCompanion'), /if\(!save\(\)\)[\s\S]*?return\}renderParty\(\)/);
+  assert.match(extractFunctionSource('homePartyTalk'), /if\(!save\(\)\)[\s\S]*?return\}let lines=/);
+});
