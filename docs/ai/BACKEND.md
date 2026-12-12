@@ -20,6 +20,12 @@ Status: isolated backend foundation; no production model provider is enabled yet
 - Provider exceptions are replaced with generic errors. Internal exception messages are never returned.
 - Audit events contain only request ID, agent, task, outcome, and proposal count. Request context and generated content are not logged.
 
+## AI Control Tower limits
+
+The gateway routes valid requests through `src/server/ai-control-tower.cjs`. The in-process control tower enforces a maximum of four concurrent runs and a daily request quota of 200 per agent by default. Both values are configurable through the gateway `limits` option. It rejects over-capacity work with a temporary-unavailable response and quota exhaustion with a rate-limit response. Invalid requests do not consume quota. The quota is counted per valid request attempt, including provider failures, to prevent repeated failures from bypassing the cap.
+
+These are process-local safety limits, not billing-grade token or currency accounting. They reset when the process restarts and are not shared across instances. Production must add a shared quota store and provider-reported usage/cost accounting before enabling paid model traffic.
+
 ## Provider integration boundary
 
 Adapters are injected into the gateway and must implement the shared runner contract. Keep provider credentials in server-side environment variables or a secret manager. Never put provider keys or the gateway access token in \`index.html\`, service-worker assets, local storage, or public repository files.

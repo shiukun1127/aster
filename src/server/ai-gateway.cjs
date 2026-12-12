@@ -2,7 +2,7 @@
 
 const http = require('node:http');
 const { timingSafeEqual } = require('node:crypto');
-const { runAgent } = require('../ai/runner.cjs');
+const { createAiControlTower } = require('./ai-control-tower.cjs');
 
 const DEFAULT_MAX_BODY_BYTES = 64 * 1024;
 
@@ -66,6 +66,7 @@ function createAiGateway(options = {}) {
   const rateWindowMs = options.rateWindowMs || 60_000;
   const now = options.now || Date.now;
   const audit = typeof options.audit === 'function' ? options.audit : () => {};
+  const controlTower = options.controlTower || createAiControlTower(options.limits || {});
   const buckets = new Map();
 
   function recordAudit(event) {
@@ -146,11 +147,12 @@ function createAiGateway(options = {}) {
       return;
     }
 
-    const result = await runAgent(payload, adapters);
+    const result = await controlTower.execute(payload, adapters);
     if (!result.ok) {
       const status = result.stage === 'request_validation' ? 400
         : result.stage === 'task_authorization' ? 403
-        : result.stage === 'adapter_resolution' ? 503 : 502;
+        : result.stage === 'quota' ? 429
+        : result.stage === 'capacity' || result.stage === 'adapter_resolution' ? 503 : 502;
       response.writeHead(status, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' });
       response.end(JSON.stringify({ error: result.stage, details: result.errors }));
       recordAudit({
