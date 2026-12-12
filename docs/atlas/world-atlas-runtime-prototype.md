@@ -62,6 +62,14 @@ The detailed specifications are maintained separately:
 - [Community Event Chain Specification](community-event-chain-spec.md): persistent event states, evidence provenance, off-screen fallbacks, and mobile tests.
 - [Lumina Social Network](regions/lumina-social-network.md): provisional role slots and reciprocal social dynamics around Haru's established context.
 - [Windwait Social Network](regions/windwait-social-network.md): provisional role slots and shared responsibility around Noel's established context.
+- [Character Life Dossiers v0.1](character-life-dossiers-v0.1.md): twelve source-bounded companion life frameworks, ongoing loops, knowledge limits, and flexible rhythms.
+- [Relationship State Model](relationship-state-model.md): multidimensional relationship states, provenance, privacy, and deterministic updates.
+- [Character Interaction Seeds](character-interaction-seeds.md): twelve existing profile links translated into optional, non-canon scene prompts.
+
+The provisional character registry remains outside runtime content:
+- `schemas/character-life.schema.json`: structured dossier contract.
+- `data/characters/life-dossiers.provisional.json`: twelve character dossiers, twenty-four ongoing-life loops, and twelve existing profile links; runtime eligibility is false.
+- `scripts/validate-character-life.mjs`: dependency-free integrity checks.
 
 The machine-readable community registry is intentionally kept outside runtime content:
 - `schemas/community-network.schema.json`: schema for role, relationship, and event records.
