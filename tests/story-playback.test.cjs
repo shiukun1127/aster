@@ -43,20 +43,29 @@ test('the shared renderer writes story text as textContent and opens the existin
   const end = html.indexOf('\nfunction openStory(', start);
   assert.notEqual(start, -1);
   assert.notEqual(end, -1);
-  const modal = { opened: false, classList: { add(name) { if (name === 'show') modal.opened = true; } } };
+  const modal = { opened: false, classList: { contains(name) { return name === 'show' && modal.opened; }, add(name) { if (name === 'show') modal.opened = true; }, remove(name) { if (name === 'show') modal.opened = false; } }, querySelector() { return closeButton; }, querySelectorAll() { return [closeButton]; } };
+  const closeButton = { focus() { document.activeElement = closeButton; } };
+  const trigger = { isConnected: true, focus() { document.activeElement = trigger; } };
   const nodes = {
     storyModal: modal,
     storyEyebrow: { textContent: '' },
     storyTitle: { textContent: '' },
     storyText: { textContent: '' }
   };
-  const document = { getElementById(id) { return nodes[id] || null; } };
-  const result = vm.runInNewContext(html.slice(start, end) + '; playStoryEpisode({eyebrow:"TEST",title:"Sample",text:"<b>literal</b>"})', { document });
+  const document = { activeElement: trigger, getElementById(id) { return nodes[id] || null; } };
+  const context = { document };
+  const result = vm.runInNewContext(html.slice(start, end) + '; playStoryEpisode({eyebrow:"TEST",title:"Sample",text:"<b>literal</b>"})', context);
   assert.equal(result, true);
   assert.equal(nodes.storyEyebrow.textContent, 'TEST');
   assert.equal(nodes.storyTitle.textContent, 'Sample');
   assert.equal(nodes.storyText.textContent, '<b>literal</b>');
   assert.equal(modal.opened, true);
+  assert.equal(document.activeElement, closeButton);
+  let prevented = false;
+  modal.onkeydown({ key: 'Escape', preventDefault() { prevented = true; } });
+  assert.equal(prevented, true);
+  assert.equal(modal.opened, false);
+  assert.equal(document.activeElement, trigger);
 });
 
 test('legacy array and object read-state formats remain readable and are preserved on save failure', () => {
@@ -71,4 +80,7 @@ test('the story dialog is accessible, safe-area aware, and scrollable on mobile'
   assert.match(html, /env\(safe-area-inset-bottom\)/);
   assert.match(html, /overscroll-behavior:contain/);
   assert.match(html, /-webkit-overflow-scrolling:touch/);
+  assert.match(html, /if\(e\.key==='Escape'\)\{e\.preventDefault\(\);closeStory\(\);return\}/);
+  assert.match(html, /if\(e\.shiftKey&&\(document\.activeElement===first\|\|document\.activeElement===modal\)\)/);
+  assert.match(html, /returnFocus\.focus\(\)/);
 });
