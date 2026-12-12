@@ -298,8 +298,8 @@ test('approved companion art maps only inspected source assets and preserves saf
   const manifest = vm.runInNewContext(manifestSource + '; COMPANION_ART');
   const expected = {
     kael: [16, true], nagi: [17, true], theo: [18, true], serena: [19, false],
-    ren: [20, false], mira: [21, false], haru: [22, true], yuna: [23, true],
-    noel: [24, false], akari: [26, true]
+    ren: [20, true], mira: [21, false], haru: [22, true], yuna: [23, true],
+    noel: [24, true], akari: [26, true]
   };
   assert.deepEqual(Object.keys(manifest).sort(), Object.keys(expected).sort());
   for (const [id, [sourceIssue, transparent]] of Object.entries(expected)) {
