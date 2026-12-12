@@ -209,3 +209,58 @@ function createAsterRepairDiff(before,after){
   visit(before,after,'$');
   return {changeCount:changes.length,changes};
 }
+
+
+// Build metadata-only audit entries; raw user data remains in the separate backup.
+function createAsterRepairHistoryEntry(result, metadata = {}) {
+  if (!result || typeof result !== 'object' || typeof result.ok !== 'boolean') {
+    return { ok: false, error: 'invalid-repair-result' };
+  }
+  const entry = {
+    timestamp: Number.isFinite(metadata.timestamp) ? metadata.timestamp : Date.now(),
+    status: result.ok ? 'completed' : (result.rolledBack ? 'rolled-back' : 'failed'),
+    stage: typeof result.stage === 'string' ? result.stage : 'unknown',
+    backupKey: typeof result.backupKey === 'string' ? result.backupKey : null,
+    rolledBack: result.rolledBack === true,
+    changeCount: Number.isInteger(metadata.changeCount) && metadata.changeCount >= 0 ? metadata.changeCount : null,
+    reviewedByUser: metadata.reviewedByUser === true
+  };
+  return { ok: true, entry };
+}
+
+// Append without overwriting malformed or unreadable history. No automatic pruning.
+function appendAsterRepairHistory(storage, historyKey, entry) {
+  if (!storage || typeof historyKey !== 'string' || !historyKey ||
+      !entry || typeof entry !== 'object' ||
+      !Number.isFinite(entry.timestamp) ||
+      !['completed', 'rolled-back', 'failed'].includes(entry.status) ||
+      typeof entry.stage !== 'string') {
+    return { ok: false, error: 'invalid-history-input' };
+  }
+  let existing;
+  try {
+    const raw = storage.getItem(historyKey);
+    if (raw === null) existing = [];
+    else {
+      existing = JSON.parse(raw);
+      if (!Array.isArray(existing) || existing.some(item =>
+        !item || typeof item !== 'object' || !Number.isFinite(item.timestamp) ||
+        !['completed', 'rolled-back', 'failed'].includes(item.status) ||
+        typeof item.stage !== 'string'
+      )) return { ok: false, error: 'history-invalid-preserved' };
+    }
+  } catch (error) {
+    return { ok: false, error: 'history-read-failed' };
+  }
+  const next = existing.concat([entry]);
+  let serialized;
+  try { serialized = JSON.stringify(next); }
+  catch (error) { return { ok: false, error: 'history-serialize-failed' }; }
+  try {
+    storage.setItem(historyKey, serialized);
+    if (storage.getItem(historyKey) !== serialized) return { ok: false, error: 'history-write-unverified' };
+    return { ok: true, count: next.length };
+  } catch (error) {
+    return { ok: false, error: 'history-write-failed' };
+  }
+}
