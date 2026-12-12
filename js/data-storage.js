@@ -231,10 +231,16 @@ function readAsterData(storage,key,fallback){
 }
 
 function preserveAsterRecoveryData(storage,key,raw){
-  if(typeof raw!=='string')return false;
+  if(typeof raw!=='string'||!storage||typeof storage.getItem!=='function'||typeof storage.setItem!=='function')return false;
+  const baseKey=key+'-recovery-'+Date.now();
   try{
-    storage.setItem(key+'-recovery-'+Date.now(),raw);
-    return true;
+    let snapshotKey=baseKey,suffix=0;
+    while(storage.getItem(snapshotKey)!==null){
+      suffix++;
+      snapshotKey=baseKey+'-'+suffix;
+    }
+    storage.setItem(snapshotKey,raw);
+    return storage.getItem(snapshotKey)===raw;
   }catch(error){
     return false;
   }
