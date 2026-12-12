@@ -137,3 +137,23 @@ test('gateway rejects oversized and non-JSON request bodies with clear status co
   });
   assert.equal(wrongType.status, 415);
 });
+
+
+test('gateway validates resource-limit configuration and exact JSON media type', async t => {
+  assert.throws(() => createAiGateway({ accessToken: TOKEN, maxBodyBytes: 0 }), /maxBodyBytes/);
+  assert.throws(() => createAiGateway({ accessToken: TOKEN, rateLimit: -1 }), /rateLimit/);
+  assert.throws(() => createAiGateway({ accessToken: TOKEN, rateWindowMs: 1 }), /rateWindowMs/);
+  assert.throws(() => createAiGateway({ accessToken: TOKEN, maxTrackedAddresses: 0 }), /maxTrackedAddresses/);
+
+  const { server, url } = await startServer();
+  t.after(() => server.close());
+  const response = await fetch(url + '/v1/ai/run', {
+    method: 'POST',
+    headers: {
+      authorization: 'Bearer ' + TOKEN,
+      'content-type': 'application/jsonp'
+    },
+    body: JSON.stringify(requestBody)
+  });
+  assert.equal(response.status, 415);
+});

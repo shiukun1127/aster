@@ -61,10 +61,23 @@ function createAiGateway(options = {}) {
   }
   const adapters = options.adapters || {};
   const allowedOrigins = new Set(options.allowedOrigins || []);
-  const maxBodyBytes = options.maxBodyBytes || DEFAULT_MAX_BODY_BYTES;
-  const rateLimit = options.rateLimit || 30;
-  const rateWindowMs = options.rateWindowMs || 60_000;
+  const maxBodyBytes = options.maxBodyBytes ?? DEFAULT_MAX_BODY_BYTES;
+  const rateLimit = options.rateLimit ?? 30;
+  const rateWindowMs = options.rateWindowMs ?? 60_000;
+  const maxTrackedAddresses = options.maxTrackedAddresses ?? 10_000;
   const now = options.now || Date.now;
+  if (!Number.isInteger(maxBodyBytes) || maxBodyBytes < 1 || maxBodyBytes > 1024 * 1024) {
+    throw new RangeError('maxBodyBytes must be an integer from 1 to 1048576');
+  }
+  if (!Number.isInteger(rateLimit) || rateLimit < 1 || rateLimit > 100_000) {
+    throw new RangeError('rateLimit must be an integer from 1 to 100000');
+  }
+  if (!Number.isInteger(rateWindowMs) || rateWindowMs < 1000 || rateWindowMs > 3_600_000) {
+    throw new RangeError('rateWindowMs must be an integer from 1000 to 3600000');
+  }
+  if (!Number.isInteger(maxTrackedAddresses) || maxTrackedAddresses < 1 || maxTrackedAddresses > 50_000) {
+    throw new RangeError('maxTrackedAddresses must be an integer from 1 to 50000');
+  }
   const audit = typeof options.audit === 'function' ? options.audit : () => {};
   const controlTower = options.controlTower || createAiControlTower(options.limits || {});
   const buckets = new Map();
@@ -106,16 +119,30 @@ function createAiGateway(options = {}) {
 
     const address = request.socket.remoteAddress || 'unknown';
     const current = now();
-    const bucket = buckets.get(address);
+    let bucket = buckets.get(address);
     if (!bucket || current - bucket.startedAt >= rateWindowMs) {
-      buckets.set(address, { startedAt: current, count: 1 });
+      bucket = { startedAt: current, count: 1 };
+      buckets.set(address, bucket);
     } else {
       bucket.count += 1;
+      // Refresh insertion order so the oldest idle entries can be evicted.
+      buckets.delete(address);
+      buckets.set(address, bucket);
       if (bucket.count > rateLimit) {
         response.writeHead(429, { 'content-type': 'application/json; charset=utf-8', 'retry-after': String(Math.ceil(rateWindowMs / 1000)) });
         response.end(JSON.stringify({ error: 'rate_limited' }));
         recordAudit({ event: 'rate_limited', outcome: 'denied' });
         return;
+      }
+    }
+    if (buckets.size > maxTrackedAddresses) {
+      const oldestAddress = buckets.keys().next().value;
+      if (oldestAddress !== undefined) buckets.delete(oldestAddress);
+    }
+    // Opportunistically remove expired entries without an unbounded timer.
+    if (buckets.size > 0 && current % 256 < 2) {
+      for (const [trackedAddress, trackedBucket] of buckets) {
+        if (current - trackedBucket.startedAt >= rateWindowMs) buckets.delete(trackedAddress);
       }
     }
 
@@ -129,7 +156,7 @@ function createAiGateway(options = {}) {
     }
 
     const contentType = request.headers['content-type'] || '';
-    if (!contentType.toLowerCase().startsWith('application/json')) {
+    if (contentType.split(';', 1)[0].trim().toLowerCase() !== 'application/json') {
       response.writeHead(415, { 'content-type': 'application/json; charset=utf-8' });
       response.end(JSON.stringify({ error: 'content_type_must_be_json' }));
       return;

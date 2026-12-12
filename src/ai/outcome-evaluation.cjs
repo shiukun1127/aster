@@ -24,13 +24,19 @@ function validateSnapshot(snapshot, name) {
   if (!validDate(period.start_date) || !validDate(period.end_date) ||
       daysBetween(period.start_date, period.end_date) !== 6 ||
       !Number.isFinite(period.total_minutes) || period.total_minutes < 0 ||
+      period.end_date !== snapshot.generated_for_date ||
       !Number.isInteger(period.active_days) || period.active_days < 0 || period.active_days > 7 ||
       !period.subject_minutes || typeof period.subject_minutes !== 'object') {
     throw new TypeError(name + ' has invalid seven-day learning aggregates');
   }
+  let subjectTotal = 0;
   for (const subject of SUBJECTS) {
     const value = period.subject_minutes[subject];
     if (!Number.isFinite(value) || value < 0) throw new TypeError(name + ' has invalid subject aggregates');
+    subjectTotal += value;
+  }
+  if (subjectTotal > period.total_minutes) {
+    throw new TypeError(name + ' subject aggregates cannot exceed total study minutes');
   }
 }
 
