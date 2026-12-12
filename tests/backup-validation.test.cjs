@@ -722,7 +722,7 @@ test('unchecked save operations are not allowed in story, party, and report flow
   const guarded = [
     ['deleteReport', 'if(!save()){db.reports=previousReports;return}'],
     ['openStory', 'if(!save()){db.storyRead=previousStoryRead;return}'],
-    ['openArchiveEpisode', 'if(!save()){if(previousStoryRead===undefined)delete db.storyRead;else db.storyRead=previousStoryRead;return}'],
+    ['openArchiveEpisode', 'if(!save()){db.companionStoryRead=previousCompanionStoryRead;return}'],
     ['openCompanionStory', 'if(!save()){if(previousEpisodeIndex===undefined)delete db.companionEpisodeIndex;else db.companionEpisodeIndex=previousEpisodeIndex;return}'],
     ['togglePartyMember', 'if(!save()){db.partyMembers=previousMembers;'],
     ['chooseCompanion', 'if(!save()){if(previousFavorite===undefined)delete db.favoriteCompanion;'],
