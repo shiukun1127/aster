@@ -256,3 +256,51 @@ test('repair transaction preserves backup and reports when rollback cannot be ve
   assert.equal(result.rolledBack, false);
   assert.equal(values.get(result.backupKey), original);
 });
+
+
+test('repair transaction rejects candidates that become invalid after JSON serialization', () => {
+  const original = '{"records":[]}';
+  const values = new Map([['aster-data-v1', original]]);
+  const storage = { getItem(key) { return values.get(key) ?? null; }, setItem(key, value) { values.set(key, value); } };
+  let calls = 0;
+  const result = context.applyAsterRepairCandidate(
+    storage, 'aster-data-v1', original, { records: [], hidden: undefined },
+    value => { calls++; return calls === 1 || value.hidden === undefined; }
+  );
+  assert.equal(result.ok, true);
+  assert.equal(values.get(result.backupKey), original);
+});
+
+test('repair transaction stops if the backup cannot be verified', () => {
+  const original = '{"records":[]}';
+  const values = new Map([['aster-data-v1', original]]);
+  const storage = {
+    getItem(key) { return key.includes('-pre-repair-') ? 'wrong-backup' : (values.get(key) ?? null); },
+    setItem(key, value) { values.set(key, value); }
+  };
+  const result = context.applyAsterRepairCandidate(storage, 'aster-data-v1', original, { records: [] }, value => Array.isArray(value.records));
+  assert.equal(result.ok, false);
+  assert.equal(result.stage, 'backup-verify');
+  assert.equal(values.get('aster-data-v1'), original);
+});
+
+test('repair transaction detects source changes after backup and keeps the backup', () => {
+  const original = '{"records":[]}';
+  const changed = '{"records":[{"id":"new"}]}';
+  const values = new Map([['aster-data-v1', original]]);
+  let primaryReads = 0;
+  const storage = {
+    getItem(key) {
+      if (key === 'aster-data-v1' && ++primaryReads === 2) {
+        values.set(key, changed);
+      }
+      return values.get(key) ?? null;
+    },
+    setItem(key, value) { values.set(key, value); }
+  };
+  const result = context.applyAsterRepairCandidate(storage, 'aster-data-v1', original, { records: [] }, value => Array.isArray(value.records));
+  assert.equal(result.ok, false);
+  assert.equal(result.stage, 'conflict-after-backup');
+  assert.equal(values.get('aster-data-v1'), changed);
+  assert.equal(values.get(result.backupKey), original);
+});
