@@ -14,7 +14,7 @@ const validatorSource = html.slice(start, end + endMarker.length);
 const SUBJECTS = [['英語'], ['日本史'], ['国語']];
 const SHOP_ITEMS = [];
 const PARTY = ['lilia','kael','nagi','theo','serena','ren','mira','haru','yuna','noel','itsuki','akari'].map(id => ({ id }));
-const COMPANION_EPISODES = Object.fromEntries(PARTY.map(({ id }) => [id, [{}, {}, {}]]));
+const COMPANION_EPISODES = Object.fromEntries(PARTY.map(({ id }) => [id, [1, 2, 3].map(n => ({ id: `${id}-${n}` }))]));
 const STORY_CHAPTERS = ['prologue','forest','plains','summit'].map(id => ({ id }));
 const iso = date => {
   const y = date.getFullYear();
@@ -139,14 +139,15 @@ test('review date calculation crosses month and year boundaries', () => {
 });
 
 
+const normalizeStoryProgress = new Function(extractFunctionSource('normalizeStoryProgress') + '; return normalizeStoryProgress;')();
 const prepareBackupRestore = new Function(
-  'blank', extractFunctionSource('prepareBackupRestore') + '; return prepareBackupRestore;'
+  'blank', 'normalizeStoryProgress', extractFunctionSource('prepareBackupRestore') + '; return prepareBackupRestore;'
 )(() => ({
   records: [], reports: [], studyTasks: [], bosses: [],
-  claimed: {}, inventory: [], partyMembers: ['lilia'],
+  claimed: {}, inventory: [], partyMembers: ['lilia'], companionStoryRead: {},
   equipped: { badge: null, cloak: null, title: null, head: null },
   goal: 180, homeBackground: 'royal'
-}));
+}), normalizeStoryProgress);
 
 test('accepts valid companion and story progress', () => {
   const backup = validBackup();
@@ -180,21 +181,54 @@ test('rejects malformed companion counters, episode indexes, and bond scenes', (
   assert.throws(() => validateBackup(bond), /invalid companion bond scenes/);
 });
 
-test('story read state must be a unique list of known chapter IDs', () => {
-  const wrongShape = validBackup();
-  wrongShape.storyRead = { prologue: true };
-  assert.throws(() => validateBackup(wrongShape), /invalid story read/);
+test('main story progress remains a unique list of known chapter IDs', () => {
+  const duplicate = validBackup();
+  duplicate.storyRead = ['prologue', 'prologue'];
+  assert.throws(() => validateBackup(duplicate), /invalid story read/);
   const unknown = validBackup();
   unknown.storyRead = ['missing-chapter'];
   assert.throws(() => validateBackup(unknown), /invalid story read/);
 });
 
-test('backup restore merges defaults and drops legacy metadata without mutating input', () => {
-  const backup = { records: [], reports: [], bosses: [], created: 'legacy', favoriteCompanion: 'kael' };
+test('companion story progress accepts known legacy and current episode maps', () => {
+  const legacy = validBackup();
+  legacy.storyRead = { 'lilia-1': true };
+  assert.equal(validateBackup(legacy), true);
+  const current = validBackup();
+  current.storyRead = ['prologue'];
+  current.companionStoryRead = { 'kael-2': true };
+  assert.equal(validateBackup(current), true);
+});
+
+test('companion story progress rejects unknown episode IDs and non-true values', () => {
+  const unknown = validBackup();
+  unknown.companionStoryRead = { 'missing-episode': true };
+  assert.throws(() => validateBackup(unknown), /invalid companion story read/);
+  const invalidValue = validBackup();
+  invalidValue.companionStoryRead = { 'lilia-1': false };
+  assert.throws(() => validateBackup(invalidValue), /invalid companion story read/);
+  const invalidLegacy = validBackup();
+  invalidLegacy.storyRead = { 'missing-episode': true };
+  assert.throws(() => validateBackup(invalidLegacy), /invalid story read/);
+});
+
+test('legacy companion story map migrates without overwriting main story progress', () => {
+  const migrated = normalizeStoryProgress({ storyRead: { 'lilia-1': true }, companionStoryRead: { 'kael-1': true } });
+  assert.deepEqual(migrated.storyRead, []);
+  assert.deepEqual(migrated.companionStoryRead, { 'lilia-1': true, 'kael-1': true });
+  const current = normalizeStoryProgress({ storyRead: ['prologue'], companionStoryRead: { 'kael-1': true } });
+  assert.deepEqual(current.storyRead, ['prologue']);
+  assert.deepEqual(current.companionStoryRead, { 'kael-1': true });
+});
+
+test('backup restore merges defaults, migrates legacy story progress, and drops metadata without mutating input', () => {
+  const backup = { records: [], reports: [], bosses: [], created: 'legacy', favoriteCompanion: 'kael', storyRead: { 'lilia-1': true } };
   const restored = prepareBackupRestore(backup);
   assert.equal(restored.goal, 180);
   assert.equal(restored.homeBackground, 'royal');
   assert.equal(restored.favoriteCompanion, 'kael');
+  assert.deepEqual(restored.storyRead, []);
+  assert.deepEqual(restored.companionStoryRead, { 'lilia-1': true });
   assert.equal(Object.hasOwn(restored, 'created'), false);
   assert.equal(backup.created, 'legacy');
 });
