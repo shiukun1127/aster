@@ -102,7 +102,7 @@ async function createAsterFullBackupZip(envelope,photos){
   total+=blob.size;if(total>ASTER_FULL_BACKUP_MAX_BYTES)throw new Error('photo archive too large');
   const path='photos/'+String(i+1).padStart(6,'0')+'.bin',type=item.type||blob.type;
   manifest.photos.push({id:item.id,name:String(item.name||'photo').split('/').pop().split('\\\\').pop().slice(0,180)||'photo',path,type,size:blob.size});
-  zip.file(path,blob,{compression:'STORE'});
+  zip.file(path,new Uint8Array(await blob.arrayBuffer()),{compression:'STORE'});
  }
  const checked=validateAsterFullBackupManifest(manifest);
  if(!checked.ok)throw new Error('invalid photo manifest');
@@ -110,7 +110,8 @@ async function createAsterFullBackupZip(envelope,photos){
  if(backupText.length>10*1024*1024)throw new Error('backup data too large');
  zip.file('manifest.json',JSON.stringify(manifest));
  zip.file('backup.json',backupText);
- return zip.generateAsync({type:'blob'});
+ const archiveBytes=await zip.generateAsync({type:'uint8array'});
+ return new Blob([archiveBytes],{type:'application/zip'});
 }
 async function readAsterFullBackupZip(file){
  if(!window.JSZip)throw new Error('ZIP機能を読み込めていないよ');
