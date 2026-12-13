@@ -262,7 +262,7 @@
 - #159 is open, unmerged, Draft=false, head 439bab90f01918544b64ead65a1dda928170ba3c. Exact-head Node Run #49091525065 and Chromium Run #49091525061 are successful.
 - #176 remains Draft, head a8f0f7faf415bdea673b99b42106b0b62efe321c, based on #159 head. It contains two design documents only. AI⑤ posted integration review #7672207565: supports the proposal for cross-team review, not runtime implementation authorization.
 - #173 remains Draft at 600b11a2688b39a0f90f7e3579911ffedc4a2923; #184 remains Draft at 606887eada5c680ae72e626bfbbedb8c30f2721e, stacked on #173. No pull_request workflow run was returned for either exact head in this audit.
-- #175 documentation PR remains Draft, current head 9f15bfeab6a3402294539604226f89c2d95d4098; exact-head Run #49108621111 passed.
+- #175 documentation PR remains Draft. This cycle added a fresh documentation commit after the prior successful Run #49108621111; the final sync's exact-head workflow must be verified separately before treating the documentation branch as green.
 
 ### PR #178 exact-head POC refresh
 - Latest head is 6ed93b0b2ba116ef406b60da1e529a848da2cd93; changed files remain .github/workflows/aster-browser.yml and e2e/indexeddb-state-transaction-poc.spec.cjs.
