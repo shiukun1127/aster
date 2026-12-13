@@ -93,16 +93,9 @@ Recommended first integrations (all proposals pending approval):
 
 ## 5. Existing relationship prose should seed—not replace—the relation graph
 
-Current profile relationships already establish many authored connections:
-- Lilia ↔ Kael / Theo / Mira / Serena / Nagi, with the exact direction and wording preserved from each profile.
-- Kael ↔ Ren / Serena / Yuna / Lilia / Nagi / Theo.
-- Nagi ↔ Noel / Lilia / Kael / Theo / Akari / Ren.
-- Mira ↔ Itsuki / Lilia.
-- Serena ↔ Kael / Lilia / Theo / Noel / Yuna / Ren.
-- Haru ↔ Noel / Nagi / Lilia / Ren.
-- Akari ↔ Lux plus connections to Nagi / Kael / Serena.
+Current profile prose already names many connections: Lilia's links to Kael / Theo / Mira; Kael's links to Lilia / Ren / Serena; Nagi's links to Lilia / Kael / Noel; Mira's link to Itsuki; Serena's links to Lilia / Kael / Theo; Haru's links to Nagi / Noel / Lilia; Akari's links to Lux / Nagi / Kael / Serena. Other links also appear in the remaining profiles. These are examples from the authored prose, not a complete or symmetric graph.
 
-This is not a complete graph and must not be treated as symmetric by default. Build a relation record only after checking both characters' profile prose and the 36 episode texts. Preserve one-way awareness where the source only supports one side.
+Build a relation record only after checking both characters' profile prose and the 36 episode texts. Preserve exact direction, strength, context, and chronology. If only A's profile describes A's view of B, do not infer B's reciprocal view. Episode events may show a changing relationship, but do not turn one scene into a permanent state without an explicit approved rule.
 
 ## 6. Home and schedule: turn existing dialogue into contextual life
 
