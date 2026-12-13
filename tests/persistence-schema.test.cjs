@@ -88,3 +88,26 @@ test('rejects invalid persisted progression field types and ranges', () => {
     assert.throws(() => validate({ homeDialogueIndex: value }), /invalid homeDialogueIndex/);
   }
 });
+
+
+test('persisted state registry covers every db property referenced by the app', () => {
+  const registryMatch = html.match(/const PERSISTED_STATE_FIELDS=Object\.freeze\(\[([\s\S]*?)\]\);/);
+  assert.ok(registryMatch, 'persistent state field registry must exist');
+  const registered = [...registryMatch[1].matchAll(/'([^']+)'/g)].map(match => match[1]).sort();
+  const referenced = [...new Set([...html.matchAll(/\\bdb\\.([A-Za-z_$][\\w$]*)/g)].map(match => match[1]))].sort();
+  assert.deepEqual(registered, referenced, 'update the registry whenever db.<field> usage changes');
+  const validator = html.match(/function validateStoredCollections\\(data\\)\\{[\\s\\S]*?\\n\\}/)?.[0] || '';
+  for (const field of registered) {
+    assert.ok(
+      validator.includes(`'${field}'`) || validator.includes(`data.${field}`),
+      `persisted field "${field}" must have an explicit validation policy`
+    );
+  }
+});
+
+test('validates the optional creation timestamp without rejecting legacy omissions', () => {
+  assert.equal(validate({ created: '2026-12-13T00:00:00.000Z' }), true);
+  assert.equal(validate({}), true);
+  assert.throws(() => validate({ created: 'not-a-date' }), /invalid created/);
+  assert.throws(() => validate({ created: 42 }), /invalid created/);
+});
