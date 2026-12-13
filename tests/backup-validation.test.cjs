@@ -291,11 +291,11 @@ test('photo transaction abort rejects the operation', async () => {
   await assert.rejects(result, /quota exceeded/);
 });
 
-test('photo archive has a dedicated ZIP export and explicit separate-backup notice', () => {
+test('photo archive has a dedicated ZIP export and is included in complete backups', () => {
   assert.match(applicationSource, /async function exportPhotoZip\(\)/);
   assert.match(html, /写真アーカイブを書き出す/);
   assert.match(html, /写真アーカイブは完全バックアップZIPに含められる/);
-  assert.match(html, /完全バックアップZIPには含められる/);
+  assert.match(applicationSource, /createAsterFullBackupZip\(envelope\.backup,photos\)/);
 });
 
 test('photo import, load, and deletion await transaction completion helper', () => {
