@@ -460,6 +460,52 @@
         "mobilePreview": true
       },
       "status": "planned"
+    },
+    {
+      "id": "itsuki-home-chibi",
+      "characterId": "itsuki",
+      "kind": "character_chibi",
+      "purpose": "ホーム画面・勉強中リアクション・報酬演出で使用するイツキ専用のちびキャラ立ち絵",
+      "reuseFirst": true,
+      "references": [
+        {
+          "source": "https://github.com/user-attachments/assets/9c8c55d9-ca5e-42c8-bb70-94689168062e",
+          "role": "Issue #25の公式全身立ち絵。2026-12-13に取得し、1024×1536 PNG / RGBAを確認。顔・髪・衣装・書物の同一性基準"
+        }
+      ],
+      "output": {
+        "path": "assets/characters/itsuki/chibi-home.png",
+        "format": "png",
+        "width": 1024,
+        "height": 1024,
+        "alpha": "required",
+        "colorProfile": "sRGB"
+      },
+      "artDirection": {
+        "composition": "全身がキャンバス内に収まる単独キャラクター。正方形キャンバス中央に配置し、四辺に透明セーフマージンを確保。小型表示でも顔・苔色の長衣・書物が識別できる。",
+        "pose": "公式原画の書物を携えた学者らしい落ち着いた佇まいを基礎に、片手で開いた書物を支える自然な待機ポーズ。ほかのキャラクターのポーズを流用しない。",
+        "background": "transparent",
+        "prompt": "ASTER用のイツキ専用ちびキャラを1体だけ新規に描く。Issue #25の公式全身立ち絵を唯一の視覚的正解として参照し、深い栗色の髪を後ろで束ねた姿、琥珀色の細い瞳、苔色と生成りの長衣、革の書類鞄、古代文字の銀の指輪、書物を携えた学者のシルエットを正確に維持する。頭身は専用のデフォルメとして再設計し、単純な縮小や元絵の変形はしない。落ち着いた知的な表情。杖・派手な魔法エフェクト・元絵にない装飾は追加しない。透明背景PNG、単独キャラクター1体・1ポーズのみ。",
+        "negativePrompt": "別人の顔、目の色や形の変更、髪型や髪色の変更、衣装再設計、テーマカラー変更、書物や鞄や指輪の削除・捏造、杖、魔法エフェクト、複数キャラクター、複数ポーズ、コラージュ、スプライトシート、背景色、床影、文字、ロゴ、透かし、頭や足の切れ、低解像度、余分な指や手足"
+      },
+      "identity": {
+        "preserveFace": true,
+        "preserveHair": true,
+        "preserveCostume": true,
+        "preservePalette": true,
+        "notes": "Issue #25の取得・目視確認済み公式立ち絵を参照する。顔・髪・衣装・配色・書物・固有装飾を維持する。曖昧な細部を推測で追加しない。",
+        "allowedChanges": [
+          "ちびキャラ用の頭身と全身比率への専用デフォルメ",
+          "正方形キャンバスに収めるための自然な書物の保持位置調整"
+        ]
+      },
+      "acceptance": {
+        "visualReview": true,
+        "alphaReview": true,
+        "identityReview": true,
+        "mobilePreview": true
+      },
+      "status": "planned"
     }
   ]
 }
