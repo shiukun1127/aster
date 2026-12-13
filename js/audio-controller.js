@@ -162,7 +162,8 @@
       currentContext=context;
       if(context!=='region'){currentRegionId=null;currentLocationId=null;}
       if(context!=='home')stopHomeSynth();
-      if(context!=='atlas'&&context!=='region')stop('ambience');
+      if(context==='region'){stop('bgm');stop('ambience');}
+      else if(context!=='atlas')stop('ambience');
       if(context==='ui'){stop('bgm');stop('ambience');emit();return false;}
       if(unlocked&&!settings.muted){
         if(context==='home'&&!findTrack('home','bgm')){const started=startHomeSynth();emit();return started;}
