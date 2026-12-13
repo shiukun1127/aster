@@ -19,7 +19,7 @@ test('photo archive reports blocked opens without prematurely rejecting the pend
 
 test('photo archive closes stale connections when another tab requests a version change', () => {
   const body = source.split('\n').find(line => line.startsWith('function openPhotoDB()')) || '';
-  assert.match(body, /photoDB\.onversionchange=\(\)=>\{photoDB\.close\(\);photoDB=null;/);
+  assert.match(body, /let stale=photoDB;photoDB=null;stale.close\(\);/);
 });
 
 test('photo archive load failures are visible in settings instead of only the console', () => {
