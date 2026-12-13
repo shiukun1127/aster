@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { buildPracticeBasedDailyRecommendations } = require('../src/learning/daily-recommendations');
+const { buildPracticeBasedDailyRecommendations, buildDueReviewRecommendations } = require('../src/learning/daily-recommendations');
 
 const today = '2026-12-13';
 
