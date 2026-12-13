@@ -125,3 +125,10 @@ test('references do not depend on curriculum or unit array positions', () => {
   assert.equal(resolveCurriculumRef(refs[0], after).unitId, 'unit-2');
   assert.equal(resolveCurriculumRef(refs[0], after).unitName, 'Second');
 });
+
+test('free-text study content is never used to infer curriculum references', () => {
+  const record = { content: 'Book A Chapter 3', minutes: 60 };
+  assert.equal(normalizeCurriculumRefs(record.curriculumRefs, [
+    { id: 'book-a', name: 'Book A', units: [{ id: 'chapter-3', name: 'Chapter 3' }] }
+  ]).length, 0);
+});
