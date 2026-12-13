@@ -116,3 +116,30 @@ test('legacy story-read migration preserves valid current archive markers over l
 test('backup import shares the same guarded legacy migration helper', () => {
   assert.match(html, /x=normalizeLegacyStoryRead\(x\);validateBackup\(x\)/);
 });
+
+
+test('invalid progression fields enter recovery mode and preserve the raw payload', () => {
+  const defaults = { records: [], reports: [], inventory: [], partyMembers: ['lilia'] };
+  for (const invalid of [
+    { bonusGems: 'not-a-number' },
+    { favoriteCompanion: 42 },
+    { homeDialogueIndex: -1 },
+    { homeDialogueIndex: 1.25 },
+  ]) {
+    const raw = JSON.stringify({ records: [], reports: [], ...invalid });
+    const result = parseStoredState(raw, defaults);
+    assert.equal(result.recovery, true, raw);
+    assert.equal(result.raw, raw);
+  }
+});
+
+test('valid progression fields remain compatible when loading stored state', () => {
+  const defaults = { records: [], reports: [], inventory: [], partyMembers: ['lilia'] };
+  const result = parseStoredState(JSON.stringify({
+    records: [], reports: [], bonusGems: -2, favoriteCompanion: 'lilia', homeDialogueIndex: 4
+  }), defaults);
+  assert.equal(result.recovery, false);
+  assert.equal(result.state.bonusGems, -2);
+  assert.equal(result.state.favoriteCompanion, 'lilia');
+  assert.equal(result.state.homeDialogueIndex, 4);
+});
