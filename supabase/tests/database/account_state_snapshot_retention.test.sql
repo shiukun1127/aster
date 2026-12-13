@@ -110,7 +110,7 @@ select throws_ok(
   $$ select * from public.commit_user_snapshot(
     null,1,'{"records":[],"reports":[],"bosses":[],"homeBackground":"academy"}'::jsonb,
     'd1000000-0000-4000-8000-000000000001'
-  ) $$,
+  ) $,
   '22023','operation_id reused with different request',
   'compacted operation IDs cannot be reused with different content'
 );
