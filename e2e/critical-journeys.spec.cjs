@@ -1,9 +1,16 @@
 const { test, expect } = require('@playwright/test');
+const fs = require('node:fs');
+const path = require('node:path');
+const JSZip = require('jszip');
+const jszipBundle = fs.readFileSync(path.join(path.dirname(require.resolve('jszip')), '../dist/jszip.min.js'), 'utf8');
 
 test.beforeEach(async ({ page }) => {
   // The app's visual assets and optional JSZip CDN are not needed for these
   // local-first journeys; keep the browser test deterministic and offline.
   await page.route('https://**/*', route => route.abort());
+  await page.route('https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js', route =>
+    route.fulfill({ contentType: 'application/javascript', body: jszipBundle })
+  );
   await page.addInitScript(() => {
     localStorage.setItem('aster-tutorial-complete', '1');
     localStorage.setItem('aster-tutorial-seen', '1');
@@ -205,4 +212,108 @@ test('an invalid JSON backup leaves the existing browser data untouched', async 
   });
   const after = await page.evaluate(() => localStorage.getItem('aster-data-v1'));
   expect(after).toBe(before);
+});
+
+
+test('JSON backup downloads a verified file that contains the saved record', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('.aster-v4-bottom button[aria-label="記録"]').click();
+  await page.locator('#rDate').fill('2026-12-13');
+  await page.locator('#rSubject').selectOption({ label: '日本史' });
+  await page.locator('#rContent').fill('Verified JSON export');
+  await page.locator('#rMinutes').fill('50');
+  await page.locator('#saveRecord').click();
+
+  await page.evaluate(() => go('settings'));
+  const downloadPromise = page.waitForEvent('download');
+  await page.locator('#exportBackup').click();
+  const download = await downloadPromise;
+  const bytes = await fs.promises.readFile(await download.path());
+  const backup = JSON.parse(bytes.toString('utf8'));
+  expect(download.suggestedFilename()).toMatch(/^aster-backup-\d{4}-\d{2}-\d{2}\.json$/);
+  expect(backup.records).toHaveLength(1);
+  expect(backup.records[0].content).toBe('Verified JSON export');
+  await expect(page.locator('#backupExportStatus')).toContainText('内容検証済み');
+});
+
+test('a real photo ZIP imports into IndexedDB and exports with verified contents', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(() => go('settings'));
+
+  const imageBytes = Buffer.from('ASTER photo archive browser verification');
+  const sourceZip = new JSZip();
+  sourceZip.file('trip/one.jpg', imageBytes);
+  const sourceBuffer = await sourceZip.generateAsync({ type: 'nodebuffer' });
+
+  await page.locator('#photoZip').setInputFiles({
+    name: 'aster-photos-import.zip',
+    mimeType: 'application/zip',
+    buffer: sourceBuffer
+  });
+  await page.locator('#importPhotos').click();
+  await expect(page.locator('#photoImportStatus')).toContainText('1枚を追加したよ。合計 1枚');
+
+  const names = await page.evaluate(async () => {
+    await openPhotoDB();
+    return await new Promise(resolve => {
+      const request = photoTransaction().getAll();
+      request.onsuccess = () => resolve(request.result.map(item => item.name));
+    });
+  });
+  expect(names).toEqual(['one.jpg']);
+
+  const downloadPromise = page.waitForEvent('download');
+  await page.locator('#exportPhotos').click();
+  const download = await downloadPromise;
+  const exportedBytes = await fs.promises.readFile(await download.path());
+  const exportedZip = await JSZip.loadAsync(exportedBytes, { checkCRC32: true });
+  const exportedNames = Object.values(exportedZip.files).filter(file => !file.dir).map(file => file.name);
+  expect(exportedNames).toEqual(['one.jpg']);
+  expect(await exportedZip.file('one.jpg').async('nodebuffer')).toEqual(imageBytes);
+  await expect(page.locator('#photoImportStatus')).toContainText('ZIP検証済み');
+});
+
+test('a failed IndexedDB photo import transaction preserves the existing archive', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(() => go('settings'));
+
+  const firstZip = new JSZip();
+  firstZip.file('existing.jpg', Buffer.from('existing photo'));
+  await page.locator('#photoZip').setInputFiles({
+    name: 'existing.zip',
+    mimeType: 'application/zip',
+    buffer: await firstZip.generateAsync({ type: 'nodebuffer' })
+  });
+  await page.locator('#importPhotos').click();
+  await expect(page.locator('#photoImportStatus')).toContainText('1枚を追加したよ。合計 1枚');
+
+  await page.evaluate(() => {
+    const original = IDBDatabase.prototype.transaction;
+    IDBDatabase.prototype.transaction = function (storeNames, mode, options) {
+      const transaction = original.call(this, storeNames, mode, options);
+      if (mode === 'readwrite') queueMicrotask(() => {
+        try { transaction.abort(); } catch (_) {}
+      });
+      return transaction;
+    };
+  });
+
+  const secondZip = new JSZip();
+  secondZip.file('new.jpg', Buffer.from('new photo'));
+  await page.locator('#photoZip').setInputFiles({
+    name: 'new.zip',
+    mimeType: 'application/zip',
+    buffer: await secondZip.generateAsync({ type: 'nodebuffer' })
+  });
+  await page.locator('#importPhotos').click();
+  await expect(page.locator('#photoImportStatus')).toContainText('読み込みに失敗したよ');
+
+  const names = await page.evaluate(async () => {
+    await openPhotoDB();
+    return await new Promise(resolve => {
+      const request = photoTransaction().getAll();
+      request.onsuccess = () => resolve(request.result.map(item => item.name));
+    });
+  });
+  expect(names).toEqual(['existing.jpg']);
 });
