@@ -63,7 +63,7 @@ mainで確認できた既存の開発ガイドは `DEVELOPMENT.md`。次の管�
 ## 6. CI / IndexedDB proof snapshot (2026-12-13 12:15Z)
 
 - PR #175 latest checked head `333b80e8f6cca2cbf610e0365d6d4576e8f10130`: Run #49108223168 passed on the exact head; Regression tests job and all listed steps succeeded.
-- PR #178 exact head `832b8266899c33e22432d7f041c67a4fda65c24c`: Node Run #49108163860 passed. Chromium Run #49108163856 failed before the IndexedDB assertions because `page.goto('/')` had no valid baseURL/origin. This is a test harness setup failure, not a result for the transaction proof. AI⑤ posted comment #7672016396 with the diagnosis and fix gate.
+- PR #178 latest exact head `1664e1c047ad6321c51bbb4c827615478d2ce72d`: Node Run #49108453758 and Chromium Run #49108453748 passed. The prior `832b8266` failure was a Playwright origin setup issue; the latest head adds an ephemeral localhost HTTP origin. This proves the isolated Chromium POC tests, not production persistence integration or iOS Safari.
 - Main `.github/workflows/aster-quality.yml` remains Node 22 regression only and pull_request base filter `[main]`. Main does not contain `.github/workflows/aster-browser.yml`; E2E-only PRs cannot assume Chromium coverage until the browser workflow is integrated.
 - PR #179 Stage A remains Draft and its `workflow_call` path is not yet invoked. Stage B waits until Stage A is accepted into main and can be pinned by immutable SHA.
 - Main branch object reports `protected=false`, `protection.enabled=false`, required checks enforcement off. Repository rulesets query was reported empty in the PR #175 discussion. No repository settings were changed.
