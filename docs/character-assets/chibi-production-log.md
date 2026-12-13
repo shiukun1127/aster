@@ -11,7 +11,7 @@ Status: three user-provided chibi candidates found in character Issues; localiza
 - Alpha: alpha channel present; range 0–255; transparent pixels verified.
 - Visual: silver hair, blue-violet eyes, dark navy outfit, red cape, silver shoulder armor, and gold accents.
 - Status: source-attached candidate; not localized or UI-tested; human approval required.
-- QA note: inspect the upper transparent margin for any residual matte/fringe before production.
+- Thumbnail QA (2026-12-13): reviewed at 64×64 on light and dark backgrounds; face, silhouette, cape, and armor remain distinguishable. No obvious baked checkerboard or large matte fringe in the thumbnail composite. Final edge and in-app surface QA remain open.
 
 ## Nagi — user-provided chibi found in Issue #17
 
@@ -20,7 +20,8 @@ Status: three user-provided chibi candidates found in character Issues; localiza
 - Alpha: alpha channel present; all four corners alpha 0; transparent pixels verified.
 - Visual: dark green hair, green eye, floral hair ornament, botanical green outfit, quiver, and ornate floral bow.
 - Pose: energetic wink and open-hand reach while holding the bow.
-- Status: source-attached candidate; not localized or UI-tested; human approval required.
+- Status: source-attached candidate; not localized or in-app UI-tested; human approval required.
+- Thumbnail QA (2026-12-13): reviewed at 64×64 on light and dark backgrounds; face and energetic pose remain recognizable. Bow and extended hand make the silhouette wide, so party cards need sufficient horizontal room. No obvious baked checkerboard or large matte fringe in the thumbnail composite. Final edge and in-app surface QA remain open.
 
 ## Itsuki — user-provided chibi found in Issue #25
 
@@ -30,7 +31,7 @@ Status: three user-provided chibi candidates found in character Issues; localiza
 - Visual: brown tied-back hair, glasses, dark green cloak with gold botanical trim, cream shirt, dark layered clothes, and a book.
 - Status: source-attached candidate; not localized or UI-tested; human approval required.
 - Correction: the earlier local generation attempt was a separate failed RGB image. It must not be confused with this user-provided Issue #25 attachment, which does have an alpha channel.
-- QA note: inspect transparent margins for gray matte/fringe before production.
+- Thumbnail QA (2026-12-13): reviewed at 64×64 on light and dark backgrounds; hair, glasses/face, book, and cloak remain broadly recognizable, though fine book/clothing detail softens. No obvious baked checkerboard or large matte fringe in the thumbnail composite. Final gray-matte edge and in-app surface QA remain open.
 
 ## Earlier local prototypes
 
