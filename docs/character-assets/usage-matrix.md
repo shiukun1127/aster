@@ -9,10 +9,10 @@ This is a planning/traceability document. A source attachment is not a local run
 
 | Surface | Primary asset kind | Existing source coverage | Current main status | Safe interim behavior |
 |---|---|---|---|---|
-| Home main character | Full-body transparent art, or a separately approved framed portrait when the source is opaque | Official full-body reference exists for 11 characters; Itsuki is not visually verified. Lilia has a full-body transparent candidate. | Only legacy `assets/lilia.webp` is local; other companions still rely on generic portrait fallback in parts of main. | Keep current main behavior; never force an opaque image into a transparent overlay. |
-| Home sub characters (up to 2) | Individual SD/chibi PNG per character; transparent, one pose per file | Lilia has two SD candidates. Ten other non-Lilia SD specs are planned in PR #76, not generated. Itsuki is blocked. | No dedicated SD set is integrated in main. | Use existing safe placeholder until the exact character SD is reviewed and local. |
+| Home main character | Full-body transparent art, or a separately approved framed portrait when the source is opaque | Official full-body references exist for all 12 characters. Itsuki's Issue #25 reference was retrieved and visually verified on 2026-12-13. Lilia has a full-body transparent candidate. | Only legacy `assets/lilia.webp` is local; other companions still rely on generic portrait fallback in parts of main. | Keep current main behavior; never force an opaque image into a transparent overlay. |
+| Home sub characters (up to 2) | Individual SD/chibi PNG per character; transparent, one pose per file | Lilia has two SD candidates. Kael, Nagi, and Itsuki each have a user-provided SD attachment candidate. The remaining nine non-Lilia SD specs are planning records only in PR #76, not generated. | No dedicated SD set is integrated in main. | Use existing safe placeholder until the exact character SD is reviewed and local. |
 | Party / companion list | Square face crop or framed portrait; derive crop from approved original without altering source | Official full-body source exists for 11; Lilia has additional close-up candidates. | Lilia uses local legacy art; other characters may use generic `portraitSvg()`. | Retain generic fallback; crop with `object-fit: contain/cover` only after checking each source composition. |
-| Character profile / encyclopedia | Full-body art in a bounded `contain` frame; opaque original background is acceptable | Official full-body source exists for 11; Itsuki unverified. | Lilia local; other official art is not confirmed as local in main. | Preserve existing profile content and fallback. Do not remove source backgrounds. |
+| Character profile / encyclopedia | Full-body art in a bounded `contain` frame; opaque original background is acceptable | Official full-body sources exist for all 12; Itsuki visually verified. | Lilia local; other official art is not confirmed as local in main. | Preserve existing profile content and fallback. Do not remove source backgrounds. |
 | Story dialogue portrait | Semantic expression image inside a bounded portrait frame | Lilia has 21 close-up candidates; most are opaque. Other characters have no reviewed expression inventory in this audit. | Main scene renderer does not yet provide the full expression contract; Issue #30 is the dependency. | Do not wire expressions into toast-only talk or create a parallel expression engine. |
 | Story / event scene | Scene CG or background with matching aspect ratio | Lilia has 3 reviewed scene illustrations. | No complete character scene-art set confirmed in main. | Use current scene presentation until the scene renderer and content IDs are ready. |
 | Collection / memory archive | Reuse profile, story-scene, and chibi assets by stable ID | Source candidates exist; local state is incomplete. | No complete asset registry/runtime integration confirmed in main. | Store references to approved asset IDs, not image bytes or external URLs in save data. |
@@ -22,8 +22,8 @@ This is a planning/traceability document. A source attachment is not a local run
 | Character ID | Official full-body source | Source alpha | Local official art in main | Chibi source | Chibi status |
 |---|---|---|---|---|---|
 | `lilia` | Issue #10 attachment #1 | Transparent | Legacy `assets/lilia.webp` exists; new full-body candidate not local | Two individual candidates in Issue #10 | Reuse candidates; inspect in target UI first |
-| `kael` | Issue #16 | Transparent | Not confirmed | PR #76 spec | Planned only |
-| `nagi` | Issue #17, two poses | Transparent | Not confirmed | PR #76 spec | Planned only |
+| `kael` | Issue #16 | Transparent | Not confirmed | Issue #16 uploaded SD attachment (1024×1024 RGBA) | Source-attached candidate; not localized or UI-tested |
+| `nagi` | Issue #17 official full-body source | Transparent | Not confirmed | Issue #17 uploaded SD attachment (1254×1254 RGBA) | Source-attached candidate; not localized or UI-tested |
 | `theo` | Issue #18 | Transparent | Not confirmed | PR #76 spec | Planned only |
 | `serena` | Issue #19 | Opaque RGB | Not confirmed | PR #76 spec | Planned only; output itself must be transparent |
 | `ren` | Issue #20 | Transparent | Not confirmed | PR #76 spec | Planned only |
@@ -31,7 +31,7 @@ This is a planning/traceability document. A source attachment is not a local run
 | `haru` | Issue #22 | Transparent | Not confirmed | PR #76 spec | Planned only |
 | `yuna` | Issue #23 | Transparent | Not confirmed | PR #76 spec | Planned only |
 | `noel` | Issue #24 | Transparent | Not confirmed | PR #76 spec | Planned only |
-| `itsuki` | Issue #25, visually verified 2026-12-13 | Transparent RGBA PNG (1024×1536) | Not confirmed | Can now be specified from official reference | Ready for SD planning; no SD binary yet |
+| `itsuki` | Issue #25, visually verified 2026-12-13 | Transparent RGBA PNG (1024×1536) | Not confirmed | Issue #25 uploaded SD attachment (896×1097 RGBA) | Source-attached candidate; not localized or UI-tested |
 | `akari` | Issue #26 | Transparent | Not confirmed | PR #76 spec | Planned only |
 
 ## Production gates
