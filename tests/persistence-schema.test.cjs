@@ -96,7 +96,9 @@ test('persisted state registry covers every db property referenced by the app', 
   const registryMatch = html.match(/const PERSISTED_STATE_FIELDS=Object\.freeze\(\[([\s\S]*?)\]\);/);
   assert.ok(registryMatch, 'persistent state field registry must exist');
   const registered = [...registryMatch[1].matchAll(/'([^']+)'/g)].map(match => match[1]).sort();
-  const referenced = [...new Set([...html.matchAll(/\bdb\.([A-Za-z_$][\w$]*)/g)].map(match => match[1]))].sort();
+  const referencedSet = new Set([...html.matchAll(/\bdb\.([A-Za-z_$][\w$]*)/g)].map(match => match[1]));
+  referencedSet.add('created'); // initialized in blank() and retained in persisted state
+  const referenced = [...referencedSet].sort();
   assert.deepEqual(registered, referenced, 'update the registry whenever db.<field> usage changes');
   const validator = html.match(/function validateStoredCollections\(data\)\{[\s\S]*?\n\}/)?.[0] || '';
   for (const field of registered) {
