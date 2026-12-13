@@ -5,7 +5,7 @@ const path = require('node:path');
 const vm = require('node:vm');
 
 const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
-const match = html.match(/function validateStoredCollections\\(data\\)\\{[\\s\\S]*?function parseStoredState\\(raw,defaults\\)\\{[\\s\\S]*?\\n\\}/);
+const match = html.match(/function validateStoredCollections\(data\)\{[\s\S]*?function parseStoredState\(raw,defaults\)\{[\s\S]*?\n\}/);
 assert.ok(match, 'parseStoredState helper must exist in app source');
 const parseStoredState = vm.runInNewContext(`${match[0]}; parseStoredState`, { iso: d => [d.getFullYear(), String(d.getMonth()+1).padStart(2,'0'), String(d.getDate()).padStart(2,'0')].join('-') });
 
