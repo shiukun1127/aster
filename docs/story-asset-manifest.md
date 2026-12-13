@@ -76,6 +76,12 @@ Do not infer alpha from the filename or extension. Do not mark a file ready base
 - One irregular transparent subject per file. Multi-item sheets are allowed only for uniform rectangular grids with consistent cell dimensions.
 - Keep assets local for offline/PWA operation. Runtime story rendering must not depend on GitHub attachment URLs or third-party image hosts.
 
+## Pure resolver stage
+
+`js/story-asset-resolver.js` resolves scene semantic IDs against the existing canonical companion IDs and the local manifest. It returns a ready requested expression when available, otherwise a ready neutral expression, otherwise a generic speaker treatment. Unknown speakers never gain access to arbitrary manifest keys. Missing or planned backgrounds return `keep-current`. Callers can pass failed local paths after an image load error; the resolver then selects the same fallback without retrying. The resolver does not load images, mutate scene data, change read-state, or touch the DOM.
+
+The resolver tests cover requested assets, planned/missing expressions, unknown speakers, absent neutral portraits, missing backgrounds, failed image paths, and immutability.
+
 ## Validation and tests required before runtime integration
 
 - Reject duplicate IDs, invalid dimensions, unsupported MIME types, non-local paths, and ready entries whose file is absent.
