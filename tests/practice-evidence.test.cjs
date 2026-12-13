@@ -280,3 +280,20 @@ test('rejects exponent-form JSON numbers outside the safe-integer range', () => 
   assert.equal(unsafeExponent.questionCount, 1e16);
   assert.equal(validatePracticeEvent(unsafeExponent).valid, false);
 });
+
+
+test('validates timezone offsets by their literal date prefix and rejects invalid offsets', () => {
+  // The stored date is the timestamp's literal local-date prefix, not its UTC-converted date.
+  assert.equal(validatePracticeEvent({
+    ...base,
+    occurredAt: '2026-12-13T00:30:00+14:00'
+  }).valid, true);
+  assert.equal(validatePracticeEvent({
+    ...base,
+    occurredAt: '2026-12-12T23:30:00-02:00'
+  }).valid, false);
+  assert.equal(validatePracticeEvent({
+    ...base,
+    occurredAt: '2026-12-13T09:15:30+24:00'
+  }).valid, false);
+});
