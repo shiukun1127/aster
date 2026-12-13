@@ -46,7 +46,7 @@
         let id;
         try { id = episodeId(rawId); } catch (_) { continue; }
         const record = normalizeRecord(rawRecord);
-        if (record && (record.openedAt || record.completedAt || record.lastOpenedAt)) {
+        if (record && (record.opened || record.openedAt || record.completedAt || record.lastOpenedAt)) {
           result.episodes[id] = record;
         }
       }
