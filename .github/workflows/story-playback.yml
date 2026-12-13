@@ -26,3 +26,5 @@ jobs:
           node-version: 22
       - name: Run story regression tests
         run: node --test tests/story-*.test.cjs
+      - name: Validate local story asset manifest
+        run: node scripts/validate-story-assets.cjs assets/story-assets.json assets
