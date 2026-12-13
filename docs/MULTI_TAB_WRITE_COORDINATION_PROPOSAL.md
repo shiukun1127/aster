@@ -121,3 +121,9 @@ Before implementation, AI① and AI⑤ should agree on:
 4. the recovery representation for both competing versions.
 
 No implementation is authorized by this proposal alone.
+
+## 8. References
+
+- MDN, Web Locks API (availability and secure-context requirement): https://developer.mozilla.org/en-US/docs/Web/API/Web_Locks_API
+- W3C, Web Locks API specification: https://www.w3.org/TR/web-locks/
+- MDN, Using IndexedDB (transaction lifecycle and shutdown caveats): https://developer.mozilla.org/en-US/docs/Web/API/IndexedDB_API/Using_IndexedDB
