@@ -9,6 +9,12 @@ function hasOwn(object, key) {
   return Object.prototype.hasOwnProperty.call(object, key);
 }
 
+function deepFreeze(value) {
+  if (!value || typeof value !== 'object' || Object.isFrozen(value)) return value;
+  Object.values(value).forEach(deepFreeze);
+  return Object.freeze(value);
+}
+
 /**
  * Read the append-only practice event collection.
  * A missing collection is the legacy-compatible empty state; malformed data
@@ -50,7 +56,8 @@ function appendPracticeEvent(db, event, save) {
 
   const hadCollection = hasOwn(db, 'practiceEvents');
   const previousCollection = db.practiceEvents;
-  db.practiceEvents = current.value.concat(candidate.value);
+  const nextEvents = current.value.concat(candidate.value).map(deepFreeze);
+  db.practiceEvents = Object.freeze(nextEvents);
 
   let committed = false;
   try {
@@ -71,7 +78,7 @@ function appendPracticeEvent(db, event, save) {
     return { saved: false, reason: 'save-failed' };
   }
 
-  return { saved: true, event: candidate.value };
+  return { saved: true, eventId: candidate.value.id };
 }
 
 module.exports = {
