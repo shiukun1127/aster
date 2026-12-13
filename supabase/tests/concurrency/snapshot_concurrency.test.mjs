@@ -82,6 +82,7 @@ async function assertSameOwnerRace(label, requests, expectedRevision) {
 }
 
 async function main() {
+  await psql(`delete from auth.users where id in ('${ownerA}', '${ownerB}');`);
   await psql(`
     insert into auth.users (
       id, aud, role, email, encrypted_password, email_confirmed_at,
