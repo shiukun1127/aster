@@ -1,6 +1,6 @@
 -- Snapshot retention and recovery tests. Synthetic Auth users; disposable local DB only.
 begin;
-select plan(12);
+select plan(14);
 
 insert into auth.users (
   id, aud, role, email, encrypted_password, email_confirmed_at,
@@ -93,6 +93,34 @@ select throws_ok(
 );
 
 reset role;
+
+-- Exercise the hard history count bound independently of the trigger path.
+insert into public.user_state_snapshot_history (
+  owner_id, revision, schema_version, payload, snapshot_updated_at, archived_at
+)
+select
+  '50000000-0000-4000-8000-000000000005',
+  g, 1, '{"records":[],"reports":[],"bosses":[]}'::jsonb,
+  clock_timestamp(), clock_timestamp()
+from generate_series(10,15) as g
+on conflict (owner_id, revision) do nothing;
+select public.maintain_user_snapshot_retention(clock_timestamp());
+select is(
+  (select count(*) from public.user_state_snapshot_history
+    where owner_id='50000000-0000-4000-8000-000000000005'),
+  5::bigint,'history maintenance keeps no more than five prior revisions'
+);
+
+update public.user_state_snapshot_history
+   set archived_at = clock_timestamp() - interval '91 days'
+ where owner_id='50000000-0000-4000-8000-000000000005';
+select public.maintain_user_snapshot_retention(clock_timestamp());
+select is(
+  (select count(*) from public.user_state_snapshot_history
+    where owner_id='50000000-0000-4000-8000-000000000005'),
+  0::bigint,'history maintenance removes revisions older than 90 days'
+);
+
 delete from auth.users where id='50000000-0000-4000-8000-000000000005';
 select is(
   (select
