@@ -1,0 +1,150 @@
+# ASTER Platform Integration Contract
+
+> Status: draft integration contract for review.
+> Baseline: `main` at `206652d9a065a2b75e343990f37b8a721b0ae19b` (2026-12-13).
+> Tracking: Issue #125. This document coordinates existing work; it does not declare branch-only features shipped.
+
+## 1. Purpose and operating rules
+
+ASTER is one product with multiple workstreams. Each workstream may implement its own feature, but shared contracts must remain stable.
+
+1. Main is the only baseline for claims about shipped behavior.
+2. An open PR is proposed work, not shipped functionality. A successful check on an earlier commit does not verify the current PR head.
+3. Preserve local-first operation and existing user data. No team may silently change another team's persisted fields or IDs.
+4. Prefer additive, versioned contracts and compatibility adapters over broad rewrites.
+5. A feature is complete only when its implementation, automated tests, integration tests, and required device checks are recorded.
+6. Never claim iOS/PWA, offline, accessibility, account isolation, or cross-device behavior without the corresponding verification.
+
+## 2. Ownership boundaries
+
+| Layer | Owns | Must not own |
+| --- | --- | --- |
+| App shell | App startup, global navigation, page lifecycle, shared layout frame, global error surface | Feature-specific business rules or authoritative user data |
+| Platform/Core | Persistence boundary, schema validation, migrations, backup/restore coordination, diagnostics, shared IDs and contracts | Feature presentation or automatic product decisions |
+| PWA runtime | Manifest, Service Worker, shell cache, offline fallback, install/update behavior | User-data deletion or feature-specific state |
+| Feature modules | Study, curriculum, review, RPG, story, companion, search and calendar behavior within declared data ownership | Directly changing unrelated collections or global navigation contracts |
+| AI task layer | Explainable suggestions and task assistance through approved context contracts | Silent writes, provider secrets in the client, unconsented external processing |
+| Companion persona layer | Character-specific voice, reactions and story context | Acting as task agents or gaining unrestricted access to study records |
+| Quality gate | Contract tests, regression suite, CI status and release evidence | Treating static inspection as browser/device verification |
+
+### 2.1 Single ownership for shared concerns
+
+- Navigation labels, destinations and active-state behavior have one app-shell owner.
+- Persisted collection ownership and validation rules are declared in the Core/data inventory.
+- Global preferences have one settings contract; feature screens consume preferences instead of inventing parallel toggles.
+- Cache version and precache entries are changed through the PWA owner and tested with the Service Worker suite.
+- Character IDs, story IDs and approved asset IDs are stable identifiers; display names and filenames are not identifiers.
+
+## 3. Cross-team contracts
+
+### 3.1 Navigation and page lifecycle
+
+- Every top-level destination is registered in one navigation map with a stable route/page ID, visible label, accessible name and owner.
+- Feature modules request navigation through the shared navigation interface; they do not create competing global navigation bars.
+- Page entry/exit must be idempotent. Re-entering a page must not duplicate listeners, timers, observers or background work.
+- Deep links and restored navigation must fall back to a valid page when a destination is unavailable.
+- Back, close and cancel actions must preserve unsaved form state or clearly ask before discarding it.
+
+### 3.2 UI and accessibility
+
+- Mobile-first layout; respect `env(safe-area-inset-*)` and the on-screen keyboard.
+- Shared design tokens define color, typography, spacing, radius, elevation, focus and motion. Feature-specific accents may extend tokens but must not redefine global semantics.
+- Interactive controls require an accessible name, visible focus, keyboard operation where applicable, and a practical touch target.
+- Do not communicate state by color alone.
+- Honor `prefers-reduced-motion`; user preference must be able to reduce nonessential motion without hiding information.
+- Text enlargement and narrow viewports must not cause clipped controls or horizontal overflow in core journeys.
+- Decorative images use empty alternative text; meaningful images need purpose-based alternative text. Buttons must retain accessible text even when image-based.
+
+### 3.3 Persistence and data ownership
+
+- Feature code uses the current shared persistence boundary; new code must not introduce ad-hoc storage keys for data already owned by the Core.
+- Each persisted collection declares: owner, stable ID rule, schema/validator, migration policy, backup inclusion, and deletion behavior.
+- A save operation has an explicit success/failure result. UI success, notifications, rewards and navigation that depend on a write occur only after commit.
+- On failure, in-memory state and visible UI return to the last committed state; preserve the user's attempted input when safe.
+- localStorage and IndexedDB are separate stores and are not one atomic transaction. Cross-store workflows require an explicit recovery/compensation strategy.
+- Unknown fields are preserved unless a reviewed migration explicitly transforms them.
+- No account or cloud sync is implied by local persistence. Account isolation and synchronization remain governed by Issue #95.
+
+### 3.4 AI and external processing
+
+- The five task agents and twelve companion personas are separate product layers with separate prompts, permissions, tests and user-facing identities.
+- AI context is read-only and minimized. Each context field must have an owner and a reason it is needed.
+- Local-only behavior is the default. External processing requires clear, explicit, revocable user consent before any user data is sent.
+- Provider credentials remain server-side; never embed secrets in HTML, JavaScript, source maps, logs or client configuration.
+- AI output is a proposal. Study records, schedules, goals, rewards, progression, story flags and backups change only after a user-confirmed action through normal validated application flows.
+- Every AI operation needs bounded input/output, timeout, quota/rate limit, safe failure behavior and a non-AI fallback.
+- Persona output must be grounded in approved character data; task-agent instructions must never be treated as character canon.
+
+### 3.5 PWA and offline behavior
+
+- Service Worker cache names use the `aster-shell-` prefix. Activation may delete obsolete ASTER shell caches only.
+- Any change to a cached shell asset increments the shell cache version and updates its regression fixture.
+- Precache only required, locally hosted, versioned assets. Optional images may be runtime-cached with bounded failure behavior; cache failure must not discard a successful network response.
+- The offline shell must remain usable without remote fonts, CDN libraries, AI providers or GitHub attachment availability.
+- A missing optional asset must render a deliberate fallback and must not block navigation or study-record access.
+- Updates must not strand users on a mixed shell. New modules and their cache version must be deployed together.
+- Do not claim that all imagery is offline-ready until every required runtime image has a local source and an offline test.
+
+### 3.6 Errors, loading and feedback
+
+- Use consistent loading, empty, success, warning and recoverable-error states.
+- Errors explain what was not saved or loaded and provide a safe next action without exposing raw personal data.
+- Avoid duplicate toasts/dialogs for one operation. A retry must be safe or explicitly guarded against duplicate effects.
+- Diagnostics are privacy-safe by default; study text, scores, private messages and character conversations are not uploaded automatically.
+
+## 4. Integration workflow
+
+1. Identify the owning workstream and existing Issue/PR before changing files.
+2. Base new branches on the latest relevant parent branch; record stacked-PR dependencies explicitly.
+3. Keep PRs narrow and declare changed files, data/schema impact, cache impact and compatibility impact.
+4. Run the focused tests and the full `npm test` suite on the exact PR head.
+5. For stacked PRs, verify the complete dependency chain and ensure CI actually runs against the intended base.
+6. Review the diff for duplicate handlers, duplicate navigation, conflicting IDs, duplicated settings, stale cache fixtures and direct storage access.
+7. Record manual checks separately: iOS Safari, installed iOS PWA, Android/browser where supported, offline startup, keyboard/focus and restore flows.
+8. Keep PRs Draft until automated and required manual checks are complete. Never infer merge readiness from a green check on a parent branch.
+
+## 5. Release gate
+
+A cross-cutting change is not release-ready until all applicable items are true:
+
+- [ ] Ownership and dependencies are documented.
+- [ ] Existing IDs, data formats and backup compatibility are preserved or migrated with tests.
+- [ ] Focused tests and full `npm test` pass on the exact final commit.
+- [ ] Service Worker cache version and precache fixture are synchronized when needed.
+- [ ] Offline behavior is verified for any changed shell or asset path.
+- [ ] Mobile layout, safe areas, touch controls and keyboard behavior are verified when UI changes.
+- [ ] Accessibility and reduced-motion behavior are verified when shared UI changes.
+- [ ] Consent, data minimization and server-side secret handling are verified when AI/network behavior changes.
+- [ ] Unverified items are explicitly listed; no completion claim exceeds the evidence.
+
+## 6. Existing work map (avoid duplicate implementation)
+
+| Concern | Existing tracking | Integration rule |
+| --- | --- | --- |
+| Core persistence and recovery | #83, #95, PR #91 and related rollback PRs | Core owns commit semantics; feature PRs must preserve them |
+| AI foundation | #80, PR #81 | Port from current main in stages; do not merge the divergent AI branch wholesale |
+| PWA/offline assets | #13, #34, PR #45, #66–#68 | PWA owner controls cache version, local asset readiness and stacked CI |
+| Modularization | #35, architecture proposal | Extract modules incrementally; no broad rewrite mixed with feature work |
+| Accessibility/preferences | #119 | One shared preference contract; feature modules consume it |
+| Global search | #116 | Local-only initial search; use stable IDs and current navigation destinations |
+| Creative integration | #90, #82, PR #87 | Keep canon, proposals, asset availability and runtime eligibility distinct |
+| Story data/playback | #28, #29–#31, #94 | Preserve legacy IDs/read-state and honor branch dependencies |
+| Quality and browser journeys | #114, #68 | Exact-head CI plus real-browser/device verification |
+
+## 7. Verified baseline and open limitations (2026-12-13)
+
+Verified from `main`:
+- Static HTML/CSS/JavaScript app; no build step is declared in `package.json`.
+- Node.js 22+ and `npm test` are the documented regression path.
+- `sw.js` uses shell cache `aster-shell-v77` and precaches the app shell plus two local image assets.
+- `manifest.json` declares standalone display and portrait orientation.
+- README states that primary study data is localStorage-based and does not automatically sync across devices.
+
+Not verified from this audit:
+- iOS Safari or installed-PWA behavior on physical devices.
+- Complete offline availability of all images and optional libraries.
+- Cross-device/account sync, server AI execution, or external provider connectivity.
+- Runtime completeness of features existing only on open branches/PRs.
+- The current failed story playback CI run; its owning story workstream must diagnose and rerun it on the latest head.
+
+This document is a coordination contract, not proof that the listed platform capabilities are already implemented.
