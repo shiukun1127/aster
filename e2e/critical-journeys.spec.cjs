@@ -317,3 +317,39 @@ test('a failed IndexedDB photo import transaction preserves the existing archive
   });
   expect(names).toEqual(['existing.jpg']);
 });
+
+
+test('a valid JSON backup round-trips through export and restore without losing records', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('.aster-v4-bottom button[aria-label="記録"]').click();
+  await page.locator('#rDate').fill('2026-12-13');
+  await page.locator('#rSubject').selectOption({ label: '英語' });
+  await page.locator('#rContent').fill('JSON round-trip verification');
+  await page.locator('#rMinutes').fill('45');
+  await page.locator('#saveRecord').click();
+
+  await page.evaluate(() => go('settings'));
+  const downloadPromise = page.waitForEvent('download');
+  await page.locator('#exportBackup').click();
+  const download = await downloadPromise;
+  const backupBytes = await fs.promises.readFile(await download.path());
+  const backup = JSON.parse(backupBytes.toString('utf8'));
+  expect(backup.records).toHaveLength(1);
+  expect(backup.records[0].content).toBe('JSON round-trip verification');
+
+  await page.evaluate(() => localStorage.removeItem('aster-data-v1'));
+  await page.reload();
+  await page.evaluate(() => go('settings'));
+  page.once('dialog', dialog => dialog.accept());
+  await page.locator('#importFile').setInputFiles({
+    name: 'aster-round-trip.json',
+    mimeType: 'application/json',
+    buffer: backupBytes
+  });
+
+  await page.locator('.aster-v4-bottom button[aria-label="記録"]').click();
+  await expect(page.locator('#recordList')).toContainText('JSON round-trip verification');
+  const restored = await page.evaluate(() => JSON.parse(localStorage.getItem('aster-data-v1') || '{}'));
+  expect(restored.records).toHaveLength(1);
+  expect(restored.records[0].content).toBe('JSON round-trip verification');
+});
