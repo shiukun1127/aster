@@ -22,7 +22,7 @@ concurrency:
 jobs:
   chromium:
     name: Chromium critical journeys
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - name: Check out repository
@@ -40,7 +40,7 @@ jobs:
         run: npx playwright test
       - name: Upload browser diagnostics
         if: always()
-        uses: actions/upload-artifact@v5
+        uses: actions/upload-artifact@v6
         with:
           name: aster-browser-diagnostics
           path: |
