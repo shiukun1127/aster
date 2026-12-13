@@ -143,3 +143,17 @@ test('audio manifest schema declares constrained region and location selectors',
   assert.equal(properties.locationIds.uniqueItems,true);
   assert.ok(schema.$defs.track.allOf.some(rule=>rule.if&&rule.if.required&&rule.if.required.includes('locationIds')&&rule.then.required.includes('regionIds')));
 });
+
+test('regional ambience stops at zero volume and resumes when restored',async()=>{
+  const regionalBgm={...track,audioId:'amber-coast-theme',contexts:['region'],regionIds:['amber-coast']};
+  const regionalAir={...track,audioId:'amber-coast-air',category:'ambience',contexts:['region'],regionIds:['amber-coast'],assetPath:'assets/audio/regions/amber-coast-air.mp3'};
+  const {controller,players}=setup({tracks:[regionalBgm,regionalAir]});
+  controller.unlock();
+  await controller.setLocation('amber-coast',null);
+  const air=players.find(player=>player.src.endsWith('amber-coast-air.mp3'));
+  assert.ok(air);
+  controller.setVolume('ambience',0);
+  assert.equal(air.paused,true);
+  controller.setVolume('ambience',0.4);
+  assert.equal(players.filter(player=>player.src.endsWith('amber-coast-air.mp3')).length,2);
+});
