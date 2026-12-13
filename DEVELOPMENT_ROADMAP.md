@@ -50,10 +50,18 @@ The pillars should reinforce one another. Game rewards must never undermine lear
 - [x] Generate a practical daily plan that respects available time, existing unfinished tasks, priority ranking, duplicate prevention, and explicit rest days.
 
 ### Phase 3 — World Expansion
-- [ ] Expand companion stories and context-sensitive dialogue.
-- [ ] Tie unlocks to meaningful learning milestones, not just raw time.
+- [x] Replace the main world-area unlock gates with derived learning milestones: subject breadth, recorded practice volume, spaced-review actions, and resolved mistakes.
+- [ ] Expand companion stories and context-sensitive dialogue using study context without exposing sensitive learning details.
 - [ ] Expand the map and world narrative while keeping progression non-punitive.
 - [ ] Keep currency and reward rules transparent and balanced.
+
+### Phase 3 first implementation — learning-based world discovery
+
+- Added a pure, local-first world progression module. Forest discovery requires two distinct study subjects; the plains require three subjects plus 20 recorded practice questions; the mountain requires five spaced-review actions plus one resolved mistake note.
+- World discovery is derived from existing study records, review history, and mistake records. It adds no persisted progression counters, network dependency, streak requirement, or new currency.
+- Rest days do not remove previously earned milestones. Study minutes alone cannot unlock these three areas.
+- Updated the adventure map copy and progress bar to show the three learning milestones. The separate story archive and treasure milestones retain their existing rules for now and are explicitly part of the next audit.
+- Added tests for milestone thresholds, time-only non-unlocks, persistence-free derivation, and malformed records. Calendar-date validation and browser presentation checks remain part of verification.
 
 ### Phase 4 — UX and Architecture
 - [ ] Split the monolithic page into maintainable modules in small, reversible steps.
