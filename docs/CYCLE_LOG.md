@@ -236,3 +236,21 @@
 3. PR #179 Stage A remains separate and unmerged. Stage B waits for Stage A to land and then uses its immutable commit SHA.
 4. Integrate browser workflow as a separate CI slice with explicit base-branch availability; preserve the shared Node workflow and existing DB jobs.
 5. PR #175 exact-head CI is green at `333b80e8`; any further docs commit requires a fresh exact-head run.
+
+## Cycle 05 — IndexedDB POC browser proof completed (2026-12-13 12:18Z)
+
+- PR #178 fixed the Playwright origin setup by starting an ephemeral localhost HTTP server inside each test. The server returns a minimal test-only page; no deployed URL or ASTER user data is used.
+- Latest PR #178 head: `1664e1c047ad6321c51bbb4c827615478d2ce72d`, Draft, two files, base main `fb62d547eee46d39131aa24121b3998789adda73`.
+- Exact-head Node quality Run #49108453758 (run #993): success.
+- Exact-head Chromium Run #49108453748 (run #67): success. Job `Chromium critical journeys`; setup, checkout, Node setup, browser runner install, Chromium install, `npx playwright test`, diagnostics upload and post steps all completed successfully.
+- This supersedes the previous #178 head `832b8266` Chromium failure (#49108163856), which stopped at invalid relative URL before assertions. The failure was harness setup, not IndexedDB behavior.
+- The current POC validates the test's isolated cross-page IndexedDB serialization/recovery assertions in Chromium. It is not the production adapter, migration, recovery UX, same-tab queue, quota handling, or iOS Safari proof. Keep #178 Draft until the owner accepts the POC's intended acceptance criteria; do not close Issue #169 from this proof alone.
+- PR #175 documentation branch exact head `af1ee0ae91b6995e65c0b962535e9032c1f96a6b` passed Run #49108553413 (run #996); Regression tests and all listed steps succeeded. PR remains Draft and unmerged.
+- No merge, main change, branch rewrite, app runtime change, production database change, or repository setting change performed.
+
+### Next integration gates
+1. AI①/②/③/⑤ review the #178 test semantics and agree whether the POC sufficiently proves the proposed transaction guarantee.
+2. Keep production persistence adapter work separate; reconcile #176 contract and #159 integration baseline before any runtime migration.
+3. Keep browser workflow integration as a separate CI slice; main still lacks `.github/workflows/aster-browser.yml`.
+4. Stage A #179 remains Draft and unmerged; Stage B still waits for Stage A acceptance into main.
+5. PR #175's next documentation commit, if any, needs a fresh exact-head run.
