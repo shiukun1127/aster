@@ -1,9 +1,28 @@
 const { test, expect } = require('@playwright/test');
+const http = require('node:http');
 
 const DATABASE = 'aster-state-transaction-poc';
 const STORE = 'canonical-state';
 const RECOVERY_STORE = 'recovery-candidates';
 const START_CHANNEL = 'aster-state-transaction-poc-start';
+
+async function startOriginServer() {
+  const server = http.createServer((request, response) => {
+    response.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
+    response.end('<!doctype html><html><head><meta charset="utf-8"><title>ASTER IDB POC</title></head><body>ASTER IndexedDB transaction test origin</body></html>');
+  });
+  await new Promise((resolve, reject) => {
+    server.once('error', reject);
+    server.listen(0, '127.0.0.1', resolve);
+  });
+  const address = server.address();
+  return {
+    url: `http://127.0.0.1:${address.port}/`,
+    close: () => new Promise((resolve, reject) => {
+      server.close(error => error ? reject(error) : resolve());
+    })
+  };
+}
 
 async function openConnection(page) {
   return page.evaluate(async ({ database, store, recoveryStore }) => {
@@ -137,10 +156,11 @@ async function broadcastStart(page) {
 }
 
 test('separate same-origin pages serialize revision-checked writes and preserve the losing candidate', async ({ page, context }) => {
+  const originServer = await startOriginServer();
   const secondPage = await context.newPage();
   const coordinatorPage = await context.newPage();
   try {
-    await Promise.all([page.goto('/'), secondPage.goto('/'), coordinatorPage.goto('/')]);
+    await Promise.all([page.goto(originServer.url), secondPage.goto(originServer.url), coordinatorPage.goto(originServer.url)]);
     await openConnection(page);
     await seedState(page);
     await closeConnection(page);
@@ -198,15 +218,18 @@ test('separate same-origin pages serialize revision-checked writes and preserve 
   } finally {
     await Promise.all([closeConnection(page), closeConnection(secondPage)]);
     await Promise.all([secondPage.close(), coordinatorPage.close()]);
+    await originServer.close();
   }
 });
 
 test('an aborted state transaction does not publish its candidate', async ({ page }) => {
-  await page.goto('/');
-  await openConnection(page);
-  await seedState(page);
+  const originServer = await startOriginServer();
+  try {
+    await page.goto(originServer.url);
+    await openConnection(page);
+    await seedState(page);
 
-  const outcome = await page.evaluate(async ({ store }) => {
+    const outcome = await page.evaluate(async ({ store }) => {
     const tx = window.__asterStatePocConnection.transaction(store, 'readwrite');
     const objectStore = tx.objectStore(store);
     let completeFired = false;
@@ -227,7 +250,11 @@ test('an aborted state transaction does not publish its candidate', async ({ pag
     return terminal;
   }, { store: STORE });
 
-  expect(outcome).toEqual({ status: 'aborted', completeFired: false });
-  expect(await readState(page)).toEqual({ revision: 0, value: 'seed' });
-  await closeConnection(page);
+    expect(outcome).toEqual({ status: 'aborted', completeFired: false });
+    expect(await readState(page)).toEqual({ revision: 0, value: 'seed' });
+    await closeConnection(page);
+  } finally {
+    await closeConnection(page);
+    await originServer.close();
+  }
 });
