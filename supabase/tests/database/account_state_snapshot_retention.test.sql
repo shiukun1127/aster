@@ -1,6 +1,6 @@
 -- Snapshot retention and recovery tests. Synthetic Auth users; disposable local DB only.
 begin;
-select plan(15);
+select plan(16);
 
 insert into auth.users (
   id, aud, role, email, encrypted_password, email_confirmed_at,
@@ -134,6 +134,12 @@ select is(
   (select count(*) from public.user_state_snapshot_history
     where owner_id='50000000-0000-4000-8000-000000000005'),
   0::bigint,'history maintenance removes revisions older than 90 days'
+);
+select is(
+  (select status from public.restore_user_snapshot(
+    1,3,'d2000000-0000-4000-8000-000000000001'
+  )),
+  'duplicate','restore retry remains idempotent after its source history expires'
 );
 
 delete from auth.users where id='50000000-0000-4000-8000-000000000005';
