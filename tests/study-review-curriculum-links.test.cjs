@@ -133,7 +133,7 @@ test('failed save rolls back review status, interval and history', () => {
 test('unit detail separates active review plans from historical recall events', () => {
   assert.match(html, /function curriculumUnitReviewMarkup\(courseId,unitId\)/);
   assert.match(html, /復習予定 '\+active\.length\+'件 · 復習履歴 '\+events\.length\+'件/);
-  assert.match(html, /function curriculumUnitRecordMarkup\(courseId,unitId\)[\s\S]*?curriculumUnitReviewMarkup\(courseId,unitId\)/);
+  assert.match(html, /function curriculumUnitRecordMarkup\(courseId,unitId(?:,snapshot)?\)[\s\S]*?curriculumUnitReviewMarkup\(courseId,unitId\)/);
   assert.match(html, /function openCurriculumUnit\(courseId,unitId\)\{go\('record'\)/);
 });
 
