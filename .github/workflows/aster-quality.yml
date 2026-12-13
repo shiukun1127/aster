@@ -6,8 +6,8 @@ on:
   push:
     branches:
       - main
-      - "foundation/**"
       - "improve/**"
+      - "foundation/**"
   workflow_dispatch:
 
 permissions:
