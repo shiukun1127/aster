@@ -25,7 +25,7 @@
     const storage=options.storage||null;
     const audioFactory=options.audioFactory||function(src){return new Audio(src)};
     const onChange=options.onChange||function(){};
-    const manifest=options.manifest||{schemaVersion:1,tracks:[]};
+    let manifest=options.manifest||{schemaVersion:1,tracks:[]};
     let saved={};
     try{saved=JSON.parse(storage&&storage.getItem(STORAGE_KEY)||'{}')||{}}catch(error){saved={}}
     const settings=normalize(saved),players=new Map();
@@ -52,6 +52,7 @@
       persist();emit();return true;
     }
     function unlock(){if(destroyed)return false;unlocked=true;emit();return true}
+    function setManifest(value){if(!value||!Array.isArray(value.tracks))return false;manifest=value;emit();return true}
     async function playContext(context,category){
       category=category||'bgm';
       if(destroyed||!unlocked||settings.muted||!CONTEXTS.includes(context)||!CATEGORIES.includes(category))return false;
@@ -90,7 +91,7 @@
     }
     function destroy(){stopAll();destroyed=true;unlocked=false;emit()}
     emit();
-    return {unlock,playContext,setContext,setMuted,setVolume,stop,stopAll,destroy,snapshot};
+    return {unlock,playContext,setContext,setMuted,setVolume,setManifest,stop,stopAll,destroy,snapshot};
   }
   root.ASTERAudioControllerFactory=createController;
   root.ASTERAudioSafeTrack=safeTrack;
@@ -127,7 +128,7 @@
       if(controls.status)controls.status.textContent='音声の再生を許可したよ。音源が追加されると画面に合わせて鳴るよ。';
     });
     root.fetch('./data/audio/manifest.json').then(response=>response.ok?response.json():null).then(data=>{
-      if(data&&Array.isArray(data.tracks)){manifest=data;controller.destroy();root.ASTER_AUDIO=createController({storage,manifest,onChange:update});bindNavigation(root.ASTER_AUDIO,controls)}
+      if(data&&Array.isArray(data.tracks))controller.setManifest(data)
     }).catch(()=>{});
     bindNavigation(controller,controls);
   }
