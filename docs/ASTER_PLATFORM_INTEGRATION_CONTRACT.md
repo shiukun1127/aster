@@ -184,3 +184,12 @@ These observations are based on the live PR metadata and the current `main` tree
 - The port fixes the source branch's cross-realm plain-object rejection in both read-model and contract validation.
 - Exact PR #139 head `53fff5ecd1d16a587b90d1a95f6d00e9ee8bf7f3` passed GitHub Actions: **20/20 tests, 0 failures** (2026-12-13).
 - This verifies the isolated module and contracts only. It does not enable AI, connect a provider, establish server security, request consent, or wire data into the app.
+
+
+### AI server security blockers (revalidated 2026-12-13)
+- The AI branch backend documentation explicitly says there is no production end-user identity system, authenticated session exchange, persistent quota store, or consent UI. The static PWA must not receive or embed the shared `ASTER_AI_GATEWAY_TOKEN`; a bearer secret shipped to browser code is not a security boundary.
+- `ASTER_AI_EXTERNAL_PROCESSING=true` is an operator-level server switch, not per-user consent. It cannot substitute for a user-facing disclosure, explicit opt-in, and revocation state checked on every request.
+- The gateway's origin allowlist is a browser CORS control, not authentication; non-browser clients can omit or forge the Origin header. Production access requires a real identity/session layer and per-user authorization in addition to CORS.
+- Quotas and IP rate limits are process-local. They reset on restart and are not shared across instances; the backend documentation itself requires shared enforcement and provider usage/cost reconciliation before paid traffic.
+- A concrete backend setup-documentation mismatch was confirmed: the example in `docs/ai/BACKEND.md` names `ASTER_AI_PROVIDER_API_KEY` and `ASTER_AI_PROVIDER_ENDPOINT`, while `src/server/ai-server.cjs` reads `ASTER_AI_API_KEY` and `ASTER_AI_ENDPOINT`. The example as written will not configure the server.
+- Therefore no server/provider/browser bridge code is being ported in this phase. The first read-model/contracts PR remains disconnected and local-only. Server work stays blocked until the authentication, consent, environment contract, shared quotas, and deployment boundaries are resolved and tested.
