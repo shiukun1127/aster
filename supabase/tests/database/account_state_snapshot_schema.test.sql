@@ -68,110 +68,110 @@ select is(
 select set_config('request.jwt.claim.sub','30000000-0000-4000-8000-000000000003',true);
 
 select throws_ok(
-  $$ select * from public.commit_user_snapshot(
+  $$$ select * from public.commit_user_snapshot(
     1,1,
     '{"records":[{"id":"bad-subject","date":"2026-12-13","subject":"物理","content":"x","minutes":20}],"reports":[],"bosses":[]}'::jsonb,
     'c1000000-0000-4000-8000-000000000002'
-  ) $,
+  ) $$,
   '22023','invalid study record fields',
   'unknown study subjects are rejected'
 );
 select throws_ok(
-  $$ select * from public.commit_user_snapshot(
+  $$$ select * from public.commit_user_snapshot(
     1,1,
     '{"records":[{"id":"dup","date":"2026-12-13","subject":"数学","content":"x","minutes":20},{"id":"dup","date":"2026-12-13","subject":"数学","content":"y","minutes":20}],"reports":[],"bosses":[]}'::jsonb,
     'c1000000-0000-4000-8000-000000000003'
-  ) $,
+  ) $$,
   '22023','duplicate record id',
   'duplicate study record identities are rejected'
 );
 select throws_ok(
-  $$ select * from public.commit_user_snapshot(
+  $$$ select * from public.commit_user_snapshot(
     1,1,
     '{"records":[],"reports":[{"date":"2026-12-13","sleep":"","focus":"9","condition":"普通","motivation":"3","review":"","tomorrow":""}],"bosses":[]}'::jsonb,
     'c1000000-0000-4000-8000-000000000004'
-  ) $,
+  ) $$,
   '22023','invalid daily report',
   'out-of-range report scores are rejected'
 );
 select throws_ok(
-  $$ select * from public.commit_user_snapshot(
+  $$$ select * from public.commit_user_snapshot(
     1,1,
     '{"records":[],"reports":[],"bosses":[{"id":"mock-1","name":"模試","date":"2026-12-13","score":101,"full":100,"subjectScores":{}}]}'::jsonb,
     'c1000000-0000-4000-8000-000000000005'
-  ) $,
+  ) $$,
   '22023','invalid mock result',
   'mock scores cannot exceed their maximum'
 );
 select throws_ok(
-  $$ select * from public.commit_user_snapshot(
+  $$$ select * from public.commit_user_snapshot(
     1,1,
     '{"records":[],"reports":[],"bosses":[],"studyTasks":[{"id":"task-1","date":"2026-12-13","subject":"数学","title":"課題","minutes":900,"done":false}]}'::jsonb,
     'c1000000-0000-4000-8000-000000000006'
-  ) $,
+  ) $$,
   '22023','invalid study task',
   'study task durations are bounded'
 );
 select throws_ok(
-  $$ select * from public.commit_user_snapshot(
+  $$$ select * from public.commit_user_snapshot(
     1,1,
     '{"records":[],"reports":[],"bosses":[],"reviews":[{"id":"review-1","subject":"数学","title":"復習","dueDate":"2026-02-31","step":0,"completed":false}]}'::jsonb,
     'c1000000-0000-4000-8000-000000000007'
-  ) $,
+  ) $$,
   '22023','invalid review',
   'impossible review dates are rejected'
 );
 select throws_ok(
-  $$ select * from public.commit_user_snapshot(
+  $$$ select * from public.commit_user_snapshot(
     1,1,
     '{"records":[],"reports":[],"bosses":[],"mistakes":[{"id":"m1","subject":"数学","title":"ミス","dueDate":"2026-12-14","error":"誤り","solution":"","completed":"false"}]}'::jsonb,
     'c1000000-0000-4000-8000-000000000008'
-  ) $,
+  ) $$,
   '22023','invalid mistake entry',
   'mistake completion state must be boolean'
 );
 select throws_ok(
-  $$ select * from public.commit_user_snapshot(
+  $$$ select * from public.commit_user_snapshot(
     1,1,
     '{"records":[],"reports":[],"bosses":[],"curricula":[{"id":"c1","subject":"数学","name":"教材","units":[{"id":"u1","name":"単元1","done":false},{"id":"u1","name":"単元2","done":true}]}]}'::jsonb,
     'c1000000-0000-4000-8000-000000000009'
-  ) $,
+  ) $$,
   '22023','duplicate curriculum unit id',
   'duplicate curriculum unit identities are rejected'
 );
 select throws_ok(
-  $ select * from public.commit_user_snapshot(
+  $$ select * from public.commit_user_snapshot(
     1,1,
     '{"records":[],"reports":[],"bosses":[],"archiveStoryRead":{"lilia-episode-1":"yes"}}'::jsonb,
     'c1000000-0000-4000-8000-000000000013'
-  ) $,
+  ) $$,
   '22023','invalid archive story progress entry',
   'archive episode read-state values must be boolean'
 );
 select throws_ok(
-  $ select * from public.commit_user_snapshot(
+  $$ select * from public.commit_user_snapshot(
     1,1,
     '{"records":[],"reports":[],"bosses":[],"futureField":true}'::jsonb,
     'c1000000-0000-4000-8000-000000000010'
-  ) $,
+  ) $$,
   '22023','unsupported v1 snapshot field: futureField',
   'unknown top-level fields require a schema-version change'
 );
 select throws_ok(
-  $$ select * from public.commit_user_snapshot(
+  $$$ select * from public.commit_user_snapshot(
     1,1,
     '{"records":[],"reports":[],"bosses":[],"inventory":["star_pin"],"equipped":{"badge":"moon_crown"}}'::jsonb,
     'c1000000-0000-4000-8000-000000000011'
-  ) $,
+  ) $$,
   '22023','equipped item must exist in matching inventory slot',
   'equipment references must match owned items and slots'
 );
 select throws_ok(
-  $$ select * from public.commit_user_snapshot(
+  $$$ select * from public.commit_user_snapshot(
     1,1,
     '{"records":[],"reports":[],"bosses":[],"partyMembers":["lilia","lilia"]}'::jsonb,
     'c1000000-0000-4000-8000-000000000012'
-  ) $,
+  ) $$,
   '22023','duplicate party member',
   'party membership cannot contain duplicate characters'
 );
