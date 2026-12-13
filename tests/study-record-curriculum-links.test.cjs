@@ -21,8 +21,8 @@ const resolveCurriculumRef = vm.runInNewContext(
 );
 
 test('legacy records without curriculum references remain unlinked', () => {
-  assert.deepEqual(normalizeCurriculumRefs(undefined, []), []);
-  assert.deepEqual(normalizeCurriculumRefs(null, []), []);
+  assert.equal(normalizeCurriculumRefs(undefined, []).length, 0);
+  assert.equal(normalizeCurriculumRefs(null, []).length, 0);
 });
 
 test('multiple unit references are retained without creating time allocations', () => {
@@ -32,10 +32,10 @@ test('multiple unit references are retained without creating time allocations', 
   ];
   const result = normalizeCurriculumRefs(refs, []);
   assert.equal(result.length, 2);
-  assert.deepEqual(result.map(x => [x.curriculumId, x.unitId]), [
-    ['book-a', 'unit-1'],
-    ['book-a', 'unit-2']
-  ]);
+  assert.equal(result[0].curriculumId, 'book-a');
+  assert.equal(result[0].unitId, 'unit-1');
+  assert.equal(result[1].curriculumId, 'book-a');
+  assert.equal(result[1].unitId, 'unit-2');
   assert.ok(result.every(x => !Object.hasOwn(x, 'minutes')));
 });
 
