@@ -22,7 +22,7 @@ test('daily plan respects the available time after existing unfinished tasks', (
   assert.equal(result.plannedMinutes, 40);
   assert.equal(result.tasks.length, 2);
   assert.equal(result.tasks[0].minutes, 25);
-  assert.equal(result.tasks[1].minutes, 10);
+  assert.equal(result.tasks[1].minutes, 15);
 });
 
 test('daily plan does not duplicate unfinished tasks or schedule completed tasks twice', () => {
