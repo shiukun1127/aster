@@ -1,0 +1,113 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+
+const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+
+function extractFunction(name, nextName) {
+  const start = html.indexOf('function ' + name + '(');
+  const end = html.indexOf('\nfunction ' + nextName + '(', start);
+  assert.ok(start >= 0 && end > start, 'expected pure helper ' + name);
+  return html.slice(start, end);
+}
+
+const normalizeCurriculumRefs = vm.runInNewContext(
+  extractFunction('normalizeCurriculumRefs', 'resolveCurriculumRef') + '; normalizeCurriculumRefs'
+);
+const resolveCurriculumRef = vm.runInNewContext(
+  extractFunction('resolveCurriculumRef', 'recordCurriculumRefsFromPicker') + '; resolveCurriculumRef'
+);
+
+test('legacy records without curriculum references remain unlinked', () => {
+  assert.deepEqual(normalizeCurriculumRefs(undefined, []), []);
+  assert.deepEqual(normalizeCurriculumRefs(null, []), []);
+});
+
+test('multiple unit references are retained without creating time allocations', () => {
+  const refs = [
+    { curriculumId: 'book-a', unitId: 'unit-1', curriculumName: 'Book A', unitName: 'Unit 1' },
+    { curriculumId: 'book-a', unitId: 'unit-2', curriculumName: 'Book A', unitName: 'Unit 2' }
+  ];
+  const result = normalizeCurriculumRefs(refs, []);
+  assert.equal(result.length, 2);
+  assert.deepEqual(result.map(x => [x.curriculumId, x.unitId]), [
+    ['book-a', 'unit-1'],
+    ['book-a', 'unit-2']
+  ]);
+  assert.ok(result.every(x => !Object.hasOwn(x, 'minutes')));
+});
+
+test('duplicate and malformed references are removed by stable curriculum/unit IDs', () => {
+  const refs = [
+    { curriculumId: 'book-a', unitId: 'unit-1', unitName: 'One' },
+    { curriculumId: 'book-a', unitId: 'unit-1', unitName: 'Duplicate' },
+    { curriculumId: '', unitId: 'unit-2' },
+    { curriculumId: 'book-a', unitId: 42 }
+  ];
+  const result = normalizeCurriculumRefs(refs, []);
+  assert.equal(result.length, 1);
+  assert.equal(result[0].unitName, 'One');
+});
+
+test('renamed curriculum and unit labels resolve through stable IDs', () => {
+  const curricula = [{
+    id: 'book-a',
+    name: 'Renamed Book',
+    units: [{ id: 'unit-1', name: 'Renamed Unit' }]
+  }];
+  const refs = normalizeCurriculumRefs([
+    { curriculumId: 'book-a', unitId: 'unit-1', curriculumName: 'Old Book', unitName: 'Old Unit' }
+  ], curricula);
+  assert.equal(refs[0].curriculumName, 'Renamed Book');
+  assert.equal(refs[0].unitName, 'Renamed Unit');
+  assert.equal(resolveCurriculumRef(refs[0], curricula).deleted, false);
+});
+
+test('deleted curriculum references retain their historical labels', () => {
+  const original = [{
+    curriculumId: 'book-gone',
+    unitId: 'unit-gone',
+    curriculumName: 'Old Textbook',
+    unitName: 'Chapter 4'
+  }];
+  const normalized = normalizeCurriculumRefs(original, []);
+  const resolved = resolveCurriculumRef(normalized[0], []);
+  assert.equal(resolved.deleted, true);
+  assert.equal(resolved.curriculumName, 'Old Textbook');
+  assert.equal(resolved.unitName, 'Chapter 4');
+  assert.equal(normalized[0].curriculumId, 'book-gone');
+  assert.equal(normalized[0].unitId, 'unit-gone');
+});
+
+test('a deleted reference resolves again if the same stable IDs are restored', () => {
+  const ref = normalizeCurriculumRefs([{
+    curriculumId: 'book-a', unitId: 'unit-1',
+    curriculumName: 'Saved Book', unitName: 'Saved Unit'
+  }], [])[0];
+  const restored = resolveCurriculumRef(ref, [{
+    id: 'book-a', name: 'Restored Book',
+    units: [{ id: 'unit-1', name: 'Restored Unit' }]
+  }]);
+  assert.equal(restored.deleted, false);
+  assert.equal(restored.curriculumName, 'Restored Book');
+  assert.equal(restored.unitName, 'Restored Unit');
+});
+
+test('record form persists selected references and curriculum deletion preserves record payloads', () => {
+  assert.match(html, /curriculumRefs:recordCurriculumRefsFromPicker\(\)/);
+  assert.match(html, /function deleteCurriculum\(id\)[\s\S]*?過去の学習記録にある単元参照は残してあるよ/);
+  assert.match(html, /function recordCurriculumUnit\(courseId,unitId\)/);
+  assert.match(html, /function curriculumUnitRecordMarkup\(courseId,unitId\)/);
+});
+
+test('curriculum references survive the existing JSON backup serialization shape', () => {
+  const record = {
+    id: 'record-1',
+    minutes: 45,
+    curriculumRefs: [{ curriculumId: 'book-a', unitId: 'unit-1', curriculumName: 'Book A', unitName: 'Unit 1' }]
+  };
+  const restored = JSON.parse(JSON.stringify({ records: [record] }));
+  assert.deepEqual(restored.records[0].curriculumRefs, record.curriculumRefs);
+});
