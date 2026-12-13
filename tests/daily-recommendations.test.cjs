@@ -491,3 +491,35 @@ test('rejects malformed goal and workload containers instead of guessing', () =>
     mockTargets: [], planBuilder: actualBuildDailyPlanDraft
   }).valid, false);
 });
+
+test('subject goal gaps can modestly reorder practice priorities without becoming unit scores', () => {
+  const result = buildEvidenceBasedDailyPlan({
+    practiceEvents: [
+      event({ id: 'english-practice', subject: '英語', curriculumId: 'english-book', unitId: 'english-unit', correctCount: 6 }),
+      event({ id: 'math-practice', subject: '数学', curriculumId: 'math-book', unitId: 'math-unit', correctCount: 5 })
+    ],
+    reviews: [],
+    today,
+    availableMinutes: 50,
+    mockTargets: { 英語: 80, 数学: 60 },
+    mockResults: [{ date: today, subjectScores: { 英語: 20, 数学: 60 } }],
+    planBuilder: actualBuildDailyPlanDraft
+  });
+  assert.equal(result.valid, true);
+  assert.equal(result.tasks[0].subject, '英語');
+  assert.equal(result.tasks[0].evidence.subjectGoal.gapPoints, 60);
+  assert.equal(result.tasks[0].evidence.accuracy, 0.6);
+  assert.equal(result.tasks[0].curriculumRefs[0].unitId, 'english-unit');
+  assert.equal(result.tasks[1].subject, '数学');
+  assert.equal(result.tasks[1].evidence.subjectGoal, undefined);
+});
+
+test('does not interpret null or empty mock scores as zero-percent results', () => {
+  const result = buildSubjectGoalSignals(
+    { 英語: 80, 数学: 70 },
+    [{ date: today, subjectScores: { 英語: null, 数学: '' } }],
+    today
+  );
+  assert.equal(result.signals.英語.status, 'missing-result');
+  assert.equal(result.signals.数学.status, 'missing-result');
+});
