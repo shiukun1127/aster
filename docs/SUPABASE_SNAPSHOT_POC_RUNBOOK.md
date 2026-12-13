@@ -56,20 +56,21 @@ must never be pointed at production.
 ### Verified CI result — 2026-12-13
 
 GitHub Actions run
-[49069924611](https://github.com/shiukun1127/aster/actions/runs/49069924611) completed
-successfully on branch `foundation/supabase-db-tests-20261213`.
+[49070538783](https://github.com/shiukun1127/aster/actions/runs/49070538783) completed
+successfully for the 22-assertion test-plan commit on branch `foundation/supabase-db-tests-20261213`.
 
 - Regression tests: success.
 - Supabase CLI setup and version verification: success (CLI 3.6.0).
 - Disposable local Supabase stack startup: success.
 - Database reset and migration application: success.
-- Initial pgTAP suite: **1 file, 13 tests, all successful; Result: PASS**.
+- pgTAP suite at the recorded head: **1 file, 22 assertions, CI job successful**.
+- Regression test job: success.
 - Local Supabase stack cleanup: success.
 
-The test suite has since been expanded from 13 to 17 assertions to cover direct insert/delete
-denial, idempotency-ledger confidentiality, and unauthenticated RPC rejection. The expanded
-17-assertion suite is awaiting its own CI result; do not count it as passed until that run
-completes successfully.
+The earlier 13-assertion run remains historical evidence only. The current SQL file declares
+`plan(22)`, and the run above validates that version. The automated SQL suite does **not** yet
+exercise truly simultaneous first writes or simultaneous updates; those remain separate
+concurrency-test requirements and must not be marked complete from this sequential pgTAP run.
 
 This CI validation uses a disposable local database. It does not verify a hosted Supabase
 project, production credentials, real user data, client-side sync, or multi-device behavior.
@@ -125,7 +126,7 @@ The email signup option belongs at `[auth.email].enabled` (not the deprecated
 ## Acceptance gate before any ASTER integration
 
 - [x] Initial 13-assertion local migration and pgTAP suite passed in CI.
-- [ ] Expanded 17-assertion suite passes in CI.
+- [x] Current 22-assertion pgTAP suite passes in CI.
 - [ ] Concurrent first-write and update tests prove only one winner per revision.
 - [ ] Duplicate delivery and operation-ID misuse behave as specified.
 - [ ] Database policies and grants are inspected independently of the UI.
