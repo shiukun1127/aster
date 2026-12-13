@@ -35,7 +35,7 @@ This is a backend contract spike, not a complete sync feature.
 
 The repository includes a minimal local-only Supabase configuration at
 `supabase/config.toml` and a pgTAP integration test at
-`supabase/tests/account_state_snapshots.test.sql`. The configuration disables Studio,
+`supabase/tests/database/account_state_snapshots.test.sql`. The configuration disables Studio,
 Inbucket, and Storage; it is for database contract tests, not a complete app stack.
 With Docker and the Supabase CLI installed,
 run it against the local disposable stack:
