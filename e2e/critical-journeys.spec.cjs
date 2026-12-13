@@ -347,7 +347,7 @@ test('a valid JSON backup round-trips through export and restore without losing 
     buffer: backupBytes
   });
 
-  await page.locator('.aster-v4-bottom button[aria-label="記録"]').click();
+  await page.evaluate(() => go('record'));
   await expect(page.locator('#recordList')).toContainText('JSON round-trip verification');
   const restored = await page.evaluate(() => JSON.parse(localStorage.getItem('aster-data-v1') || '{}'));
   expect(restored.records).toHaveLength(1);
