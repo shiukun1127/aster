@@ -38,6 +38,7 @@ type CanonicalSnapshot = Readonly<{
 }>;
 
 type StagedMutation = Readonly<{
+  schemaVersion: 1;
   identityNamespace: string;          // copied from canonical snapshot
   mutationId: MutationId;             // random operation ID; stable across retries
   expectedRevision: Revision;
