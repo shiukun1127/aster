@@ -60,7 +60,7 @@ The pillars should reinforce one another. Game rewards must never undermine lear
 - Added a pure, local-first world progression module. Forest discovery requires two distinct study subjects; the plains require three subjects plus 20 recorded practice questions; the mountain requires five spaced-review actions plus one resolved mistake note.
 - World discovery is derived from existing study records, review history, and mistake records. It adds no persisted progression counters, network dependency, streak requirement, or new currency.
 - Rest days do not remove previously earned milestones. Study minutes alone cannot unlock these three areas.
-- Updated the adventure map copy and progress bar to show the three learning milestones. The separate story archive and treasure milestones retain their existing rules for now and are explicitly part of the next audit.
+- Updated the adventure map, progress bar, and main Chronicle chapter gates to use the same three learning milestones. Companion episode and treasure unlocks retain their existing rules for now and remain part of the next Phase 3 audit.
 - Added tests for milestone thresholds, time-only non-unlocks, persistence-free derivation, and malformed records. Calendar-date validation and browser presentation checks remain part of verification.
 
 ### Phase 4 — UX and Architecture
