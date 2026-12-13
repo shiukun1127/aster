@@ -71,7 +71,11 @@
       const amount=Number(value);if(!Number.isFinite(amount))return false;
       settings.volumes[category]=Math.min(1,Math.max(0,amount));
       const player=players.get(category);if(player)player.volume=settings.muted?0:settings.volumes[category]*player._asterGain;
-      if(category==='bgm'&&homeSynth)homeSynth.setGain(settings.muted?0:settings.volumes.bgm);
+      if(category==='bgm'){
+        if(settings.volumes.bgm<=0)stopHomeSynth();
+        else if(homeSynth)homeSynth.setGain(settings.muted?0:settings.volumes.bgm);
+        else if(unlocked&&!settings.muted&&currentContext==='home'&&!(manifest.tracks||[]).some(item=>item.category==='bgm'&&item.contexts&&item.contexts.includes('home')&&safeTrack(item)))startHomeSynth();
+      }
       persist();emit();return true;
     }
     function unlock(){if(destroyed)return false;unlocked=true;if(currentContext==='home'&&!settings.muted)startHomeSynth();emit();return true}
