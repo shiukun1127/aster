@@ -101,7 +101,9 @@ async function createAsterFullBackupZip(envelope,photos){
   if(!item||typeof item.id!=='string'||!(blob instanceof Blob)||!['image/jpeg','image/png','image/webp','image/gif'].includes(item.type||blob.type||'image/jpeg')||!Number.isInteger(blob.size)||blob.size<1||blob.size>ASTER_FULL_BACKUP_MAX_PHOTO_BYTES)throw new Error('invalid photo');
   total+=blob.size;if(total>ASTER_FULL_BACKUP_MAX_BYTES)throw new Error('photo archive too large');
   const path='photos/'+String(i+1).padStart(6,'0')+'.bin',type=item.type||blob.type||'image/jpeg';
-  manifest.photos.push({id:item.id,name:String(item.name||'photo').replace(/\\/g,'/').split('/').pop().slice(0,180)||'photo',path,type,size:blob.size});
+  const backupId='backup-photo-'+String(i+1).padStart(6,'0');
+  const backupName=String(item.name||'photo').replace(/\\/g,'/').split('/').pop().replace(/[\x00-\x1f\x7f]/g,'').trim().slice(0,180)||'photo';
+  manifest.photos.push({id:backupId,name:backupName,path,type,size:blob.size});
   zip.file(path,blob,{compression:'STORE'});
  }
  const checked=validateAsterFullBackupManifest(manifest);
