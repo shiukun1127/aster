@@ -192,3 +192,29 @@ test('rejects extra named properties on arrays before JSON cloning', () => {
     error => error instanceof LearningMutationValidationError && error.code === 'array-extra-property'
   );
 });
+
+test('accepts ordinary arrays with multiple indexed elements and rejects sparse arrays', () => {
+  const state = {
+    records: [{ id: 'record-1' }, { id: 'record-2' }],
+    curricula: [{
+      id: 'math-book',
+      subject: '数学',
+      units: [{ id: 'functions' }, { id: 'statistics' }]
+    }]
+  };
+  const built = createPracticeEventAppendTransform(event);
+  const candidate = built.transform(state);
+  assert.equal(candidate.records.length, 2);
+  assert.equal(candidate.curricula[0].units.length, 2);
+
+  const sparseRecords = [];
+  sparseRecords.length = 2;
+  sparseRecords[1] = { id: 'record-2' };
+  assert.throws(
+    () => built.transform({
+      records: sparseRecords,
+      curricula: state.curricula
+    }),
+    error => error instanceof LearningMutationValidationError && error.code === 'sparse-array'
+  );
+});
