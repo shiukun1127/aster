@@ -47,8 +47,8 @@ function buildWeeklyLearningReport({
       // Only explicit event IDs establish duplicate identity. Legacy entries
       // without IDs are distinct array events, even if their snapshots match.
       const identity = typeof event.id === 'string' && event.id
-        ? String(event.id)
-        : 'legacy-event-' + eventIndex;
+        ? ['id', event.id]
+        : ['index', eventIndex];
       const key = JSON.stringify([reviewKey, identity]);
       if (seenEvents.has(key)) continue;
       seenEvents.add(key);
