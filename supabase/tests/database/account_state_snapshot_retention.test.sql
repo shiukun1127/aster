@@ -1,6 +1,6 @@
 -- Snapshot retention and recovery tests. Synthetic Auth users; disposable local DB only.
 begin;
-select plan(17);
+select plan(18);
 
 insert into auth.users (
   id, aud, role, email, encrypted_password, email_confirmed_at,
@@ -148,6 +148,13 @@ select is(
     1,3,'d2000000-0000-4000-8000-000000000001'
   )),
   'duplicate','restore retry remains idempotent after its source history expires'
+);
+select throws_ok(
+  $ select * from public.restore_user_snapshot(
+    2,3,'d2000000-0000-4000-8000-000000000001'
+  ) $,
+  '22023','operation_id reused with different request',
+  'restore operation ID cannot be reused for a different source revision'
 );
 
 delete from auth.users where id='50000000-0000-4000-8000-000000000005';
