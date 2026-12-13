@@ -51,7 +51,7 @@ test('install precaches the application shell under the current version', async 
   assert.deepEqual(worker.added, [
     './', './index.html', './manifest.json', './icon.svg',
     './assets/home-scenes.webp', './assets/lilia.webp',
-    './src/ai/aster-read-model.js', './src/ai/browser-bridge.js'
+    './src/ai/agents.js', './src/ai/aster-read-model.js', './src/ai/browser-bridge.js'
   ]);
 });
 
