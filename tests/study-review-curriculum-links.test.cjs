@@ -17,7 +17,7 @@ const normalizeCurriculumRefs = vm.runInNewContext(
   extractFunction('normalizeCurriculumRefs', 'resolveCurriculumRef') + '; normalizeCurriculumRefs'
 );
 const buildReviewHistoryEvent = vm.runInNewContext(
-  extractFunction('buildReviewHistoryEvent', 'reviewOutcomeLabel') + '; buildReviewHistoryEvent'
+  extractFunction('buildReviewHistoryEvent', 'reviewOutcomeLabel') + '; buildReviewHistoryEvent', { normalizeCurriculumRefs }
 );
 const reviewOutcomeLabel = vm.runInNewContext(
   extractFunction('reviewOutcomeLabel', 'curriculumUnitReviewMarkup') + '; reviewOutcomeLabel'
@@ -35,6 +35,7 @@ function completeHarness({ step = 0, outcome = 'recalled', failSave = false, ref
   };
   const context = {
     db,
+    ensureReviews() { if (!Array.isArray(db.reviews)) db.reviews = []; },
     REVIEW_INTERVALS: [1, 3, 7, 14, 30],
     Date: class extends Date {
       constructor(...args) { super(...(args.length ? args : ['2026-12-13T12:00:00'])); }
