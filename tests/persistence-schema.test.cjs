@@ -70,3 +70,16 @@ test('rejects duplicate collection identities and report dates', () => {
 test('rejects unknown equipment slots even when their value is null', () => {
   assert.throws(() => validate({ equipped: { unknown: null } }), /invalid equipped/);
 });
+
+test('validates runtime-consumed companion and reward fields', () => {
+  assert.equal(validate({ bonusGems: 3, favoriteCompanion: 'lilia', homeDialogueIndex: 12 }), true);
+  assert.throws(() => validate({ bonusGems: 'many' }), /invalid bonusGems/);
+  assert.throws(() => validate({ favoriteCompanion: '' }), /invalid favoriteCompanion/);
+  assert.throws(() => validate({ homeDialogueIndex: -1 }), /invalid homeDialogueIndex/);
+  assert.throws(() => validate({ homeDialogueIndex: 1.5 }), /invalid homeDialogueIndex/);
+});
+
+test('rejects duplicate unit identities within a curriculum', () => {
+  const course = valid.curricula[0];
+  assert.throws(() => validate({ curricula: [{ ...course, units: [course.units[0], { ...course.units[0] }] }] }), /invalid curricula/);
+});
