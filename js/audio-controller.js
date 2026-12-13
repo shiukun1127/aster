@@ -34,12 +34,28 @@
     try{saved=JSON.parse(storage&&storage.getItem(STORAGE_KEY)||'{}')||{}}catch(error){saved={}}
     const settings=normalize(saved),players=new Map();
     const audioContextFactory=options.audioContextFactory||(function(){const C=root.AudioContext||root.webkitAudioContext;return C?new C():null});
-    let homeSynth=null;
+    let homeSynth=null,atlasAmbience=null;
     let unlocked=false,destroyed=false,currentContext='home';
     function persist(){try{if(storage)storage.setItem(STORAGE_KEY,JSON.stringify(settings))}catch(error){}}
     function emit(){onChange(snapshot())}
-    function snapshot(){const active=Array.from(players.keys());if(homeSynth&&active.indexOf('bgm')<0)active.push('bgm');return {muted:settings.muted,volumes:Object.assign({},settings.volumes),unlocked,activeCategories:active,currentContext}}
+    function snapshot(){const active=Array.from(players.keys());if(homeSynth&&active.indexOf('bgm')<0)active.push('bgm');if(atlasAmbience&&active.indexOf('ambience')<0)active.push('ambience');return {muted:settings.muted,volumes:Object.assign({},settings.volumes),unlocked,activeCategories:active,currentContext}}
     function stopHomeSynth(){if(!homeSynth)return;try{homeSynth.stop()}catch(error){}homeSynth=null;}
+    function stopAtlasAmbience(){if(!atlasAmbience)return;try{atlasAmbience.stop()}catch(error){}atlasAmbience=null;}
+    function startAtlasAmbience(){
+      if(atlasAmbience||!unlocked||settings.muted||currentContext!=='atlas'||settings.volumes.ambience<=0)return false;
+      const hasAsset=(manifest.tracks||[]).some(item=>item.category==='ambience'&&item.contexts&&item.contexts.includes('atlas')&&safeTrack(item));
+      if(hasAsset)return false;
+      let ctx;try{ctx=audioContextFactory()}catch(error){return false}if(!ctx)return false;
+      try{
+        const master=ctx.createGain();master.gain.value=settings.volumes.ambience*0.055;master.connect(ctx.destination);
+        const voices=[392,587.33,783.99].map((frequency,index)=>{
+          const osc=ctx.createOscillator(),gain=ctx.createGain();osc.type=index===1?'triangle':'sine';osc.frequency.value=frequency;gain.gain.value=index===0?0.16:0.07;osc.connect(gain);gain.connect(master);osc.start();return osc;
+        });
+        if(ctx.state==='suspended'&&typeof ctx.resume==='function')ctx.resume().catch(function(){});
+        atlasAmbience={setGain(value){master.gain.setTargetAtTime(value*0.055,ctx.currentTime,0.8)},stop(){voices.forEach(osc=>{try{osc.stop()}catch(error){}});try{ctx.close()}catch(error){}}};
+        return true;
+      }catch(error){try{ctx.close()}catch(ignore){}return false}
+    }
     function startHomeSynth(){
       if(homeSynth||!unlocked||settings.muted||currentContext!=='home'||settings.volumes.bgm<=0)return false;
       let ctx;try{ctx=audioContextFactory()}catch(error){return false}if(!ctx)return false;
@@ -54,7 +70,7 @@
       }catch(error){try{ctx.close()}catch(ignore){}return false}
     }
     function stop(category){
-      if(category==='bgm')stopHomeSynth();
+      if(category==='bgm')stopHomeSynth();if(category==='ambience')stopAtlasAmbience();
       const player=players.get(category);if(!player)return;
       try{player.pause();player.currentTime=0}catch(error){}
       players.delete(category);emit();
@@ -63,7 +79,7 @@
     function setMuted(value){
       settings.muted=!!value;
       players.forEach((player,category)=>{player.volume=settings.muted?0:settings.volumes[category]*player._asterGain});
-      if(settings.muted)stopHomeSynth();else if(unlocked&&currentContext==='home')startHomeSynth();
+      if(settings.muted){stopHomeSynth();stopAtlasAmbience();}else if(unlocked&&currentContext==='home')startHomeSynth();else if(unlocked&&currentContext==='atlas')startAtlasAmbience();
       persist();emit();if(!settings.muted&&unlocked&&currentContext!=='ui')playContext(currentContext,'bgm');return settings.muted;
     }
     function setVolume(category,value){
@@ -71,6 +87,11 @@
       const amount=Number(value);if(!Number.isFinite(amount))return false;
       settings.volumes[category]=Math.min(1,Math.max(0,amount));
       const player=players.get(category);if(player)player.volume=settings.muted?0:settings.volumes[category]*player._asterGain;
+      if(category==='ambience'){
+        if(settings.volumes.ambience<=0)stopAtlasAmbience();
+        else if(atlasAmbience)atlasAmbience.setGain(settings.muted?0:settings.volumes.ambience);
+        else if(unlocked&&!settings.muted&&currentContext==='atlas')startAtlasAmbience();
+      }
       if(category==='bgm'){
         if(settings.volumes.bgm<=0)stopHomeSynth();
         else if(homeSynth)homeSynth.setGain(settings.muted?0:settings.volumes.bgm);
@@ -78,7 +99,7 @@
       }
       persist();emit();return true;
     }
-    function unlock(){if(destroyed)return false;unlocked=true;if(currentContext==='home'&&!settings.muted&&!(manifest.tracks||[]).some(item=>item.category==='bgm'&&item.contexts&&item.contexts.includes('home')&&safeTrack(item)))startHomeSynth();emit();return true}
+    function unlock(){if(destroyed)return false;unlocked=true;if(currentContext==='home'&&!settings.muted&&!(manifest.tracks||[]).some(item=>item.category==='bgm'&&item.contexts&&item.contexts.includes('home')&&safeTrack(item)))startHomeSynth();if(currentContext==='atlas'&&!settings.muted)startAtlasAmbience();emit();return true}
     function setManifest(value){if(!value||!Array.isArray(value.tracks))return false;manifest=value;emit();return true}
     async function playContext(context,category){
       category=category||'bgm';
@@ -115,11 +136,19 @@
       if(!CONTEXTS.includes(context))return false;
       currentContext=context;
       if(context!=='home')stopHomeSynth();
-      if(context==='ui'){stop('bgm');emit();return false;}
-      if(unlocked&&!settings.muted){if(context==='home'&&!(manifest.tracks||[]).some(item=>item.category==='bgm'&&item.contexts&&item.contexts.includes('home')&&safeTrack(item))){const started=startHomeSynth();emit();return started;}return playContext(context,'bgm');}
+      if(context!=='atlas')stopAtlasAmbience();
+      if(context==='ui'){stop('bgm');stop('ambience');emit();return false;}
+      if(unlocked&&!settings.muted){
+        if(context==='home'&&!(manifest.tracks||[]).some(item=>item.category==='bgm'&&item.contexts&&item.contexts.includes('home')&&safeTrack(item))){const started=startHomeSynth();emit();return started;}
+        if(context==='atlas'){
+          const ambienceTrack=(manifest.tracks||[]).some(item=>item.category==='ambience'&&item.contexts&&item.contexts.includes('atlas')&&safeTrack(item));
+          if(ambienceTrack)playContext(context,'ambience');else startAtlasAmbience();
+        }
+        return playContext(context,'bgm');
+      }
       emit();return false;
     }
-    function destroy(){stopAll();stopHomeSynth();destroyed=true;unlocked=false;emit()}
+    function destroy(){stopAll();stopHomeSynth();stopAtlasAmbience();destroyed=true;unlocked=false;emit()}
     emit();
     return {unlock,playContext,setContext,setMuted,setVolume,setManifest,stop,stopAll,destroy,snapshot};
   }
