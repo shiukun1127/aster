@@ -46,7 +46,7 @@ supabase db reset
 supabase test db
 ```
 
-The current test plan has **17 assertions**. It creates two synthetic Auth users and checks
+The current pgTAP test plan has **22 assertions** (`plan(22)`). It creates two synthetic Auth users and checks
 own-row visibility, cross-account isolation, first commits, idempotent replay, stale-revision
 rejection, direct INSERT/UPDATE/DELETE denial, idempotency-ledger confidentiality,
 unauthenticated RPC rejection, operation-ID misuse, unsupported schema versions,
@@ -102,6 +102,28 @@ Supabase CLI v3 removed the legacy `[inbucket]` section. Use `[local_smtp]` inst
 The email signup option belongs at `[auth.email].enabled` (not the deprecated
 `[auth.email].enable_signup`).
 
+## Independent-session concurrency proof
+
+The CI workflow also runs `supabase/tests/concurrency/snapshot_concurrency.test.mjs` after the pgTAP suite.
+This harness starts independent `psql` processes (separate PostgreSQL sessions) and uses only synthetic Auth users.
+It refuses any `DATABASE_URL` whose host is not loopback, and CI points it at the disposable local database on port 54322.
+
+The harness verifies:
+
+- Two same-account first writes with expected revision `NULL`: exactly one commits and the other reports `conflict`; the winning full payload is the stored snapshot.
+- Two same-account updates with the same expected revision: exactly one commits and the other reports `conflict`; the revision advances once and the winning payload remains intact.
+- Two distinct accounts can commit in parallel without sharing revision state.
+
+Run locally after `supabase start` and `supabase db reset`:
+
+```sh
+DATABASE_URL=postgresql://postgres:postgres@127.0.0.1:54322/postgres \
+  node supabase/tests/concurrency/snapshot_concurrency.test.mjs
+```
+
+The 500 ms in-transaction delay gives independently launched sessions an overlapping execution window; the harness checks outcomes, not throughput or latency.
+This is still a local database proof, not a hosted-project or multi-device client test. Do not point it at production or use real account data.
+
 ## Required test matrix
 
 | Test | User / request | Expected result |
@@ -127,7 +149,7 @@ The email signup option belongs at `[auth.email].enabled` (not the deprecated
 
 - [x] Initial 13-assertion local migration and pgTAP suite passed in CI.
 - [x] Current 22-assertion pgTAP suite passes in CI.
-- [ ] Concurrent first-write and update tests prove only one winner per revision.
+- [ ] Independent-session concurrency harness passes in CI for first-write and update races.
 - [ ] Duplicate delivery and operation-ID misuse behave as specified.
 - [ ] Database policies and grants are inspected independently of the UI.
 - [ ] No service-role secret appears in any public build artifact.
