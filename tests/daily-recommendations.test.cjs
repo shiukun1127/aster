@@ -1,0 +1,130 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { buildPracticeBasedDailyRecommendations } = require('../src/learning/daily-recommendations');
+
+const today = '2026-12-13';
+
+function event({
+  id = 'practice-1',
+  date = today,
+  subject = '英語',
+  curriculumId = 'book-a',
+  unitId = 'unit-1',
+  curriculumName = '英語長文',
+  unitName = '関係詞',
+  questionCount = 10,
+  correctCount = 5,
+  unitBreakdown = true
+} = {}) {
+  const row = { curriculumId, unitId };
+  const ref = { ...row, curriculumName, unitName };
+  return {
+    id, date, subject, questionCount, correctCount, retryCount: 1, hintCount: 0,
+    curriculumRefs: [ref],
+    ...(unitBreakdown ? { unitBreakdown: [{ ...row, questionCount, correctCount }] } : {})
+  };
+}
+
+test('creates a unit-specific recommendation from sufficient explicit practice evidence', () => {
+  const result = buildPracticeBasedDailyRecommendations([event()], { today });
+  assert.equal(result.valid, true);
+  assert.equal(result.candidates.length, 1);
+  const candidate = result.candidates[0];
+  assert.equal(candidate.subject, '英語');
+  assert.equal(candidate.title, '英語長文：関係詞の演習');
+  assert.equal(candidate.score, 500);
+  assert.deepEqual(candidate.curriculumRefs, [{
+    curriculumId: 'book-a', unitId: 'unit-1',
+    curriculumName: '英語長文', unitName: '関係詞'
+  }]);
+  assert.equal(candidate.evidence.questionCount, 10);
+  assert.match(candidate.reasons[0], /5\/10問/);
+});
+
+test('does not infer unit accuracy from unlinked or multi-unit sessions without breakdowns', () => {
+  const unlinked = {
+    ...event({ id: 'unlinked' }),
+    curriculumRefs: [],
+    unitBreakdown: undefined
+  };
+  const multi = {
+    ...event({ id: 'multi' }),
+    curriculumRefs: [
+      { curriculumId: 'book-a', unitId: 'unit-1', unitName: '関係詞' },
+      { curriculumId: 'book-a', unitId: 'unit-2', unitName: '仮定法' }
+    ],
+    unitBreakdown: undefined
+  };
+  const result = buildPracticeBasedDailyRecommendations([unlinked, multi], { today });
+  assert.equal(result.candidates.length, 0);
+  assert.equal(result.diagnostics.unlinkedSessionCount, 1);
+  assert.equal(result.diagnostics.multiUnitWithoutBreakdownCount, 1);
+});
+
+test('does not recommend a unit without an explicit display label', () => {
+  const result = buildPracticeBasedDailyRecommendations([
+    event({ unitName: undefined })
+  ], { today });
+  assert.equal(result.candidates.length, 0);
+  assert.equal(result.diagnostics.missingUnitLabelCount, 1);
+});
+
+test('enforces minimum sample size and configurable accuracy threshold', () => {
+  const tooFew = event({ id: 'few', questionCount: 9, correctCount: 2 });
+  const strong = event({ id: 'strong', curriculumId: 'book-b', unitId: 'unit-2', unitName: '仮定法', correctCount: 9 });
+  const result = buildPracticeBasedDailyRecommendations([tooFew, strong], {
+    today, minQuestions: 10, accuracyThreshold: 0.7
+  });
+  assert.equal(result.candidates.length, 0);
+  assert.equal(result.diagnostics.insufficientSampleCount, 1);
+  assert.equal(result.diagnostics.aboveThresholdCount, 1);
+});
+
+test('uses an inclusive recent window and excludes future and old sessions', () => {
+  const result = buildPracticeBasedDailyRecommendations([
+    event({ id: 'cutoff', date: '2026-11-30' }),
+    event({ id: 'old', date: '2026-11-29' }),
+    event({ id: 'future', date: '2026-12-14' })
+  ], { today });
+  assert.equal(result.candidates.length, 1);
+  assert.equal(result.candidates[0].evidence.questionCount, 10);
+  assert.equal(result.diagnostics.recentSessionCount, 1);
+});
+
+test('aggregates multiple sessions and keeps subjects separate for the same unit identity', () => {
+  const result = buildPracticeBasedDailyRecommendations([
+    event({ id: 'en-1', subject: '英語', correctCount: 6 }),
+    event({ id: 'en-2', subject: '英語', correctCount: 4 }),
+    event({ id: 'ja-1', subject: '国語', correctCount: 1 })
+  ], { today, minQuestions: 10 });
+  assert.equal(result.candidates.length, 2);
+  assert.deepEqual(
+    result.candidates.map(row => row.subject),
+    ['国語', '英語']
+  );
+  assert.equal(result.candidates[0].evidence.accuracy, 0.1);
+  assert.equal(result.candidates[1].evidence.accuracy, 0.5);
+  assert.equal(result.candidates[1].evidence.questionCount, 20);
+});
+
+test('rejects invalid options and malformed or duplicate events', () => {
+  assert.equal(buildPracticeBasedDailyRecommendations([], { today: '2026-02-30' }).valid, false);
+  assert.equal(buildPracticeBasedDailyRecommendations([], { today, lookbackDays: 0 }).valid, false);
+  assert.equal(buildPracticeBasedDailyRecommendations([], { today, accuracyThreshold: 1.2 }).valid, false);
+  const invalid = event({ questionCount: 10, correctCount: 11 });
+  assert.equal(buildPracticeBasedDailyRecommendations([invalid], { today }).valid, false);
+  assert.equal(
+    buildPracticeBasedDailyRecommendations([event(), event()], { today }).reason,
+    'duplicate practice event id'
+  );
+});
+
+test('recommendation generation is read-only and bounded', () => {
+  const input = [event({ id: 'a', correctCount: 1 }), event({
+    id: 'b', curriculumId: 'book-b', unitId: 'unit-2', unitName: '仮定法', correctCount: 2
+  })];
+  const before = JSON.stringify(input);
+  const result = buildPracticeBasedDailyRecommendations(input, { today, maxCandidates: 1 });
+  assert.equal(JSON.stringify(input), before);
+  assert.equal(result.candidates.length, 1);
+});
