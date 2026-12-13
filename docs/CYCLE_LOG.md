@@ -205,3 +205,34 @@
 3. Keep active stacked base propagation parent-first. Preserve #168's Supabase DB job where required; do not assume a main caller change updates existing stack bases.
 4. Verify a real child PR targeting a non-main base and confirm event, base/head SHA, and jobs before claiming stacked CI coverage.
 5. Since branch protection is currently disabled, present a required-check proposal to the repository owner after stable exact-head evidence; do not change settings without approval.
+
+## Cycle 04 — Exact-head CI and IndexedDB POC failure triage (2026-12-13 12:15Z)
+
+### Documentation PR verification
+- PR #175 latest head at this check: `333b80e8f6cca2cbf610e0365d6d4576e8f10130`, base main `fb62d547eee46d39131aa24121b3998789adda73`, Draft, 7 documentation files, 32 ahead / 0 behind.
+- Exact-head Run #49108223168 completed successfully. Job `Regression tests` and checkout, Node setup, `npm test`, and post steps all succeeded.
+- This supersedes the prior registry note that the then-current head had no visible run.
+
+### PR #178 IndexedDB cross-page POC
+- PR #178 head `832b8266899c33e22432d7f041c67a4fda65c24c`, base main at the current baseline, Draft, two changed files: Chromium workflow and Playwright spec.
+- Exact-head Node Run #49108163860 succeeded.
+- Exact-head Chromium Run #49108163856 failed in both tests before IndexedDB assertions. Job log: `page.goto('/')` raised `Protocol error (Page.navigate): Cannot navigate to invalid URL` at spec lines 143 and 205.
+- The PR diff does not add Playwright `baseURL` / webServer configuration or another valid HTTP(S) origin setup. This is a test harness setup failure, not evidence that the IndexedDB serialization assertions passed or failed.
+- AI⑤ posted PR comment #7672016396 with the exact failure and a bounded fix suggestion: provide a deterministic local HTTP origin (e.g. lightweight static server + Playwright baseURL/webServer) and rerun both jobs on the new exact head. Keep the POC database isolated from ASTER production/user data.
+- Scope remains test-only. The POC does not implement the production persistence adapter, legacy migration, recovery UX, quota/unavailable-IDB handling, same-tab mutation queue, or iPhone Safari behavior.
+
+### Current main CI inventory
+- Re-fetched main `.github/workflows/aster-quality.yml` at baseline `fb62d547`: Node 22, `npm test`, pull_request base filter `[main]`, push branches main/foundation/improve/chore, workflow_dispatch, contents:read.
+- Main does not contain `.github/workflows/aster-browser.yml`; PR #178 adds a Chromium workflow in its own branch. A main-targeted PR that only adds/changes E2E specs cannot assume browser CI exists on main until that workflow is integrated.
+- The main commit message mentions Node 24 action updates, but the fetched workflow itself still specifies Node 22; use the file content as runtime evidence, not the commit subject.
+
+### Branch protection clarification
+- Main branch object reports `protected=false` and `protection.enabled=false`, required-check enforcement off.
+- A repository-rulesets query was also reported as an empty list in the PR #175 discussion. No branch-protection or ruleset settings were changed.
+
+### Next gates
+1. PR #178 owner fixes the test origin and reruns Node + Chromium on one exact new head. Do not mark IndexedDB POC validated until Chromium assertions pass.
+2. Keep #178 isolated as a proof only; AI①/②/③/⑤ must agree on the production persistence contract before implementation.
+3. PR #179 Stage A remains separate and unmerged. Stage B waits for Stage A to land and then uses its immutable commit SHA.
+4. Integrate browser workflow as a separate CI slice with explicit base-branch availability; preserve the shared Node workflow and existing DB jobs.
+5. PR #175 exact-head CI is green at `333b80e8`; any further docs commit requires a fresh exact-head run.
