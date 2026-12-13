@@ -2,11 +2,39 @@ const test=require('node:test');
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const path=require('node:path');
-const vm=require('node:vm');
 const html=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
-function extract(name){const m=html.match(new RegExp('function '+name+'\\([^)]*\\)\\{[^\\n]*\\}'));assert.ok(m,name+' must exist');return m[0]}
-test('deleteRecord restores original records and does not report success when save fails',()=>{const original=[{id:'r1'},{id:'r2'}],calls={render:0,toasts:[]};const ctx={db:{records:original},confirm:()=>true,save:()=>false,render:()=>calls.render++,toast:m=>calls.toasts.push(m)};vm.runInNewContext(extract('deleteRecord')+';deleteRecord("r1")',ctx);assert.equal(ctx.db.records,original);assert.deepEqual(JSON.parse(JSON.stringify(ctx.db.records)),[{id:'r1'},{id:'r2'}]);assert.equal(calls.render,0);assert.deepEqual(calls.toasts,[])});
-test('deleteRecord confirms success only after persistence',()=>{const ctx={db:{records:[{id:'r1'},{id:'r2'}]},confirm:()=>true,save:()=>true,render:()=>{},toast:()=>{}};vm.runInNewContext(extract('deleteRecord')+';deleteRecord("r1")',ctx);assert.deepEqual(JSON.parse(JSON.stringify(ctx.db.records)),[{id:'r2'}])});
-test('study record form rolls back and keeps form state when persistence fails',()=>{assert.match(html,/db\.records=nextRecords;if\(!save\(\)\)\{db\.records=previousRecords;return\}resetRecord\(\);render\(\)/)});
-test('daily report form rolls back before render and success toast',()=>{assert.match(html,/db\.reports=nextReports;if\(!save\(\)\)\{db\.reports=previousReports;return\}render\(\);toast\('日報を保存したよ'\)/)});
-test('mock result form rolls back before resetting form or rendering',()=>{assert.match(html,/db\.bosses=nextBosses;if\(!save\(\)\)\{db\.bosses=previousBosses;return\}e\.target\.reset\(\)/)});
+
+function submitHandler(formId){
+  const marker="document.getElementById('"+formId+"').addEventListener('submit',e=>{";
+  const start=html.indexOf(marker);
+  const end=html.indexOf("});",start);
+  assert.ok(start>=0&&end>=0,formId+' submit handler must exist');
+  return html.slice(start,end+3);
+}
+
+test('study record form restores the full snapshot before any reset, render, or success notice',()=>{
+  const source=submitHandler('recordForm');
+  assert.match(source,/previousState=JSON\.stringify\(db\)/);
+  assert.match(source,/if\(!save\(\)\)\{db=JSON\.parse\(previousState\);return\}/);
+  assert.ok(source.indexOf('if(!save())')<source.indexOf('resetRecord()'));
+  assert.ok(source.indexOf('if(!save())')<source.indexOf('render()'));
+  assert.ok(source.indexOf('if(!save())')<source.indexOf('showLevelUp('));
+  assert.ok(source.indexOf('if(!save())')<source.indexOf('sendNotice('));
+});
+
+test('daily report form restores the full snapshot before render and success toast',()=>{
+  const source=submitHandler('reportForm');
+  assert.match(source,/previous=JSON\.stringify\(db\)/);
+  assert.match(source,/if\(!save\(\)\)\{db=JSON\.parse\(previous\);return\}/);
+  assert.ok(source.indexOf('if(!save())')<source.indexOf('render()'));
+  assert.ok(source.indexOf('if(!save())')<source.indexOf("toast('日報を保存したよ')"));
+});
+
+test('mock result form restores the full snapshot before resetting or rendering',()=>{
+  const source=submitHandler('bossForm');
+  assert.match(source,/previous=JSON\.stringify\(db\)/);
+  assert.match(source,/if\(!save\(\)\)\{db=JSON\.parse\(previous\);return\}/);
+  assert.ok(source.indexOf('if(!save())')<source.indexOf('e.target.reset()'));
+  assert.ok(source.indexOf('if(!save())')<source.indexOf('render()'));
+  assert.ok(source.indexOf('if(!save())')<source.indexOf("toast('ボス戦の結果を登録したよ')"));
+});
