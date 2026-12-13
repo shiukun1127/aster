@@ -63,7 +63,7 @@ type StageResult =
       mutationId: MutationId;
       fingerprint: string;
       recoveryId: RecoveryId;
-      resolution: "reload-and-query-pending-store";
+      resolution: "reload-and-query-operation-ledger-and-pending-store";
     };
 
 type StageReconciliation =
@@ -197,7 +197,7 @@ The fingerprint envelope is exactly `{ fingerprintFormatVersion, schemaVersion, 
 
 It then opens a short readwrite transaction over `recovery-candidates` and `operations` to durably write a `pending` recovery record keyed by `[identityNamespace, mutationId]`. This pre-commit staging means a page interruption cannot silently lose the candidate once the stage transaction completes. The staging transaction also checks existing operation/pending records: same ID + same fingerprint is idempotent; same ID + different fingerprint is rejected. `stageMutation` returns `staged` only after the pending-record transaction's `complete` event.
 
-Stage outcomes are distinct: (a) stage transaction completes → pending candidate is durable; (b) stage transaction abort/failure is observed → candidate is memory-only while the page remains alive and must be exportable; (c) stage transaction has no terminal event → return `uncertain` and, after reload, query the pending store by namespace + mutation ID + fingerprint. If found, resume from that record. If absent, return `not-found`, explicitly report that no durable staged candidate exists, and require the caller to retain/re-enter the draft; never claim it is recoverable. If staging fails, no canonical commit is attempted.
+Stage outcomes are distinct: (a) stage transaction completes → pending candidate is durable; (b) stage transaction abort/failure is observed → candidate is memory-only while the page remains alive and must be exportable; (c) stage transaction has no terminal event → return `uncertain` and, after reload, query both the operation ledger and pending store by namespace + mutation ID + fingerprint. If a matching operation record exists, return its recorded outcome as `already-recorded`; if a matching pending record exists, resume from it. If neither exists, return `not-found`, explicitly report that no durable staged candidate exists, and require the caller to retain/re-enter the draft; never claim it is recoverable. If staging fails, no canonical commit is attempted.
 
 Every canonical commit opens one readwrite transaction with scope `["state", "recovery-candidates", "operations"]`. This common scope overlaps on `state`, so concurrent writers serialize even without Web Locks. State writes, operation-ledger writes, and recovery status changes are atomic.
 
