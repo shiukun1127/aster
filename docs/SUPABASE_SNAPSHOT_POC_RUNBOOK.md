@@ -118,7 +118,7 @@ Run locally after `supabase start` and `supabase db reset`:
 
 ```sh
 DATABASE_URL=postgresql://postgres:postgres@127.0.0.1:54322/postgres \
-  node supabase/tests/concurrency/snapshot_concurrency.test.mjs
+  ASTER_RUN_DB_CONCURRENCY=1 node --test supabase/tests/concurrency/snapshot_concurrency.test.mjs
 ```
 
 The 500 ms in-transaction delay gives independently launched sessions an overlapping execution window; the harness checks outcomes, not throughput or latency.
