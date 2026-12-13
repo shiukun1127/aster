@@ -61,3 +61,12 @@ test('rejects malformed mistakes and reward state maps', () => {
   assert.throws(() => validate({ claimed: { quest1: { exp: -1 } } }), /invalid claimed/);
   assert.throws(() => validate({ companionBondScenes: { lilia: '2,4' } }), /invalid companionBondScenes/);
 });
+
+test('rejects duplicate collection identities and report dates', () => {
+  assert.throws(() => validate({ records: [valid.records[0], { ...valid.records[0] }] }), /duplicate records/);
+  assert.throws(() => validate({ reports: [valid.reports[0], { ...valid.reports[0] }] }), /duplicate reports date/);
+});
+
+test('rejects unknown equipment slots even when their value is null', () => {
+  assert.throws(() => validate({ equipped: { unknown: null } }), /invalid equipped/);
+});
