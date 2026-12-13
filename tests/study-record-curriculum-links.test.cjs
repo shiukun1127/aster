@@ -135,5 +135,5 @@ test('free-text study content is never used to infer curriculum references', () 
 
 test('failed record persistence restores the complete prior record array', () => {
   assert.match(html, /let previousRecords=db\.records\.slice\(\)[\s\S]*?if\(!save\(\)\)\{db\.records=previousRecords/);
-  assert.match(idx.content, /curriculumRefs:recordCurriculumRefsFromPicker\(\)/);
+  assert.match(html, /curriculumRefs:recordCurriculumRefsFromPicker\(\)/);
 });
