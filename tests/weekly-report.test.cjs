@@ -23,8 +23,8 @@ test('counts review actions by history event date, not terminal completed state 
   assert.equal(result.dueReviewOccurrenceCount, 3);
 });
 
-test('counts multiple completion events for one item and deduplicates exact duplicate history events', () => {
-  const event = { date: '2026-12-10', dueDate: '2026-12-10', outcome: 'recalled' };
+test('deduplicates only history events that share an explicit event ID', () => {
+  const event = { id: 'event-1', date: '2026-12-10', dueDate: '2026-12-10', outcome: 'recalled' };
   const result = buildWeeklyLearningReport({
     ...range,
     reviews: [{ id: 'r1', completed: false, dueDate: '2026-12-20', history: [event, { ...event },
@@ -33,6 +33,17 @@ test('counts multiple completion events for one item and deduplicates exact dupl
   assert.equal(result.completedReviewActionCount, 2);
   assert.equal(result.completedReviewItemCount, 1);
   assert.equal(result.dueReviewOccurrenceCount, 2);
+});
+
+test('preserves separate same-day legacy completion entries without event IDs', () => {
+  const event = { date: '2026-12-10', dueDate: '2026-12-10', outcome: 'recalled' };
+  const result = buildWeeklyLearningReport({
+    ...range,
+    reviews: [{ id: 'r-same-day', history: [{ ...event }, { ...event }] }]
+  });
+  assert.equal(result.completedReviewActionCount, 2);
+  assert.equal(result.completedReviewItemCount, 1);
+  assert.equal(result.dueReviewOccurrenceCount, 1);
 });
 
 test('excludes events outside the inclusive period and preserves legacy events without dueDate', () => {
