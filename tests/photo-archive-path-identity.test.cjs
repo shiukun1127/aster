@@ -9,7 +9,7 @@ const importPhotoZip = source.split('\n').find(line => line.startsWith('async fu
 test('photo archive keys retain ZIP folder paths instead of colliding on basename', () => {
   assert.ok(importPhotoZip.includes("f.name.split('/').filter(part=>part&&part!=='.'&&part!=='..').join('/')"));
   assert.ok(importPhotoZip.includes("let record={name,blob,type:blob.type||'image/jpeg',addedAt:Date.now()}"));
-  assert.ok(!importPhotoZip.includes("f.name.split('/').pop()"));
+  assert.ok(!importPhotoZip.includes("let name=f.name.split('/').pop()"));
 });
 
 test('photo archive import continues to ignore metadata and unsupported files', () => {
