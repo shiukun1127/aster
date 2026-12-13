@@ -52,11 +52,11 @@ select is(
 
 -- Nested validation rejects malformed data without changing revision or payload.
 select throws_ok(
-  $ select * from public.commit_user_snapshot(
+  $$ select * from public.commit_user_snapshot(
        1, 1,
        '{"records":[{"id":"bad-1","date":"2026-02-30","subject":"数学","content":"bad date","minutes":30}],"reports":[],"bosses":[]}'::jsonb,
        'a0000000-0000-4000-8000-000000000009'
-     ) $,
+     ) $$,
   '22023',
   'invalid study record fields',
   'invalid nested record dates are rejected by the database'
