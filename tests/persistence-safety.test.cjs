@@ -148,3 +148,19 @@ test('valid progression fields remain compatible when loading stored state', () 
 test('backup validation delegates structural checks to the shared stored-state validator', () => {
   assert.match(html, /function validateBackup\(x\)\{[^\n]*validateStoredCollections\(x\)/);
 });
+
+
+test('duplicate curriculum unit IDs enter recovery mode without discarding the raw payload', () => {
+  const raw = JSON.stringify({
+    curricula: [{
+      id: 'course-1', subject: '英語', name: '英語読解',
+      units: [
+        { id: 'unit-1', name: '長文読解', done: false },
+        { id: 'unit-1', name: '英文解釈', done: false }
+      ]
+    }]
+  });
+  const result = parseStoredState(raw, { records: [], reports: [], curricula: [] });
+  assert.equal(result.recovery, true);
+  assert.equal(result.raw, raw);
+});
