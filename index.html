@@ -934,6 +934,15 @@ const SUBJECTS=[['国語','#ff7894'],['数学','#65a5ff'],['英語','#b28aff'],[
 const KEY='aster-data-v1';
 const blank=()=>({records:[],reports:[],studyTasks:[],bosses:[],claimed:{},inventory:[],equipped:{badge:null,cloak:null,title:null,head:null},partyMembers:['lilia'],goal:180,homeBackground:'royal',created:new Date().toISOString()});
 let storageRecoveryRequired=false,storageRecoveryRaw=null,storageConflictDetected=false,storageConflictRaw=null,lastKnownStorageValue=null;
+// Persistent top-level state keys referenced by the application. Keep this registry
+// synchronized with db.<field> usage; tests fail when a new key is introduced without review.
+const PERSISTED_STATE_FIELDS=Object.freeze([
+  'archiveStoryRead','bonusGems','bosses','claimed','companionBondScenes',
+  'companionEpisodeIndex','companionTalks','created','curricula','equipped',
+  'favoriteCompanion','goal','homeBackground','homeDialogueIndex','inventory',
+  'mistakes','mockTargets','partyMembers','records','reports','reviews',
+  'storyRead','studyTasks'
+]);
 function validateStoredCollections(data){
   const object=value=>!!value&&typeof value==='object'&&!Array.isArray(value);
   const date=value=>typeof value==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(value)&&!Number.isNaN(new Date(value+'T12:00:00').getTime())&&iso(new Date(value+'T12:00:00'))===value;
@@ -964,6 +973,10 @@ function validateStoredCollections(data){
   if(Array.isArray(data.reports)){const seen=new Set();for(const report of data.reports){if(seen.has(report.date))throw Error('duplicate reports date');seen.add(report.date)}}
   if(data.goal!==undefined&&!number(data.goal,15,1440))throw Error('invalid goal');
   if(data.homeBackground!==undefined&&!text(data.homeBackground,80))throw Error('invalid homeBackground');
+  if(data.bonusGems!==undefined&&(typeof data.bonusGems!=='number'||!Number.isInteger(data.bonusGems)||!number(data.bonusGems,-100000000,100000000)))throw Error('invalid bonusGems');
+  if(data.favoriteCompanion!==undefined&&(!text(data.favoriteCompanion,80)||!data.favoriteCompanion.trim()))throw Error('invalid favoriteCompanion');
+  if(data.homeDialogueIndex!==undefined&&(typeof data.homeDialogueIndex!=='number'||!Number.isInteger(data.homeDialogueIndex)||!number(data.homeDialogueIndex,0,1000000)))throw Error('invalid homeDialogueIndex');
+  if(data.created!==undefined&&(!text(data.created,80)||Number.isNaN(Date.parse(data.created))))throw Error('invalid created');
   return true;
 }
 function normalizeLegacyStoryRead(data){
