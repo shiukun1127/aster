@@ -135,7 +135,7 @@ test('subject summary deduplicates one study record linked to multiple units', (
   });
   const english = result.subjects.find(x => x.subject === '英語');
   assert.equal(english.recordCount, 1);
-  assert.equal(english.studyMinutes, 90);
+  assert.equal(english.studyMinutes, 45);
 });
 
 test('mock scores remain subject-level evidence and are not copied onto units', () => {
