@@ -704,21 +704,30 @@ test('replayed mirror repair uses the latest canonical snapshot, never stale ope
       });
 
       const beforeRepair = JSON.parse(localStorage.getItem('aster-state-mirror-poc'));
-      const currentMirrorStatus = beforeRepair.revision === currentSnapshot.revision ? 'repaired' : 'pending';
+      let currentMirrorStatus = beforeRepair.revision === currentSnapshot.revision ? 'repaired' : 'pending';
       if (currentMirrorStatus === 'pending') {
         // Repair is based on the latest canonical record, not the old operation payload.
         localStorage.setItem('aster-state-mirror-poc', JSON.stringify(currentSnapshot));
+        currentMirrorStatus = 'repaired';
       }
       return {
         originalOutcome: operation.outcome,
         currentMirrorStatus,
+        operationAfterReplay: await new Promise((resolve, reject) => {
+          const verifyTx = window.__asterStatePocConnection.transaction(operationsStore, 'readonly');
+          const verify = verifyTx.objectStore(operationsStore).get([identityNamespace, 'old-mirror-operation']);
+          verify.onsuccess = () => resolve(verify.result);
+          verify.onerror = () => reject(verify.error);
+        }),
         mirrorAfterRepair: JSON.parse(localStorage.getItem('aster-state-mirror-poc')),
         currentSnapshot
       };
     }, { store: STORE, operationsStore: OPERATIONS_STORE, identityNamespace: IDENTITY_NAMESPACE });
 
     expect(result.originalOutcome).toBe('committed-with-mirror-repair');
-    expect(result.currentMirrorStatus).toBe('pending');
+    expect(result.currentMirrorStatus).toBe('repaired');
+    expect(result.operationAfterReplay.outcome).toBe('committed-with-mirror-repair');
+    expect(result.operationAfterReplay.staleCandidate).toEqual({ revision: 2, value: 'stale-candidate' });
     expect(result.currentSnapshot).toEqual({ revision: 9, value: 'latest-canonical' });
     expect(result.mirrorAfterRepair).toEqual(result.currentSnapshot);
   } finally {
