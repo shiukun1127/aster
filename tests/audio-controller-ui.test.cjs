@@ -15,3 +15,42 @@ test('missing tracks and blocked playback fail safely',async()=>{const {controll
 test('stop and destroy release active media',async()=>{const {controller,players}=setup();controller.unlock();await controller.playContext('home');controller.stop('bgm');assert.equal(players[0].paused,true);await controller.playContext('home');controller.destroy();assert.equal(players[1].paused,true);assert.equal(controller.snapshot().unlocked,false)});
 
 test('zero track gain remains silent instead of applying a fallback gain',async()=>{const {controller,players}=setup({tracks:[{...track,defaultGain:0}]});controller.unlock();assert.equal(await controller.playContext('home'),true);assert.equal(players[0].volume,0)});
+
+function fakeAudioContextFactory(log){
+  return function(){
+    const ctx={state:'running',currentTime:0,destination:{},createGain(){return {gain:{value:0,setTargetAtTime(value){this.value=value}},connect(){}}},createOscillator(){return {type:'sine',frequency:{value:0},started:false,stopped:false,connect(){},start(){this.started=true;log.started++},stop(){this.stopped=true;log.stopped++}}},resume:async()=>{},close(){log.closed++}};
+    return ctx;
+  };
+}
+test('starts original home ambient only after explicit unlock',()=>{
+  const log={started:0,stopped:0,closed:0};
+  const controller=create({manifest:{tracks:[]},audioContextFactory:fakeAudioContextFactory(log)});
+  assert.equal(log.started,0);
+  controller.unlock();
+  assert.equal(log.started,4);
+  assert.ok(controller.snapshot().activeCategories.includes('bgm'));
+  controller.destroy();
+  assert.equal(log.stopped,4);
+  assert.equal(log.closed,1);
+});
+test('home ambient respects mute and BGM volume',()=>{
+  const log={started:0,stopped:0,closed:0};
+  const controller=create({manifest:{tracks:[]},audioContextFactory:fakeAudioContextFactory(log)});
+  controller.unlock();
+  controller.setVolume('bgm',0);
+  assert.equal(log.stopped,4);
+  controller.setVolume('bgm',0.6);
+  assert.equal(log.started,8);
+  controller.setMuted(true);
+  assert.equal(log.stopped,8);
+  controller.destroy();
+});
+test('home ambient stops when leaving home context',()=>{
+  const log={started:0,stopped:0,closed:0};
+  const controller=create({manifest:{tracks:[]},audioContextFactory:fakeAudioContextFactory(log)});
+  controller.unlock();
+  controller.setContext('study');
+  assert.equal(log.stopped,4);
+  assert.equal(controller.snapshot().currentContext,'study');
+  controller.destroy();
+});
