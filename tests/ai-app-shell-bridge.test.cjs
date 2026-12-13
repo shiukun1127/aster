@@ -88,3 +88,21 @@ test('all inline application scripts and browser AI modules parse as JavaScript'
     assert.doesNotThrow(() => new vm.Script(source, { filename: relative }));
   }
 });
+
+test('browser globals resolve the same canonical registry and bridge without CommonJS', () => {
+  const context = {};
+  for (const relative of ['src/ai/agents.js', 'src/ai/aster-read-model.js', 'src/ai/browser-bridge.js']) {
+    const source = fs.readFileSync(path.join(__dirname, '..', relative), 'utf8');
+    vm.runInNewContext(source, context, { filename: relative });
+  }
+  assert.ok(context.ASTERAgentRegistry);
+  assert.ok(context.ASTERLocalAiBridge);
+  assert.deepEqual(
+    Object.keys(context.ASTERLocalAiBridge.AGENT_TASKS).sort(),
+    Object.keys(context.ASTERAgentRegistry.AGENTS).sort()
+  );
+  assert.deepEqual(
+    Array.from(context.ASTERLocalAiBridge.AGENT_TASKS.TUTOR),
+    Array.from(context.ASTERAgentRegistry.AGENTS.TUTOR.tasks)
+  );
+});
