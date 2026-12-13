@@ -42,7 +42,7 @@ mainで確認できた既存の開発ガイドは `DEVELOPMENT.md`。次の管�
 
 ## 4. 未確認
 
-- mainのBranch Protection / Required Status Checks設定はGitHub APIで読み取りを試みたが403 `Resource not accessible by integration`。設定値は未確認。
+- main branch objectの現snapshotは `protected: false`、`protection.enabled: false`。Required Status ChecksはBranch Protection経由では強制されていない。管理者が別のrulesetを設定しているかは未確認。設定変更は未実施。
 - iOS Safari、ホーム画面PWA、Android WebView、実機オフライン動作は未検証。
 - open PRの機能はmainに存在するとは限らない。PRの説明・ブランチ差分・CI結果をmainの実装状態と混同しない。
 - 個別PR APIでbase/headを確認した対象はTASK_REGISTRYに記録する。未取得のPRについてはPR本文の依存宣言とブランチ比較を根拠にし、正確なbase/headは未確認として扱う。
@@ -53,3 +53,9 @@ mainで確認できた既存の開発ガイドは `DEVELOPMENT.md`。次の管�
 - [Development Guide](https://github.com/shiukun1127/aster/blob/main/DEVELOPMENT.md)
 - [Quality Workflow](https://github.com/shiukun1127/aster/blob/main/.github/workflows/aster-quality.yml)
 - [Charter PR #174](https://github.com/shiukun1127/aster/pull/174)
+
+## 6. CI reusable workflow rollout (2026-12-13 12:12Z)
+
+- Stage A is proposed in Draft PR #179 at head `8f7351db2dc46da5b88301747c720f4c14ae8cd1`.
+- Exact-head run #49107568100 passed through the existing main caller. The new reusable workflow has not itself been invoked; Stage B must validate the `workflow_call` path after Stage A is accepted into main.
+- Stage B must pin the accepted reusable workflow to its immutable commit SHA and remain a separate PR.
