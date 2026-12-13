@@ -139,7 +139,18 @@ function summarizePracticeEvidence(events) {
   const validation = validatePracticeEvents(events);
   if (!validation.valid) return validation;
   const units = new Map();
+  const sessionSummary = {
+    sessionCount: validation.value.length,
+    questionCount: 0,
+    correctCount: 0,
+    retryCount: 0,
+    hintCount: 0
+  };
   for (const event of validation.value) {
+    sessionSummary.questionCount += event.questionCount;
+    sessionSummary.correctCount += event.correctCount;
+    sessionSummary.retryCount += event.retryCount;
+    sessionSummary.hintCount += event.hintCount;
     if (!Array.isArray(event.unitBreakdown)) continue;
     for (const row of event.unitBreakdown) {
       const key = row.curriculumId + '::' + row.unitId;
@@ -149,21 +160,18 @@ function summarizePracticeEvidence(events) {
         questionCount: 0,
         correctCount: 0,
         sessionCount: 0,
-        retryCount: 0,
-        hintCount: 0,
         latestDate: null
       };
       current.questionCount += row.questionCount;
       current.correctCount += row.correctCount;
       current.sessionCount += 1;
-      current.retryCount += event.retryCount;
-      current.hintCount += event.hintCount;
       if (!current.latestDate || event.date > current.latestDate) current.latestDate = event.date;
       units.set(key, current);
     }
   }
   return {
     valid: true,
+    sessionSummary,
     units: [...units.values()].map(unit => ({
       ...unit,
       accuracy: unit.questionCount > 0 ? unit.correctCount / unit.questionCount : null
