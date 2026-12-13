@@ -62,6 +62,11 @@ test('source attachments and generated prototypes remain distinguishable', () =>
   for (const asset of allAssets) {
     if (asset.sourceAttachment) {
       assert.match(asset.sourceUrl, /^https:\/\/github\.com\/user-attachments\/assets\//);
+      assert.equal(
+        asset.sourceUrl,
+        'https://github.com/user-attachments/assets/' + asset.sourceAttachment,
+        asset.assetId + ' source URL must match its exact attachment ID'
+      );
     } else {
       assert.equal(asset.sourceUrl, null);
       assert.equal(asset.alphaMode, 'generated-prototype');
