@@ -63,7 +63,7 @@ The pillars should reinforce one another. Game rewards must never undermine lear
 - World discovery is derived from existing study records, review history, and mistake records. It adds no persisted progression counters, network dependency, streak requirement, or new currency.
 - Rest days do not remove previously earned milestones. Study minutes alone cannot unlock these three areas.
 - Updated the adventure map, progress bar, and main Chronicle chapter gates to use the same three learning milestones. Companion episode and treasure unlocks retain their existing rules for now and remain part of the next Phase 3 audit.
-- Replaced random cosmetic summons with a fixed-order, guaranteed exchange. The next unowned item is always shown; duplicate rewards and spending after collection completion are prevented, with save-failure rollback.
+- Replaced random cosmetic summons with a fixed-order, guaranteed exchange. The next unowned item is previewed on the shop button; the button disables when gems are insufficient or the collection is complete. Duplicate rewards and post-completion spending are prevented, with save-failure rollback.
 - Added tests for milestone thresholds, time-only non-unlocks, persistence-free derivation, malformed records, Chronicle unlocks, date-scoped companion dialogue context, deterministic exchange, and currency rollback. Browser presentation checks remain part of verification.
 
 ### Phase 4 — UX and Architecture
