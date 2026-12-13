@@ -91,6 +91,7 @@
     const next = normalizeProgress(value);
     const previous = next.episodes[id] || { openedAt: null, completedAt: null, lastOpenedAt: null };
     next.episodes[id] = {
+      opened: true,
       openedAt: previous.openedAt || when,
       completedAt: previous.completedAt || when,
       lastOpenedAt: previous.lastOpenedAt || when
