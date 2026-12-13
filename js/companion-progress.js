@@ -29,6 +29,7 @@
     const completedAt = timestamp(record.completedAt);
     const lastOpenedAt = timestamp(record.lastOpenedAt);
     return {
+      opened: record.opened === true || Boolean(openedAt || completedAt || lastOpenedAt),
       openedAt: openedAt || completedAt,
       completedAt,
       lastOpenedAt: lastOpenedAt || openedAt || completedAt
@@ -62,7 +63,7 @@
       let id;
       try { id = episodeId(rawId); } catch (_) { continue; }
       if (!result.episodes[id]) {
-        result.episodes[id] = { openedAt: null, completedAt: null, lastOpenedAt: null };
+        result.episodes[id] = { opened: true, openedAt: null, completedAt: null, lastOpenedAt: null };
       }
     }
     return result;
@@ -73,8 +74,9 @@
     const when = timestamp(at);
     if (!when) throw new TypeError('A valid opened timestamp is required');
     const next = normalizeProgress(value);
-    const previous = next.episodes[id] || { openedAt: null, completedAt: null, lastOpenedAt: null };
+    const previous = next.episodes[id] || { opened: false, openedAt: null, completedAt: null, lastOpenedAt: null };
     next.episodes[id] = {
+      opened: true,
       openedAt: previous.openedAt || when,
       completedAt: previous.completedAt,
       lastOpenedAt: when
@@ -99,12 +101,12 @@
   function getStatus(value, id, unlocked) {
     id = episodeId(id);
     const normalized = normalizeProgress(value);
-    const record = normalized.episodes[id] || { openedAt: null, completedAt: null, lastOpenedAt: null };
+    const record = normalized.episodes[id] || { opened: false, openedAt: null, completedAt: null, lastOpenedAt: null };
     const isUnlocked = unlocked === true;
     const completed = Boolean(record.completedAt);
     return Object.freeze({
       unlocked: isUnlocked,
-      opened: Boolean(record.openedAt || record.lastOpenedAt || completed),
+      opened: record.opened === true || Boolean(record.openedAt || record.lastOpenedAt || completed),
       completed,
       canOpen: isUnlocked,
       canReplay: isUnlocked && completed,
