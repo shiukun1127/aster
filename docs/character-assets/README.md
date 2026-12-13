@@ -7,6 +7,7 @@ This directory is the source-of-truth area for character artwork inventory and i
 - `rollout-plan.md`: cross-character source inventory and production sequencing.
 - `lilia.md`: visual classification of all 27 Issue #10 attachments.
 - `lilia-expression-map.md`: candidate-to-semantic-expression mapping for the future Issue #30 scene renderer.
+- `chibi-production-log.md`: per-character prototype status, reference verification, and production gates for Issue #65.
 
 ## Status vocabulary
 
