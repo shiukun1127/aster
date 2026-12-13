@@ -10,3 +10,26 @@ function ensureMockTargets(){if(!db.mockTargets||typeof db.mockTargets!=='object
 function renderMockTargets(){ensureMockTargets();let fields=document.getElementById('mockTargetFields'),out=document.getElementById('mockTargetProgress');if(!fields||!out)return;fields.innerHTML=SUBJECTS.map(([name],i)=>'<div class="score-field"><label>'+esc(name)+' 目標（%）</label><input type="number" min="0" max="100" step="1" id="target_'+i+'" value="'+(db.mockTargets[name]??'')+'" placeholder="例 80"></div>').join('');let latest=db.bosses.slice().sort((a,b)=>b.date.localeCompare(a.date))[0],entries=SUBJECTS.map(([name])=>({name,target:Number(db.mockTargets[name]),actual:latest&&latest.subjectScores?Number(latest.subjectScores[name]):NaN})).filter(x=>Number.isFinite(x.target)&&x.target>0);out.innerHTML=entries.length?'<b>最新模試との比較 · '+esc(latest?latest.name:'模試未登録')+'</b>'+entries.map(x=>{let has=Number.isFinite(x.actual),gap=has?Math.round(x.target-x.actual):null;return '<div style="display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid #ffffff18"><span>'+esc(x.name)+' <small style="color:var(--muted)">目標 '+x.target+'%</small></span><b style="color:'+(has?(gap<=0?'#8ed9b2':'#f1c78b'):'#aeb9d2')+'">'+(has?(gap<=0?'達成 · ':'あと ')+Math.abs(gap)+'pt':'模試データなし')+'</b></div>'}).join(''):'<div class="empty">科目ごとの目標を入力して保存しよう。</div>'}
 function saveMockTargets(){let next={};for(let i=0;i<SUBJECTS.length;i++){let v=document.getElementById('target_'+i).value.trim();if(v==='')continue;let n=Number(v);if(!Number.isInteger(n)||n<1||n>100)return toast('目標は1〜100の整数で入力してね');next[SUBJECTS[i][0]]=n}let old=db.mockTargets;db.mockTargets=next;if(!save()){db.mockTargets=old;return}renderMockTargets();toast('科目別目標を保存したよ！')}
 function renderMockTrend(){let root=document.getElementById('mockTrend');if(!root)return;let arr=db.bosses.slice().sort((a,b)=>a.date.localeCompare(b.date));root.innerHTML='<b>総合得点の推移</b>'+(arr.length?arr.map(b=>'<div class="mock-trend-row"><span>'+esc(b.date.slice(5))+'</span><div class="mock-trend-track"><i style="width:'+Math.min(100,b.score/b.full*100)+'%"></i></div><b>'+Math.round(b.score/b.full*100)+'%</b></div>').join(''):'<div class="empty">模試を2回以上登録すると推移が見えてくるよ。</div>')}
+
+function buildDailyPlanDraft(priorities,existingTasks,availableMinutes,today){
+ const budget=Number(availableMinutes);
+ if(!Number.isInteger(budget)||budget<0||budget>600)return {tasks:[],plannedMinutes:0,remainingMinutes:0,reason:'invalid-budget'};
+ if(budget===0)return {tasks:[],plannedMinutes:0,remainingMinutes:0,reason:'rest'};
+ const existing=(Array.isArray(existingTasks)?existingTasks:[]).filter(t=>t&&t.date===today&&!t.done);
+ const alreadyPlanned=existing.reduce((sum,t)=>sum+(Number.isInteger(Number(t.minutes))&&Number(t.minutes)>0&&Number(t.minutes)<=600?Number(t.minutes):0),0);
+ let remaining=Math.max(0,budget-alreadyPlanned),plannedMinutes=0;
+ const existingTitles=new Set(existing.map(t=>String(t.title||'').trim()));
+ const tasks=[];
+ for(const item of (Array.isArray(priorities)?priorities:[])){
+  if(remaining<15)break;
+  if(!item||typeof item.subject!=='string'||!item.subject.trim()||typeof item.title!=='string'||!item.title.trim())continue;
+  if(existingTitles.has(item.title.trim()))continue;
+  const minutes=Math.min(25,remaining);
+  if(minutes<15)break;
+  tasks.push({subject:item.subject,title:item.title.trim().slice(0,80),minutes});
+  existingTitles.add(item.title.trim());
+  plannedMinutes+=minutes;
+  remaining-=minutes;
+ }
+ return {tasks,plannedMinutes,alreadyPlanned,remainingMinutes:remaining,reason:tasks.length?'ready':alreadyPlanned>=budget?'budget-used':'no-priorities'};
+}
