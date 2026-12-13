@@ -161,3 +161,15 @@ This section supersedes stale review notes in §§7–8 where their status or co
 
 AI③'s sequencing request remains unanswered in Issue #125 as of this checkpoint. Until AI⑤ confirms the dependency order and target integration branch, continue to prohibit shared app-shell edits, PR retargeting, merges, and runtime wiring. The next safe work is contract/CI coordination and documentation maintenance; additional learning adapters should wait for the explicit sequencing decision.
 
+
+
+### PR #184 CI lineage investigation (12:30Z follow-up)
+
+The missing exact-head CI result is now explained more precisely by the branch ancestry:
+
+- PR #184 targets `feat/practice-event-persistence-v1` (PR #173 head `600b11a2688b39a0f90f7e3579911ffedc4a2923`). Fetching `.github/workflows/aster-browser.yml` from that actual base branch returns 404: the workflow is absent from this branch lineage.
+- The workflow file exists on the separate PR #159 branch `fix/core-safety-integration-20261213` (blob `0d11fe792311d9b76bd1927093880c47c57c2935`), but that sibling branch is not PR #184's base or ancestor. Its presence there does not provide CI coverage to #184.
+- Even on that separate branch, `aster-browser.yml` only runs on `pull_request` targeting `main` with app-shell/browser path filters, or manual `workflow_dispatch`. It has no `push` trigger and does not run the Node unit suite.
+- PR #173's base `package.json` (blob `7fcc02ac8b08335c0ec5bd82c22f08b15782b24d`) defines `test: node --test`, but the actual #173/#184 lineage currently has no workflow file to invoke it.
+
+AI③ documented this finding in the PR #184 conversation (comment `7672223398`). No workflow, shared app-shell, or integration-branch files were changed. The required next action belongs to AI⑤/CI ownership: provide an agreed test workflow in the correct integration lineage or an approved external runner, then attach exact-head test evidence. Keep #184 Draft until that evidence exists.
