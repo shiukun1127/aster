@@ -76,6 +76,23 @@ test('source attachments and generated prototypes remain distinguishable', () =>
   }
 });
 
+test('Nagi primary and alternate full-body sources remain distinct and provenance-backed', () => {
+  const nagi = manifest.characters.find((character) => character.characterId === 'nagi');
+  const primary = nagi.assets.find((asset) => asset.assetId === 'character.nagi.full_body.official_v1');
+  assert.equal(primary.sourceAttachment, 'df779948-167e-4393-ab6f-c412f2640019');
+  assert.equal(primary.sourceUrl, 'https://github.com/user-attachments/assets/' + primary.sourceAttachment);
+  assert.equal(primary.sourceDimensions[0], 1024);
+  assert.equal(primary.sourceDimensions[1], 1536);
+  assert.equal(primary.alphaMode, 'has-transparency');
+  assert.equal(primary.alternateSources.length, 1);
+  const alternate = primary.alternateSources[0];
+  assert.equal(alternate.sourceAttachment, 'bdc77ac9-7e5f-4f52-a61b-757345845932');
+  assert.equal(alternate.sourceUrl, 'https://github.com/user-attachments/assets/' + alternate.sourceAttachment);
+  assert.equal(alternate.dimensions, null);
+  assert.equal(alternate.alphaMode, 'unknown');
+  assert.match(alternate.sourceStatus, /not-retrieved/);
+});
+
 test('opaque official portraits are not mislabeled as transparent cutouts', () => {
   for (const characterId of ['serena', 'mira']) {
     const portrait = allAssets.find((asset) =>
