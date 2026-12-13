@@ -18,7 +18,7 @@ test('application styles are loaded from an external stylesheet', () => {
 });
 
 test('service worker precaches the extracted stylesheet under a new cache version', () => {
-  assert.match(sw, /const CACHE='aster-shell-v102'/);
+  assert.match(sw, /const CACHE='aster-shell-v106'/);
   assert.match(sw, /const REQUIRED_FILES=/);
   assert.match(sw, /const OPTIONAL_FILES=\['\.\/assets\/home-scenes\.webp','\.\/assets\/lilia\.webp'\]/);
   assert.match(sw, /'\.\/styles\.css'/);
@@ -44,6 +44,7 @@ test('feature scripts load in dependency order and compile without global collis
     'js/learning-insights.js',
     'js/companions-data.js',
     'js/companions.js',
+    'js/world-progression.js',
     'js/progression.js',
     'js/quests-calendar.js',
     'js/story.js',

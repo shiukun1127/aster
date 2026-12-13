@@ -52,8 +52,10 @@ The pillars should reinforce one another. Game rewards must never undermine lear
 ### Phase 3 — World Expansion
 - [ ] Expand companion stories and context-sensitive dialogue.
 - [ ] Tie unlocks to meaningful learning milestones, not just raw time.
+- [x] Move treasure-chest unlocks from raw study-time thresholds to the same learning milestones as the world map.
 - [ ] Expand the map and world narrative while keeping progression non-punitive.
-- [ ] Keep currency and reward rules transparent and balanced.
+- [x] Replace random cosmetic summons with fixed-order guaranteed exchanges; duplicates and post-completion spending are impossible.
+- [ ] Review currency earning rates and the remaining time-based rewards for balance and clarity.
 
 ### Phase 4 — UX and Architecture
 - [ ] Split the monolithic page into maintainable modules in small, reversible steps.
@@ -270,3 +272,16 @@ A separate audit also found and fixed an over-escaped ISO-date regular expressio
 - Automated tests cover manifest validation and restore/export ordering. Real iPhone Safari, quota pressure, large ZIP behavior, and end-to-end rollback still require device-level verification.
 
 - Full-backup photo replacement now validates IDs and media types, normalizes legacy records with missing MIME metadata, and verifies the final key set inside the same IndexedDB readwrite transaction before commit. The app marks the restore committed immediately after that transaction completes, before any UI rendering can throw.
+
+
+### Phase 3 first implementation — learning-based world discovery
+
+- Added a pure, local-first world progression module. Forest discovery requires two distinct study subjects; the plains require three subjects plus 20 recorded practice questions; the mountain requires five spaced-review actions plus one resolved mistake note.
+- World discovery is derived from existing study records, review history, and mistake records. It adds no persisted progression counters, network dependency, streak requirement, or new currency.
+- Rest days do not remove previously earned milestones. Study minutes alone cannot unlock these three areas.
+- Updated the adventure map, progress bar, and Chronicle chapter gates to use the same learning milestones. The map displays live partial progress. Treasure chests also unlock from learning milestones rather than raw study time.
+- Added date-scoped companion dialogue for practice, review, mistake-resolution, and study activity without exposing subject names.
+- Replaced random cosmetic summons with a fixed-order, guaranteed exchange. The next unowned item is previewed on the shop button; the button disables when gems are insufficient or the collection is complete. Duplicate rewards and post-completion spending are prevented, with save-failure rollback.
+- Added regression tests for milestone thresholds, time-only non-unlocks, rest-day persistence, malformed records, Chronicle and treasure unlocks, companion dialogue, deterministic exchange, and rollback.
+- Service-worker cache bumped to v106 and the new module added to the required offline shell.
+- Physical browser presentation and iPhone Safari acceptance remain outstanding.
