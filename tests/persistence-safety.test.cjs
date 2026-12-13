@@ -143,3 +143,8 @@ test('valid progression fields remain compatible when loading stored state', () 
   assert.equal(result.state.favoriteCompanion, 'lilia');
   assert.equal(result.state.homeDialogueIndex, 4);
 });
+
+
+test('backup validation delegates structural checks to the shared stored-state validator', () => {
+  assert.match(html, /function validateBackup\(x\)\{[^\n]*validateStoredCollections\(x\)/);
+});
