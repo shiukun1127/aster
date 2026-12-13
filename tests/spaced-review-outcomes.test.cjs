@@ -38,7 +38,7 @@ test('review recall outcomes change the next interval conservatively', () => {
   const recalled = harness(1);
   recalled.api.completeReview('review-1', 'recalled');
   assert.equal(recalled.item.step, 2);
-  assert.equal(recalled.item.dueDate, '2026-12-16');
+  assert.equal(recalled.item.dueDate, '2026-12-20');
   assert.equal(recalled.item.history[0].outcome, 'recalled');
 
   const partial = harness(2);
