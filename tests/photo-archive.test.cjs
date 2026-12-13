@@ -141,6 +141,22 @@ test('full backup ZIP round-trips the versioned data envelope and photo blobs', 
     Buffer.from(await original.arrayBuffer()));
 });
 
+test('full backup ZIP normalizes legacy IDs and unsafe filenames', async () => {
+  const envelope = {
+    format: 'ASTER_BACKUP', version: 2, exportedAt: '2026-12-13T00:00:00.000Z',
+    data: { records: [], reports: [], bosses: [] }, auxiliary: {}
+  };
+  const original = new Blob([Buffer.from('legacy-photo')], { type: 'image/jpeg' });
+  const archive = await context.createAsterFullBackupZip(envelope, [{
+    id: 'legacy:my old photo.jpg', name: 'folder/old\\u0000photo.jpg', type: 'image/jpeg', blob: original
+  }]);
+  const bytes = new Uint8Array(await archive.arrayBuffer());
+  Object.defineProperty(bytes, 'size', { value: archive.size });
+  const restored = await context.readAsterFullBackupZip(bytes);
+  assert.equal(restored.photos[0].id, 'backup-photo-000001');
+  assert.equal(restored.photos[0].name, 'oldphoto.jpg');
+});
+
 test('full backup ZIP supports an empty photo archive', async () => {
   const envelope = {
     format: 'ASTER_BACKUP', version: 2, exportedAt: '2026-12-13T00:00:00.000Z',
