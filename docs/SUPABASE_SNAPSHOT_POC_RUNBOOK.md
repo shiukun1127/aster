@@ -149,7 +149,7 @@ This is still a local database proof, not a hosted-project or multi-device clien
 
 - [x] Initial 13-assertion local migration and pgTAP suite passed in CI.
 - [x] Current 22-assertion pgTAP suite passes in CI.
-- [ ] Independent-session concurrency harness passes in CI for first-write and update races.\n- [ ] The 28-assertion nested-schema validation suite passes in CI, including rejection without revision mutation.
+- [ ] Independent-session concurrency harness passes in CI for first-write and update races.\n- [ ] The 29-assertion nested-schema validation suite passes in CI, including rejection without revision mutation.
 - [ ] Duplicate delivery and operation-ID misuse behave as specified.
 - [ ] Database policies and grants are inspected independently of the UI.
 - [ ] No service-role secret appears in any public build artifact.
