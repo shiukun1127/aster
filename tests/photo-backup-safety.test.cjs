@@ -21,19 +21,19 @@ test('photo export planner sanitizes names, de-duplicates, and skips invalid ent
     { name: '../unsafe?.png', blob: { size: 6 } },
     { name: 'empty.jpg', blob: { size: 0 } },
   ]);
-  assert.deepEqual(plan.files.map(file => file.name), ['same.jpg', 'same (2).jpg', 'unsafe_.png']);
+  assert.equal(JSON.stringify(plan.files.map(file => file.name)), JSON.stringify(['same.jpg', 'same (2).jpg', 'unsafe_.png']));
   assert.equal(plan.totalBytes, 15);
   assert.equal(plan.skipped, 1);
 });
 
 test('photo export planner enforces per-file, total-size, and file-count limits', () => {
   const plan = planner();
-  assert.throws(() => plan([{ name: 'large.jpg', blob: { size: 18 * 1024 * 1024 + 1 } }]), /18MB/);
+  assert.throws(() => plan([{ name: 'large.jpg', blob: { size: 18 * 1024 * 1024 + 1 } }]), error => String(error.message).includes('18MB'));
   assert.throws(() => plan([
     { name: 'a.jpg', blob: { size: 110 * 1024 * 1024 } },
     { name: 'b.jpg', blob: { size: 91 * 1024 * 1024 } },
-  ]), /200MB/);
-  assert.throws(() => plan(Array.from({ length: 501 }, (_, i) => ({ name: i + '.jpg', blob: { size: 1 } }))), /500枚/);
+   ]), error => String(error.message).includes('200MB'));
+  assert.throws(() => plan(Array.from({ length: 501 }, (_, i) => ({ name: i + '.jpg', blob: { size: 1 } }))), error => String(error.message).includes('500枚'));
 });
 
 test('photo archive export validates generated ZIP entry count and sizes before download', async () => {
@@ -50,7 +50,7 @@ test('photo archive export validates generated ZIP entry count and sizes before 
   const anchor = { href: '', download: '', clicked: false, click() { this.clicked = true; }, remove() {} };
   const toasts = [];
   const context = {
-    window: { JSZip: FakeZip }, JSZip: FakeZip,
+    window: { JSZip: FakeZip }, JSZip: FakeZip, planPhotoExport: planner(),
     openPhotoDB: async () => {},
     photoTransaction: () => ({ getAll: () => {
       const request = {};
