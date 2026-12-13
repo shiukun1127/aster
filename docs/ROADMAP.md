@@ -37,8 +37,8 @@ GitHub Actionsの積み上げPR対応は、共通workflowと各base branch上の
 
 ### Chromium / IndexedDB proof gate (Cycle 04 update)
 
-- PR #178 is a test-only IndexedDB cross-page POC. Exact head `832b8266899c33e22432d7f041c67a4fda65c24c`: Node Run #49108163860 passed; Chromium Run #49108163856 failed before test assertions because `page.goto('/')` had no valid baseURL/origin.
-- The failure is a Playwright harness setup issue based on the job log, not a pass/fail result for IndexedDB serialization. Add a deterministic localhost HTTP origin plus Playwright `baseURL`/webServer (or equivalent), then rerun Node + Chromium on the same new head.
+- PR #178 is a test-only IndexedDB cross-page POC. Latest exact head `1664e1c047ad6321c51bbb4c827615478d2ce72d`: Node Run #49108453758 and Chromium Run #49108453748 both passed.
+- The prior head failed before assertions because `page.goto('/')` had no valid origin. The owner added an ephemeral localhost HTTP origin inside each test; the latest Chromium job completed all steps successfully.
 - Main baseline does not contain `.github/workflows/aster-browser.yml`; PR #178 adds it on its own branch. Do not assume main-targeted E2E-only changes receive Chromium validation until browser workflow integration is accepted.
 - Keep browser workflow integration separate from Stage A reusable Node workflow. Stage A (#179) remains Draft; Stage B waits for Stage A acceptance and immutable SHA.
 - Main quality workflow content currently specifies Node 22 (despite the latest main commit subject mentioning Node 24 action updates); the file itself is the source of truth for current runtime configuration.
