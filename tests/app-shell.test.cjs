@@ -316,20 +316,11 @@ test('approved companion art maps only inspected source assets and preserves saf
   assert.ok(!html.includes("ch.id==='lilia'?characterArt(ch,'card'):portraitSvg(ch)"));
 });
 
-test('Lilia uses an existing transparent chibi in the compact home party rail', () => {
+test('home party mini rail uses the existing offline-safe character art fallback', () => {
   const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-  const start = html.indexOf('const COMPANION_CHIBI=Object.freeze({');
-  const end = html.indexOf('});', start) + 2;
-  assert.notEqual(start, -1, 'Expected dedicated chibi manifest');
-  const manifest = vm.runInNewContext(html.slice(start, end) + '; COMPANION_CHIBI');
-  assert.deepEqual(Object.keys(manifest), ['lilia']);
-  assert.equal(manifest.lilia.sourceIssue, 10);
-  assert.equal(manifest.lilia.transparent, true);
-  assert.match(manifest.lilia.src, /a92bced6-f84c-42d4-a381-3c3151af444e/);
-  assert.match(manifest.lilia.alternateSrc, /c7d04d1c-77c5-499d-bcc5-89dcbc135859/);
   assert.match(html, /function characterMiniArt\(ch\)/);
-  assert.match(html, /class="companion-mini-art"/);
-  assert.match(html, /characterMiniArt\(ch\)/);
+  assert.match(html, /return characterArt\(ch,'home'\)/);
   assert.match(html, /class="home-party-mini-member"/);
-  assert.match(html, /this\.src=&quot;\.\/assets\/lilia\.webp&quot;/);
+  assert.match(html, /characterMiniArt\(ch\)/);
+  assert.doesNotMatch(html, /github\.com\/user-attachments\/assets\/a92bced6-f84c-42d4-a381-3c3151af444e/);
 });
