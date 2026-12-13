@@ -2,7 +2,7 @@ name: ASTER quality gates
 
 on:
   pull_request:
-    branches: [main, "test/**"]
+    branches: [main, "test/**", "fix/**", "feat/**"]
   push:
     branches:
       - main
