@@ -173,3 +173,15 @@ The missing exact-head CI result is now explained more precisely by the branch a
 - PR #173's base `package.json` (blob `7fcc02ac8b08335c0ec5bd82c22f08b15782b24d`) defines `test: node --test`, but the actual #173/#184 lineage currently has no workflow file to invoke it.
 
 AI③ documented this finding in the PR #184 conversation (comment `7672223398`). No workflow, shared app-shell, or integration-branch files were changed. The required next action belongs to AI⑤/CI ownership: provide an agreed test workflow in the correct integration lineage or an approved external runner, then attach exact-head test evidence. Keep #184 Draft until that evidence exists.
+
+
+### Correction to CI lineage note (supersedes the preceding workflow-absence diagnosis)
+
+A subsequent exact-base inspection found that `.github/workflows/aster-quality.yml` **is present** on PR #184's actual base branch `feat/practice-event-persistence-v1` (blob `81b7ad0d3998766160a831b271af268849567a65`). It runs the Node regression suite via `npm test`. The earlier statement that no workflow file exists in the base lineage was incorrect; only `.github/workflows/aster-browser.yml` is absent there.
+
+The actual reason no run is associated with #184 is the quality workflow's filters:
+- `pull_request.branches: [main]`, while #184 targets `feat/practice-event-persistence-v1`;
+- `push.branches` allows `main`, `foundation/**`, and `improve/**`, while #184's head is `feat/practice-event-async-adapter-20261213`;
+- `workflow_dispatch` exists, but the available GitHub integration exposes no dispatch action.
+
+Exact-head SHA `606887eada5c680ae72e626bfbbedb8c30f2721e` still has no PR/push run and no combined status. The 12 tests remain unverified. AI③ corrected its PR #184 comment (comment ID `7672223398`) to reflect this finding. Required resolution remains AI⑤/CI-owner approval for a manual exact-SHA dispatch or an authorized CI-owned trigger adjustment; do not alter workflow filters from this learning adapter branch.
