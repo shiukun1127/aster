@@ -44,9 +44,9 @@ test('home dialogue index rolls back and UI updates only after a successful save
 
 
 test('no generated event-handler attribute interpolates data into executable JavaScript', () => {
-  const eventAttributes = [...html.matchAll(/\\bon[a-z]+\\s*=\\s*(['"])([\\s\\S]*?)\\1/g)].map(match => match[2]);
+  const eventAttributes = [...html.matchAll(/\bon[a-z]+\s*=\s*(['"])([\s\S]*?)\1/g)].map(match => match[2]);
   assert.deepEqual(eventAttributes.filter(value => value.includes('+')), []);
-  assert.match(html, /data-action="editRecord" data-id="\'\+esc\(r\.id\)\+\'/);
+  assert.match(html, /data-action="editRecord" data-id="'\+esc\(r\.id\)\+'"/);
   assert.match(html, /data-action="toggleCurriculumUnit"/);
   assert.match(html, /data-action="toggleStudyTask"/);
   assert.match(html, /document\.addEventListener\('click',event=>/);
