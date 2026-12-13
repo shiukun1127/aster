@@ -1,4 +1,4 @@
-const CACHE='aster-shell-v105';
+const CACHE='aster-shell-v106';
 const CACHE_PREFIX='aster-shell-';
 const IMAGE_CACHE='aster-images-v1';
 const IMAGE_CACHE_PREFIX='aster-images-';
