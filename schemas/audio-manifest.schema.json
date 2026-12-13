@@ -5,83 +5,351 @@
   "description": "Versioned registry for rights-reviewed, local-first audio assets. Metadata only; this schema does not authorize playback.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["schemaVersion", "tracks"],
+  "required": [
+    "schemaVersion",
+    "tracks"
+  ],
   "properties": {
-    "schemaVersion": { "const": 1 },
+    "schemaVersion": {
+      "const": 1
+    },
     "tracks": {
       "type": "array",
-      "items": { "$ref": "#/$defs/track" }
+      "items": {
+        "$ref": "#/$defs/track"
+      }
     }
   },
   "$defs": {
     "track": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["audioId", "category", "assetPath", "format", "durationMs", "contexts", "defaultGain", "provenance", "rights", "review"],
+      "required": [
+        "audioId",
+        "category",
+        "assetPath",
+        "format",
+        "durationMs",
+        "contexts",
+        "defaultGain",
+        "provenance",
+        "rights",
+        "review"
+      ],
       "properties": {
-        "audioId": { "type": "string", "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$", "maxLength": 80 },
-        "category": { "enum": ["bgm", "ambience", "ui-se", "voice", "motif"] },
-        "assetPath": { "type": "string", "pattern": "^assets/audio/[a-z0-9][a-z0-9_/-]*\\.(mp3|ogg|wav|m4a|webm)$" },
-        "format": { "enum": ["mp3", "ogg", "wav", "m4a", "webm"] },
-        "durationMs": { "type": "integer", "minimum": 1, "maximum": 3600000 },
+        "audioId": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "maxLength": 80
+        },
+        "category": {
+          "enum": [
+            "bgm",
+            "ambience",
+            "ui-se",
+            "voice",
+            "motif"
+          ]
+        },
+        "assetPath": {
+          "type": "string",
+          "pattern": "^assets/audio/(?:[a-z0-9_-]+/)*[a-z0-9][a-z0-9_-]*\\\\.(mp3|ogg|wav|m4a|webm)$"
+        },
+        "format": {
+          "enum": [
+            "mp3",
+            "ogg",
+            "wav",
+            "m4a",
+            "webm"
+          ]
+        },
+        "durationMs": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 3600000
+        },
         "contexts": {
-          "type": "array", "minItems": 1, "uniqueItems": true,
-          "items": { "enum": ["home", "study", "atlas", "region", "story", "bond", "reward", "event", "ui"] }
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "home",
+              "study",
+              "atlas",
+              "region",
+              "story",
+              "bond",
+              "reward",
+              "event",
+              "ui"
+            ]
+          }
         },
         "loop": {
-          "type": "object", "additionalProperties": false, "required": ["startMs", "endMs"],
-          "properties": { "startMs": { "type": "integer", "minimum": 0 }, "endMs": { "type": "integer", "minimum": 1 } }
-        },
-        "defaultGain": { "type": "number", "minimum": 0, "maximum": 0.5 },
-        "provenance": {
-          "type": "object", "additionalProperties": false, "required": ["kind", "creator", "source"],
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "startMs",
+            "endMs"
+          ],
           "properties": {
-            "kind": { "enum": ["original", "licensed", "public-domain"] },
-            "creator": { "type": "string", "minLength": 1, "maxLength": 160 },
-            "source": { "type": "string", "minLength": 1, "maxLength": 1000 },
-            "license": { "type": "string", "maxLength": 500 },
-            "attribution": { "type": "string", "maxLength": 1000 }
+            "startMs": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "endMs": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          "description": "Loop boundaries in milliseconds. Runtime validation must also enforce startMs < endMs <= durationMs."
+        },
+        "defaultGain": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 0.5
+        },
+        "provenance": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "creator",
+            "source"
+          ],
+          "properties": {
+            "kind": {
+              "enum": [
+                "original",
+                "licensed",
+                "public-domain"
+              ]
+            },
+            "creator": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 160
+            },
+            "source": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 1000
+            },
+            "license": {
+              "type": "string",
+              "maxLength": 500
+            },
+            "attribution": {
+              "type": "string",
+              "maxLength": 1000
+            }
           }
         },
         "rights": {
-          "type": "object", "additionalProperties": false, "required": ["status", "evidence"],
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "status",
+            "evidence"
+          ],
           "properties": {
-            "status": { "enum": ["cleared", "pending", "unknown", "restricted"] },
-            "evidence": { "type": "string", "maxLength": 2000 }
+            "status": {
+              "enum": [
+                "cleared",
+                "pending",
+                "unknown",
+                "restricted"
+              ]
+            },
+            "evidence": {
+              "type": "string",
+              "maxLength": 2000
+            }
           }
         },
         "review": {
-          "type": "object", "additionalProperties": false, "required": ["status"],
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "status"
+          ],
           "properties": {
-            "status": { "enum": ["approved", "pending-review", "rejected"] },
-            "reviewedBy": { "type": "string", "maxLength": 160 },
-            "reviewedAt": { "type": "string", "format": "date" },
-            "notes": { "type": "string", "maxLength": 2000 }
+            "status": {
+              "enum": [
+                "approved",
+                "pending-review",
+                "rejected"
+              ]
+            },
+            "reviewedBy": {
+              "type": "string",
+              "maxLength": 160
+            },
+            "reviewedAt": {
+              "type": "string",
+              "format": "date"
+            },
+            "notes": {
+              "type": "string",
+              "maxLength": 2000
+            }
           }
         }
       },
       "allOf": [
         {
           "if": {
-            "properties": { "review": { "properties": { "status": { "const": "approved" } }, "required": ["status"] } },
-            "required": ["review"]
+            "properties": {
+              "review": {
+                "properties": {
+                  "status": {
+                    "const": "approved"
+                  }
+                },
+                "required": [
+                  "status"
+                ]
+              }
+            },
+            "required": [
+              "review"
+            ]
           },
           "then": {
             "properties": {
-              "rights": { "properties": { "status": { "const": "cleared" } }, "required": ["status"] },
-              "review": { "required": ["reviewedBy", "reviewedAt"] }
+              "rights": {
+                "properties": {
+                  "status": {
+                    "const": "cleared"
+                  }
+                },
+                "required": [
+                  "status"
+                ]
+              },
+              "review": {
+                "required": [
+                  "reviewedBy",
+                  "reviewedAt"
+                ]
+              }
             }
           }
         },
         {
-          "if": { "required": ["loop"] },
+          "if": {
+            "required": [
+              "loop"
+            ]
+          },
           "then": {
             "properties": {
               "loop": {
                 "properties": {
-                  "startMs": { "maximum": 3599999 },
-                  "endMs": { "maximum": 3600000 }
+                  "startMs": {
+                    "maximum": 3599999
+                  },
+                  "endMs": {
+                    "maximum": 3600000
+                  }
                 }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "format": {
+                "const": "mp3"
+              }
+            },
+            "required": [
+              "format"
+            ]
+          },
+          "then": {
+            "properties": {
+              "assetPath": {
+                "pattern": "\\\\.mp3$"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "format": {
+                "const": "ogg"
+              }
+            },
+            "required": [
+              "format"
+            ]
+          },
+          "then": {
+            "properties": {
+              "assetPath": {
+                "pattern": "\\\\.ogg$"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "format": {
+                "const": "wav"
+              }
+            },
+            "required": [
+              "format"
+            ]
+          },
+          "then": {
+            "properties": {
+              "assetPath": {
+                "pattern": "\\\\.wav$"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "format": {
+                "const": "m4a"
+              }
+            },
+            "required": [
+              "format"
+            ]
+          },
+          "then": {
+            "properties": {
+              "assetPath": {
+                "pattern": "\\\\.m4a$"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "format": {
+                "const": "webm"
+              }
+            },
+            "required": [
+              "format"
+            ]
+          },
+          "then": {
+            "properties": {
+              "assetPath": {
+                "pattern": "\\\\.webm$"
               }
             }
           }
