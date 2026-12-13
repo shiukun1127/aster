@@ -3,7 +3,7 @@ name: ASTER story playback tests
 on:
   push:
     branches:
-      - 'feature/story-*'
+      - 'feature/**'
 
 permissions:
   contents: read
@@ -25,4 +25,4 @@ jobs:
         with:
           node-version: 22
       - name: Run story regression tests
-        run: node --test tests/story-*.test.cjs
+        run: node --test tests/story-*.test.cjs tests/companion-progress.test.cjs
