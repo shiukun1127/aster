@@ -316,16 +316,28 @@ function buildEvidenceBasedDailyPlan({
     return { valid: false, reason: 'planBuilder returned an invalid plan' };
   }
 
+  // Match the legacy planner's exact normalization: trim subject/title,
+  // truncate title to 80 characters, and compare titles case-insensitively.
+  // It clamps scores to 0..1000 and uses a stable descending score sort.
+  const plannerKey = (subject, title) =>
+    String(subject || '').trim() + '|' + String(title || '').trim().slice(0, 80).toLocaleLowerCase();
+  const rankedCandidates = candidates.map((candidate, index) => ({
+    candidate,
+    index,
+    score: Number.isFinite(Number(candidate.score))
+      ? Math.max(0, Math.min(1000, Number(candidate.score)))
+      : 0
+  })).sort((a, b) => b.score - a.score || a.index - b.index);
   const candidateByKey = new Map();
-  for (const candidate of candidates) {
-    const key = candidate.subject + '|' + candidate.title.trim().toLocaleLowerCase();
-    // The planner's stable sort keeps the first candidate on an exact tie.
-    // Preserve that same winner when attaching its evidence after scheduling.
-    if (!candidateByKey.has(key)) candidateByKey.set(key, candidate);
+  for (const row of rankedCandidates) {
+    const key = plannerKey(row.candidate.subject, row.candidate.title);
+    // The first candidate in planner order is the one that can survive the
+    // planner's duplicate-key suppression. Keep that candidate's evidence.
+    if (!candidateByKey.has(key)) candidateByKey.set(key, row.candidate);
   }
   const tasks = plan.tasks.map(task => {
     const candidate = task && typeof task.subject === 'string' && typeof task.title === 'string'
-      ? candidateByKey.get(task.subject + '|' + task.title.trim().toLocaleLowerCase())
+      ? candidateByKey.get(plannerKey(task.subject, task.title))
       : undefined;
     if (!candidate) return { ...task };
     return {
