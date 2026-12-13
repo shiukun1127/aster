@@ -22,6 +22,9 @@
 | #161 / #118 | Evidence-based recommendations | `feat/practice-event-persistence-v1` → `feat/practice-based-daily-recommendations-v1` / `1ca289f8` | Draft。#173の後段。既存#74 planner adapter。practice evidenceとdue-review候補を利用し、独立plannerを作らない。 |
 | #172 / #34 | Companion portrait resolver | `main` → `creative/character-art-resolver-unification-20261213` / `dc7b8e1a` | Draft。main比較3 ahead / 0 behind。変更ファイルは`index.html`。#159と同時統合せず、app-shell ownership合意後にrebase/差分確認。 |
 
+| #179 | Reusable quality workflow Stage A | `main` → `ci/reusable-quality-workflow-stage-a-20261213` / `8f7351db` | Draft、1 workflow file。Run #49107568100 success on exact head via existing main caller; new reusable workflow itself has not yet been invoked. Stage B waits for Stage A acceptance into main. |
+| #176 | Async mutation commit contract | `main` → branch/head `5a5cc26c09d2e80758c5983a022657528c0b7a7a`（AI① commentで報告） | Documentation contract proposal. AI②/③ review and owner approval required before treating it as shared contract; no runtime integration implied. |
+
 ## 運用
 
 - PRを閉じる・Issueを完了にする前に受け入れ条件とexact-head証拠を確認する。
