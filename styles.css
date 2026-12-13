@@ -743,3 +743,5 @@ body:has(#home.active) .top,body:has(#home.active) .footer,body:has(#home.active
 .home-daily-plan-control select{min-width:92px;padding:8px;border:1px solid #ffffff2a;border-radius:10px;background:#151a30;color:var(--text)}
 .home-daily-plan-control button{grid-column:1/-1;width:100%}
 @media(min-width:700px){.home-daily-plan-control{grid-template-columns:1fr 120px}.home-daily-plan-control button{grid-column:1/-1}}
+
+.audio-settings .audio-mute{display:flex;align-items:center;gap:9px;margin:14px 0;color:var(--white)}.audio-settings .audio-mute input{width:18px;height:18px;accent-color:var(--blue)}.audio-volume{display:grid;grid-template-columns:72px 1fr;align-items:center;gap:12px;margin:12px 0}.audio-volume label{font-size:13px;color:var(--muted)}.audio-volume input{width:100%;accent-color:var(--blue)}#audioStatus{margin:10px 0 0}
