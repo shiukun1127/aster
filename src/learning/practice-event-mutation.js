@@ -34,23 +34,38 @@ function assertJsonValue(value, path = '$', seen = new Set()) {
   if (Object.getOwnPropertySymbols(value).length > 0) {
     throw new LearningMutationValidationError('symbol-key', path + ' contains symbol keys');
   }
+
   seen.add(value);
   if (Array.isArray(value)) {
+    const ownKeys = Reflect.ownKeys(value);
+    for (const key of ownKeys) {
+      if (key === 'length') continue;
+      if (typeof key !== 'string' || !/^(0|[1-9]\\d*)$/.test(key) ||
+          Number(key) >= value.length || String(Number(key)) !== key) {
+        throw new LearningMutationValidationError('array-extra-property', path + ' contains a non-index array property');
+      }
+      const descriptor = Object.getOwnPropertyDescriptor(value, key);
+      if (!descriptor || !descriptor.enumerable ||
+          !Object.prototype.hasOwnProperty.call(descriptor, 'value')) {
+        throw new LearningMutationValidationError('non-json-property', path + '[' + key + '] is not an enumerable data property');
+      }
+    }
     for (let index = 0; index < value.length; index++) {
       if (!Object.prototype.hasOwnProperty.call(value, index)) {
         throw new LearningMutationValidationError('sparse-array', path + ' contains an array hole');
       }
       const descriptor = Object.getOwnPropertyDescriptor(value, String(index));
-      if (!descriptor || !Object.prototype.hasOwnProperty.call(descriptor, 'value')) {
-        throw new LearningMutationValidationError('accessor-property', path + ' contains an accessor');
-      }
       assertJsonValue(descriptor.value, path + '[' + index + ']', seen);
     }
   } else {
-    for (const key of Object.keys(value)) {
+    for (const key of Reflect.ownKeys(value)) {
+      if (typeof key !== 'string') {
+        throw new LearningMutationValidationError('symbol-key', path + ' contains a non-string key');
+      }
       const descriptor = Object.getOwnPropertyDescriptor(value, key);
-      if (!descriptor || !Object.prototype.hasOwnProperty.call(descriptor, 'value')) {
-        throw new LearningMutationValidationError('accessor-property', path + '.' + key + ' is an accessor');
+      if (!descriptor || !descriptor.enumerable ||
+          !Object.prototype.hasOwnProperty.call(descriptor, 'value')) {
+        throw new LearningMutationValidationError('non-json-property', path + '.' + key + ' is not an enumerable data property');
       }
       assertJsonValue(descriptor.value, path + '.' + key, seen);
     }
@@ -73,16 +88,32 @@ function clonePersistedState(state) {
 }
 
 function validateCurriculumSubject(state, event) {
-  if (state.curricula === undefined) return;
+  if (event.curriculumRefs.length === 0) return;
   if (!Array.isArray(state.curricula)) {
-    throw new LearningMutationValidationError('invalid-curricula', 'curricula must be an array when present');
+    throw new LearningMutationValidationError(
+      'missing-curricula',
+      'linked practice events require the current curricula collection'
+    );
   }
   for (const ref of event.curriculumRefs) {
     const curriculum = state.curricula.find(item => item && item.id === ref.curriculumId);
-    if (curriculum && curriculum.subject !== event.subject) {
+    if (!curriculum) {
+      throw new LearningMutationValidationError(
+        'missing-curriculum',
+        'practice event references a curriculum that does not exist'
+      );
+    }
+    if (curriculum.subject !== event.subject) {
       throw new LearningMutationValidationError(
         'curriculum-subject-mismatch',
         'practice event subject must match each referenced curriculum subject'
+      );
+    }
+    if (!Array.isArray(curriculum.units) ||
+        !curriculum.units.some(unit => unit && unit.id === ref.unitId)) {
+      throw new LearningMutationValidationError(
+        'missing-curriculum-unit',
+        'practice event references a unit that does not exist in the current curriculum'
       );
     }
   }
