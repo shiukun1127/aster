@@ -153,7 +153,7 @@ function summarizePracticeEvidence(events) {
     sessionSummary.hintCount += event.hintCount;
     if (!Array.isArray(event.unitBreakdown)) continue;
     for (const row of event.unitBreakdown) {
-      const key = row.curriculumId + '::' + row.unitId;
+      const key = JSON.stringify([row.curriculumId, row.unitId]);
       const current = units.get(key) || {
         curriculumId: row.curriculumId,
         unitId: row.unitId,
