@@ -375,6 +375,7 @@ test('home task and review actions keep hostile persisted IDs inert', async ({ p
     localStorage.setItem('aster-data-v1', JSON.stringify(state));
   });
   await page.reload();
+  await page.evaluate(() => go('home'));
 
   const task = page.locator('#homeCommandTasks input[data-action="toggleStudyTask"]');
   const review = page.locator('#homeCommandReviews button[data-action="completeHomeReview"]');
