@@ -34,7 +34,7 @@ test('manifest contains all twelve unique character IDs and uniquely identified 
   assert.deepEqual([...ids].sort(), expectedCharacterIds);
 
   const assetIds = allAssets.map((asset) => asset.assetId);
-  assert.equal(assetIds.length, 19);
+  assert.equal(assetIds.length, 21);
   assert.equal(new Set(assetIds).size, assetIds.length);
 });
 
