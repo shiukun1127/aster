@@ -80,3 +80,32 @@
 - The earlier count snapshot (77 open PR / 67 open Issue / 109 branches) is retained only as a historical snapshot; it is not a live count.
 - Main remains at the charter baseline. PR #175's CI is now verified successful, correcting the earlier pending/unknown note.
 - No merge, force-push, branch rewrite/deletion, branch-protection change, or application-file change performed.
+
+## Cycle 01 — CI trigger and permissions audit (2026-12-13 12:00Z)
+
+### Workflow source inspection
+
+- Read main `.github/workflows/aster-quality.yml` and `package.json`.
+- The workflow runs one `npm test` regression job on Node 22.
+- `pull_request` is limited to base branch `main`.
+- `push` is limited to `main`, `foundation/**`, `improve/**`, and `chore/**`.
+- Concurrency key is workflow + `github.ref`, with `cancel-in-progress: true`.
+- Implication: stacked PRs targeting non-main bases do not get this pull_request workflow. Some feature pushes outside the allowlist also do not get a push run. A PR-to-main run and an allowed branch push can use different refs and therefore do not necessarily cancel each other.
+- Main package scripts confirm `npm test = node --test`; no Playwright script is present on main.
+
+### Existing proposal #68
+
+- #68 proposes changing `pull_request.branches` from `[main]` to all base branches.
+- Current compare: 1 ahead / 35 behind, merge-base `d18db7de93afebe2f85f981c3362d5631d466d7f`; it is stale relative to main and must not be merged as-is.
+- Recommendation: rebase/recreate the one-line trigger change on current main, then verify child PRs targeting `foundation/**`, `feature/**`, `feat/**` and other bases. Review CI cost and cancellation behavior.
+
+### Permissions audit
+
+- Attempted read-only main branch-protection endpoint.
+- GitHub returned 403 `Resource not accessible by integration`.
+- No branch-protection settings were changed. Required checks and enforcement state remain unknown and require an owner/admin read.
+
+### Documentation quality correction
+
+- Fixed malformed Markdown code-span delimiters in the platform-contract path in `MASTER_STATE.md`.
+- Updated task registry, risk register and cycle log with the exact CI trigger evidence and #68 status.
