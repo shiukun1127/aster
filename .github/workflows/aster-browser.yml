@@ -33,7 +33,7 @@ jobs:
           node-version: 22
           package-manager-cache: false
       - name: Install pinned browser test runner
-        run: npm install --no-save --no-package-lock @playwright/test@1.57.0
+        run: npm install --no-save --no-package-lock @playwright/test@1.57.0 jszip@3.10.1
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
       - name: Run browser journeys
