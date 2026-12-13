@@ -1,0 +1,64 @@
+# Supabase snapshot POC — verification runbook
+
+> Disposable project only. Do not connect real ASTER user data or production credentials.
+> Companion migration: `supabase/migrations/20261213000100_account_state_snapshot_poc.sql`.
+
+## What this prototype covers
+
+- Snapshot owner is always `auth.uid()`; there is no owner ID argument.
+- RLS exposes only the caller's snapshot row.
+- Authenticated clients can select their own snapshot but cannot directly insert, update, or delete it.
+- Writes go through one security-definer RPC with a fixed empty search path.
+- The RPC serializes writes per account, uses an expected revision, rejects stale writes, and makes retries idempotent by operation ID.
+- Reusing an operation ID with different content is rejected.
+- Payload is limited to a JSON object of at most 1 MiB and schema version 1.
+
+## Explicit limitations
+
+This is a backend contract spike, not a complete sync feature.
+
+- The RPC performs envelope-level validation only. It does not yet validate every ASTER nested collection or business invariant.
+- The idempotency ledger retains the request payload for comparison. Retention, compaction, and storage growth need a production policy.
+- No client adapter, authentication UI, offline queue, migration preview, conflict UI, export/delete flow, or photo sync exists.
+- No provider region, price, free-tier behavior, or iPhone Safari session behavior has been measured.
+- Do not place a Supabase service-role key in the browser. The app must use only the public anon/publishable key with authenticated user sessions and RLS.
+
+## Disposable-project setup
+
+1. Create a temporary Supabase project in a region suitable for a latency test from Japan.
+2. Apply the migration using the Supabase CLI or SQL editor.
+3. Create two ordinary Auth users, A and B, using the Auth dashboard or Auth API.
+4. Obtain each user's normal authenticated access token. Never use the service-role key for the client-side tests.
+5. Execute the following checks separately under each user's authenticated JWT context. Use fresh UUID operation IDs for each new operation.
+
+## Required test matrix
+
+| Test | User / request | Expected result |
+|---|---|---|
+| First commit | A, expected revision `NULL`, payload `{"records":[]}` | `committed`, revision 1 |
+| Read own row | A selects `user_state_snapshots` | Exactly A's row |
+| Cross-account read | B selects the table | A's row is invisible; B sees zero rows before own commit |
+| Direct mutation | A attempts direct INSERT/UPDATE/DELETE | Permission denied |
+| First commit for B | B, expected revision `NULL` | `committed`, revision 1 for B, independent of A |
+| Cross-account write | B calls RPC with a payload naming A in JSON | Any such field is treated as ordinary untrusted payload; stored owner remains B |
+| Normal update | A, expected revision 1 | `committed`, revision 2 |
+| Stale update | A, expected revision 1 after revision 2 exists | `conflict`, current revision 2; stored payload unchanged |
+| Retry | Repeat the exact prior operation ID and request | `duplicate`, same original result revision |
+| Operation ID misuse | Reuse that ID with a different payload or expected revision | RPC rejects request |
+| Unauthenticated call | No valid session | Rejected |
+| Invalid schema envelope | schema version other than 1, non-object JSON, or payload over 1 MiB | Rejected |
+| Concurrent first writes | Two requests for A with expected revision NULL and different operation IDs | One commits; the other conflicts |
+| Concurrent updates | Two requests both expect current revision N | Exactly one commits N+1; other conflicts |
+| Account deletion | Delete disposable Auth user A | A's snapshot and operation rows cascade-delete |
+
+## Acceptance gate before any ASTER integration
+
+- [ ] All cross-account read/write/delete tests pass using ordinary user JWTs.
+- [ ] Concurrent first-write and update tests prove only one winner per revision.
+- [ ] Duplicate delivery and operation-ID misuse behave as specified.
+- [ ] Database policies and grants are inspected independently of the UI.
+- [ ] No service-role secret appears in any public build artifact.
+- [ ] Region latency, quotas, billing, backups, export/deletion, and inactivity policies are reviewed.
+- [ ] iPhone Safari/PWA session refresh, sign-out, and account switching are manually tested.
+
+Record the project region, migration version, test date, SQL results, and unresolved failures here before treating the provider as selected.
