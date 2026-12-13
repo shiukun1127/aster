@@ -102,6 +102,34 @@
             "character-detail",
             "home-main"
           ]
+        },
+        {
+          "assetId": "character.kael.chibi.salute_v1",
+          "kind": "chibi",
+          "sourceAttachment": "31984668-a6f7-43b9-80f3-2e5a551a75b1",
+          "sourceUrl": "https://github.com/user-attachments/assets/31984668-a6f7-43b9-80f3-2e5a551a75b1",
+          "sourceDimensions": [
+            1024,
+            1536
+          ],
+          "mimeType": "image/png",
+          "alphaMode": "has-transparency",
+          "generatedOutput": "/mnt/data/a_clean_high_detail_chibi_anime_illustration_on_a.png",
+          "generatedDimensions": [
+            1254,
+            1254
+          ],
+          "generatedMimeType": "image/png",
+          "generatedAlphaMode": "has-transparency",
+          "plannedPath": "assets/characters/kael/chibi-salute-v1.png",
+          "localizationStatus": "generated-locally-not-committed",
+          "approvalStatus": "human-review-required",
+          "intendedUses": [
+            "home-sub",
+            "party-card",
+            "reward"
+          ],
+          "poseDescription": "Upright formal salute with one gloved hand over the chest; unique full-body chibi silhouette."
         }
       ]
     },
@@ -333,24 +361,28 @@
       "characterId": "itsuki",
       "name": "イツキ",
       "sourceIssue": 25,
-      "sourceStatus": "attachment-present-but-not-visually-verified",
+      "sourceStatus": "visually-reviewed",
       "assets": [
         {
           "assetId": "character.itsuki.full_body.official_v1",
           "kind": "fullBody",
           "sourceAttachment": "9c8c55d9-ca5e-42c8-bb70-94689168062e",
           "sourceUrl": "https://github.com/user-attachments/assets/9c8c55d9-ca5e-42c8-bb70-94689168062e",
-          "sourceDimensions": null,
-          "mimeType": null,
-          "alphaMode": "unverified",
+          "sourceDimensions": [
+            1024,
+            1536
+          ],
+          "mimeType": "image/png",
+          "alphaMode": "has-transparency",
           "plannedPath": "assets/characters/itsuki/full-body.png",
           "localizationStatus": "pending",
-          "approvalStatus": "blocked-until-reference-visual-verification",
+          "approvalStatus": "reference-confirmed",
           "intendedUses": [
             "profile",
             "character-detail",
             "home-main"
-          ]
+          ],
+          "notes": "Retrieved from Issue #25 and visually inspected on 2026-12-13; preserve the brown tied-back hair, glasses, green cloak, cream shirt, dark layered clothing, and book as identity anchors."
         }
       ]
     },
@@ -408,9 +440,9 @@
   "notes": [
     "The 10 non-Lilia chibi specifications in PR #76 are planning records only; no generated chibi binaries exist in main.",
     "Lilia's two chibi candidates are existing source attachments and must be visually tested before any new chibi generation.",
-    "Itsuki must not receive a guessed portrait or chibi. Keep the existing safe fallback until its official reference is visually verified.",
     "Serena and Mira official full-body references are opaque RGB; do not register them as transparent cutouts or remove backgrounds automatically.",
     "Alpha classifications for the other eight non-Lilia references are based on the correction documented in PR #64, not the provisional table in PR #43.",
-    "No source attachment URL in this manifest is a production runtime URL."
+    "No source attachment URL in this manifest is a production runtime URL.",
+    "Itsuki's Issue #25 official reference was successfully retrieved and visually inspected on 2026-12-13. The reference is 1024×1536 RGBA PNG with transparent pixels; the previous block on its source verification is cleared. Itsuki chibi production may now proceed using this exact reference, but no Itsuki SD binary is yet generated."
   ]
 }
