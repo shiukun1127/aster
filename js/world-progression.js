@@ -33,5 +33,11 @@ function buildWorldProgress(data){
   const forest={unlocked:subjects.size>=2,progress:Math.min(subjects.size,2),goal:2,detail:subjects.size+' / 2 科目',next:'もう1科目の学習を記録しよう'};
   const plains={unlocked:subjects.size>=3&&practiceQuestions>=20,progress:Math.min(subjects.size,3)+Math.min(practiceQuestions,20)/20,goal:4,detail:subjects.size+' / 3 科目 · '+practiceQuestions+' / 20 問',next:subjects.size<3?'3科目の学習記録を作ろう':'演習結果を合計20問記録しよう'};
   const mountain={unlocked:reviewActions>=5&&resolvedMistakes>=1,progress:Math.min(reviewActions,5)+Math.min(resolvedMistakes,1),goal:6,detail:reviewActions+' / 5 回の復習 · '+resolvedMistakes+' 件の解き直し',next:reviewActions<5?'復習をあと'+(5-reviewActions)+'回進めよう':resolvedMistakes<1?'間違いノートを1件解き直そう':'解放済み'};
-  return {subjects:subjects.size,practiceQuestions,reviewActions,resolvedMistakes,forest,plains,mountain};
+  return {studyRecords:validRecords.length,subjects:subjects.size,practiceQuestions,reviewActions,resolvedMistakes,forest,plains,mountain};
+}
+
+function isTreasureMilestoneUnlocked(progress,milestone){
+  if(!progress||typeof milestone!=='string')return false;
+  if(milestone==='firstRecord')return progress.studyRecords>0;
+  return !!(progress[milestone]&&progress[milestone].unlocked);
 }
