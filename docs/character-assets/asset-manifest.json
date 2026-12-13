@@ -383,6 +383,26 @@
             "home-main"
           ],
           "notes": "Retrieved from Issue #25 and visually inspected on 2026-12-13; preserve the brown tied-back hair, glasses, green cloak, cream shirt, dark layered clothing, and book as identity anchors."
+        },
+        {
+          "assetId": "character.itsuki.chibi.v1",
+          "kind": "chibi",
+          "sourceAttachment": "9c8c55d9-ca5e-42c8-bb70-94689168062e",
+          "sourceUrl": "https://github.com/user-attachments/assets/9c8c55d9-ca5e-42c8-bb70-94689168062e",
+          "sourceDimensions": [
+            1024,
+            1536
+          ],
+          "mimeType": "image/png",
+          "alphaMode": "has-transparency",
+          "plannedPath": "assets/characters/itsuki/chibi-v1.png",
+          "localizationStatus": "pending",
+          "approvalStatus": "planned-after-reference-verification",
+          "intendedUses": [
+            "home-sub",
+            "party-card",
+            "reward"
+          ]
         }
       ]
     },
@@ -443,6 +463,7 @@
     "Serena and Mira official full-body references are opaque RGB; do not register them as transparent cutouts or remove backgrounds automatically.",
     "Alpha classifications for the other eight non-Lilia references are based on the correction documented in PR #64, not the provisional table in PR #43.",
     "No source attachment URL in this manifest is a production runtime URL.",
-    "Itsuki's Issue #25 official reference was successfully retrieved and visually inspected on 2026-12-13. The reference is 1024×1536 RGBA PNG with transparent pixels; the previous block on its source verification is cleared. Itsuki chibi production may now proceed using this exact reference, but no Itsuki SD binary is yet generated."
+    "Itsuki's Issue #25 official reference was successfully retrieved and visually inspected on 2026-12-13. The reference is 1024×1536 RGBA PNG with transparent pixels; the previous block on its source verification is cleared. Itsuki chibi production may now proceed using this exact reference, but no Itsuki SD binary is yet generated.",
+    "A Kael SD prototype has been generated locally (1254×1254 RGBA PNG) and visually checked for identity preservation; it is not committed or production-approved. Nagi's first generation attempt failed, so no Nagi output exists and no retry was made."
   ]
 }
