@@ -131,7 +131,7 @@ test('unit detail separates active review plans from historical recall events', 
   assert.match(html, /function curriculumUnitReviewMarkup\(courseId,unitId\)/);
   assert.match(html, /復習予定 '\+active\.length\+'件 · 復習履歴 '\+events\.length\+'件/);
   assert.match(html, /curriculumUnitReviewMarkup\(c\.id,u\.id\)/);
-  assert.match(html, /function openCurriculumUnit\(courseId,unitId\)/);
+  assert.match(html, /function openCurriculumUnit\(courseId,unitId\)\{go\('record'\)/);
 });
 
 test('review backup validation accepts optional references and legacy history but rejects invalid outcomes', () => {
