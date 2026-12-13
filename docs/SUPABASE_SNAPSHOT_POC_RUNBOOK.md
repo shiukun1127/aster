@@ -47,7 +47,7 @@ supabase db reset
 supabase test db
 ```
 
-The original snapshot/RLS pgTAP test plan has **22 assertions** (`plan(22)`). The additional schema-contract suite lives at `supabase/tests/database/account_state_snapshot_schema.test.sql` and has **15 assertions** (`plan(15)`). It creates two synthetic Auth users and checks
+The snapshot/RLS pgTAP test plan has **25 assertions** (`plan(25)`). The additional schema-contract suite lives at `supabase/tests/database/account_state_snapshot_schema.test.sql` and has **15 assertions** (`plan(15)`). It creates two synthetic Auth users and checks
 own-row visibility, cross-account isolation, first commits, idempotent replay, stale-revision
 rejection, direct INSERT/UPDATE/DELETE denial, idempotency-ledger confidentiality,
 unauthenticated RPC rejection, operation-ID misuse, unsupported schema versions,
@@ -68,8 +68,7 @@ successfully for the 22-assertion test-plan commit on branch `foundation/supabas
 - Regression test job: success.
 - Local Supabase stack cleanup: success.
 
-The schema-contract test suite also checks a representative v1 payload, malformed nested values, duplicate identities, invalid dates and ranges, unknown fields, cross-field equipment references, and that rejected candidates leave the previous revision and payload unchanged. The earlier 13-assertion run remains historical evidence only. The current SQL file declares
-`plan(22)`, and the run above validates that version. The automated SQL suite does **not** yet
+The schema-contract test suite also checks a representative v1 payload, malformed nested values, duplicate identities, invalid dates and ranges, unknown fields, cross-field equipment references, and that rejected candidates leave the previous revision and payload unchanged. The earlier 13-assertion run remains historical evidence only. The original snapshot/RLS SQL file now declares `plan(25)`; the separate schema-contract file declares `plan(15)`. Neither new suite is considered verified until the latest CI run completes. The automated SQL suite does **not** yet
 exercise truly simultaneous first writes or simultaneous updates; those remain separate
 concurrency-test requirements and must not be marked complete from this sequential pgTAP run.
 
@@ -149,9 +148,9 @@ This is still a local database proof, not a hosted-project or multi-device clien
 ## Acceptance gate before any ASTER integration
 
 - [x] Initial 13-assertion local migration and pgTAP suite passed in CI.
-- [x] Current 22-assertion pgTAP suite passes in CI.
+- [x] Current 25-assertion snapshot/RLS pgTAP suite passes in CI.
 - [x] Independent-session concurrency harness passes in CI for first-write and update races.
-- [ ] Full v1 nested schema migration and all 25 pgTAP assertions pass in CI.
+- [ ] Full v1 nested schema migration and all 40 pgTAP assertions across both suites pass in CI.
 - [ ] Duplicate delivery and operation-ID misuse behave as specified.
 - [ ] Database policies and grants are inspected independently of the UI.
 - [ ] No service-role secret appears in any public build artifact.
