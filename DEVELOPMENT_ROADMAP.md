@@ -42,7 +42,7 @@ The pillars should reinforce one another. Game rewards must never undermine lear
 - [x] Build a transparent learning-priority model using score gaps, error recurrence, review due dates, and recent activity (first pass uses existing data only and shows evidence).
 - [x] Explain each recommendation with the underlying evidence.
 - [ ] Track learning quality (accuracy, retry outcomes, and retention), not only time spent.
-- [ ] Generate a practical daily plan that respects available time and rest.
+- [x] Generate a practical daily plan that respects user-selected available time and rest.
 
 ### Phase 3 — World Expansion
 - [ ] Expand companion stories and context-sensitive dialogue.
@@ -265,3 +265,13 @@ A separate audit also found and fixed an over-escaped ISO-date regular expressio
 - Automated tests cover manifest validation and restore/export ordering. Real iPhone Safari, quota pressure, large ZIP behavior, and end-to-end rollback still require device-level verification.
 
 - Full-backup photo replacement now validates IDs and media types, normalizes legacy records with missing MIME metadata, and verifies the final key set inside the same IndexedDB readwrite transaction before commit. The app marks the restore committed immediately after that transaction completes, before any UI rendering can throw.
+
+
+### Time-aware daily plan — 2026-12-13
+
+- Added a daily-plan draft builder that allocates existing ASTER Intelligence priorities into 25-minute focus blocks, with a shorter final block only when at least 15 minutes remain.
+- The user explicitly chooses today's available study time (30/60/90/120 minutes) or a rest day. Existing unfinished tasks for today are subtracted from the selected budget; completed tasks do not consume today's remaining time.
+- Duplicate unfinished recommendations are skipped. A rest-day selection creates no tasks, and no plan is generated when the remaining time is already occupied or no evidence-based priority exists.
+- The plan is committed as one save operation and the in-memory task list is restored if persistence fails.
+- This is a bounded planning assistant, not an autonomous timetable: it does not infer fatigue or availability from sleep/condition logs, and users remain in control of the selected time and tasks.
+- Regression tests cover time budgets, existing tasks, duplicate avoidance, rest days, invalid budgets, and save rollback wiring. CI confirmation is pending.
