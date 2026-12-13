@@ -729,7 +729,7 @@ test('unreadable local data is protected from ordinary saves until backup restor
   assert.match(loadSource, /asterDataRecoveryRaw=result\.raw/);
   assert.match(saveSource, /asterDataLoadError&&!allowRecovery/);
   assert.match(saveSource, /preserveAsterRecoveryData\(localStorage,KEY,asterDataRecoveryRaw\)/);
-  assert.match(html, /if\(!save\(true\)\)\{db=previous;[\s\S]{0,500}?return;\}/);
+  assert.match(html, /if\(!save\(true\)\)\{\s*db=previous;[\s\S]{0,500}?return;\}/);
 });
 
 test('backup validation accepts optional intelligence provenance on study tasks and rejects malformed metadata', () => {
@@ -806,7 +806,7 @@ test('backup restore asks for confirmation before mutating auxiliary settings', 
   assert.ok(handler.indexOf('if(!confirm(') < handler.indexOf('writeAsterAuxiliaryBatch(localStorage,nextEntries)'));
   assert.match(handler, /const previous=db;\s*let previousAuxiliary=null,importedAuxiliaryKeys=\[\],auxiliaryApplied=false,committed=false,primaryApplied=false/);
   assert.match(handler, /const rollbackAuxiliary=\(\)=>/);
-  assert.match(handler, /if\(!committed\)\{\s*db=previous/);
+  assert.match(handler, /if\(!committed\)\{\s*let primaryRollbackOk=true/);\n  assert.match(handler, /if\(primaryApplied\)\{db=previous;primaryRollbackOk=save\(true\)\}else db=previous/);\n  assert.match(handler, /const rollback=rollbackAuxiliary\(\)/);
 });
 
 
