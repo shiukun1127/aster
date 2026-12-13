@@ -729,7 +729,7 @@ test('unreadable local data is protected from ordinary saves until backup restor
   assert.match(loadSource, /asterDataRecoveryRaw=result\.raw/);
   assert.match(saveSource, /asterDataLoadError&&!allowRecovery/);
   assert.match(saveSource, /preserveAsterRecoveryData\(localStorage,KEY,asterDataRecoveryRaw\)/);
-  assert.match(html, /if\(!save\(true\)\)\{\s*db=previous;[\s\S]{0,500}?return;\}/);
+  assert.match(html, /if\(!save\(true\)\)\{\s*db=previous;[\s\S]{0,500}?return;\s*\}/);
 });
 
 test('backup validation accepts optional intelligence provenance on study tasks and rejects malformed metadata', () => {
