@@ -74,14 +74,14 @@ test('rejects unknown equipment slots even when their value is null', () => {
 
 test('validates remaining persisted progression fields', () => {
   assert.equal(validate({ bonusGems: -5, favoriteCompanion: 'lilia', homeDialogueIndex: 12 }), true);
-  assert.equal(validate({ bonusGems: 0, favoriteCompanion: 'new-companion-id', homeDialogueIndex: 0 }), true);
+  assert.equal(validate({ bonusGems: 0, favoriteCompanion: 'akari', homeDialogueIndex: 0, homeBackground: 'garden' }), true);
 });
 
 test('rejects invalid persisted progression field types and ranges', () => {
   for (const value of ['five', null, 1.5, 100000001]) {
     assert.throws(() => validate({ bonusGems: value }), /invalid bonusGems/);
   }
-  for (const value of ['', ' '.repeat(2), 42, {}, 'x'.repeat(81)]) {
+  for (const value of ['', ' '.repeat(2), 42, {}, 'x'.repeat(81), 'new-companion-id']) {
     assert.throws(() => validate({ favoriteCompanion: value }), /invalid favoriteCompanion/);
   }
   for (const value of [-1, 1.5, 1000001, 'later', null]) {
@@ -107,6 +107,23 @@ test('persisted state registry covers every db property referenced by the app', 
       'persisted field "' + field + '" must have an explicit validation policy'
     );
   }
+});
+
+test('enforces bounded archive progress and companion progression enums', () => {
+  assert.equal(validate({ archiveStoryRead: { 'episode-1': true } }), true);
+  assert.throws(() => validate({ archiveStoryRead: { 'episode-1': 'true' } }), /invalid archiveStoryRead/);
+  assert.throws(() => validate({ archiveStoryRead: { ['x'.repeat(129)]: true } }), /invalid archiveStoryRead/);
+  assert.equal(validate({ companionBondScenes: { lilia: [2, 4, 10] }, companionTalks: { akari: 2 }, companionEpisodeIndex: { ren: 1 } }), true);
+  assert.throws(() => validate({ companionBondScenes: { lilia: [1] } }), /invalid companionBondScenes/);
+  assert.throws(() => validate({ companionBondScenes: { lilia: [2, 2] } }), /invalid companionBondScenes/);
+  assert.throws(() => validate({ companionBondScenes: { unknown: [2] } }), /invalid companionBondScenes/);
+  assert.throws(() => validate({ companionTalks: { unknown: 1 } }), /invalid companionTalks/);
+  assert.throws(() => validate({ companionEpisodeIndex: { unknown: 1 } }), /invalid companionEpisodeIndex/);
+});
+
+test('restricts home background to the values emitted by the UI', () => {
+  for (const value of ['royal', 'academy', 'garden']) assert.equal(validate({ homeBackground: value }), true);
+  assert.throws(() => validate({ homeBackground: 'unknown-background' }), /invalid homeBackground/);
 });
 
 test('validates the optional creation timestamp without rejecting legacy omissions', () => {
