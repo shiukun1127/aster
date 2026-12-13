@@ -10,6 +10,7 @@
 - READMEは静的HTML/CSS/JavaScriptアプリ、ビルド工程なしと説明している。
 - `package.json` のテストコマンドは `node --test`、Node.js要件は22以上。
 - `.github/workflows/aster-quality.yml` は `npm test` を実行するRegression testsジョブを持つ。
+- 現workflowの `pull_request` は `main` 宛のみ。`push` は `main`・`foundation/**`・`improve/**`・`chore/**` のみ。
 - 基準コミットのPush Workflow Run #49076199136は成功。Regression testsジョブの全ステップが成功。
 - `sw.js` のシェルキャッシュは `aster-shell-v77`。現行precache対象はアプリシェルとローカル画像。
 - `manifest.json` はstandalone表示・portrait方向を宣言。
@@ -41,7 +42,7 @@ mainで確認できた既存の開発ガイドは `DEVELOPMENT.md`。次の管�
 
 ## 4. 未確認
 
-- mainのBranch Protection / Required Status Checks設定は今回の監査で取得できていない。
+- mainのBranch Protection / Required Status Checks設定はGitHub APIで読み取りを試みたが403 `Resource not accessible by integration`。設定値は未確認。
 - iOS Safari、ホーム画面PWA、Android WebView、実機オフライン動作は未検証。
 - open PRの機能はmainに存在するとは限らない。PRの説明・ブランチ差分・CI結果をmainの実装状態と混同しない。
 - GitHub PR検索結果から個々のPRのbase/headフィールドを直接取得できなかったものは、PR本文の依存宣言とブランチ比較を根拠にし、正確なbase/headは未確認として扱う。
