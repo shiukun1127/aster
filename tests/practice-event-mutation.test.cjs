@@ -1,0 +1,139 @@
+'use strict';
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const {
+  LearningMutationValidationError,
+  createPracticeEventAppendTransform
+} = require('../src/learning/practice-event-mutation');
+
+const event = {
+  id: 'practice-event-1',
+  date: '2026-12-13',
+  occurredAt: '2026-12-13T09:15:30.000Z',
+  subject: '数学',
+  questionCount: 10,
+  correctCount: 7,
+  retryCount: 2,
+  hintCount: 1,
+  curriculumRefs: [{
+    curriculumId: 'math-book',
+    unitId: 'functions',
+    curriculumName: '数学',
+    unitName: '関数'
+  }],
+  unitBreakdown: [{
+    curriculumId: 'math-book',
+    unitId: 'functions',
+    questionCount: 10,
+    correctCount: 7
+  }]
+};
+
+test('creates a pure candidate from a legacy state without practiceEvents', () => {
+  const state = {
+    records: [{ id: 'record-1', minutes: 30, nested: { preserved: true } }],
+    curricula: [{ id: 'math-book', subject: '数学', units: [{ id: 'functions' }] }]
+  };
+  const before = JSON.stringify(state);
+  const built = createPracticeEventAppendTransform(event);
+
+  assert.equal(built.valid, true);
+  assert.equal(built.eventId, event.id);
+  const candidate = built.transform(state);
+
+  assert.equal(JSON.stringify(state), before);
+  assert.equal(Object.hasOwn(state, 'practiceEvents'), false);
+  assert.equal(candidate.practiceEvents.length, 1);
+  assert.equal(candidate.practiceEvents[0].occurredAt, event.occurredAt);
+  assert.deepEqual(candidate.practiceEvents[0].unitBreakdown, event.unitBreakdown);
+  assert.notEqual(candidate, state);
+  assert.notEqual(candidate.records, state.records);
+  assert.notEqual(candidate.records[0], state.records[0]);
+  assert.notEqual(candidate.records[0].nested, state.records[0].nested);
+  assert.equal(Object.isFrozen(candidate), true);
+  assert.equal(Object.isFrozen(candidate.records[0].nested), true);
+  assert.equal(Object.isFrozen(candidate.practiceEvents[0].unitBreakdown[0]), true);
+});
+
+test('preserves existing validated events and appends exactly one new event', () => {
+  const existing = { ...event, id: 'practice-event-old', date: '2026-12-12', occurredAt: '2026-12-12T09:15:30.000Z' };
+  const state = { practiceEvents: [existing], records: [] };
+  const built = createPracticeEventAppendTransform(event);
+  const candidate = built.transform(state);
+
+  assert.deepEqual(candidate.practiceEvents.map(row => row.id), [
+    'practice-event-old',
+    'practice-event-1'
+  ]);
+  assert.equal(state.practiceEvents.length, 1);
+  assert.notEqual(candidate.practiceEvents, state.practiceEvents);
+});
+
+test('rejects duplicate event IDs without changing the source state', () => {
+  const state = { practiceEvents: [{ ...event }], records: [] };
+  const before = JSON.stringify(state);
+  const built = createPracticeEventAppendTransform(event);
+
+  assert.throws(
+    () => built.transform(state),
+    error => error instanceof LearningMutationValidationError &&
+      error.code === 'duplicate-practice-event-id'
+  );
+  assert.equal(JSON.stringify(state), before);
+});
+
+test('fails closed on malformed existing event collections', () => {
+  const malformed = { practiceEvents: [{ ...event, questionCount: 0 }] };
+  const built = createPracticeEventAppendTransform({ ...event, id: 'new-event' });
+
+  assert.throws(
+    () => built.transform(malformed),
+    error => error instanceof LearningMutationValidationError &&
+      error.code === 'invalid-existing-practice-events'
+  );
+  assert.equal(malformed.practiceEvents[0].questionCount, 0);
+});
+
+test('rejects an event linked to a curriculum owned by another subject', () => {
+  const state = {
+    curricula: [{ id: 'math-book', subject: '英語', units: [{ id: 'functions' }] }],
+    practiceEvents: []
+  };
+  const built = createPracticeEventAppendTransform(event);
+
+  assert.throws(
+    () => built.transform(state),
+    error => error instanceof LearningMutationValidationError &&
+      error.code === 'curriculum-subject-mismatch'
+  );
+  assert.deepEqual(state.practiceEvents, []);
+});
+
+test('rejects malformed event input before returning a transform', () => {
+  const result = createPracticeEventAppendTransform({ ...event, occurredAt: 'not-a-time' });
+  assert.equal(result.valid, false);
+  assert.match(result.reason, /occurredAt/);
+});
+
+test('rejects non-JSON persisted state instead of silently dropping values', () => {
+  const state = { records: [undefined], practiceEvents: [] };
+  const built = createPracticeEventAppendTransform({ ...event, id: 'new-event' });
+
+  assert.throws(
+    () => built.transform(state),
+    error => error instanceof LearningMutationValidationError &&
+      error.code === 'non-json-value'
+  );
+  assert.equal(state.records.length, 1);
+});
+
+test('transform is deterministic and leaves mutation ID ownership to the caller', () => {
+  const built = createPracticeEventAppendTransform(event);
+  const first = built.transform({ records: [] });
+  const second = built.transform({ records: [] });
+
+  assert.deepEqual(first, second);
+  assert.equal(Object.hasOwn(built, 'mutationId'), false);
+  assert.equal(built.eventId, 'practice-event-1');
+});
