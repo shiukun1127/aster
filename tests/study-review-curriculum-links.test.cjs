@@ -172,6 +172,6 @@ test('editing a review updates its current references without rewriting historic
 });
 
 test('review history snapshots include the previous due date and unit reference at the moment of completion', () => {
-  assert.match(html, /function buildReviewHistoryEvent\(item,outcome,today,curricula\)\{return \{date:today,dueDate:item\.dueDate,outcome,curriculumRefs:/);
+  assert.match(html, /function buildReviewHistoryEvent\(item,outcome,today,curricula\)\{return \{date:today,dueDate:item\.dueDate,subject:item\.subject,title:item\.title,outcome,curriculumRefs:/);
   assert.match(html, /item\.history\.push\(buildReviewHistoryEvent\(item,outcome,today,db\.curricula\)\)/);
 });
