@@ -164,3 +164,14 @@ test('requires a valid timezone-qualified occurrence timestamp matching the even
   assert.equal(validatePracticeEvent({ ...base, date: '2026-12-14' }).valid, false);
   assert.equal(validatePracticeEvent({ ...base, occurredAt: '2026-12-13T09:15:30' }).valid, false);
 });
+
+test('rejects whitespace-only event, subject and curriculum identifiers', () => {
+  assert.equal(validatePracticeEvent({ ...base, id: '   ' }).valid, false);
+  assert.equal(validatePracticeEvent({ ...base, subject: '   ' }).valid, false);
+  assert.equal(validatePracticeEvent({
+    ...base, curriculumRefs: [{ curriculumId: 'book-a', unitId: '   ' }]
+  }).valid, false);
+  assert.equal(validatePracticeEvent({
+    ...base, curriculumRefs: [{ curriculumId: '   ', unitId: 'unit-1' }]
+  }).valid, false);
+});
