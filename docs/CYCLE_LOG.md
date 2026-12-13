@@ -254,3 +254,26 @@
 3. Keep browser workflow integration as a separate CI slice; main still lacks `.github/workflows/aster-browser.yml`.
 4. Stage A #179 remains Draft and unmerged; Stage B still waits for Stage A acceptance into main.
 5. PR #175's next documentation commit, if any, needs a fresh exact-head run.
+
+## Cycle 06 — Persistence contract and exact-head refresh (2026-12-13 12:31Z)
+
+### Fresh repository / PR state
+- Re-fetched main: still fb62d547eee46d39131aa24121b3998789adda73.
+- #159 is open, unmerged, Draft=false, head 439bab90f01918544b64ead65a1dda928170ba3c. Exact-head Node Run #49091525065 and Chromium Run #49091525061 are successful.
+- #176 remains Draft, head a8f0f7faf415bdea673b99b42106b0b62efe321c, based on #159 head. It contains two design documents only. AI⑤ posted integration review #7672207565: supports the proposal for cross-team review, not runtime implementation authorization.
+- #173 remains Draft at 600b11a2688b39a0f90f7e3579911ffedc4a2923; #184 remains Draft at 606887eada5c680ae72e626bfbbedb8c30f2721e, stacked on #173. No pull_request workflow run was returned for either exact head in this audit.
+- #175 documentation PR remains Draft, current head 9f15bfeab6a3402294539604226f89c2d95d4098; exact-head Run #49108621111 passed.
+
+### PR #178 exact-head POC refresh
+- Latest head is 6ed93b0b2ba116ef406b60da1e529a848da2cd93; changed files remain .github/workflows/aster-browser.yml and e2e/indexeddb-state-transaction-poc.spec.cjs.
+- Exact-head Node Run #49109529822 and Chromium Run #49109529782 both completed successfully.
+- The Playwright spec currently contains 10 tests: cross-page competing writes/recovery, same-ID replay and fingerprint mismatch, fingerprint envelope binding, interrupted pending-stage recovery, conflict rebase, copied-profile re-key, replayed mirror repair, observed stage abort, interrupted stage reconciliation, and atomic abort of state/operation writes.
+- This is stronger isolated POC evidence than the prior 1664e1c head, but remains test-only. It does not prove the production adapter, app-shell caller migration, actual backup/restore integration, full IDB lifecycle/error handling, or physical iOS Safari/PWA behavior.
+- Keep #178 Draft and Issue #169 open until the production integration criteria are separately met.
+
+### Cross-team persistence decision boundary
+- #176's contract explicitly forbids adapting legacy synchronous save(): boolean call sites by passing async callbacks or returning Promises through the old helper.
+- practiceEvents must enter the same persisted-state/backup contract as an optional legacy-compatible field: absent is accepted as legacy empty state; malformed present data fails closed. Use the shared #173 event validator rather than a divergent backup schema.
+- #184 is a pure candidate-transform layer, not a persistence caller. Keep the stable persistence mutationId distinct from practiceEvent.id; runtime caller integration waits for the shared coordinator API and subject/curriculum validation.
+- Server allowlist/nested validation remains a separate AI② review and approval gate; do not enable account sync based on local helper readiness.
+- No runtime files, main, branch bases, user data, Supabase schema, workflows, or repository settings were changed in this cycle. Only AI⑤ review comment #7672207565 and this documentation branch were updated.
