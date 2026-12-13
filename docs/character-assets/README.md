@@ -31,3 +31,7 @@ Do not add external GitHub attachment URLs to runtime code. Do not change `index
 ## Source provenance reconciliation
 
 Nagi's Issue #17 lists two full-body attachments. The canonical manifest records the retrieved, metadata-inspected primary source from PR #66 separately from the second attachment, which remains an alternate source with unknown dimensions and alpha metadata pending retrieval and visual verification. Do not collapse the two URLs or promote the alternate based on filename/order alone.
+
+## PR #66 source-registry reconciliation
+
+The canonical manifest now carries the ten overlapping primary portrait records' audit metadata from PR #66: source filename, byte size, decoded RGB/RGBA mode, alpha-presence finding, and audited revision. All ten were checked against the PR #66 registry for exact source URL and dimensions. PR #66 remains stacked on PR #64; its independent URL inventory and external-dependency findings are not discarded or retargeted by this reconciliation.
