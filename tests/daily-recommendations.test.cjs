@@ -48,6 +48,32 @@ test('creates a unit-specific recommendation from sufficient explicit practice e
   assert.match(candidate.reasons[0], /5\/10問/);
 });
 
+test('uses explicit per-unit breakdowns for multi-unit sessions without spreading scores', () => {
+  const multi = {
+    id: 'multi-explicit',
+    date: today,
+    subject: '数学',
+    questionCount: 10,
+    correctCount: 6,
+    retryCount: 2,
+    hintCount: 1,
+    curriculumRefs: [
+      { curriculumId: 'math-book', unitId: 'calculus', curriculumName: '数学II', unitName: '微分' },
+      { curriculumId: 'math-book', unitId: 'sequence', curriculumName: '数学B', unitName: '数列' }
+    ],
+    unitBreakdown: [
+      { curriculumId: 'math-book', unitId: 'calculus', questionCount: 5, correctCount: 1 },
+      { curriculumId: 'math-book', unitId: 'sequence', questionCount: 5, correctCount: 5 }
+    ]
+  };
+  const result = buildPracticeBasedDailyRecommendations([multi], { today, minQuestions: 5 });
+  assert.equal(result.valid, true);
+  assert.equal(result.candidates.length, 1);
+  assert.equal(result.candidates[0].title, '数学II：微分の演習');
+  assert.equal(result.candidates[0].evidence.accuracy, 0.2);
+  assert.equal(result.candidates[0].evidence.questionCount, 5);
+});
+
 test('does not infer unit accuracy from unlinked or multi-unit sessions without breakdowns', () => {
   const unlinked = {
     ...event({ id: 'unlinked' }),
