@@ -121,3 +121,88 @@ test('hostile backup identifiers stay inert when rendered into record actions', 
   const stored = await page.evaluate(() => JSON.parse(localStorage.getItem('aster-data-v1') || '{}'));
   expect(stored.records[0].id).toBe(hostileId);
 });
+
+
+test('a failed localStorage write rolls back a new study record in the live browser', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('.aster-v4-bottom button[aria-label="記録"]').click();
+  await page.locator('#rDate').fill('2026-12-13');
+  await page.locator('#rSubject').selectOption({ label: '数学' });
+  await page.locator('#rContent').fill('Quota failure must not commit');
+  await page.locator('#rMinutes').fill('35');
+
+  await page.evaluate(() => {
+    const original = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (key, value) {
+      if (key === 'aster-data-v1') throw new DOMException('quota exceeded', 'QuotaExceededError');
+      return original.call(this, key, value);
+    };
+  });
+
+  await page.locator('#saveRecord').click();
+  await expect(page.locator('#rContent')).toHaveValue('Quota failure must not commit');
+  await expect(page.locator('#recordList')).not.toContainText('Quota failure must not commit');
+  const raw = await page.evaluate(() => localStorage.getItem('aster-data-v1'));
+  expect(raw).toBeNull();
+});
+
+test('a stale second tab cannot overwrite data saved by the first tab', async ({ page }) => {
+  await page.goto('/');
+  const second = await page.context().newPage();
+  await second.addInitScript(() => {
+    localStorage.setItem('aster-tutorial-complete', '1');
+    localStorage.setItem('aster-tutorial-seen', '1');
+  });
+  await second.route('https://**/*', route => route.abort());
+  await second.goto('/');
+
+  await page.locator('.aster-v4-bottom button[aria-label="記録"]').click();
+  await page.locator('#rDate').fill('2026-12-13');
+  await page.locator('#rSubject').selectOption({ label: '英語' });
+  await page.locator('#rContent').fill('First tab committed');
+  await page.locator('#rMinutes').fill('40');
+  await page.locator('#saveRecord').click();
+  await expect(page.locator('#recordList')).toContainText('First tab committed');
+
+  await expect(second.locator('#storageSafetyNotice')).toBeVisible();
+  await second.locator('.aster-v4-bottom button[aria-label="記録"]').click();
+  await second.locator('#rDate').fill('2026-12-13');
+  await second.locator('#rSubject').selectOption({ label: '数学' });
+  await second.locator('#rContent').fill('Stale tab must not overwrite');
+  await second.locator('#rMinutes').fill('55');
+  await second.locator('#saveRecord').click();
+
+  const stored = await page.evaluate(() => JSON.parse(localStorage.getItem('aster-data-v1') || '{}'));
+  expect(stored.records).toHaveLength(1);
+  expect(stored.records[0].content).toBe('First tab committed');
+  await page.reload();
+  await page.locator('.aster-v4-bottom button[aria-label="記録"]').click();
+  await expect(page.locator('#recordList')).toContainText('First tab committed');
+  await expect(page.locator('#recordList')).not.toContainText('Stale tab must not overwrite');
+  await second.close();
+});
+
+test('an invalid JSON backup leaves the existing browser data untouched', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('.aster-v4-bottom button[aria-label="記録"]').click();
+  await page.locator('#rDate').fill('2026-12-13');
+  await page.locator('#rSubject').selectOption({ label: '英語' });
+  await page.locator('#rContent').fill('Keep this existing record');
+  await page.locator('#rMinutes').fill('30');
+  await page.locator('#saveRecord').click();
+
+  const before = await page.evaluate(() => localStorage.getItem('aster-data-v1'));
+  await page.evaluate(() => go('settings'));
+  await page.locator('#importFile').setInputFiles({
+    name: 'invalid-backup.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify({
+      records: [{ id: 'duplicate', date: '2026-12-13', subject: '英語', content: 'A', minutes: 30 },
+                { id: 'duplicate', date: '2026-12-13', subject: '英語', content: 'B', minutes: 30 }],
+      reports: [],
+      bosses: []
+    }))
+  });
+  const after = await page.evaluate(() => localStorage.getItem('aster-data-v1'));
+  expect(after).toBe(before);
+});
