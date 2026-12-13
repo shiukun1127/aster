@@ -133,7 +133,7 @@ test('full backup ZIP round-trips the versioned data envelope and photo blobs', 
   const restored = await context.readAsterFullBackupZip(bytes);
   assert.deepEqual(JSON.parse(JSON.stringify(restored.backup)), envelope);
   assert.equal(restored.photos.length, 1);
-  assert.equal(restored.photos[0].id, 'photo-1');
+  assert.equal(restored.photos[0].id, 'backup-photo-000001');
   assert.equal(restored.photos[0].name, 'memory.jpg');
   assert.equal(restored.photos[0].type, 'image/jpeg');
   assert.equal(restored.photos[0].blob.size, original.size);
