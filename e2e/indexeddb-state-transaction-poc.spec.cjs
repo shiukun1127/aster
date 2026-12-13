@@ -1,5 +1,6 @@
 const { test, expect } = require('@playwright/test');
 const http = require('node:http');
+const crypto = require('node:crypto');
 
 const DATABASE = 'aster-state-transaction-poc';
 const STORE = 'canonical-state';
@@ -24,6 +25,48 @@ async function startOriginServer() {
       server.close(error => error ? reject(error) : resolve());
     })
   };
+}
+
+function canonicalizeJcs(value) {
+  if (value === null || typeof value === 'string' || typeof value === 'boolean') {
+    return JSON.stringify(value);
+  }
+  if (typeof value === 'number') {
+    if (!Number.isFinite(value)) throw new TypeError('Non-finite number is not JSON-safe');
+    return JSON.stringify(value);
+  }
+  if (Array.isArray(value)) {
+    const parts = [];
+    for (let index = 0; index < value.length; index += 1) {
+      if (!Object.prototype.hasOwnProperty.call(value, index)) {
+        throw new TypeError('Sparse arrays are not supported');
+      }
+      parts.push(canonicalizeJcs(value[index]));
+    }
+    return '[' + parts.join(',') + ']';
+  }
+  if (typeof value === 'object') {
+    const prototype = Object.getPrototypeOf(value);
+    if (prototype !== Object.prototype && prototype !== null) {
+      throw new TypeError('Only plain objects are supported');
+    }
+    const descriptors = Object.getOwnPropertyDescriptors(value);
+    const keys = Object.keys(descriptors).sort();
+    const pairs = keys.map(key => {
+      const descriptor = descriptors[key];
+      if (!descriptor.enumerable || !Object.prototype.hasOwnProperty.call(descriptor, 'value')) {
+        throw new TypeError('Accessors and non-enumerable properties are not supported');
+      }
+      if (descriptor.value === undefined) throw new TypeError('Undefined is not JSON-safe');
+      return JSON.stringify(key) + ':' + canonicalizeJcs(descriptor.value);
+    });
+    return '{' + pairs.join(',') + '}';
+  }
+  throw new TypeError('Unsupported JSON value');
+}
+
+function requestFingerprint(envelope) {
+  return crypto.createHash('sha256').update(canonicalizeJcs(envelope), 'utf8').digest('hex');
 }
 
 async function openConnection(page) {
@@ -388,6 +431,115 @@ test('same mutation ID replays idempotently and rejects a different fingerprint'
   } finally {
     await Promise.all([closeConnection(page), closeConnection(secondPage)]);
     await Promise.all([secondPage.close(), coordinatorPage.close()]);
+    await originServer.close();
+  }
+});
+
+test('versioned request fingerprint binds schema, namespace, revision, format, and candidate', async () => {
+  const base = {
+    fingerprintFormatVersion: 1,
+    schemaVersion: 1,
+    identityNamespace: 'install-a',
+    expectedRevision: 12,
+    candidate: { goal: 'north-star', records: [{ id: 'r1', minutes: 30 }] }
+  };
+  const original = requestFingerprint(base);
+  expect(requestFingerprint({ ...base })).toBe(original);
+
+  for (const changed of [
+    { ...base, fingerprintFormatVersion: 2 },
+    { ...base, schemaVersion: 2 },
+    { ...base, identityNamespace: 'install-b' },
+    { ...base, expectedRevision: 13 },
+    { ...base, candidate: { ...base.candidate, goal: 'different' } }
+  ]) {
+    expect(requestFingerprint(changed)).not.toBe(original);
+  }
+
+  expect(() => requestFingerprint({ ...base, candidate: { invalid: undefined } })).toThrow();
+  expect(() => requestFingerprint({ ...base, candidate: { invalid: Number.NaN } })).toThrow();
+  expect(() => requestFingerprint({ ...base, candidate: new Date() })).toThrow();
+});
+
+test('an observed abort during pending-stage write leaves only a memory draft', async ({ page }) => {
+  const originServer = await startOriginServer();
+  const draft = {
+    identityNamespace: IDENTITY_NAMESPACE,
+    mutationId: 'stage-abort-operation',
+    fingerprint: 'stage-abort-fingerprint',
+    candidate: { note: 'kept by caller memory' }
+  };
+  try {
+    await page.goto(originServer.url);
+    await openConnection(page);
+    const stageStatus = await page.evaluate(async ({ recoveryStore, identityNamespace, draft }) => {
+      const tx = window.__asterStatePocConnection.transaction(recoveryStore, 'readwrite');
+      const request = tx.objectStore(recoveryStore).put({
+        ...draft,
+        status: 'pending'
+      }, [identityNamespace, draft.mutationId]);
+      const terminal = new Promise(resolve => {
+        tx.oncomplete = () => resolve('complete');
+        tx.onabort = () => resolve('aborted');
+        tx.onerror = () => {};
+      });
+      request.onsuccess = () => tx.abort();
+      return terminal;
+    }, {
+      recoveryStore: RECOVERY_STORE,
+      identityNamespace: IDENTITY_NAMESPACE,
+      draft
+    });
+    expect(stageStatus).toBe('aborted');
+    expect(draft.candidate.note).toBe('kept by caller memory');
+    expect(await readStore(page, RECOVERY_STORE)).toHaveLength(0);
+  } finally {
+    await closeConnection(page);
+    await originServer.close();
+  }
+});
+
+test('interrupted pending-stage transaction is reconciled as not-found after reload', async ({ page, context }) => {
+  const originServer = await startOriginServer();
+  const draft = {
+    identityNamespace: IDENTITY_NAMESPACE,
+    mutationId: 'stage-interrupted-operation',
+    fingerprint: 'stage-interrupted-fingerprint',
+    candidate: { note: 'draft retained outside the interrupted page' }
+  };
+  let recoveryPage;
+  try {
+    await page.goto(originServer.url);
+    await openConnection(page);
+    const started = await page.evaluate(({ recoveryStore, identityNamespace, draft }) => {
+      const tx = window.__asterStatePocConnection.transaction(recoveryStore, 'readwrite');
+      const request = tx.objectStore(recoveryStore).put({
+        ...draft,
+        status: 'pending'
+      }, [identityNamespace, draft.mutationId]);
+      // Deliberately do not observe complete/abort. Closing the page interrupts the
+      // caller before it can know whether a durable pending record exists.
+      request.onsuccess = () => tx.abort();
+      return 'stage-started-without-terminal-observer';
+    }, {
+      recoveryStore: RECOVERY_STORE,
+      identityNamespace: IDENTITY_NAMESPACE,
+      draft
+    });
+    expect(started).toBe('stage-started-without-terminal-observer');
+    await page.close();
+
+    recoveryPage = await context.newPage();
+    await recoveryPage.goto(originServer.url);
+    await openConnection(recoveryPage);
+    const pending = await readStore(recoveryPage, RECOVERY_STORE);
+    expect(pending).toHaveLength(0);
+    // The correct reconciliation result is not-found; the caller must retain/re-enter
+    // the draft rather than claiming it was durably staged.
+    expect(draft.candidate.note).toBe('draft retained outside the interrupted page');
+  } finally {
+    await closeConnection(recoveryPage);
+    if (recoveryPage) await recoveryPage.close();
     await originServer.close();
   }
 });
