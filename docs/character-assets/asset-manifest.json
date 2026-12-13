@@ -187,15 +187,12 @@
         {
           "assetId": "character.nagi.chibi.wave_v1",
           "kind": "chibi",
-          "sourceAttachment": "bdc77ac9-7e5f-4f52-a61b-757345845932",
-          "sourceUrl": "https://github.com/user-attachments/assets/bdc77ac9-7e5f-4f52-a61b-757345845932",
-          "sourceDimensions": [
-            1024,
-            1536
-          ],
+          "sourceAttachment": null,
+          "sourceUrl": null,
+          "sourceDimensions": null,
           "mimeType": "image/png",
-          "alphaMode": "has-transparency",
-          "generatedOutput": "/mnt/data/a_detailed_chibi_style_anime_illustration_on_a_tra.png",
+          "alphaMode": "generated-prototype",
+          "generatedOutput": null,
           "generatedDimensions": [
             1254,
             1254
@@ -211,20 +208,18 @@
             "reward"
           ],
           "poseDescription": "Full-body wave with the other hand holding the vine-wrapped bow; distinct from official standing pose.",
-          "notes": "The generated image visually preserves the dark green hair, green eyes, gold floral hair ornament, forest-green botanical cloak, white shirt, leather straps, quiver, and ornate floral bow. The checkerboard pattern is baked into RGB pixels and alpha is absent; do not use as a transparent character asset or commit as production art."
+          "notes": "The generated image visually preserves the dark green hair, green eyes, gold floral hair ornament, forest-green botanical cloak, white shirt, leather straps, quiver, and ornate floral bow. The checkerboard pattern is baked into RGB pixels and alpha is absent; do not use as a transparent character asset or commit as production art.",
+          "generationRecord": "Local generation prototype; source file is not committed or available at a repository path. RGB checkerboard is baked into pixels; not eligible as transparent production art."
         },
         {
           "assetId": "character.nagi.chibi.wave_v2",
           "kind": "chibi",
-          "sourceAttachment": "bdc77ac9-7e5f-4f52-a61b-757345845932",
-          "sourceUrl": "https://github.com/user-attachments/assets/bdc77ac9-7e5f-4f52-a61b-757345845932",
-          "sourceDimensions": [
-            1024,
-            1536
-          ],
+          "sourceAttachment": null,
+          "sourceUrl": null,
+          "sourceDimensions": null,
           "mimeType": "image/png",
-          "alphaMode": "has-transparency",
-          "generatedOutput": "/mnt/data/a_clean_chibi_style_anime_illustration_on_a_transp.png",
+          "alphaMode": "generated-prototype",
+          "generatedOutput": null,
           "generatedDimensions": [
             1254,
             1254
@@ -246,7 +241,8 @@
             "reward"
           ],
           "poseDescription": "Full-body open-hand wave with ornate floral bow held upright in the other hand; distinct from official standing pose.",
-          "notes": "Second generation corrects v1: actual RGBA with all four corner alpha values 0. Inspect edge fringe and silhouette at target sizes before production approval."
+          "notes": "Second generation corrects v1: actual RGBA with all four corner alpha values 0. Inspect edge fringe and silhouette at target sizes before production approval.",
+          "generationRecord": "Local generation prototype; source file is not committed or available at a repository path. RGBA alpha verified; edge QA and human approval remain required."
         },
         {
           "assetId": "character.nagi.chibi.uploaded_v1",
@@ -585,7 +581,7 @@
     "Alpha classifications for the other eight non-Lilia references are based on the correction documented in PR #64, not the provisional table in PR #43.",
     "No source attachment URL in this manifest is a production runtime URL.",
     "Lilia's two existing SD candidates were downloaded and visually re-inspected on 2026-12-13. The front-facing candidate (#11) is the stronger full-body option for small full-character slots; the star-wand candidate (#10) is more tightly framed and may suit portrait-like reaction placement. Neither has been UI-fit tested or registered for production.",
-    "Nagi chibi prototype generated 2026-12-13 as 1254×1254 RGB PNG. Checkerboard transparency preview was baked into the pixels; alpha channel is absent. Treat as visual prototype only, not a transparent production asset.",
-    "User-provided chibi attachments were located in the individual character Issues on 2026-12-13: Kael #16 (1024×1024 RGBA), Nagi #17 (1254×1254 RGBA), and Itsuki #25 (896×1097 RGBA). Alpha channels and transparent pixels were verified from the downloaded attachments. They are source-attached candidates, not yet localized, UI-tested, or production-approved."
+    "User-provided chibi attachments were located in the individual character Issues on 2026-12-13: Kael #16 (1024×1024 RGBA), Nagi #17 (1254×1254 RGBA), and Itsuki #25 (896×1097 RGBA). Alpha channels and transparent pixels were verified from the downloaded attachments. They are source-attached candidates, not yet localized, UI-tested, or production-approved.",
+    "Nagi wave_v1/v2 are local generation prototypes, not source attachments. Their workstation output paths are intentionally not stored in repository metadata; neither is a committed production asset."
   ]
 }
