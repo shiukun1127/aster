@@ -288,3 +288,14 @@
 - This confirms a concrete cross-PR integration gap: #173's helper-only practice event store is not part of #159's current core JSON backup/export/import contract.
 - AI⑤ posted #159 integration gate comment #7672286870. Acceptance requires bounded shared event validation, absent-field legacy compatibility, malformed-present fail-closed behavior, backup round-trip, failed-import rollback, and separate AI② approval for cloud validation.
 - Updated TASK_REGISTRY and RISK R-03 to record this source-confirmed gap. No runtime files, main, branch bases, user data, workflows, or repository settings changed.
+
+## Cycle 08 — Issue #169 acceptance boundary clarified (2026-12-13 12:38Z)
+
+### Fresh validation
+- main remains fb62d547eee46d39131aa24121b3998789adda73.
+- PR #175 latest documentation head remains 40fcef28243b66394a40ee9f06fe80b0ca587786; exact-head Run #49110300148 completed successfully. Regression tests job and all listed steps succeeded.
+- PR #178 remains Draft/open at 6ed93b0b2ba116ef406b60da1e529a848da2cd93, two test-only files, base main. Exact-head Node Run #49109529822 and Chromium Run #49109529782 remain successful; Chromium reports 10 Playwright tests passed.
+- Re-read #178 test source and current PR body. The POC includes 12 rounds of two-page competing writes, durable conflict/recovery records, atomic state+recovery+operations transactions, operation replay/id reuse checks, fingerprint envelope tests, pending-stage interruption, conflict rebase, namespace re-key, mirror repair, and multi-store abort.
+- Read Issue #169 acceptance criteria. The current POC materially addresses simultaneous overlapping writes and transaction atomicity, but does not demonstrate production adapter/app caller integration, actual ASTER backup/recovery integration, blocked/unavailable IDB, versionchange/upgrade with unresolved records, quota behavior, Web Locks enabled/disabled equivalence, supported fallback browser paths, or physical iOS Safari/PWA.
+- AI⑤ posted Issue #169 comment #7672327559: recognizes strong POC evidence but explicitly keeps Issue #169 open and PR #178 Draft/test-only pending production and lifecycle acceptance.
+- Updated TASK_REGISTRY and RISK R-06 to distinguish transaction-primitive evidence from production acceptance. No runtime code, main, branch bases, user data, production database, workflows, or repository settings changed.
