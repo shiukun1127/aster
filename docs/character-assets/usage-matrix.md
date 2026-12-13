@@ -10,7 +10,7 @@ This is a planning/traceability document. A source attachment is not a local run
 | Surface | Primary asset kind | Existing source coverage | Current main status | Safe interim behavior |
 |---|---|---|---|---|
 | Home main character | Full-body transparent art, or a separately approved framed portrait when the source is opaque | Official full-body references exist for all 12 characters. Itsuki's Issue #25 reference was retrieved and visually verified on 2026-12-13. Lilia has a full-body transparent candidate. | Only legacy `assets/lilia.webp` is local; other companions still rely on generic portrait fallback in parts of main. | Keep current main behavior; never force an opaque image into a transparent overlay. |
-| Home sub characters (up to 2) | Individual SD/chibi PNG per character; transparent, one pose per file | Lilia has two SD candidates. Kael, Nagi, and Itsuki each have a user-provided SD attachment candidate. The remaining nine non-Lilia SD specs are planning records only in PR #76, not generated. | No dedicated SD set is integrated in main. | Use existing safe placeholder until the exact character SD is reviewed and local. |
+| Home sub characters (up to 2) | Individual SD/chibi PNG per character; transparent, one pose per file | Lilia has two SD candidates. Kael, Nagi, and Itsuki have user-provided SD candidates; Ren and Serena also have uploaded candidates, but both are on hold for failed safe-margin checks. Theo has two rejected opaque-RGB attempts. Mira, Haru, Yuna, Noel, and Akari have no accepted candidate yet. | No dedicated SD set is integrated in main. | Use existing safe placeholder until the exact character SD is reviewed and local. |
 | Party / companion list | Square face crop or framed portrait; derive crop from approved original without altering source | Official full-body source exists for all 12; Lilia has additional close-up candidates. | Lilia uses local legacy art; other characters may use generic `portraitSvg()`. | Retain generic fallback; crop with `object-fit: contain/cover` only after checking each source composition. |
 | Character profile / encyclopedia | Full-body art in a bounded `contain` frame; opaque original background is acceptable | Official full-body sources exist for all 12; Itsuki visually verified. | Lilia local; other official art is not confirmed as local in main. | Preserve existing profile content and fallback. Do not remove source backgrounds. |
 | Story dialogue portrait | Semantic expression image inside a bounded portrait frame | Lilia has 21 close-up candidates; most are opaque. Other characters have no reviewed expression inventory in this audit. | Main scene renderer does not yet provide the full expression contract; Issue #30 is the dependency. | Do not wire expressions into toast-only talk or create a parallel expression engine. |
@@ -22,16 +22,16 @@ This is a planning/traceability document. A source attachment is not a local run
 | Character ID | Official full-body source | Source alpha | Local official art in main | Chibi source | Chibi status |
 |---|---|---|---|---|---|
 | `lilia` | Issue #10 attachment #1 | Transparent | Legacy `assets/lilia.webp` exists; new full-body candidate not local | Two individual candidates in Issue #10 | Reuse candidates; inspect in target UI first |
-| `kael` | Issue #16 | Transparent | Not confirmed | Issue #16 uploaded SD attachment (1024×1024 RGBA) | Source-attached candidate; not localized or UI-tested |
-| `nagi` | Issue #17 official full-body source | Transparent | Not confirmed | Issue #17 uploaded SD attachment (1254×1254 RGBA) | Source-attached candidate; not localized or UI-tested |
-| `theo` | Issue #18 | Transparent | Not confirmed | PR #76 spec | Planned only |
-| `serena` | Issue #19 | Opaque RGB | Not confirmed | PR #76 spec | Planned only; output itself must be transparent |
-| `ren` | Issue #20 | Transparent | Not confirmed | PR #76 spec | Planned only |
+| `kael` | Issue #16 | Transparent | Not confirmed | Issue #16 uploaded SD attachment (1024×1024 RGBA) | Source-attached candidate; thumbnail reviewed; in-app test and approval pending |
+| `nagi` | Issue #17 official full-body source | Transparent | Not confirmed | Issue #17 uploaded SD attachment (1254×1254 RGBA) | Source-attached candidate; thumbnail reviewed; allow horizontal room; in-app test and approval pending |
+| `theo` | Issue #18 | Transparent | Not confirmed | Two generated attempts | Rejected: checkerboard baked into RGB; no alpha channel |
+| `serena` | Issue #19 | Opaque RGB | Not confirmed | Issue #19 uploaded SD (1024×1024 RGBA) | On hold: alpha bbox touches top; only 2 px left margin |
+| `ren` | Issue #20 | Transparent | Not confirmed | Issue #20 uploaded SD (1254×1254 RGBA) | On hold: non-zero alpha reaches canvas edge |
 | `mira` | Issue #21 | Opaque RGB | Not confirmed | PR #76 spec | Planned only; output itself must be transparent |
 | `haru` | Issue #22 | Transparent | Not confirmed | PR #76 spec | Planned only |
 | `yuna` | Issue #23 | Transparent | Not confirmed | PR #76 spec | Planned only |
 | `noel` | Issue #24 | Transparent | Not confirmed | PR #76 spec | Planned only |
-| `itsuki` | Issue #25, visually verified 2026-12-13 | Transparent RGBA PNG (1024×1536) | Not confirmed | Issue #25 uploaded SD attachment (896×1097 RGBA) | Source-attached candidate; not localized or UI-tested |
+| `itsuki` | Issue #25, visually verified 2026-12-13 | Transparent RGBA PNG (1024×1536) | Not confirmed | Issue #25 uploaded SD attachment (896×1097 RGBA) | Source-attached candidate; thumbnail reviewed; in-app test and approval pending |
 | `akari` | Issue #26 | Transparent | Not confirmed | PR #76 spec | Planned only |
 
 ## Production gates
