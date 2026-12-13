@@ -5,7 +5,7 @@ const path = require('node:path');
 const vm = require('node:vm');
 
 const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
-const match = html.match(/function handleStorageChange\(event\)\{[^\n]*\n\}/);
+const match = html.match(/function handleStorageChange\(event\)\{[\s\S]*?\n\}/);
 assert.ok(match, 'handleStorageChange helper must exist');
 
 function harness() {
