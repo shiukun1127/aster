@@ -8,6 +8,13 @@ alter table public.user_state_snapshot_operations
   add column if not exists request_digest bytea,
   add column if not exists compacted_at timestamptz;
 
+-- Preserve the semantic identity of restore requests after their source history
+-- is pruned. Ordinary commits and restores must never share an operation ID.
+alter table public.user_state_snapshot_operations
+  add column if not exists operation_kind text not null default 'commit'
+    check (operation_kind in ('commit', 'restore')),
+  add column if not exists restore_target_revision bigint;
+
 update public.user_state_snapshot_operations
    set request_digest = extensions.digest(
      convert_to(
@@ -284,6 +291,8 @@ declare
   v_owner uuid;
   v_payload jsonb;
   v_schema_version integer;
+  v_existing public.user_state_snapshot_operations%rowtype;
+  v_result record;
 begin
   v_owner := auth.uid();
   if v_owner is null then
@@ -291,6 +300,33 @@ begin
   end if;
   if p_target_revision is null or p_target_revision <= 0 then
     raise exception 'target revision is required' using errcode = '22023';
+  end if;
+  if p_operation_id is null then
+    raise exception 'operation_id is required' using errcode = '22023';
+  end if;
+
+  -- Serialize restore identity checks with all other operations for this owner.
+  perform pg_catalog.pg_advisory_xact_lock(
+    pg_catalog.hashtextextended(v_owner::text, 0)
+  );
+
+  -- Check the durable operation ledger BEFORE reading history. A retry must
+  -- still succeed after the source revision has expired from recovery history.
+  select * into v_existing
+    from public.user_state_snapshot_operations
+   where owner_id = v_owner and operation_id = p_operation_id;
+
+  if found then
+    if v_existing.operation_kind = 'restore'
+       and v_existing.restore_target_revision = p_target_revision
+       and v_existing.expected_revision is not distinct from p_expected_revision then
+      return query select 'duplicate'::text,
+                           v_existing.result_revision,
+                           v_existing.committed_at;
+      return;
+    end if;
+    raise exception 'operation_id reused with different request'
+      using errcode = '22023';
   end if;
 
   select h.payload, h.schema_version
@@ -308,10 +344,20 @@ begin
       using errcode = '22023';
   end if;
 
-  return query
-    select * from public.commit_user_snapshot(
+  select * into v_result
+    from public.commit_user_snapshot(
       p_expected_revision, v_schema_version, v_payload, p_operation_id
     );
+
+  if v_result.status = 'committed' then
+    update public.user_state_snapshot_operations
+       set operation_kind = 'restore',
+           restore_target_revision = p_target_revision
+     where owner_id = v_owner
+       and operation_id = p_operation_id;
+  end if;
+
+  return query select v_result.status, v_result.revision, v_result.committed_at;
 end;
 $$;
 
@@ -323,6 +369,6 @@ grant execute on function public.restore_user_snapshot(bigint, bigint, uuid)
 comment on table public.user_state_snapshot_history is
   'Private owner-scoped recovery history. Keeps at most five previous revisions and no history older than 90 days; restore creates a new current revision.';
 comment on function public.restore_user_snapshot(bigint, bigint, uuid) is
-  'Restores an owner-only prior revision through the normal compare-and-swap and idempotent commit path; revision numbers never move backwards.';
+  'Restores an owner-only prior revision through the normal compare-and-swap path. Restore operation identity is retained independently of source-history retention, so exact retries remain idempotent after the source revision is pruned; revision numbers never move backwards.';
 comment on function public.maintain_user_snapshot_retention(timestamptz) is
   'Service-role maintenance: compacts request payloads older than 30 days while retaining SHA-256 idempotency tombstones, and enforces five-revision/90-day history retention.';
