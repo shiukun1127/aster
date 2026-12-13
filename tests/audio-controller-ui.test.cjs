@@ -54,3 +54,37 @@ test('home ambient stops when leaving home context',()=>{
   assert.equal(controller.snapshot().currentContext,'study');
   controller.destroy();
 });
+
+test('world atlas ambience starts after unlock and follows context, mute and volume',()=>{
+  const log={started:0,stopped:0,closed:0};
+  const controller=create({manifest:{tracks:[]},audioContextFactory:fakeAudioContextFactory(log)});
+  assert.equal(log.started,0);
+  controller.unlock();
+  controller.setContext('atlas');
+  assert.equal(log.started,7);
+  assert.ok(controller.snapshot().activeCategories.includes('ambience'));
+  controller.setVolume('ambience',0);
+  assert.equal(log.stopped,3);
+  controller.setVolume('ambience',0.5);
+  assert.equal(log.started,10);
+  controller.setMuted(true);
+  assert.equal(log.stopped,10);
+  controller.setMuted(false);
+  assert.equal(log.started,13);
+  controller.setContext('study');
+  assert.equal(log.stopped,13);
+  assert.ok(!controller.snapshot().activeCategories.includes('ambience'));
+  controller.destroy();
+  assert.equal(log.closed,4);
+});
+test('approved atlas ambience asset takes priority over procedural ambience',async()=>{
+  const ambience={...track,audioId:'atlas-air',category:'ambience',contexts:['atlas']};
+  const log={started:0,stopped:0,closed:0},players=[];
+  const controller=create({manifest:{tracks:[ambience]},audioContextFactory:fakeAudioContextFactory(log),audioFactory:src=>{const player={src,volume:1,currentTime:0,play:async()=>{},pause(){},addEventListener(){}};players.push(player);return player}});
+  controller.unlock();
+  await controller.setContext('atlas');
+  await controller.playContext('atlas','ambience');
+  assert.equal(log.started,0);
+  assert.equal(players.length,1);
+  controller.destroy();
+});
