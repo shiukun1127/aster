@@ -30,11 +30,11 @@ test('daily plan does not duplicate unfinished tasks or schedule completed tasks
     { subject: '数学', title: '数学の復習' },
     { subject: '英語', title: '英語の演習' }
   ], [
-    { date: '2026-12-13', title: '数学の復習', minutes: 25, done: false },
-    { date: '2026-12-13', title: '英語の演習', minutes: 25, done: true }
+    { date: '2026-12-13', subject: '数学', title: '数学の復習', minutes: 25, done: false },
+    { date: '2026-12-13', subject: '英語', title: '英語の演習', minutes: 25, done: true }
   ], 60, '2026-12-13');
   assert.deepEqual(JSON.parse(JSON.stringify(result.tasks)), [
-    { subject: '英語', title: '英語の演習', minutes: 25 }
+    { subject: '英語', title: '英語の演習', minutes: 25, priorityScore: 0, reason: '' }
   ]);
 });
 
