@@ -20,7 +20,8 @@ function createSaveHarness(overrides = {}) {
     writes: 0,
     notices: [],
     toasts: [],
-    throwOnWrite: false,\n    throwOnRead: false,
+    throwOnWrite: false,
+    throwOnRead: false,
   };
   const context = {
     KEY: state.KEY,
