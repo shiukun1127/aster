@@ -53,7 +53,7 @@
         },
         "assetPath": {
           "type": "string",
-          "pattern": "^assets/audio/(?:[a-z0-9_-]+/)*[a-z0-9][a-z0-9_-]*\\\\.(mp3|ogg|wav|m4a|webm)$"
+          "pattern": "^assets/audio/(?:[a-z0-9_-]+/)*[a-z0-9][a-z0-9_-]*\\.(mp3|ogg|wav|m4a|webm)$"
         },
         "format": {
           "enum": [
@@ -273,7 +273,7 @@
           "then": {
             "properties": {
               "assetPath": {
-                "pattern": "\\\\.mp3$"
+                "pattern": "\\.mp3$"
               }
             }
           }
@@ -292,7 +292,7 @@
           "then": {
             "properties": {
               "assetPath": {
-                "pattern": "\\\\.ogg$"
+                "pattern": "\\.ogg$"
               }
             }
           }
@@ -311,7 +311,7 @@
           "then": {
             "properties": {
               "assetPath": {
-                "pattern": "\\\\.wav$"
+                "pattern": "\\.wav$"
               }
             }
           }
@@ -330,7 +330,7 @@
           "then": {
             "properties": {
               "assetPath": {
-                "pattern": "\\\\.m4a$"
+                "pattern": "\\.m4a$"
               }
             }
           }
@@ -349,7 +349,7 @@
           "then": {
             "properties": {
               "assetPath": {
-                "pattern": "\\\\.webm$"
+                "pattern": "\\.webm$"
               }
             }
           }
