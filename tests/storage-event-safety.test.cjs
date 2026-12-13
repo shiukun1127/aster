@@ -43,3 +43,57 @@ test('storage clear events are treated as a conflict', () => {
   assert.equal(h.context.storageConflictDetected, true);
   assert.equal(h.context.storageConflictRaw, '{"records":[]}');
 });
+
+const saveMatch = html.match(/function save\(\)\{[\s\S]*?\n\}/);
+assert.ok(saveMatch, 'save helper must exist');
+
+function sharedStorageHarness(initialRaw) {
+  const storage = new Map([['aster-data-v1', initialRaw]]);
+  const createTab = data => {
+    const context = {
+      KEY: 'aster-data-v1',
+      storageRecoveryRequired: false,
+      storageConflictDetected: false,
+      storageConflictRaw: null,
+      lastKnownStorageValue: initialRaw,
+      db: data,
+      localStorage: {
+        getItem: key => storage.has(key) ? storage.get(key) : null,
+        setItem: (key, value) => storage.set(key, String(value)),
+      },
+      toast: () => {},
+      showStorageSafetyNotice: () => {},
+    };
+    const save = vm.runInNewContext(saveMatch[0] + '; save', context);
+    const handle = vm.runInNewContext(match[0] + '; handleStorageChange', context);
+    return { context, save, handle };
+  };
+  return { storage, createTab };
+}
+
+test('two-tab event simulation blocks the stale tab after another tab commits', () => {
+  const initial = JSON.stringify({ records: [{ id: 'base' }] });
+  const h = sharedStorageHarness(initial);
+  const tabA = h.createTab({ records: [{ id: 'base' }, { id: 'a' }] });
+  const tabB = h.createTab({ records: [{ id: 'base' }, { id: 'b' }] });
+  assert.equal(tabA.save(), true);
+  const latest = h.storage.get('aster-data-v1');
+  tabB.handle({ key: 'aster-data-v1', newValue: latest });
+  assert.equal(tabB.context.storageConflictDetected, true);
+  assert.equal(tabB.save(), false);
+  assert.equal(h.storage.get('aster-data-v1'), latest);
+  assert.equal(tabB.context.storageConflictRaw, initial);
+});
+
+test('compare-before-write blocks a stale tab even when its storage event was missed', () => {
+  const initial = JSON.stringify({ records: [{ id: 'base' }] });
+  const h = sharedStorageHarness(initial);
+  const tabA = h.createTab({ records: [{ id: 'base' }, { id: 'a' }] });
+  const tabB = h.createTab({ records: [{ id: 'base' }, { id: 'b' }] });
+  assert.equal(tabA.save(), true);
+  const latest = h.storage.get('aster-data-v1');
+  assert.equal(tabB.save(), false);
+  assert.equal(h.storage.get('aster-data-v1'), latest);
+  assert.equal(tabB.context.storageConflictDetected, true);
+  assert.equal(tabB.context.storageConflictRaw, initial);
+});
