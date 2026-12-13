@@ -1,6 +1,6 @@
 -- Snapshot retention and recovery tests. Synthetic Auth users; disposable local DB only.
 begin;
-select plan(16);
+select plan(17);
 
 insert into auth.users (
   id, aud, role, email, encrypted_password, email_confirmed_at,
@@ -70,6 +70,14 @@ select is(
   (select payload->>'homeBackground' from public.user_state_snapshots
     where owner_id='50000000-0000-4000-8000-000000000005'),
   'royal','restored payload matches the selected prior revision'
+);
+select throws_ok(
+  $ select * from public.commit_user_snapshot(
+    3,1,'{"records":[],"reports":[],"bosses":[],"homeBackground":"royal"}'::jsonb,
+    'd2000000-0000-4000-8000-000000000001'
+  ) $,
+  '22023','operation_id reused with different request',
+  'restore operation IDs cannot be replayed through the ordinary commit endpoint'
 );
 
 reset role;
