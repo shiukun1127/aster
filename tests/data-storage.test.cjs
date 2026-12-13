@@ -276,9 +276,10 @@ test('repair transaction rejects candidates that become invalid after JSON seria
 test('repair transaction stops if the backup cannot be verified', () => {
   const original = '{"records":[]}';
   const values = new Map([['aster-data-v1', original]]);
+  let unverifiedBackupKey = null;
   const storage = {
-    getItem(key) { return key.includes('-pre-repair-') ? 'wrong-backup' : (values.get(key) ?? null); },
-    setItem(key, value) { values.set(key, value); }
+    getItem(key) { return key === unverifiedBackupKey ? 'wrong-backup' : (values.get(key) ?? null); },
+    setItem(key, value) { values.set(key, value); if (key.includes('-pre-repair-')) unverifiedBackupKey = key; }
   };
   const result = context.applyAsterRepairCandidate(storage, 'aster-data-v1', original, { records: [] }, value => Array.isArray(value.records));
   assert.equal(result.ok, false);
