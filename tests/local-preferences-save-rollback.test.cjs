@@ -27,7 +27,7 @@ test('daily goal completion handles storage quota errors without claiming succes
 
 test('tutorial completion remains open and reports failure when persistence fails', () => {
   const body = source.match(/function closeTutorial\(skipped\)\{([\s\S]*?)\nasync function enableNotifications/)?.[1] || '';
-  assert.match(body, /try\{localStorage\.setItem\('aster-tutorial-complete','1'\);localStorage\.setItem\('aster-tutorial-seen','1'\)\}catch\(e\)/);
+  assert.match(body, /try\{localStorage\.setItem\('aster-tutorial-complete','1'\)\}catch\(e\)/);
   assert.ok(body.indexOf('catch(e)') < body.indexOf("document.getElementById('tutorialModal').classList.remove('show')"));
 });
 
