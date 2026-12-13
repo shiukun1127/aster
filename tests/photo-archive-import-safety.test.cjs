@@ -1,0 +1,39 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+
+const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+const match = html.match(/function planPhotoImport\(entries,existingNames=\[\]\)\{[\s\S]*?\n\}/);
+assert.ok(match, 'planPhotoImport helper must exist');
+const planPhotoImport = vm.runInNewContext(match[0] + '; planPhotoImport');
+
+const entry = (name, size) => ({ name, _data: { uncompressedSize: size } });
+
+test('photo import creates unique safe names and preserves existing archive entries', () => {
+  const plan = planPhotoImport([
+    entry('folder/holiday.jpg', 100),
+    entry('other/holiday.jpg', 200),
+    entry('../unsafe:name?.png', 300),
+  ], ['holiday.jpg']);
+  assert.deepEqual(plan.map(x => x.name), ['holiday (2).jpg', 'holiday (3).jpg', 'unsafe_name_.png']);
+  assert.deepEqual(plan.map(x => x.size), [100, 200, 300]);
+});
+
+test('photo import rejects archives with more than 500 images', () => {
+  assert.throws(() => planPhotoImport(Array.from({ length: 501 }, (_, i) => entry(i + '.jpg', 1))), /500枚/);
+});
+
+test('photo import rejects a single image larger than 18 MiB', () => {
+  assert.throws(() => planPhotoImport([entry('large.jpg', 18 * 1024 * 1024 + 1)]), /18MB/);
+});
+
+test('photo import rejects total uncompressed image size larger than 200 MiB', () => {
+  const entries = Array.from({ length: 12 }, (_, i) => entry(i + '.jpg', 17 * 1024 * 1024));
+  assert.throws(() => planPhotoImport(entries), /200MB/);
+});
+
+test('photo import rejects entries whose uncompressed size is unavailable', () => {
+  assert.throws(() => planPhotoImport([{ name: 'unknown.jpg' }]), /サイズ不明/);
+});
