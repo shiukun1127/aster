@@ -54,7 +54,8 @@ The pillars should reinforce one another. Game rewards must never undermine lear
 - [x] Add home companion dialogue that responds to today's recorded practice, review, mistake-resolution, or study activity without revealing subject details.
 - [ ] Expand companion stories and longer character-specific scenes.
 - [ ] Expand the map and world narrative while keeping progression non-punitive.
-- [ ] Keep currency and reward rules transparent and balanced.
+- [x] Replace random cosmetic summons with fixed-order guaranteed exchanges; duplicates and post-completion spending are impossible.
+- [ ] Review currency earning rates and the remaining time-based rewards for balance and clarity.
 
 ### Phase 3 first implementation — learning-based world discovery
 
@@ -62,7 +63,8 @@ The pillars should reinforce one another. Game rewards must never undermine lear
 - World discovery is derived from existing study records, review history, and mistake records. It adds no persisted progression counters, network dependency, streak requirement, or new currency.
 - Rest days do not remove previously earned milestones. Study minutes alone cannot unlock these three areas.
 - Updated the adventure map, progress bar, and main Chronicle chapter gates to use the same three learning milestones. Companion episode and treasure unlocks retain their existing rules for now and remain part of the next Phase 3 audit.
-- Added tests for milestone thresholds, time-only non-unlocks, persistence-free derivation, malformed records, Chronicle unlocks, and date-scoped companion dialogue context. Browser presentation checks remain part of verification.
+- Replaced random cosmetic summons with a fixed-order, guaranteed exchange. The next unowned item is always shown; duplicate rewards and spending after collection completion are prevented, with save-failure rollback.
+- Added tests for milestone thresholds, time-only non-unlocks, persistence-free derivation, malformed records, Chronicle unlocks, date-scoped companion dialogue context, deterministic exchange, and currency rollback. Browser presentation checks remain part of verification.
 
 ### Phase 4 — UX and Architecture
 - [ ] Split the monolithic page into maintainable modules in small, reversible steps.
