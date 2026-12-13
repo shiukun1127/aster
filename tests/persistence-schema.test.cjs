@@ -70,3 +70,21 @@ test('rejects duplicate collection identities and report dates', () => {
 test('rejects unknown equipment slots even when their value is null', () => {
   assert.throws(() => validate({ equipped: { unknown: null } }), /invalid equipped/);
 });
+
+
+test('validates remaining persisted progression fields', () => {
+  assert.equal(validate({ bonusGems: -5, favoriteCompanion: 'lilia', homeDialogueIndex: 12 }), true);
+  assert.equal(validate({ bonusGems: 0, favoriteCompanion: 'new-companion-id', homeDialogueIndex: 0 }), true);
+});
+
+test('rejects invalid persisted progression field types and ranges', () => {
+  for (const value of ['five', null, 1.5, 100000001]) {
+    assert.throws(() => validate({ bonusGems: value }), /invalid bonusGems/);
+  }
+  for (const value of ['', ' '.repeat(2), 42, {}, 'x'.repeat(81)]) {
+    assert.throws(() => validate({ favoriteCompanion: value }), /invalid favoriteCompanion/);
+  }
+  for (const value of [-1, 1.5, 1000001, 'later', null]) {
+    assert.throws(() => validate({ homeDialogueIndex: value }), /invalid homeDialogueIndex/);
+  }
+});
