@@ -1,7 +1,7 @@
 # Supabase snapshot POC — verification runbook
 
 > Disposable project only. Do not connect real ASTER user data or production credentials.
-> Companion migration: `supabase/migrations/20261213000100_account_state_snapshot_poc.sql`.
+> Companion migrations: `supabase/migrations/20261213000100_account_state_snapshot_poc.sql` and `supabase/migrations/20261213000200_validate_aster_snapshot_v1.sql`.
 
 ## What this prototype covers
 
@@ -9,7 +9,7 @@
 - RLS exposes only the caller's snapshot row.
 - Authenticated clients can select their own snapshot but cannot directly insert, update, or delete it.
 - Writes go through one security-definer RPC with a fixed empty search path.
-- The RPC serializes writes per account, uses an expected revision, rejects stale writes, and makes retries idempotent by operation ID.
+- The RPC serializes writes per account, validates the versioned nested payload, uses an expected revision, rejects stale writes, and makes retries idempotent by operation ID.
 - Reusing an operation ID with different content is rejected.
 - Payload is limited to a JSON object of at most 1 MiB and schema version 1.
 
@@ -17,7 +17,7 @@
 
 This is a backend contract spike, not a complete sync feature.
 
-- The RPC performs envelope-level validation only. It does not yet validate every ASTER nested collection or business invariant.
+- Schema version 1 now has a server-side nested validator for records, reports, mock results, study tasks, mistakes, curricula/units, reviews/history, rewards, inventory/equipment, party membership, companion progress, and story state.\n- Unknown top-level keys are rejected for v1. Optional legacy fields may be absent; opaque forward-compatible additions must be placed in the bounded `extensions` object (64 KiB max) until a new schema version is introduced.
 - The idempotency ledger retains the request payload for comparison. Retention, compaction, and storage growth need a production policy.
 - No client adapter, authentication UI, offline queue, migration preview, conflict UI, export/delete flow, or photo sync exists.
 - No provider region, price, free-tier behavior, or iPhone Safari session behavior has been measured.
@@ -46,7 +46,7 @@ supabase db reset
 supabase test db
 ```
 
-The current pgTAP test plan has **22 assertions** (`plan(22)`). It creates two synthetic Auth users and checks
+The previously verified pgTAP test plan had **22 assertions** (`plan(22)`). The schema-validation branch expands the plan to **28 assertions** (`plan(28)`); its CI result is pending until the workflow completes. It creates two synthetic Auth users and checks
 own-row visibility, cross-account isolation, first commits, idempotent replay, stale-revision
 rejection, direct INSERT/UPDATE/DELETE denial, idempotency-ledger confidentiality,
 unauthenticated RPC rejection, operation-ID misuse, unsupported schema versions,
@@ -149,7 +149,7 @@ This is still a local database proof, not a hosted-project or multi-device clien
 
 - [x] Initial 13-assertion local migration and pgTAP suite passed in CI.
 - [x] Current 22-assertion pgTAP suite passes in CI.
-- [ ] Independent-session concurrency harness passes in CI for first-write and update races.
+- [ ] Independent-session concurrency harness passes in CI for first-write and update races.\n- [ ] The 28-assertion nested-schema validation suite passes in CI, including rejection without revision mutation.
 - [ ] Duplicate delivery and operation-ID misuse behave as specified.
 - [ ] Database policies and grants are inspected independently of the UI.
 - [ ] No service-role secret appears in any public build artifact.
