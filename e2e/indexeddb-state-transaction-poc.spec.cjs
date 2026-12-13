@@ -4,6 +4,8 @@ const http = require('node:http');
 const DATABASE = 'aster-state-transaction-poc';
 const STORE = 'canonical-state';
 const RECOVERY_STORE = 'recovery-candidates';
+const OPERATIONS_STORE = 'operations';
+const IDENTITY_NAMESPACE = 'poc-installation';
 const START_CHANNEL = 'aster-state-transaction-poc-start';
 
 async function startOriginServer() {
@@ -25,13 +27,14 @@ async function startOriginServer() {
 }
 
 async function openConnection(page) {
-  return page.evaluate(async ({ database, store, recoveryStore }) => {
+  return page.evaluate(async ({ database, store, recoveryStore, operationsStore }) => {
     const db = await new Promise((resolve, reject) => {
-      const request = indexedDB.open(database, 2);
+      const request = indexedDB.open(database, 3);
       request.onupgradeneeded = () => {
         const upgradeDb = request.result;
         if (!upgradeDb.objectStoreNames.contains(store)) upgradeDb.createObjectStore(store);
         if (!upgradeDb.objectStoreNames.contains(recoveryStore)) upgradeDb.createObjectStore(recoveryStore);
+        if (!upgradeDb.objectStoreNames.contains(operationsStore)) upgradeDb.createObjectStore(operationsStore);
       };
       request.onsuccess = () => resolve(request.result);
       request.onerror = () => reject(request.error || new Error('IndexedDB open failed'));
@@ -39,7 +42,7 @@ async function openConnection(page) {
     });
     window.__asterStatePocConnection = db;
     return { name: db.name, version: db.version, stores: [...db.objectStoreNames] };
-  }, { database: DATABASE, store: STORE, recoveryStore: RECOVERY_STORE });
+  }, { database: DATABASE, store: STORE, recoveryStore: RECOVERY_STORE, operationsStore: OPERATIONS_STORE });
 }
 
 async function seedState(page) {
@@ -88,41 +91,127 @@ async function readRecoveryCandidates(page) {
   }, { recoveryStore: RECOVERY_STORE });
 }
 
-async function armRevisionCommit(page, expectedRevision, candidate) {
-  await page.evaluate(({ store, recoveryStore, expectedRevision, candidate, channelName }) => {
+async function armRevisionCommit(
+  page,
+  expectedRevision,
+  candidate,
+  mutationId = candidate,
+  fingerprint = candidate
+) {
+  await page.evaluate(async ({
+    store,
+    recoveryStore,
+    operationsStore,
+    identityNamespace,
+    expectedRevision,
+    candidate,
+    mutationId,
+    fingerprint,
+    channelName
+  }) => {
+    const db = window.__asterStatePocConnection;
+    const operationKey = [identityNamespace, mutationId];
+    const recoveryKey = [identityNamespace, mutationId];
+
+    // Stage the immutable candidate before the canonical commit attempt. Repeated
+    // staging with the same identity/fingerprint is idempotent.
+    const stageTx = db.transaction([recoveryStore, operationsStore], 'readwrite');
+    const stageRecovery = stageTx.objectStore(recoveryStore);
+    const stageOperations = stageTx.objectStore(operationsStore);
+    let idReuseRejected = false;
+    const existingOperation = stageOperations.get(operationKey);
+    existingOperation.onsuccess = () => {
+      if (existingOperation.result) {
+        if (existingOperation.result.fingerprint !== fingerprint) idReuseRejected = true;
+        return;
+      }
+      const existingPending = stageRecovery.get(recoveryKey);
+      existingPending.onsuccess = () => {
+        if (existingPending.result) {
+          if (existingPending.result.fingerprint !== fingerprint) idReuseRejected = true;
+          return;
+        }
+        stageRecovery.put({
+          identityNamespace,
+          mutationId,
+          fingerprint,
+          expectedRevision,
+          candidate,
+          status: 'pending'
+        }, recoveryKey);
+      };
+    };
+    await new Promise((resolve, reject) => {
+      stageTx.oncomplete = resolve;
+      stageTx.onabort = () => reject(stageTx.error || new Error('Candidate staging aborted'));
+      stageTx.onerror = () => {};
+    });
+
+    if (idReuseRejected) {
+      window.__asterStatePocCommitPromise = Promise.resolve({ outcome: 'id-reuse-rejected' });
+      return;
+    }
+
     const channel = new BroadcastChannel(channelName);
     window.__asterStatePocCommitPromise = new Promise((resolve, reject) => {
       channel.onmessage = event => {
         if (event.data !== 'go') return;
         channel.close();
-        const db = window.__asterStatePocConnection;
-        // Every writer overlaps on the canonical store and includes recovery storage
-        // so a stale candidate can be preserved atomically with conflict detection.
-        const tx = db.transaction([store, recoveryStore], 'readwrite');
+        // All commit writers overlap on state, recovery, and operations stores.
+        const tx = db.transaction([store, recoveryStore, operationsStore], 'readwrite');
         const objectStore = tx.objectStore(store);
         const recoveryObjectStore = tx.objectStore(recoveryStore);
+        const operationsObjectStore = tx.objectStore(operationsStore);
         let outcome = 'conflict';
-        let recoveryWriteSucceeded = false;
-        const read = objectStore.get('current');
-        read.onsuccess = () => {
-          const current = read.result;
-          if (current && current.revision === expectedRevision) {
-            objectStore.put({ revision: current.revision + 1, value: candidate }, 'current');
-            outcome = 'committed';
+        let recordedRevision = null;
+
+        const existing = operationsObjectStore.get(operationKey);
+        existing.onsuccess = () => {
+          if (existing.result) {
+            outcome = existing.result.fingerprint === fingerprint ? 'replayed' : 'id-reuse-rejected';
+            recordedRevision = existing.result.committedRevision ?? existing.result.observedRevision ?? null;
             return;
           }
-          const recoveryWrite = recoveryObjectStore.put({
-            mutationId: candidate,
-            expectedRevision,
-            observedRevision: current?.revision ?? null,
-            candidate
-          }, candidate);
-          recoveryWrite.onsuccess = () => { recoveryWriteSucceeded = true; };
+
+          const read = objectStore.get('current');
+          read.onsuccess = () => {
+            const current = read.result;
+            if (current && current.revision === expectedRevision) {
+              const nextRevision = current.revision + 1;
+              objectStore.put({ revision: nextRevision, value: candidate }, 'current');
+              operationsObjectStore.put({
+                identityNamespace,
+                mutationId,
+                fingerprint,
+                outcome: 'committed',
+                committedRevision: nextRevision
+              }, operationKey);
+              recoveryObjectStore.delete(recoveryKey);
+              outcome = 'committed';
+              recordedRevision = nextRevision;
+              return;
+            }
+
+            recoveryObjectStore.put({
+              identityNamespace,
+              mutationId,
+              fingerprint,
+              expectedRevision,
+              observedRevision: current?.revision ?? null,
+              candidate,
+              status: 'conflict'
+            }, recoveryKey);
+            operationsObjectStore.put({
+              identityNamespace,
+              mutationId,
+              fingerprint,
+              outcome: 'conflict',
+              observedRevision: current?.revision ?? null
+            }, operationKey);
+            recordedRevision = current?.revision ?? null;
+          };
         };
-        tx.oncomplete = () => resolve({
-          outcome,
-          recoveryPersisted: outcome === 'conflict' && recoveryWriteSucceeded
-        });
+        tx.oncomplete = () => resolve({ outcome, recordedRevision });
         tx.onabort = () => reject(tx.error || new Error('Commit transaction aborted'));
         tx.onerror = () => {};
       };
@@ -130,8 +219,12 @@ async function armRevisionCommit(page, expectedRevision, candidate) {
   }, {
     store: STORE,
     recoveryStore: RECOVERY_STORE,
+    operationsStore: OPERATIONS_STORE,
+    identityNamespace: IDENTITY_NAMESPACE,
     expectedRevision,
     candidate,
+    mutationId,
+    fingerprint,
     channelName: START_CHANNEL
   });
 }
