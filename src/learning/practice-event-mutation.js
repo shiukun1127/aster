@@ -40,7 +40,7 @@ function assertJsonValue(value, path = '$', seen = new Set()) {
     const ownKeys = Reflect.ownKeys(value);
     for (const key of ownKeys) {
       if (key === 'length') continue;
-      if (typeof key !== 'string' || !/^(0|[1-9]\\d*)$/.test(key) ||
+      if (typeof key !== 'string' || !/^(0|[1-9][0-9]*)$/.test(key) ||
           Number(key) >= value.length || String(Number(key)) !== key) {
         throw new LearningMutationValidationError('array-extra-property', path + ' contains a non-index array property');
       }
