@@ -17,9 +17,9 @@ test('daily plan respects the available time after existing unfinished tasks', (
   ], [
     { date: '2026-12-13', title: '古文単語', minutes: 25, done: false },
     { date: '2026-12-13', title: '漢文', minutes: 30, done: true }
-  ], 60, '2026-12-13');
+  ], 65, '2026-12-13');
   assert.equal(result.alreadyPlanned, 25);
-  assert.equal(result.plannedMinutes, 35);
+  assert.equal(result.plannedMinutes, 40);
   assert.equal(result.tasks.length, 2);
   assert.equal(result.tasks[0].minutes, 25);
   assert.equal(result.tasks[1].minutes, 10);
