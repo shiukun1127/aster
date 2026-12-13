@@ -127,14 +127,14 @@ begin
     if v_id = any(v_ids) then raise exception 'duplicate record id' using errcode = '22023'; end if;
     v_ids := pg_catalog.array_append(v_ids, v_id);
     if not public.aster_snapshot_valid_date(v_item->>'date')
-       or not ((v_item->>'subject') = any(v_allowed_subjects))
+       or coalesce(v_item->>'subject','') <> all(v_allowed_subjects)
        or pg_catalog.jsonb_typeof(v_item->'content') IS DISTINCT FROM 'string'
        or pg_catalog.btrim(v_item->>'content') = ''
        or pg_catalog.length(v_item->>'content') > 100
        or not public.aster_snapshot_number_in_range(v_item->'minutes',1,1440,true) then
       raise exception 'invalid study record fields' using errcode = '22023';
     end if;
-    if v_item ? 'difficulty' and v_item->>'difficulty' not in ('easy','normal','hard') then
+    if v_item ? 'difficulty' and coalesce(v_item->>'difficulty','') not in ('easy','normal','hard') then
       raise exception 'invalid record difficulty' using errcode = '22023';
     end if;
     if v_item ? 'memo' and pg_catalog.jsonb_typeof(v_item->'memo') IS DISTINCT FROM 'string' then
@@ -146,7 +146,7 @@ begin
       end if;
       for v_child in select value from pg_catalog.jsonb_array_elements(v_item->'companions') loop
         if pg_catalog.jsonb_typeof(v_child) IS DISTINCT FROM 'string'
-           or not ((v_child #>> '{}') = any(v_allowed_party)) then
+           or coalesce(v_child #>> '{}','') <> all(v_allowed_party) then
           raise exception 'invalid record companion reference' using errcode = '22023';
         end if;
       end loop;
@@ -209,7 +209,7 @@ begin
          or pg_catalog.jsonb_typeof(v_item->'id') IS DISTINCT FROM 'string'
          or pg_catalog.btrim(v_item->>'id') = ''
          or not public.aster_snapshot_valid_date(v_item->>'date')
-         or not ((v_item->>'subject') = any(v_allowed_subjects))
+         or coalesce(v_item->>'subject','') <> all(v_allowed_subjects)
          or pg_catalog.jsonb_typeof(v_item->'title') IS DISTINCT FROM 'string'
          or pg_catalog.btrim(v_item->>'title') = ''
          or pg_catalog.length(v_item->>'title') > 200
@@ -230,7 +230,7 @@ begin
       if pg_catalog.jsonb_typeof(v_item) IS DISTINCT FROM 'object'
          or pg_catalog.jsonb_typeof(v_item->'id') IS DISTINCT FROM 'string'
          or pg_catalog.btrim(v_item->>'id') = ''
-         or not ((v_item->>'subject') = any(v_allowed_subjects))
+         or coalesce(v_item->>'subject','') <> all(v_allowed_subjects)
          or pg_catalog.jsonb_typeof(v_item->'title') IS DISTINCT FROM 'string'
          or pg_catalog.btrim(v_item->>'title') = ''
          or pg_catalog.length(v_item->>'title') > 100
@@ -262,7 +262,7 @@ begin
       if pg_catalog.jsonb_typeof(v_item) IS DISTINCT FROM 'object'
          or pg_catalog.jsonb_typeof(v_item->'id') IS DISTINCT FROM 'string'
          or pg_catalog.btrim(v_item->>'id') = ''
-         or not ((v_item->>'subject') = any(v_allowed_subjects))
+         or coalesce(v_item->>'subject','') <> all(v_allowed_subjects)
          or pg_catalog.jsonb_typeof(v_item->'title') IS DISTINCT FROM 'string'
          or pg_catalog.btrim(v_item->>'title') = ''
          or pg_catalog.length(v_item->>'title') > 100
@@ -288,7 +288,7 @@ begin
       if pg_catalog.jsonb_typeof(v_item) IS DISTINCT FROM 'object'
          or pg_catalog.jsonb_typeof(v_item->'id') IS DISTINCT FROM 'string'
          or pg_catalog.btrim(v_item->>'id') = ''
-         or not ((v_item->>'subject') = any(v_allowed_subjects))
+         or coalesce(v_item->>'subject','') <> all(v_allowed_subjects)
          or pg_catalog.jsonb_typeof(v_item->'name') IS DISTINCT FROM 'string'
          or pg_catalog.btrim(v_item->>'name') = ''
          or pg_catalog.length(v_item->>'name') > 60
@@ -382,7 +382,7 @@ begin
   end if;
 
   if p_payload ? 'favoriteCompanion'
-     and not ((p_payload->>'favoriteCompanion') = any(v_allowed_party)) then
+     and coalesce(p_payload->>'favoriteCompanion','') <> all(v_allowed_party) then
     raise exception 'invalid favorite companion' using errcode = '22023';
   end if;
   if p_payload ? 'storyRead' then
