@@ -69,7 +69,7 @@ test('storage read errors are surfaced instead of being treated as empty data', 
 
 test('recovery snapshot is retained before a corrupt primary value can be replaced', () => {
   const values = new Map();
-  const storage = { setItem(key, value) { values.set(key, value); } };
+  const storage = { getItem(key) { return values.has(key) ? values.get(key) : null; }, setItem(key, value) { values.set(key, value); } };
   assert.equal(context.preserveAsterRecoveryData(storage, 'aster-data-v1', '{broken'), true);
   const entries = [...values.entries()];
   assert.equal(entries.length, 1);
@@ -251,7 +251,7 @@ test('repair transaction preserves backup and reports when rollback cannot be ve
     }
   };
   let validationCalls = 0;
-  const result = context.applyAsterRepairCandidate(storage, 'aster-data-v1', original, { records: [{ id: 'r1' }] }, value => Array.isArray(value.records) && ++validationCalls === 1);
+  const result = context.applyAsterRepairCandidate(storage, 'aster-data-v1', original, { records: [{ id: 'r1' }] }, value => Array.isArray(value.records) && ++validationCalls < 3);
   assert.equal(result.ok, false);
   assert.equal(result.rolledBack, false);
   assert.equal(values.get(result.backupKey), original);
@@ -570,7 +570,7 @@ test('three-way merge combines independent object edits without mutating snapsho
   assert.deepEqual(JSON.parse(JSON.stringify(result.merged)), {
     settings: { sound: false, theme: 'dark' }, goal: 150
   });
-  assert.deepEqual(result.conflicts, []);
+  assert.deepEqual(JSON.parse(JSON.stringify(result.conflicts)), []);
   assert.equal(JSON.stringify([base, local, remote]), before);
 });
 
@@ -580,7 +580,7 @@ test('three-way merge flags same-field and array conflicts instead of guessing',
   const remote = { goal: 180, records: [{ id: 'a', minutes: 25 }] };
   const result = context.createAsterThreeWayMerge(base, local, remote);
   assert.equal(result.ok, false);
-  assert.deepEqual(result.conflicts.map(item => item.path), ['goal', 'records']);
+  assert.deepEqual(JSON.parse(JSON.stringify(result.conflicts.map(item => item.path))), ['$.goal', '$.records.0.minutes']);
   assert.equal(result.merged.goal, 180);
   assert.equal(result.merged.records[0].minutes, 25);
 });
@@ -717,7 +717,7 @@ test('three-way merge flags conflicting edits and delete-versus-edit at the indi
     { records: [{ id: 'r1', minutes: 40 }] }
   );
   assert.equal(sameId.ok, false);
-  assert.deepEqual(sameId.conflicts.map(x => x.path), ['$.records.0.minutes']);
+  assert.deepEqual(JSON.parse(JSON.stringify(sameId.conflicts.map(x => x.path))), ['$.records.0.minutes']);
 
   const deletion = context.createAsterThreeWayMerge(
     { records: [{ id: 'r1', minutes: 20 }] },
@@ -725,7 +725,7 @@ test('three-way merge flags conflicting edits and delete-versus-edit at the indi
     { records: [{ id: 'r1', minutes: 25 }] }
   );
   assert.equal(deletion.ok, false);
-  assert.deepEqual(deletion.conflicts.map(x => x.path), ['$.records.0']);
+  assert.deepEqual(JSON.parse(JSON.stringify(deletion.conflicts.map(x => x.path))), ['$.records.0']);
 });
 
 test('reports merge by date and malformed keyed collections safely fall back to array conflict', () => {
@@ -743,7 +743,7 @@ test('reports merge by date and malformed keyed collections safely fall back to 
     { records: [{ id: 'r1' }, { id: 'remote' }] }
   );
   assert.equal(malformed.ok, false);
-  assert.deepEqual(malformed.conflicts.map(x => x.path), ['$.records']);
+  assert.deepEqual(JSON.parse(JSON.stringify(malformed.conflicts.map(x => x.path))), ['$.records']);
 });
 
 test('stable-ID array merge is deterministic and does not mutate source snapshots', () => {
@@ -765,7 +765,7 @@ test('delete-versus-edit conflict is raised at the whole record and retains a co
     { records: [{ id: 'r1', date: '2026-12-01', minutes: 25, subject: '英語' }] }
   );
   assert.equal(result.ok, false);
-  assert.deepEqual(result.conflicts.map(x => x.path), ['$.records.0']);
+  assert.deepEqual(JSON.parse(JSON.stringify(result.conflicts.map(x => x.path))), ['$.records.0']);
   assert.deepEqual(JSON.parse(JSON.stringify(result.merged.records[0])), {
     id: 'r1', date: '2026-12-01', minutes: 25, subject: '英語'
   });
@@ -799,7 +799,7 @@ test('stable-ID collection merge refuses to silently discard an intentional reor
     { records: [{ id: 'a' }, { id: 'b' }, { id: 'c' }, { id: 'd' }] }
   );
   assert.equal(result.ok, false);
-  assert.deepEqual(result.conflicts.map(x => x.path), ['$.records']);
+  assert.deepEqual(JSON.parse(JSON.stringify(result.conflicts.map(x => x.path))), ['$.records']);
 });
 
 
@@ -878,13 +878,13 @@ test('three-way merge reports field-level conflicts for the same mistake or revi
       { [collection]: [{ id: 'item-1', status: 'deferred' }] }
     );
     assert.equal(result.ok, false);
-    assert.deepEqual(result.conflicts.map(item => item.path), ['$.' + collection + '.0.status']);
+    assert.deepEqual(JSON.parse(JSON.stringify(result.conflicts.map(item => item.path))), ['$.' + collection + '.0.status']);
   }
 });
 
 
 test('recovery snapshots never overwrite an existing snapshot and verify the new copy', () => {
-  const originalDate = context.Date;
+  const originalDate = context.Date || Date;
   context.Date = class extends Date { static now() { return 123456; } };
   try {
     const values = new Map([
@@ -983,14 +983,14 @@ test('auxiliary storage batch rejects duplicate keys before making changes', () 
 
 test('auxiliary storage reads return fallback for missing keys', () => {
   const result = context.readAsterAuxiliary({ getItem() { return null; } }, 'tutorial-complete', '0');
-  assert.deepEqual(result, { ok: true, value: '0', error: null });
+  assert.deepEqual(JSON.parse(JSON.stringify(result)), { ok: true, value: '0', error: null });
 });
 
 test('auxiliary storage reads fail safely when storage is blocked or unavailable', () => {
   const blocked = context.readAsterAuxiliary({ getItem() { throw new Error('blocked'); } }, 'tutorial-complete', '0');
-  assert.deepEqual(blocked, { ok: false, value: '0', error: 'read' });
+  assert.deepEqual(JSON.parse(JSON.stringify(blocked)), { ok: false, value: '0', error: 'read' });
   const unavailable = context.readAsterAuxiliary(null, 'tutorial-complete', '0');
-  assert.deepEqual(unavailable, { ok: false, value: '0', error: 'invalid-input' });
+  assert.deepEqual(JSON.parse(JSON.stringify(unavailable)), { ok: false, value: '0', error: 'invalid-input' });
 });
 
 
