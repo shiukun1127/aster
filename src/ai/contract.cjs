@@ -75,15 +75,20 @@ function validateResponse(response, expectedRequestId) {
     if (typeof finding.confidence !== 'number' || !Number.isFinite(finding.confidence) || finding.confidence < 0 || finding.confidence > 1) errors.push('finding ' + index + ' has invalid confidence');
   });
   if (!Array.isArray(response.proposals) || response.proposals.length > 20) errors.push('proposals must be an array of at most 20 items');
-  else response.proposals.forEach((proposal, index) => {
+  else {
+    const proposalIds = new Set();
+    response.proposals.forEach((proposal, index) => {
     if (!isPlainObject(proposal)) { errors.push('proposal ' + index + ' must be an object'); return; }
     if (Object.keys(proposal).some(key => !['proposal_id', 'action_type', 'description', 'payload', 'requires_confirmation'].includes(key))) errors.push('proposal ' + index + ' has unknown fields');
     if (!isBoundedString(proposal.proposal_id, 80, 1) || !/^[A-Za-z0-9_-]+$/.test(proposal.proposal_id || '')) errors.push('proposal ' + index + ' has invalid id');
+    else if (proposalIds.has(proposal.proposal_id)) errors.push('proposal ' + index + ' has duplicate id');
+    else proposalIds.add(proposal.proposal_id);
     if (!ACTIONS.includes(proposal.action_type)) errors.push('proposal ' + index + ' has unknown action');
     if (!isBoundedString(proposal.description, 1000, 1)) errors.push('proposal ' + index + ' has invalid description');
     if (proposal.payload !== undefined && (!isPlainObject(proposal.payload) || !isBoundedJson(proposal.payload))) errors.push('proposal ' + index + ' payload must be a bounded JSON object');
     if (proposal.requires_confirmation !== true) errors.push('proposal ' + index + ' must require confirmation');
-  });
+    });
+  }
   if (!Array.isArray(response.uncertainties) || response.uncertainties.length > 20 || response.uncertainties.some(item => !isBoundedString(item, 300))) errors.push('invalid uncertainties');
   return { valid: errors.length === 0, errors };
 }
