@@ -1130,14 +1130,9 @@ yuna:{src:'https://github.com/user-attachments/assets/cd10db5a-794a-444f-a890-2a
 noel:{src:'https://github.com/user-attachments/assets/54159a61-8935-47b1-87de-60dcd878e936',sourceIssue:24,transparent:true},
 akari:{src:'https://github.com/user-attachments/assets/8fd00146-5335-4f64-92d0-7ffca73d5997',sourceIssue:26,transparent:true}
 });
-const COMPANION_CHIBI=Object.freeze({
-lilia:{src:'https://github.com/user-attachments/assets/a92bced6-f84c-42d4-a381-3c3151af444e',sourceIssue:10,transparent:true,alternateSrc:'https://github.com/user-attachments/assets/c7d04d1c-77c5-499d-bcc5-89dcbc135859'}
-});
 function characterMiniArt(ch){
 if(!ch)return '';
-const art=COMPANION_CHIBI[ch.id];
-if(!art)return characterArt(ch,'home');
-return '<img class="companion-mini-art" src="'+esc(art.src)+'" alt="'+esc(ch.name+'のちびキャラ')+'" loading="lazy" onerror="this.onerror=null;this.src=&quot;./assets/lilia.webp&quot;">';
+return characterArt(ch,'home');
 }
 function characterArt(ch,kind='full'){
 if(!ch)return '';
