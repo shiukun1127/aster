@@ -80,3 +80,32 @@ test('opaque official portraits are not mislabeled as transparent cutouts', () =
     assert.equal(portrait.alphaMode, 'opaque');
   }
 });
+
+test('Ren and Serena uploaded chibi candidates remain held until safe-margin review passes', () => {
+  const heldCandidates = [
+    {
+      characterId: 'ren',
+      assetId: 'character.ren.chibi.uploaded_v1',
+      dimensions: [1254, 1254]
+    },
+    {
+      characterId: 'serena',
+      assetId: 'character.serena.chibi.uploaded_v1',
+      dimensions: [1024, 1024]
+    }
+  ];
+
+  for (const expected of heldCandidates) {
+    const asset = allAssets.find((candidate) =>
+      candidate.characterId === expected.characterId &&
+      candidate.assetId === expected.assetId
+    );
+
+    assert.ok(asset, expected.assetId + ' must remain inventoried');
+    assert.deepEqual(asset.sourceDimensions, expected.dimensions);
+    assert.match(asset.sourceUrl, /^https:\/\/github\.com\/user-attachments\/assets\//);
+    assert.equal(asset.localizationStatus, 'source-attached-not-localized');
+    assert.equal(asset.approvalStatus, 'on-hold-edge-margin-review-required');
+    assert.equal(asset.alphaMode, 'rgba-alpha-channel-verified');
+  }
+});
