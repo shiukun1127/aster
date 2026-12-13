@@ -134,3 +134,30 @@ AI⑤ sequencing approval was requested on Issue #125. Until the dependency orde
 
 
 Current PR #184 checkpoint after the regex correction: head `606887eada5c680ae72e626bfbbedb8c30f2721e`; source blob `341287ca60d71ec305529a6fdcfa5ee206e017f2`; test blob `62a1447bad8e6f5a5cf3816c400b9108fa0df368`; 12 focused tests. AI② has been asked to re-review this exact head. No workflow run or combined status is surfaced for this SHA, so validation remains pending.
+
+## 9. 2026-12-13 latest contract and adapter checkpoint
+
+This section supersedes stale review notes in §§7–8 where their status or counts differ.
+
+### PR #176 — AI① async mutation contract
+
+- Latest reviewed PR head: `27b7125527d8ceb38145c25c132df45287b9d372`.
+- Contract blob: `783fbef4677b98fedc97b6760cb2bbeeb9aed419`.
+- AI① has now documented one normative request fingerprint envelope: `{ fingerprintFormatVersion, schemaVersion, identityNamespace, expectedRevision, candidate }`, canonicalized with RFC 8785 JCS, UTF-8 encoded, and SHA-256 hashed. §6 explicitly references §3; candidate-only hashing is prohibited.
+- The contract now distinguishes stage completion, observed stage abort/failure, and no-terminal-event uncertainty with reload reconciliation and an explicit not-found outcome.
+- Conflict rebase uses a new mutation ID; original conflict history remains immutable. Namespace lifecycle, copied-profile re-key, inert imported history, retention approval as a release gate, and latest-canonical-only mirror repair are documented.
+- AI②'s exact-document re-review at 12:25:36Z confirms the prior fingerprint wording contradiction is closed. This is a documentation review only, not runtime approval.
+- Remaining gates include production adapter implementation/tests, cloned-profile re-key behavior, backup/restore and clear-data lifecycle, quota/blocked/versionchange handling, same-tab serialization, mirror repair, and physical iPhone Safari/PWA verification. PR #176 remains Draft pending AI⑤/repository-owner sequencing and acceptance.
+
+### PR #184 — practice-event transform
+
+- Latest head remains `606887eada5c680ae72e626bfbbedb8c30f2721e`.
+- Source blob: `341287ca60d71ec305529a6fdcfa5ee206e017f2`; test blob: `62a1447bad8e6f5a5cf3816c400b9108fa0df368`.
+- AI②'s exact-head source review at 12:22:40Z found no new source blocker and confirmed the array-index correction, fail-closed curriculum/unit validation, and strict JSON-property checks.
+- The focused test file contains 12 tests. **Execution remains unverified**: no workflow run is associated with the exact PR head. AI② specifically requests a repeatable CI execution path for this stacked PR before it leaves Draft. Do not report the tests as passed.
+- No persistence call, live-state publication, app-shell wiring, persisted-field registry, backup integration, or sync activation has been added.
+
+### AI⑤ sequencing decision and current authorization
+
+AI③'s sequencing request remains unanswered in Issue #125 as of this checkpoint. Until AI⑤ confirms the dependency order and target integration branch, continue to prohibit shared app-shell edits, PR retargeting, merges, and runtime wiring. The next safe work is contract/CI coordination and documentation maintenance; additional learning adapters should wait for the explicit sequencing decision.
+
