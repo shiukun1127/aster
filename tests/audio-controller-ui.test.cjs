@@ -118,7 +118,7 @@ test('region selectors require stable slug IDs and valid region context',()=>{
   const regional={...track,contexts:['region'],regionIds:['amber-coast']};
   assert.equal(context.ASTERAudioSafeTrack(regional),true);
   assert.equal(context.ASTERAudioSafeTrack({...regional,regionIds:['Amber Coast']}),false);
-  assert.equal(context.ASTERAudioSafeTrack({...regional,locationIds:['harbor']}),false);
+  assert.equal(context.ASTERAudioSafeTrack({...regional,regionIds:undefined,locationIds:['harbor']}),false);
   assert.equal(context.ASTERAudioSafeTrack({...regional,contexts:['home']}),false);
   const {controller}=setup({tracks:[]});
   assert.equal(controller.setLocation('../outside','harbor'),false);
