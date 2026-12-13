@@ -5,9 +5,14 @@ const path = require('node:path');
 const vm = require('node:vm');
 
 const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
-const match = html.match(/function planPhotoImport\(entries,existingNames=\[\]\)\{[\s\S]*?\n\}/);
-assert.ok(match, 'planPhotoImport helper must exist');
-const planPhotoImport = vm.runInNewContext(match[0] + '; planPhotoImport');
+function extract(name) {
+  const start = html.indexOf('function ' + name + '(');
+  const end = html.indexOf('\\n}', start);
+  assert.ok(start >= 0 && end >= 0, name + ' helper must exist');
+  return html.slice(start, end + 2);
+}
+const helperSource = [extract('normalizePhotoArchivePath'), extract('uniquePhotoArchivePath'), extract('planPhotoImport')].join('\\n');
+const planPhotoImport = vm.runInNewContext(helperSource + '; planPhotoImport');
 
 const entry = (name, size) => ({ name, _data: { uncompressedSize: size } });
 
