@@ -46,7 +46,10 @@ function psql(sql) {
 
 async function authenticatedCommit(owner, expectedRevision, marker, operationId) {
   const expected = expectedRevision === null ? "NULL" : String(expectedRevision);
-  const payload = JSON.stringify({ marker });
+  const backgrounds = { "first-left": "royal", "first-right": "academy", "update-left": "garden", "update-right": "royal", "independent-a": "academy", "independent-b": "garden" };
+  const background = backgrounds[marker];
+  assert.ok(background, `unknown synthetic marker: ${marker}`);
+  const payload = JSON.stringify({ records: [], reports: [], bosses: [], homeBackground: background });
   const sql = `
     begin;
     set local role authenticated;
@@ -62,7 +65,7 @@ async function authenticatedCommit(owner, expectedRevision, marker, operationId)
   const resultLine = lines.find(line => line.startsWith("RESULT|"));
   assert.ok(resultLine, `RPC result missing; psql output: ${lines.join("\n")}`);
   const [, status, revision] = resultLine.split("|");
-  return { status, revision: Number(revision), marker };
+  return { status, revision: Number(revision), marker: background };
 }
 
 async function race(requests) {
@@ -101,7 +104,7 @@ async function main() {
     ], 1);
 
     const firstState = await psql(`
-      select revision::text || '|' || (payload->>'marker')
+      select revision::text || '|' || (payload->>'homeBackground')
         from public.user_state_snapshots where owner_id = '${ownerA}';
     `);
     assert.equal(firstState[0], `1|${firstWinner.marker}`, "first-write winner payload is stored intact");
@@ -112,7 +115,7 @@ async function main() {
     ], 2);
 
     const updatedState = await psql(`
-      select revision::text || '|' || (payload->>'marker')
+      select revision::text || '|' || (payload->>'homeBackground')
         from public.user_state_snapshots where owner_id = '${ownerA}';
     `);
     assert.equal(updatedState[0], `2|${updateWinner.marker}`, "update winner payload is stored intact");
