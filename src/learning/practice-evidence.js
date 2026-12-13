@@ -25,9 +25,9 @@ function validateCurriculumRefs(refs) {
   const seen = new Set();
   for (const ref of refs) {
     if (!ref || typeof ref !== 'object' || Array.isArray(ref) ||
-        typeof ref.curriculumId !== 'string' || !ref.curriculumId ||
+        typeof ref.curriculumId !== 'string' || !ref.curriculumId.trim() ||
         ref.curriculumId.length > 128 ||
-        typeof ref.unitId !== 'string' || !ref.unitId || ref.unitId.length > 128) {
+        typeof ref.unitId !== 'string' || !ref.unitId.trim() || ref.unitId.length > 128) {
       return { valid: false, reason: 'invalid curriculum/unit reference' };
     }
     const key = JSON.stringify([ref.curriculumId, ref.unitId]);
@@ -56,14 +56,14 @@ function validatePracticeEvent(event) {
   if (!event || typeof event !== 'object' || Array.isArray(event)) {
     return { valid: false, reason: 'event must be an object' };
   }
-  if (typeof event.id !== 'string' || !event.id || event.id.length > 128) {
+  if (typeof event.id !== 'string' || !event.id.trim() || event.id.length > 128) {
     return { valid: false, reason: 'event id is required' };
   }
   if (!isIsoDate(event.date)) return { valid: false, reason: 'date must be a valid ISO date' };
   if (!isIsoDateTime(event.occurredAt) || event.occurredAt.slice(0, 10) !== event.date) {
     return { valid: false, reason: 'occurredAt must be a valid timezone-qualified timestamp matching date' };
   }
-  if (typeof event.subject !== 'string' || !event.subject || event.subject.length > 80) {
+  if (typeof event.subject !== 'string' || !event.subject.trim() || event.subject.length > 80) {
     return { valid: false, reason: 'subject is required' };
   }
   if (!isCount(event.questionCount, { min: 1 })) {
