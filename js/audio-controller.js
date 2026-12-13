@@ -79,7 +79,7 @@
     function setMuted(value){
       settings.muted=!!value;
       players.forEach((player,category)=>{player.volume=settings.muted?0:settings.volumes[category]*player._asterGain});
-      if(settings.muted){stopHomeSynth();stopAtlasAmbience();}else if(unlocked&&currentContext==='home')startHomeSynth();else if(unlocked&&currentContext==='atlas')startAtlasAmbience();
+      if(settings.muted){stopHomeSynth();stopAtlasAmbience();}else if(unlocked&&currentContext==='home')startHomeSynth();else if(unlocked&&currentContext==='atlas'){const ambienceTrack=(manifest.tracks||[]).some(item=>item.category==='ambience'&&item.contexts&&item.contexts.includes('atlas')&&safeTrack(item));if(ambienceTrack)playContext('atlas','ambience');else startAtlasAmbience();}
       persist();emit();if(!settings.muted&&unlocked&&currentContext!=='ui')playContext(currentContext,'bgm');return settings.muted;
     }
     function setVolume(category,value){
@@ -99,7 +99,7 @@
       }
       persist();emit();return true;
     }
-    function unlock(){if(destroyed)return false;unlocked=true;if(currentContext==='home'&&!settings.muted&&!(manifest.tracks||[]).some(item=>item.category==='bgm'&&item.contexts&&item.contexts.includes('home')&&safeTrack(item)))startHomeSynth();if(currentContext==='atlas'&&!settings.muted)startAtlasAmbience();emit();return true}
+    function unlock(){if(destroyed)return false;unlocked=true;if(currentContext==='home'&&!settings.muted&&!(manifest.tracks||[]).some(item=>item.category==='bgm'&&item.contexts&&item.contexts.includes('home')&&safeTrack(item)))startHomeSynth();if(currentContext==='atlas'&&!settings.muted){const ambienceTrack=(manifest.tracks||[]).some(item=>item.category==='ambience'&&item.contexts&&item.contexts.includes('atlas')&&safeTrack(item));if(ambienceTrack)playContext('atlas','ambience');else startAtlasAmbience();}emit();return true}
     function setManifest(value){if(!value||!Array.isArray(value.tracks))return false;manifest=value;emit();return true}
     async function playContext(context,category){
       category=category||'bgm';
