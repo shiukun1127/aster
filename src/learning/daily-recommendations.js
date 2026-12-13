@@ -32,7 +32,10 @@ function buildSubjectGoalSignals(mockTargets, mockResults, today) {
   for (const [subject, rawTarget] of Object.entries(mockTargets || {})) {
     const target = Number(rawTarget);
     if (!subject || !Number.isFinite(target) || target < 1 || target > 100) continue;
-    const actual = latest ? Number(latest.subjectScores[subject]) : NaN;
+    const rawActual = latest ? latest.subjectScores[subject] : undefined;
+    const actual = rawActual === null || rawActual === undefined || rawActual === ''
+      ? NaN
+      : Number(rawActual);
     if (!Number.isFinite(actual) || actual < 0 || actual > 100) {
       signals[subject] = { subject, targetPercent: target, actualPercent: null, gapPoints: null, status: 'missing-result', latestMockDate: latest ? latest.date : null };
       continue;
