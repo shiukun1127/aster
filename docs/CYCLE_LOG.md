@@ -329,5 +329,5 @@ No merge, branch-base rewrite, main/runtime/schema/workflow change, user-data ac
 
 
 ### Documentation-head CI note
-- The Cycle 09 docs-only updates advanced PR #175 to `f05b9e86fffba7477f298e74f30f38f0edab6ddf` (7 documentation paths, base main `fb62d547...`).
-- The prior docs head `a4bbbfc9...` passed Run #49110550036. For the new exact head, both `pull_request` and `push` workflow-run lookups currently return no run. Do not carry forward the prior run as validation of the new commit; verify again before treating #175 as green.
+- The Cycle 09 docs-only updates advanced PR #175 beyond the previously verified head (7 documentation paths, base main `fb62d547...`).
+- Prior docs head `a4bbbfc9...` passed Run #49110550036. Workflow-run lookups for the latest documentation update returned no `pull_request` or `push` run. Do not carry forward the prior run as validation of newer documentation commits; verify the live PR head before treating #175 as green.
