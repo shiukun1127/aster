@@ -47,7 +47,7 @@ test('malformed and invalid practice data cannot inflate world progress',()=>{
   mistakes:[{completed:true,completedAt:'not-a-date'}]
  });
  assert.equal(result.practiceQuestions,20);
- assert.equal(result.reviewActions,1);
+ assert.equal(result.reviewActions,0);
  assert.equal(result.resolvedMistakes,0);
  assert.equal(result.plains.unlocked,false);
  assert.equal(result.mountain.unlocked,false);
