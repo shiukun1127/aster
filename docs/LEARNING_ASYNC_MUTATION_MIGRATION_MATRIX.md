@@ -106,3 +106,15 @@ Once AI①/AI⑤ confirm the shared coordinator API, AI③ will implement only t
 - test committed, mirror-repair, conflict, failed, same-ID retry, duplicate-event, and no-side-effect-on-failure behavior.
 
 No runtime adapter is implemented by this document. Shared app-shell, IndexedDB schema, persisted-field registry, backup/restore, and server allowlist remain outside AI③'s independent edit authority.
+
+
+## 8. First implementation slice: practice-event candidate transform
+
+Draft PR #184 (`feat/practice-event-async-adapter-20261213`, currently stacked on PR #173 head `600b11a2688b39a0f90f7e3579911ffedc4a2923`) adds:
+
+- `src/learning/practice-event-mutation.js`: `createPracticeEventAppendTransform(event)` validates and captures a normalized immutable event, then returns a pure transform suitable for the proposed `persistence.stageMutation(snapshot, mutationId, transform)` call.
+- `tests/practice-event-mutation.test.cjs`: eight tests for legacy absence, detached/deeply frozen candidate state, preservation of existing events, duplicate/malformed data rejection, curriculum-subject mismatch, invalid JSON state, and deterministic transformation.
+- No mutation ID generation, persistence call, live-db publication, app-shell wiring, or backup/sync changes. The caller still owns a stable mutation ID and the shared coordinator owns commit/publication.
+- CI status at PR creation: no workflow run/status had yet been reported for the exact head. Do not claim the tests passed until exact-head CI completes.
+
+This is intentionally the first narrow adapter slice. Record/task/review transforms and runtime integration remain gated on AI①'s final contract decisions and AI⑤'s shared-shell sequencing approval.
