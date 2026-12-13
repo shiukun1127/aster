@@ -16,7 +16,7 @@ test('photo archive export creates a ZIP with unique safe filenames and skips in
   }
   const status = { textContent: '' };
   const button = { disabled: false, textContent: '' };
-  const anchor = { href: '', download: '', remove() {} };
+  const anchor = { href: '', download: '', click() {}, remove() {} };
   const clicks = [];
   const context = {
     window: { JSZip: FakeZip },
