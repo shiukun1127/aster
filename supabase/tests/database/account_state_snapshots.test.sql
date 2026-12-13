@@ -5,7 +5,7 @@
 -- These tests use synthetic auth.users only. Never run against production data.
 
 begin;
-select plan(13);
+select plan(17);
 
 insert into auth.users (
   id, aud, role, email, encrypted_password, email_confirmed_at,
@@ -99,13 +99,37 @@ select is(
   'stale expected revision is rejected'
 );
 
+-- Direct table access is denied for every mutation and for the private ledger.
+select throws_ok(
+  $$ insert into public.user_state_snapshots
+       (owner_id, schema_version, revision, payload)
+     values (
+       '10000000-0000-4000-8000-000000000001', 1, 99, '{}'::jsonb
+     ) $$,
+  '42501',
+  'permission denied for table user_state_snapshots',
+  'authenticated clients cannot insert snapshots directly'
+);
 select throws_ok(
   $$ update public.user_state_snapshots
         set payload = '{"marker":"bypass"}'::jsonb $$,
   '42501',
   'permission denied for table user_state_snapshots',
-  'authenticated clients cannot bypass the commit RPC'
+  'authenticated clients cannot update snapshots directly'
 );
+select throws_ok(
+  $$ delete from public.user_state_snapshots $$,
+  '42501',
+  'permission denied for table user_state_snapshots',
+  'authenticated clients cannot delete snapshots directly'
+);
+select throws_ok(
+  $$ select count(*) from public.user_state_snapshot_operations $$,
+  '42501',
+  'permission denied for table user_state_snapshot_operations',
+  'authenticated clients cannot read the private idempotency ledger'
+);
+
 select throws_ok(
   $$ select * from public.commit_user_snapshot(
        null, 1, '{"marker":"different-request"}'::jsonb,
@@ -114,6 +138,23 @@ select throws_ok(
   '22023',
   'operation_id reused with different request',
   'an operation ID cannot be reused for different content'
+);
+
+-- A missing JWT subject cannot invoke the authenticated write RPC.
+select set_config('request.jwt.claim.sub', '', true);
+select throws_ok(
+  $$ select * from public.commit_user_snapshot(
+       null, 1, '{"marker":"unauthenticated"}'::jsonb,
+       'a0000000-0000-4000-8000-000000000007'
+     ) $$,
+  '28000',
+  'authentication required',
+  'snapshot commits require an authenticated user'
+);
+select set_config(
+  'request.jwt.claim.sub',
+  '10000000-0000-4000-8000-000000000001',
+  true
 );
 
 -- Reject malformed envelopes and payloads beyond the POC size limit.
