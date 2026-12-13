@@ -74,7 +74,8 @@ test('opening an episode records opened state but requires explicit completion',
   api.completeActiveCompanionEpisode();
   status = progress.getStatus(context.db.companionProgress, 'lilia-1', true);
   assert.equal(status.completed, true);
-  assert.equal(context.closed, true);
+  assert.equal(context.activeCompanionEpisodeId, null);
+  assert.equal(nodes.storyAdvanceButton.style.display, 'none');
   assert.match(nodes.storyArchive.innerHTML, /✓ 読了/);
 });
 
