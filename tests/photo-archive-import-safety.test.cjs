@@ -7,11 +7,11 @@ const vm = require('node:vm');
 const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
 function extract(name) {
   const start = html.indexOf('function ' + name + '(');
-  const end = html.indexOf('\\n}', start);
+  const end = html.indexOf(String.fromCharCode(10) + '}', start);
   assert.ok(start >= 0 && end >= 0, name + ' helper must exist');
   return html.slice(start, end + 2);
 }
-const helperSource = [extract('normalizePhotoArchivePath'), extract('uniquePhotoArchivePath'), extract('planPhotoImport')].join('\\n');
+const helperSource = [extract('normalizePhotoArchivePath'), extract('uniquePhotoArchivePath'), extract('planPhotoImport')].join(String.fromCharCode(10));
 const planPhotoImport = vm.runInNewContext(helperSource + '; planPhotoImport');
 
 const entry = (name, size) => ({ name, _data: { uncompressedSize: size } });
