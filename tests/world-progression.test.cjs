@@ -4,7 +4,7 @@ const fs=require('node:fs');
 const path=require('node:path');
 const vm=require('node:vm');
 const source=fs.readFileSync(path.join(__dirname,'..','js/world-progression.js'),'utf8');
-const context={};vm.runInNewContext(source+';globalThis.buildWorldProgress=buildWorldProgress;',context);
+const context={};vm.runInNewContext(source+';globalThis.buildWorldProgress=buildWorldProgress;globalThis.currentWorldStage=currentWorldStage;',context);
 const build=context.buildWorldProgress;
 
 test('world discovery is based on subject breadth, recorded practice, reviews and resolved mistakes',()=>{
@@ -71,4 +71,20 @@ test('chronicle chapters use the same learning milestones as the world map',()=>
  assert.equal(api.unlocked(api.chapters.find(c=>c.id==='forest')),true);
  assert.equal(api.unlocked(api.chapters.find(c=>c.id==='plains')),false);
  assert.equal(api.unlocked(api.chapters.find(c=>c.id==='summit')),false);
+});
+
+
+test('map keeps one meaningful current destination through exam milestones',()=>{
+ const stage=context.currentWorldStage;
+ const locked={forest:{unlocked:false},plains:{unlocked:false},mountain:{unlocked:false}};
+ const forest={forest:{unlocked:true},plains:{unlocked:false},mountain:{unlocked:false}};
+ const plains={forest:{unlocked:true},plains:{unlocked:true},mountain:{unlocked:false}};
+ const mountain={forest:{unlocked:true},plains:{unlocked:true},mountain:{unlocked:true}};
+ assert.equal(stage(locked,20,60),0);
+ assert.equal(stage(forest,20,60),1);
+ assert.equal(stage(plains,20,60),2);
+ assert.equal(stage(plains,-1,40),2);
+ assert.equal(stage(mountain,0,40),3);
+ assert.equal(stage(mountain,-1,40),4);
+ assert.equal(stage(plains,-1,0),5);
 });
