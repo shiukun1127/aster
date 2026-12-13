@@ -177,3 +177,31 @@
 - #68 remains stale (1 ahead / 35 behind current main) and is not to be merged as-is.
 - This cycle changed documentation only. No workflow, application code, branch, PR base, branch protection, secret, or user data was changed.
 - Next implementation candidate: Stage A reusable workflow-only PR from current main; Stage B caller PR only after Stage A lands. Active-stack propagation requires parent-owner coordination and must not rewrite existing branches.
+
+## Cycle 03 — Reusable workflow Stage A verification and control-doc refresh (2026-12-13 12:12Z)
+
+### Fresh repository state
+- main branch ref rechecked: `fb62d547eee46d39131aa24121b3998789adda73` (unchanged).
+- PR #175 remains open, Draft, unmerged, base main at the baseline SHA; head `6fb031223c9c97ae9e4f10124e9698a64b95bebd`; seven documentation paths.
+- PR #179 remains open, Draft, unmerged, base main at the baseline SHA; head `8f7351db2dc46da5b88301747c720f4c14ae8cd1`; one workflow file added; GitHub reports mergeable=true.
+- main branch object reports `protected: false` and `protection.enabled: false`; required status checks are not enforced through branch protection at this snapshot. This is a fresh branch-object observation, superseding the earlier unknown/read-403 note. No settings were changed.
+
+### Stage A PR #179 exact-head validation
+- New file: `.github/workflows/aster-quality-reusable.yml`; trigger is `workflow_call` only; minimum permission `contents: read`; one Node 22 `npm test` regression job.
+- Exact head `8f7351db2dc46da5b88301747c720f4c14ae8cd1` has PR workflow run #49107568100, conclusion success.
+- Job `Regression tests` and steps checkout, setup Node, and `npm test` all succeeded.
+- Important limitation: run #49107568100 used the existing main caller `.github/workflows/aster-quality.yml`; it did not invoke the new reusable workflow. It proves the existing CI remains green on the Stage A PR head, not that `workflow_call` has executed. Reusable-call validation belongs to Stage B after Stage A is accepted into main.
+- Existing main caller was fetched again and remains unchanged: pull_request base filter `[main]`; push filters main/foundation/improve/chore; workflow_dispatch; Node 22 regression job.
+- No application/runtime files, branch protection, secrets, DB jobs, or deployment changed. No PR merged.
+
+### Control-document follow-up
+- Added PR #179 Stage A status and its exact validation limitation to the task registry and roadmap.
+- Recorded current branch-protection state as disabled; required-check proposal remains an admin decision, not an action taken here.
+- Recorded AI①'s follow-up contract document in PR #176: `docs/ASYNC_MUTATION_COMMIT_CONTRACT.md`, cited head `5a5cc26c09d2e80758c5983a022657528c0b7a7a`. It separates candidate staging, IDB commit, post-commit publication, mirror repair, and explicit committed/conflict/failed outcomes. AI②/③ review and owner approval remain prerequisites; this is a proposal, not a runtime contract accepted by the project.
+
+### Next gates
+1. Review and obtain explicit owner/admin acceptance of PR #179; do not merge it.
+2. Only after Stage A is present on main, create a separate Stage B branch. Pin the reusable workflow to the immutable merged commit SHA; update main caller trigger to all base branches; preserve least privilege and current concurrency semantics unless separately justified.
+3. Keep active stacked base propagation parent-first. Preserve #168's Supabase DB job where required; do not assume a main caller change updates existing stack bases.
+4. Verify a real child PR targeting a non-main base and confirm event, base/head SHA, and jobs before claiming stacked CI coverage.
+5. Since branch protection is currently disabled, present a required-check proposal to the repository owner after stable exact-head evidence; do not change settings without approval.
