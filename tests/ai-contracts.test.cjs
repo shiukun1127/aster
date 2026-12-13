@@ -61,6 +61,11 @@ test('response contract requires a matching request ID and confirmation on every
   assert.equal(validateResponse({ ...response, proposals: [{ ...response.proposals[0], action_type: 'database.delete_all' }] }, 'req_001').valid, false);
 });
 
+test('response contract rejects duplicate proposal identifiers', () => {
+  const duplicate = { ...response.proposals[0], action_type: 'quest.create' };
+  assert.equal(validateResponse({ ...response, proposals: [response.proposals[0], duplicate] }, 'req_001').valid, false);
+});
+
 test('response contract rejects oversized and prototype-sensitive proposal payloads', () => {
   const tooDeep = { a: { b: { c: { d: { e: { f: { g: 'no' } } } } } } };
   const prototypeKey = JSON.parse('{"__proto__":{"polluted":true}}');
