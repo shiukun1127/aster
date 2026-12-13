@@ -14,7 +14,8 @@ test('home background rolls back when the main database cannot be saved', () => 
 test('home goal labels do not update the UI after a failed localStorage write', () => {
   const body = source.match(/function editAsterGoals\(\)\{([\s\S]*?)\nfunction asterGoalKey/)?.[1] || '';
   assert.match(body, /try\{localStorage\.setItem\(ASTER_HOME_GOAL_LABELS_KEY,JSON\.stringify\(next\)\)\}catch\(e\)/);
-  assert.match(body, /current\\.join\\('\\\\n'\\)/);\n  assert.ok(body.indexOf('catch(e)') < body.indexOf('updateAsterHome()'));
+  assert.ok(body.includes("current.join('\\n')"));
+  assert.ok(body.indexOf('catch(e)') < body.indexOf('updateAsterHome()'));
 });
 
 test('daily goal completion handles storage quota errors without claiming success', () => {
