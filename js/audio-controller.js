@@ -116,7 +116,7 @@
       currentContext=context;
       if(context!=='home')stopHomeSynth();
       if(context==='ui'){stop('bgm');emit();return false;}
-      if(unlocked&&!settings.muted){if(context==='home'&&!(manifest.tracks||[]).some(item=>item.category==='bgm'&&item.contexts&&item.contexts.includes('home')&&safeTrack(item)))return startHomeSynth();return playContext(context,'bgm');}
+      if(unlocked&&!settings.muted){if(context==='home'&&!(manifest.tracks||[]).some(item=>item.category==='bgm'&&item.contexts&&item.contexts.includes('home')&&safeTrack(item))){const started=startHomeSynth();emit();return started;}return playContext(context,'bgm');}
       emit();return false;
     }
     function destroy(){stopAll();stopHomeSynth();destroyed=true;unlocked=false;emit()}
@@ -155,7 +155,7 @@
     if(controls.enable)controls.enable.addEventListener('click',()=>{
       controller.unlock();
       controller.setContext(controller.snapshot().currentContext);
-      if(controls.status)controls.status.textContent='音声の再生を許可したよ。音源が追加されると画面に合わせて鳴るよ。';
+      if(controls.status)controls.status.textContent='音声の再生を許可したよ。対応環境ではホームの環境音が流れるよ。';
     });
     root.fetch('./data/audio/manifest.json').then(response=>response.ok?response.json():null).then(data=>{
       if(data&&Array.isArray(data.tracks))controller.setManifest(data)
