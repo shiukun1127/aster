@@ -44,9 +44,6 @@ function buildWeeklyLearningReport({
     for (let eventIndex = 0; eventIndex < history.length; eventIndex++) {
       const event = history[eventIndex];
       if (!event || typeof event !== 'object' || !inRange(event.date)) continue;
-      const refs = Array.isArray(event.curriculumRefs)
-        ? event.curriculumRefs.map(ref => ref && [ref.curriculumId, ref.unitId])
-        : [];
       // Only explicit event IDs establish duplicate identity. Legacy entries
       // without IDs are distinct array events, even if their snapshots match.
       const identity = typeof event.id === 'string' && event.id
