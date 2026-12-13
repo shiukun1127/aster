@@ -51,7 +51,7 @@ The original snapshot/RLS pgTAP test plan has **22 assertions** (`plan(22)`). Th
 own-row visibility, cross-account isolation, first commits, idempotent replay, stale-revision
 rejection, direct INSERT/UPDATE/DELETE denial, idempotency-ledger confidentiality,
 unauthenticated RPC rejection, operation-ID misuse, unsupported schema versions,
-non-object payload rejection, and the 1 MiB payload limit. It ends with a rollback and
+non-object payload rejection, the 1 MiB payload limit, nested record date validation, and the guarantee that rejected nested data leaves the previous snapshot and revision unchanged. It ends with a rollback and
 must never be pointed at production.
 
 ### Verified CI result — 2026-12-13
@@ -150,7 +150,8 @@ This is still a local database proof, not a hosted-project or multi-device clien
 
 - [x] Initial 13-assertion local migration and pgTAP suite passed in CI.
 - [x] Current 22-assertion pgTAP suite passes in CI.
-- [ ] Independent-session concurrency harness passes in CI for first-write and update races.
+- [x] Independent-session concurrency harness passes in CI for first-write and update races.
+- [ ] Full v1 nested schema migration and all 25 pgTAP assertions pass in CI.
 - [ ] Duplicate delivery and operation-ID misuse behave as specified.
 - [ ] Database policies and grants are inspected independently of the UI.
 - [ ] No service-role secret appears in any public build artifact.
@@ -174,3 +175,16 @@ Compatibility policy for this version:
 - Photo archive Blobs, focus timer state, tutorial flags, and device-only preferences are not part of this snapshot payload.
 
 The contract tests use synthetic data and verify that a rejected candidate cannot advance the stored revision or replace the last known-good payload. This is a local database contract, not yet an authenticated client migration or production rollout.
+
+
+## ASTER v1 nested snapshot schema validation
+
+Migration `supabase/migrations/20261213000200_validate_aster_snapshot_v1.sql` adds a database-side validation function and a BEFORE INSERT/UPDATE trigger on `user_state_snapshots`. It validates records, reports, mock results, planned tasks, reviews and review history, mistakes, curricula/units, inventory, party membership, equipment references, goal and mock-target ranges, companion progression, and known reward metadata.
+
+Compatibility policy for this version:
+
+- Missing optional v1 fields are accepted so older backups can be migrated without fabricating data.
+- The three root collections `records`, `reports`, and `bosses` remain required, matching the current backup validator.
+- Unknown top-level fields are rejected in schema version 1. A future field must be introduced with a deliberate schema-version migration; the validator does not silently discard unknown data.
+- Validation runs in the database, independently of browser-side checks. A rejected insert/update aborts the transaction, so the existing payload and revision remain unchanged.
+- The trigger is a database safety boundary, not proof that all business rules are covered. Any new ASTER state field must be added to the versioned contract and fixtures before it is shipped.
