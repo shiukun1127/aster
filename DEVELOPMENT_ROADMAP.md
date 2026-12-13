@@ -50,7 +50,7 @@ The pillars should reinforce one another. Game rewards must never undermine lear
 - [x] Generate a practical daily plan that respects available time, existing unfinished tasks, priority ranking, duplicate prevention, and explicit rest days.
 
 ### Phase 3 — World Expansion
-- [x] Replace the main world-area unlock gates with derived learning milestones: subject breadth, recorded practice volume, spaced-review actions, and resolved mistakes.
+- [x] Replace the main world-area and Chronicle chapter unlock gates with derived learning milestones: subject breadth, recorded practice volume, spaced-review actions, and resolved mistakes.
 - [ ] Expand companion stories and context-sensitive dialogue using study context without exposing sensitive learning details.
 - [ ] Expand the map and world narrative while keeping progression non-punitive.
 - [ ] Keep currency and reward rules transparent and balanced.
