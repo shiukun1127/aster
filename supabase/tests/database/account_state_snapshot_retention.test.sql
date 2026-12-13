@@ -1,6 +1,6 @@
 -- Snapshot retention and recovery tests. Synthetic Auth users; disposable local DB only.
 begin;
-select plan(14);
+select plan(15);
 
 insert into auth.users (
   id, aud, role, email, encrypted_password, email_confirmed_at,
@@ -35,11 +35,26 @@ select is(
   )),
   'committed','third snapshot commit is recorded'
 );
+-- Recovery history is intentionally private. Prove the authenticated role
+-- cannot inspect it directly; use the database-owner test context only for
+-- fixture assertions, then return to authenticated for the public restore RPC.
+select throws_ok(
+  $ select count(*) from public.user_state_snapshot_history
+      where owner_id='50000000-0000-4000-8000-000000000005' $,
+  '42501',
+  null,
+  'authenticated clients cannot read private recovery history directly'
+);
+
+reset role;
 select is(
   (select count(*) from public.user_state_snapshot_history
     where owner_id='50000000-0000-4000-8000-000000000005'),
   2::bigint,'prior revisions are archived before replacement'
 );
+
+set local role authenticated;
+select set_config('request.jwt.claim.sub','50000000-0000-4000-8000-000000000005',true);
 select is(
   (select status from public.restore_user_snapshot(
     1,3,'d2000000-0000-4000-8000-000000000001'
