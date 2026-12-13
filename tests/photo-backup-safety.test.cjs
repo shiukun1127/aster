@@ -8,11 +8,11 @@ const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
 const exportMatch = html.match(/async function exportPhotoZip\(\)\{[\s\S]*?\n\}/);
 function extract(name) {
   const start = html.indexOf('function ' + name + '(');
-  const end = html.indexOf('\\n}', start);
+  const end = html.indexOf(String.fromCharCode(10) + '}', start);
   assert.ok(start >= 0 && end >= 0, name + ' helper must exist');
   return html.slice(start, end + 2);
 }
-const helperSource = [extract('normalizePhotoArchivePath'), extract('uniquePhotoArchivePath'), extract('planPhotoExport')].join('\\n');
+const helperSource = [extract('normalizePhotoArchivePath'), extract('uniquePhotoArchivePath'), extract('planPhotoExport')].join(String.fromCharCode(10));
 assert.ok(exportMatch, 'photo archive export function must exist');
 
 function planner() {
