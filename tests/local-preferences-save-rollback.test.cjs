@@ -5,7 +5,7 @@ const path = require('node:path');
 const source = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
 
 test('home background rolls back when the main database cannot be saved', () => {
-  const body = source.match(/function setHomeBackground\(id\)\{([^}]+)\}/)?.[1] || '';
+  const body = source.split('\n').find(line => line.startsWith('function setHomeBackground')) || '';
   assert.match(body, /let previous=db\.homeBackground/);
   assert.match(body, /if\(!save\(\)\)\{db\.homeBackground=previous;applyHomeBackground\(\);return\}/);
   assert.ok(body.indexOf('if(!save())') < body.indexOf("toast('ホーム背景を変更したよ"));
