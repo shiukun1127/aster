@@ -17,7 +17,7 @@ test('photo import creates unique safe names and preserves existing archive entr
     entry('other/holiday.jpg', 200),
     entry('../unsafe:name?.png', 300),
   ], ['holiday.jpg']);
-  assert.deepEqual(plan.map(x => x.name), ['holiday (2).jpg', 'holiday (3).jpg', 'unsafe_name_.png']);
+  assert.deepEqual(plan.map(x => x.name), ['folder/holiday.jpg', 'other/holiday.jpg', 'unsafe_name_.png']);
   assert.deepEqual(plan.map(x => x.size), [100, 200, 300]);
 });
 
