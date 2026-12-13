@@ -25,7 +25,7 @@ function validateCurriculumRefs(refs) {
         typeof ref.unitId !== 'string' || !ref.unitId || ref.unitId.length > 128) {
       return { valid: false, reason: 'invalid curriculum/unit reference' };
     }
-    const key = ref.curriculumId + '::' + ref.unitId;
+    const key = JSON.stringify([ref.curriculumId, ref.unitId]);
     if (seen.has(key)) return { valid: false, reason: 'duplicate curriculum/unit reference' };
     seen.add(key);
     if (ref.curriculumName !== undefined &&
@@ -75,7 +75,7 @@ function validatePracticeEvent(event) {
         event.unitBreakdown.length !== event.curriculumRefs.length) {
       return { valid: false, reason: 'unitBreakdown must cover every linked unit exactly once' };
     }
-    const expected = new Set(event.curriculumRefs.map(ref => ref.curriculumId + '::' + ref.unitId));
+    const expected = new Set(event.curriculumRefs.map(ref => JSON.stringify([ref.curriculumId, ref.unitId])));
     const seen = new Set();
     let questions = 0;
     let correct = 0;
@@ -84,7 +84,7 @@ function validatePracticeEvent(event) {
           typeof row.curriculumId !== 'string' || typeof row.unitId !== 'string') {
         return { valid: false, reason: 'invalid unit breakdown reference' };
       }
-      const key = row.curriculumId + '::' + row.unitId;
+      const key = JSON.stringify([row.curriculumId, row.unitId]);
       if (!expected.has(key) || seen.has(key)) {
         return { valid: false, reason: 'unit breakdown references must match linked units exactly once' };
       }
