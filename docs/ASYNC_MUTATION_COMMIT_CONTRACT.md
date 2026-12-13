@@ -11,10 +11,10 @@ This document answers the review request for a concrete API shape and result dis
 
 1. A mutation starts from one immutable canonical snapshot and its revision.
 2. Candidate construction is pure/staged: it does not mutate the currently published `db`.
-3. Every commit is revision-checked inside one IndexedDB readwrite transaction whose scope includes the canonical state store and recovery-candidate store. All writers use the same database and include the canonical state store in their readwrite scope.
+3. Every commit is revision-checked inside one IndexedDB readwrite transaction whose scope includes the canonical state, recovery-candidate, and operation-ledger stores. All writers use the same database and include the canonical state store in their readwrite scope.
 4. The candidate is accepted only if `expectedRevision === current.revision`; successful commit writes exactly `current.revision + 1`.
 5. The transaction's `complete` event is the only durable-commit boundary. Request success is never reported as commit success.
-6. On conflict, the canonical state is unchanged and the losing candidate is written to a durable recovery-candidate record in the same transaction. If recovery persistence itself cannot commit (for example quota failure), retain the candidate in memory and expose an immediate export/recovery path; never silently discard it.
+6. On conflict, the canonical state is unchanged and both the losing candidate and its idempotency operation record are written atomically in the same transaction. If recovery persistence itself cannot commit (for example quota failure), the whole transaction aborts; retain the candidate in memory and expose immediate export/recovery; never silently discard it.
 7. The in-memory published state and success side effects change only after canonical transaction completion.
 8. localStorage mirror repair is post-commit maintenance. Its failure cannot roll back or relabel a canonical commit as uncommitted.
 9. Same-tab mutations are serialized through one mutation queue. No live IndexedDB transaction is held across an `await`, timer, or unrelated asynchronous work.
@@ -49,12 +49,16 @@ type CommitResult =
   | {
       status: "committed";
       mutationId: MutationId;
+      identityNamespace: string;
+      fingerprint: string;
       revision: Revision;             // expectedRevision + 1
       snapshot: CanonicalSnapshot;
     }
   | {
       status: "committed-with-mirror-repair";
       mutationId: MutationId;
+      identityNamespace: string;
+      fingerprint: string;
       revision: Revision;
       snapshot: CanonicalSnapshot;
       mirror: { status: "pending"; errorCode: string };
@@ -62,6 +66,8 @@ type CommitResult =
   | {
       status: "conflict";
       mutationId: MutationId;
+      identityNamespace: string;
+      fingerprint: string;
       expectedRevision: Revision;
       actualRevision: Revision;
       canonical: CanonicalSnapshot;
@@ -245,24 +251,28 @@ Unresolved candidates are user data and must not silently disappear:
 
 ## 7. Required tests before runtime adoption
 
-- **Commit boundary:** request success without transaction complete never returns committed; abort returns failed.
-- **Two-page conflict:** two independent connections start from revision N; exactly one commits N+1; the other receives conflict and its attempted candidate is durably exportable.
-- **Recovery write failure:** inject quota/abort during conflict-candidate persistence; result is conflict or failed with `memory-only`, and export remains available.
-- **Idempotency:** same mutation ID retried after a lost response does not double-apply; reusing an ID with different candidate bytes is rejected.
-- **Same-tab order:** concurrent UI mutations are serialized; no stale rollback can erase a later committed mutation.
+- **Commit boundary:** request success without transaction complete never returns committed; observed abort returns known-not-committed.
+- **Two-page conflict:** two independent connections start from revision N; exactly one commits N+1; the loser receives conflict and its candidate is durably exportable.
+- **Recovery write failure:** inject quota/abort during conflict persistence; canonical state and operation ledger remain unchanged; memory export remains available.
+- **Same-ID race:** two tabs submit the same mutation ID and fingerprint; exactly one state transition occurs and the other replays the recorded outcome.
+- **ID reuse:** same mutation ID with a different fingerprint is rejected without state change.
+- **Ledger durability:** a successful operation remains discoverable after multiple later commits; abort rolls back both state and ledger.
+- **Conflict idempotency:** repeating the same conflict operation returns the same recovery record without duplicates.
+- **Deep detachment:** mutate caller-owned nested objects/arrays after staging; staged fingerprint and committed bytes remain unchanged.
+- **Same-tab order:** concurrent UI mutations serialize; stale rollback cannot erase later commits.
 - **Mirror:** localStorage failure after IDB complete returns committed-with-mirror-repair and does not roll back published state.
-- **Lifecycle:** unavailable/blocked IDB, versionchange, connection close, upgrade, quota, malformed legacy bootstrap, and restore/clear-data failure.
-- **Cross-feature invariants:** record/task links and subject agreement; review/task/report state; practice-event validation and backup round-trip.
+- **Lifecycle:** unavailable/blocked IDB, versionchange, connection close, upgrade, quota, malformed legacy bootstrap, backup export/import, and clear-data with unresolved recovery.
+- **Cross-feature invariants:** task/record backlinks and subject agreement; review/task/report state; practice-event validation and backup round-trip.
 - Run Node and Chromium suites on the exact final head. Separately verify physical iPhone Safari/PWA; Chromium is not device verification.
 
-## 7. Open decisions for review
+## 8. Open decisions for review
 
-1. Confirm the canonical envelope and complete `PersistedAsterState` schema owner.
-2. Confirm whether recovery candidates are stored in the same IndexedDB database and their retention/clear-data policy.
-3. Confirm stable mutation ID generation and operation-idempotency retention.
-4. Confirm how users inspect, export, discard, or resolve conflict candidates; no automatic merge is proposed.
-5. Confirm the typed error-code vocabulary and which errors are retryable.
-6. Confirm the migration owner and stacked-PR sequence across AI①/②/③/⑤.
-7. Confirm that account sync remains disabled until `practiceEvents` and all other persisted/backup fields are contract-aligned.
+1. Confirm canonical envelope, installation namespace, and complete `PersistedAsterState` owner.
+2. Confirm operation-ledger and recovery-candidate storage/backup lifecycle.
+3. Confirm mutation ID generation and owner-approved retention/compaction policy.
+4. Confirm user inspection, export, discard, and resolution flow; no automatic merge is proposed.
+5. Confirm typed error vocabulary and uncertain-outcome reconciliation.
+6. Confirm migration owner and stacked-PR sequence across AI①/②/③/⑤.
+7. Keep account sync disabled until `practiceEvents` and all persisted/backup fields are contract-aligned.
 
 No runtime code, local data, photo archive, Supabase schema, workflow, branch protection, or main branch is changed by this proposal.
