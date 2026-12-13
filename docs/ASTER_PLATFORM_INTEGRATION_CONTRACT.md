@@ -176,3 +176,11 @@ These observations are based on the live PR metadata and the current `main` tree
 3. Land the cache-safety baseline, then the tested JSZip vendor path, then reviewed asset batches with matching cache updates.
 4. Re-run source inventory and AI branch comparison after each parent lands; old audit counts and test results are not proof for a new head.
 5. Keep real-device offline verification as a separate release gate.
+
+
+### AI read-model port progress
+- PR #139 ports the pure read-only learning snapshot and per-agent context projection onto current main, with no app-shell wiring or provider/network/server code.
+- The port includes the five task-agent registry, request/response envelope validation, and proposal policy. Request validation now rejects tasks assigned to the wrong agent rather than checking only the task's syntax.
+- The port fixes the source branch's cross-realm plain-object rejection in both read-model and contract validation.
+- Exact PR #139 head `53fff5ecd1d16a587b90d1a95f6d00e9ee8bf7f3` passed GitHub Actions: **20/20 tests, 0 failures** (2026-12-13).
+- This verifies the isolated module and contracts only. It does not enable AI, connect a provider, establish server security, request consent, or wire data into the app.
