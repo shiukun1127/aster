@@ -80,10 +80,12 @@ test('world atlas ambience starts after unlock and follows context, mute and vol
 test('approved atlas ambience asset takes priority over procedural ambience',async()=>{
   const ambience={...track,audioId:'atlas-air',category:'ambience',contexts:['atlas']};
   const log={started:0,stopped:0,closed:0},players=[];
-  const controller=create({manifest:{tracks:[ambience]},audioContextFactory:fakeAudioContextFactory(log),audioFactory:src=>{const player={src,volume:1,currentTime:0,play:async()=>{},pause(){},addEventListener(){}};players.push(player);return player}});
+  const controller=create({manifest:{tracks:[ambience]},audioContextFactory:fakeAudioContextFactory(log),audioFactory:src=>{const player={src,volume:1,currentTime:0,paused:false,play:async()=>{},pause(){this.paused=true},addEventListener(){}};players.push(player);return player}});
   controller.setContext('atlas');
   controller.unlock();
   assert.equal(log.started,0);
   assert.equal(players.length,1);
+  controller.setContext('study');
+  assert.equal(players[0].paused,true);
   controller.destroy();
 });
