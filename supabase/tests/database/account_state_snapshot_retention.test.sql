@@ -1,6 +1,6 @@
 -- Snapshot retention and recovery tests. Synthetic Auth users; disposable local DB only.
 begin;
-select plan(18);
+select plan(19);
 
 insert into auth.users (
   id, aud, role, email, encrypted_password, email_confirmed_at,
@@ -156,6 +156,28 @@ select throws_ok(
   '22023','operation_id reused with different request',
   'restore operation ID cannot be reused for a different source revision'
 );
+
+-- A second authenticated subject must not be able to restore the first
+-- subject's private history, even when it guesses a valid revision number.
+insert into auth.users (
+  id, aud, role, email, encrypted_password, email_confirmed_at,
+  raw_app_meta_data, raw_user_meta_data, created_at, updated_at
+) values (
+  '60000000-0000-4000-8000-000000000006',
+  'authenticated', 'authenticated', 'aster-other-account@example.invalid', '',
+  now(), '{}'::jsonb, '{}'::jsonb, now(), now()
+);
+set local role authenticated;
+select set_config('request.jwt.claim.sub','60000000-0000-4000-8000-000000000006',true);
+select throws_ok(
+  $ select * from public.restore_user_snapshot(
+    1,null,'d3000000-0000-4000-8000-000000000001'
+  ) $,
+  'P0002','recoverable snapshot revision not found',
+  'another account cannot restore a revision it does not own'
+);
+reset role;
+delete from auth.users where id='60000000-0000-4000-8000-000000000006';
 
 delete from auth.users where id='50000000-0000-4000-8000-000000000005';
 select is(
