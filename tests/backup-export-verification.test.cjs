@@ -6,7 +6,7 @@ const vm = require('node:vm');
 
 const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
 const serializeMatch = html.match(/function serializeBackup\(data\)\{[^\n]*\}/);
-const exportMatch = html.match(/function exportData\(\)\{[\s\S]*?\n\}/);
+const exportMatch = html.match(/function exportData\(\)\{[^\n]*\}/);
 assert.ok(serializeMatch, 'serializeBackup helper must exist');
 assert.ok(exportMatch, 'exportData handler must exist');
 
