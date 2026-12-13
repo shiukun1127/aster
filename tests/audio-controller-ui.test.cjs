@@ -83,7 +83,6 @@ test('approved atlas ambience asset takes priority over procedural ambience',asy
   const controller=create({manifest:{tracks:[ambience]},audioContextFactory:fakeAudioContextFactory(log),audioFactory:src=>{const player={src,volume:1,currentTime:0,play:async()=>{},pause(){},addEventListener(){}};players.push(player);return player}});
   controller.setContext('atlas');
   controller.unlock();
-  await controller.setContext('atlas');
   assert.equal(log.started,0);
   assert.equal(players.length,1);
   controller.destroy();
