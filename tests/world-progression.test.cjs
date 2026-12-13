@@ -4,7 +4,7 @@ const fs=require('node:fs');
 const path=require('node:path');
 const vm=require('node:vm');
 const source=fs.readFileSync(path.join(__dirname,'..','js/world-progression.js'),'utf8');
-const context={};vm.runInNewContext(source+';globalThis.buildWorldProgress=buildWorldProgress;globalThis.currentWorldStage=currentWorldStage;',context);
+const context={};vm.runInNewContext(source+';globalThis.buildWorldProgress=buildWorldProgress;globalThis.currentWorldStage=currentWorldStage;globalThis.isTreasureMilestoneUnlocked=isTreasureMilestoneUnlocked;',context);
 const build=context.buildWorldProgress;
 
 test('world discovery is based on subject breadth, recorded practice, reviews and resolved mistakes',()=>{
@@ -87,4 +87,15 @@ test('map keeps one meaningful current destination through exam milestones',()=>
  assert.equal(stage(mountain,0,40),3);
  assert.equal(stage(mountain,-1,40),4);
  assert.equal(stage(plains,-1,0),5);
+});
+
+
+test('treasure chests unlock from learning actions rather than accumulated minutes',()=>{
+ const unlock=context.isTreasureMilestoneUnlocked;
+ assert.equal(unlock({studyRecords:0},'firstRecord'),false);
+ assert.equal(unlock({studyRecords:1},'firstRecord'),true);
+ assert.equal(unlock({subjects:2,forest:{unlocked:true}},'forest'),true);
+ assert.equal(unlock({subjects:3,practiceQuestions:20,plains:{unlocked:true}},'plains'),true);
+ assert.equal(unlock({reviewActions:5,resolvedMistakes:1,mountain:{unlocked:true}},'mountain'),true);
+ assert.equal(unlock({minutes:999999},'mountain'),false);
 });
