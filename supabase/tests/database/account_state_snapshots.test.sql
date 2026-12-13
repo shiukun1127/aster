@@ -5,7 +5,7 @@
 -- These tests use synthetic auth.users only. Never run against production data.
 
 begin;
-select plan(22);
+select plan(25);
 
 insert into auth.users (
   id, aud, role, email, encrypted_password, email_confirmed_at,
@@ -32,14 +32,14 @@ select set_config(
 );
 select is(
   (select status from public.commit_user_snapshot(
-    null, 1, '{"marker":"account-a"}'::jsonb,
+    null, 1, '{"records":[],"reports":[],"bosses":[],"homeBackground":"account-a"}'::jsonb,
     'a0000000-0000-4000-8000-000000000001'
   )),
   'committed',
   'account A can create its own snapshot'
 );
 select is(
-  (select payload ->> 'marker'
+  (select payload ->> 'homeBackground'
      from public.user_state_snapshots),
   'account-a',
   'account A reads its own snapshot'
@@ -50,6 +50,22 @@ select is(
   'account A sees exactly one snapshot'
 );
 
+-- Nested validation rejects malformed data without changing revision or payload.
+select throws_ok(
+  $ select * from public.commit_user_snapshot(
+       1, 1,
+       '{"records":[{"id":"bad-1","date":"2026-02-30","subject":"数学","content":"bad date","minutes":30}],"reports":[],"bosses":[]}'::jsonb,
+       'a0000000-0000-4000-8000-000000000009'
+     ) $,
+  '22023',
+  'invalid study record fields',
+  'invalid nested record dates are rejected by the database'
+);
+select is((select revision from public.user_state_snapshots), 1::bigint,
+  'rejected nested payload leaves snapshot revision unchanged');
+select is((select payload ->> 'homeBackground' from public.user_state_snapshots), 'account-a',
+  'rejected nested payload leaves the prior snapshot intact');
+
 -- Account B creates its own snapshot and cannot read A's row.
 select set_config(
   'request.jwt.claim.sub',
@@ -58,14 +74,14 @@ select set_config(
 );
 select is(
   (select status from public.commit_user_snapshot(
-    null, 1, '{"marker":"account-b"}'::jsonb,
+    null, 1, '{"records":[],"reports":[],"bosses":[],"homeBackground":"account-b"}'::jsonb,
     'b0000000-0000-4000-8000-000000000002'
   )),
   'committed',
   'account B can create its own snapshot'
 );
 select is(
-  (select payload ->> 'marker'
+  (select payload ->> 'homeBackground'
      from public.user_state_snapshots),
   'account-b',
   'account B reads only its own snapshot'
@@ -84,7 +100,7 @@ select set_config(
 );
 select is(
   (select status from public.commit_user_snapshot(
-    null, 1, '{"marker":"account-a"}'::jsonb,
+    null, 1, '{"records":[],"reports":[],"bosses":[],"homeBackground":"account-a"}'::jsonb,
     'a0000000-0000-4000-8000-000000000001'
   )),
   'duplicate',
@@ -92,7 +108,7 @@ select is(
 );
 select is(
   (select status from public.commit_user_snapshot(
-    1, 1, '{"marker":"account-a-updated"}'::jsonb,
+    1, 1, '{"records":[],"reports":[],"bosses":[],"homeBackground":"account-a-updated"}'::jsonb,
     'a0000000-0000-4000-8000-000000000008'
   )),
   'committed',
@@ -105,14 +121,14 @@ select is(
 );
 select is(
   (select status from public.commit_user_snapshot(
-    1, 1, '{"marker":"stale-write"}'::jsonb,
+    1, 1, '{"records":[],"reports":[],"bosses":[],"homeBackground":"stale-write"}'::jsonb,
     'a0000000-0000-4000-8000-000000000003'
   )),
   'conflict',
   'a stale expected revision is rejected after a newer commit'
 );
 select is(
-  (select payload ->> 'marker' from public.user_state_snapshots),
+  (select payload ->> 'homeBackground' from public.user_state_snapshots),
   'account-a-updated',
   'a stale write cannot overwrite the latest payload'
 );
@@ -150,7 +166,7 @@ select throws_ok(
 
 select throws_ok(
   $$ select * from public.commit_user_snapshot(
-       null, 1, '{"marker":"different-request"}'::jsonb,
+       null, 1, '{"records":[],"reports":[],"bosses":[],"homeBackground":"different-request"}'::jsonb,
        'a0000000-0000-4000-8000-000000000001'
      ) $$,
   '22023',
@@ -162,7 +178,7 @@ select throws_ok(
 select set_config('request.jwt.claim.sub', '', true);
 select throws_ok(
   $$ select * from public.commit_user_snapshot(
-       null, 1, '{"marker":"unauthenticated"}'::jsonb,
+       null, 1, '{"records":[],"reports":[],"bosses":[],"homeBackground":"unauthenticated"}'::jsonb,
        'a0000000-0000-4000-8000-000000000007'
      ) $$,
   '28000',
