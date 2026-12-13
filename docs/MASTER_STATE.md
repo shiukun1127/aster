@@ -45,7 +45,7 @@ mainで確認できた既存の開発ガイドは `DEVELOPMENT.md`。次の管�
 - mainのBranch Protection / Required Status Checks設定はGitHub APIで読み取りを試みたが403 `Resource not accessible by integration`。設定値は未確認。
 - iOS Safari、ホーム画面PWA、Android WebView、実機オフライン動作は未検証。
 - open PRの機能はmainに存在するとは限らない。PRの説明・ブランチ差分・CI結果をmainの実装状態と混同しない。
-- GitHub PR検索結果から個々のPRのbase/headフィールドを直接取得できなかったものは、PR本文の依存宣言とブランチ比較を根拠にし、正確なbase/headは未確認として扱う。
+- 個別PR APIでbase/headを確認した対象はTASK_REGISTRYに記録する。未取得のPRについてはPR本文の依存宣言とブランチ比較を根拠にし、正確なbase/headは未確認として扱う。
 
 ## 5. 参照
 
