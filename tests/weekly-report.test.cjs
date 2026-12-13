@@ -59,6 +59,23 @@ test('review identity namespaces cannot collide between explicit IDs and legacy 
   assert.equal(result.dueReviewOccurrenceCount, 2);
 });
 
+test('explicit event IDs cannot collide with legacy history array positions', () => {
+  const result = buildWeeklyLearningReport({
+    ...range,
+    reviews: [{
+      id: 'r-event-identity',
+      history: [
+        { id: 'other', date: '2026-12-09', dueDate: '2026-12-09' },
+        { id: 'legacy-event-1', date: '2026-12-10', dueDate: '2026-12-10' },
+        { date: '2026-12-10', dueDate: '2026-12-10' }
+      ]
+    }]
+  });
+  assert.equal(result.completedReviewActionCount, 3);
+  assert.equal(result.completedReviewItemCount, 1);
+  assert.equal(result.dueReviewOccurrenceCount, 2);
+});
+
 test('excludes events outside the inclusive period and preserves legacy events without dueDate', () => {
   const result = buildWeeklyLearningReport({
     ...range,
