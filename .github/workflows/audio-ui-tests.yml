@@ -1,0 +1,37 @@
+name: Audio UI integration tests
+
+on:
+  pull_request:
+    paths:
+      - "js/audio-controller.js"
+      - "tests/audio-controller-ui.test.cjs"
+      - "schemas/audio-manifest.schema.json"
+      - "data/audio/manifest.json"
+      - "index.html"
+      - "sw.js"
+      - "styles.css"
+      - ".github/workflows/audio-ui-tests.yml"
+  push:
+    branches: [main]
+    paths:
+      - "js/audio-controller.js"
+      - "tests/audio-controller-ui.test.cjs"
+      - "schemas/audio-manifest.schema.json"
+      - "data/audio/manifest.json"
+      - "index.html"
+      - "sw.js"
+      - "styles.css"
+      - ".github/workflows/audio-ui-tests.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  audio-ui:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm test
