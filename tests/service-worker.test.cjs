@@ -20,7 +20,7 @@ function createWorker({ cacheNames = [], cachedResponse = null, networkResponse 
     async put(request, response) { put.push({ request, response }); }
   };
   const caches = {
-    async open(name) { assert.equal(name, 'aster-shell-v77'); return cache; },
+    async open(name) { assert.equal(name, 'aster-shell-v78'); return cache; },
     async keys() { return cacheNames; },
     async delete(name) { deleted.push(name); return true; },
     async match() { throw new Error('Global cache lookup should only be a final fallback'); }
@@ -50,7 +50,7 @@ test('install precaches the application shell under the current version', async 
   await wait;
   assert.deepEqual(worker.added, [
     './', './index.html', './manifest.json', './icon.svg',
-    './assets/home-scenes.webp', './assets/lilia.webp'
+    './assets/home-scenes.webp', './assets/lilia.webp', './js/companion-relationships.js'
   ]);
 });
 
