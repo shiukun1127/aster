@@ -179,7 +179,7 @@ function buildDueReviewRecommendations(reviews, {
   const planned = new Set(existingTasks
     .filter(task => task && task.done !== true && task.date === today &&
       typeof task.subject === 'string' && typeof task.title === 'string')
-    .map(task => task.subject + '\\u0000' + task.title.trim()));
+    .map(task => JSON.stringify([task.subject, task.title.trim()])));
 
   const candidates = [];
   let invalidReviewCount = 0;
@@ -212,7 +212,7 @@ function buildDueReviewRecommendations(reviews, {
     }
 
     const title = review.title.trim();
-    const key = review.subject + '\\u0000' + title;
+    const key = JSON.stringify([review.subject, title]);
     if (planned.has(key)) {
       duplicateTaskCount += 1;
       continue;
