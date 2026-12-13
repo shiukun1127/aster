@@ -74,7 +74,8 @@ declare
     'records','reports','studyTasks','bosses','claimed','inventory','equipped',
     'partyMembers','goal','homeBackground','created','bonusGems','mockTargets',
     'mistakes','curricula','reviews','storyRead','companionBondScenes',
-    'companionTalks','companionEpisodeIndex','favoriteCompanion','homeDialogueIndex'
+    'companionTalks','companionEpisodeIndex','favoriteCompanion','homeDialogueIndex',
+    'archiveStoryRead'
   ];
 begin
   if p_payload is null or pg_catalog.jsonb_typeof(p_payload) IS DISTINCT FROM 'object' then
@@ -101,7 +102,7 @@ begin
 
   foreach v_key in array array[
     'claimed','equipped','mockTargets','companionBondScenes',
-    'companionTalks','companionEpisodeIndex'
+    'companionTalks','companionEpisodeIndex','archiveStoryRead'
   ] loop
     if p_payload ? v_key and pg_catalog.jsonb_typeof(p_payload -> v_key) IS DISTINCT FROM 'object' then
       raise exception '% must be an object', v_key using errcode = '22023';
@@ -389,6 +390,18 @@ begin
     for v_item in select value from pg_catalog.jsonb_array_elements(p_payload->'storyRead') loop
       if pg_catalog.jsonb_typeof(v_item) IS DISTINCT FROM 'string' or pg_catalog.length(v_item #>> '{}') > 128 then
         raise exception 'invalid story progress entry' using errcode = '22023';
+      end if;
+    end loop;
+  end if;
+
+  -- Character archive episodes have a separate ID -> boolean read-state map.
+  if p_payload ? 'archiveStoryRead' then
+    for v_key in select pg_catalog.jsonb_object_keys(p_payload->'archiveStoryRead') loop
+      v_item := p_payload->'archiveStoryRead'->v_key;
+      if pg_catalog.btrim(v_key) = ''
+         or pg_catalog.length(v_key) > 128
+         or pg_catalog.jsonb_typeof(v_item) IS DISTINCT FROM 'boolean' then
+        raise exception 'invalid archive story progress entry' using errcode = '22023';
       end if;
     end loop;
   end if;

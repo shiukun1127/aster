@@ -242,6 +242,16 @@ This document adds no authentication, cloud database, network requests, sync que
 
 ## Server-side snapshot validation status (2026-12-13)
 
-The local Supabase POC now has a database-enforced version-1 payload validator in migration `20261213000200_validate_aster_snapshot_v1.sql`. A trigger validates every candidate snapshot before insert/update, independently of client-side checks. The v1 contract requires `records`, `reports`, and `bosses`; optional known collections may be absent for legacy compatibility; unknown top-level keys are rejected until a deliberate schema-version change documents migration and rollback. Tests cover nested records, reports, mock results, plans, reviews, mistakes, curricula, equipment references, party membership, and preservation of the last known-good revision on rejection.
+The local Supabase POC now has a database-enforced version-1 payload validator in migration `20261213000200_validate_aster_snapshot_v1.sql`. A trigger validates every candidate snapshot before insert/update, independently of client-side checks. The v1 contract requires `records`, `reports`, and `bosses`; optional known fields may be absent for legacy compatibility. Ordinary chapter progress is `storyRead` (an array of IDs); character-archive episode progress is `archiveStoryRead` (an ID-to-boolean object). The client compatibility migration must normalize legacy object-shaped `storyRead` into `archiveStoryRead` without dropping any IDs. Unknown top-level keys are rejected until a deliberate schema-version change documents migration and rollback. Tests cover nested records, reports, mock results, plans, reviews, mistakes, curricula, equipment references, party membership, and preservation of the last known-good revision on rejection.
 
 This does not authorize a broad client rewrite. The current browser backup validator remains the client restore boundary and should be reconciled with this server contract by AI①/AI⑤ before the first account-sync adapter is enabled. Keep photos, focus timer state, tutorial flags, and device-local state out of the v1 snapshot.
+
+
+## 12. Snapshot retention and recovery policy (POC proposal)
+
+- Keep exact idempotent request payloads for **30 days**. Afterward null the payload and retain a SHA-256 digest tombstone and immutable operation metadata for the lifetime of the account. Exact retries can still return the original result for the account lifetime because the digest is retained; a different request with the same operation ID is rejected.
+- Archive the prior snapshot on each successful replacement. Keep at most **five prior revisions** and no history older than **90 days**.
+- Restore is owner-scoped and must use the normal expected-revision compare-and-swap and a fresh operation ID. A restore creates a new revision; it never rolls the revision counter backward.
+- Current snapshots, recovery history, and operation tombstones all cascade-delete with the Auth account.
+- Active-account commits opportunistically compact that account's aged payloads. A server-side service-role maintenance job must call `maintain_user_snapshot_retention()` daily to cover inactive accounts and enforce global history bounds. Never expose this maintenance function to browser clients.
+- These windows/caps are POC defaults pending product, privacy, legal, export/deletion, backup, and operational review. Photo Blobs remain outside this mechanism.

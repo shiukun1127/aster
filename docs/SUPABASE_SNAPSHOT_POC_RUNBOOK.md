@@ -172,3 +172,18 @@ Compatibility policy for this version:
 - Photo archive Blobs, focus timer state, tutorial flags, and device-only preferences are not part of this snapshot payload.
 
 The contract tests use synthetic data and verify that a rejected candidate cannot advance the stored revision or replace the last known-good payload. This is a local database contract, not yet an authenticated client migration or production rollout.
+
+
+## Retention and recovery policy (local POC)
+
+The retention migration `20261213000300_snapshot_retention_recovery.sql` implements the following proposed policy for review:
+
+- **Payload retention:** retain the original request JSONB for 30 days, then compact it to a SHA-256 digest plus immutable owner/operation ID, expected revision, schema version, result revision, and commit timestamp. Exact retries can still return the original result for the account lifetime because the digest is retained; a different request using the same ID is rejected.
+- **Operation-ID tombstones:** digest rows are retained for the lifetime of the account. A compacted ID cannot be reused with different request content; account deletion cascades the tombstones.
+- **Previous snapshots:** archive the prior revision before replacement; retain at most the latest five previous revisions and no history older than 90 days. Recovery uses an owner-authenticated RPC and commits the selected payload as a new revision through the normal CAS/idempotency path. Revision numbers never move backwards.
+- **Maintenance:** active accounts compact their own expired request payloads during commits. A service-role maintenance job should call `maintain_user_snapshot_retention()` daily to compact inactive accounts and enforce the global history cap/age. Do not expose this function to authenticated clients.
+- **Deletion:** deleting the Auth user cascades the current snapshot, retained history, and operation tombstones.
+
+The 30-day request-payload retention, five-revision cap, and 90-day history window are proposed product defaults, not yet production-approved retention commitments. Before launch, confirm legal/privacy requirements, user-facing deletion/export behavior, backup retention, and the scheduler/monitoring owner. No study content is written to operational logs.
+
+The new pgTAP suite uses synthetic accounts to cover history creation, restore as a new revision, compaction, post-compaction duplicate replay, operation-ID misuse, and account deletion. CI evidence is required before closing Issue #155.

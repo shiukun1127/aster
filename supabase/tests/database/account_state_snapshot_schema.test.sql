@@ -1,6 +1,6 @@
 -- Full snapshot contract tests. Synthetic Auth users only; local disposable DB only.
 begin;
-select plan(17);
+select plan(18);
 
 insert into auth.users (
   id, aud, role, email, encrypted_password, email_confirmed_at,
@@ -35,7 +35,7 @@ select is(
       "goal":180,"mockTargets":{"数学":80},"favoriteCompanion":"lilia",
       "companionBondScenes":{"lilia":[2]},"companionTalks":{"lilia":1},
       "companionEpisodeIndex":{"lilia":1},"storyRead":[],"bonusGems":0,
-      "homeBackground":"royal","homeDialogueIndex":0,"created":"2026-12-13T06:00:00.000Z"
+      "homeBackground":"royal","homeDialogueIndex":0,"archiveStoryRead":{"lilia-episode-1":true},"created":"2026-12-13T06:00:00.000Z"
     }'::jsonb,
     'c1000000-0000-4000-8000-000000000001'
   )),
@@ -138,6 +138,15 @@ select throws_ok(
   ) $$,
   '22023','duplicate curriculum unit id',
   'duplicate curriculum unit identities are rejected'
+);
+select throws_ok(
+  $$ select * from public.commit_user_snapshot(
+    1,1,
+    '{"records":[],"reports":[],"bosses":[],"archiveStoryRead":{"lilia-episode-1":"yes"}}'::jsonb,
+    'c1000000-0000-4000-8000-000000000013'
+  ) $$,
+  '22023','invalid archive story progress entry',
+  'archive episode read-state values must be boolean'
 );
 select throws_ok(
   $$ select * from public.commit_user_snapshot(
