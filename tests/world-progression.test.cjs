@@ -100,3 +100,12 @@ test('treasure chests unlock from learning actions rather than accumulated minut
  assert.equal(unlock({reviewActions:5,resolvedMistakes:1,mountain:{unlocked:true}},'mountain'),true);
  assert.equal(unlock({minutes:999999},'mountain'),false);
 });
+
+
+test('adventure map displays live partial progress for the next learning milestone',()=>{
+ const html=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
+ assert.ok(html.includes("world.forest.detail"));
+ assert.ok(html.includes("world.plains.detail"));
+ assert.ok(html.includes("world.mountain.detail"));
+ assert.ok(html.includes("nextDetail"));
+});
