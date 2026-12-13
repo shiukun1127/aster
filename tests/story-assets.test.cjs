@@ -142,3 +142,37 @@ test('ready asset requires provenance and actual PNG signature', () => {
     fs.rmSync(root, { recursive: true, force: true });
   }
 });
+
+test('PNG transparency is detected from tRNS for palette and truecolor images', () => {
+  const { root, manifest } = setup();
+  try {
+    const base = makePng(307, 304, 3);
+    const transparency = Buffer.alloc(13);
+    transparency.writeUInt32BE(1, 0);
+    transparency.write('tRNS', 4, 'ascii');
+    transparency[8] = 0;
+    const image = Buffer.concat([base, transparency]);
+    fs.writeFileSync(path.join(root, 'characters/lilia/expressions/neutral.png'), image);
+    const result = validateStoryAssetManifest(manifest, root);
+    assert.match(result.errors.join(' '), /alpha does not match image file \(true\)/);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('ready assets cannot escape the asset root through a symlink', () => {
+  const { root, manifest } = setup();
+  const outside = fs.mkdtempSync(path.join(os.tmpdir(), 'aster-story-outside-'));
+  try {
+    fs.writeFileSync(path.join(outside, 'outside.png'), makePng(307, 304, 6));
+    const linkPath = path.join(root, 'characters', 'lilia', 'expressions', 'linked.png');
+    fs.symlinkSync(path.join(outside, 'outside.png'), linkPath);
+    const entry = manifest.characters.lilia.expressions.neutral;
+    entry.src = 'characters/lilia/expressions/linked.png';
+    const result = validateStoryAssetManifest(manifest, root);
+    assert.match(result.errors.join(' '), /outside the asset root through a symlink/);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+    fs.rmSync(outside, { recursive: true, force: true });
+  }
+});
