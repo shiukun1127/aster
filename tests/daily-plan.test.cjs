@@ -55,3 +55,12 @@ test('daily plan rejects invalid budgets and does not exceed the daily budget', 
   assert.equal(result.plannedMinutes, 40);
   assert.ok(result.plannedMinutes <= 40);
 });
+
+test('daily plan UI exposes a bounded time budget and an explicit rest option', () => {
+  const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+  assert.match(html, /id="homePlanAvailableMinutes"/);
+  assert.match(html, /option value="0">今日は休む/);
+  assert.match(html, /onclick="createDailyPlanFromIntelligence\(\)"/);
+  assert.match(html, /const draft=buildDailyPlanDraft\(priorities,existing,budget,today\)/);
+  assert.match(html, /if\(!save\(\)\)\{db\.studyTasks=previous;return\}/);
+});
