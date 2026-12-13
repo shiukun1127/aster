@@ -84,3 +84,57 @@ README・package.json・sw.jsも、静的なクライアントアプリという
 - 別サービスや別リポジトリでAI機能を管理している場合、その構成と責任範囲
 
 実際のAI会話機能がユーザーの環境で動作しているなら、最も重要なのは、会話操作時のネットワーク通信先を特定すること。ソース内にプロバイダー名がないままでも、外部サービス経由で動作している可能性はある。
+
+
+## 追加監査：リポジトリ全体・Actions・Pagesデプロイ（2026-12-13）
+
+### リポジトリ全体のファイル構成
+
+default branch `main` のGit treeを再帰取得し、全ファイル・ディレクトリを確認した。
+
+- アプリ本体はルートの `index.html`。
+- `.github/workflows/aster-quality.yml` が唯一の明示的な独自workflow。
+- `tests/service-worker.test.cjs` が唯一のテストファイル。
+- `assets/` は `home-scenes.webp` と `lilia.webp`。
+- `docs/` 以下は設計・監査資料。
+- `api/`、`functions/`、`server/`、`workers/`、`supabase/`、`firebase/`、`netlify/`、`vercel/`、`src/`、`js/` 等の実行コード用ディレクトリは、現在の `main` のtreeでは確認できなかった。
+- 外部AIサービスを呼び出す専用のソースファイルやサーバー関数もtree上では確認できなかった。
+
+### index.html の通信・外部依存スキャン
+
+現行 `main` の `index.html` を全文走査し、次を検索した。
+
+- AIプロバイダー名（OpenAI / Gemini / Anthropic / Groq）
+- 会話関連識別子（chat / conversation / messages / sendMessage）
+- API・endpoint・model・generateContent
+- `fetch(`、`XMLHttpRequest`、`WebSocket`、`EventSource`
+- module import / 外部script / 外部URL
+
+結果：
+- AI・会話生成・モデル呼び出しを示すコードは確認できなかった。
+- `fetch(`、XHR、WebSocket、EventSourceも確認できなかった。
+- 外部scriptはJSZip CDNのみ。
+- 確認できた外部URLは主にGitHub user-attachmentsの画像素材とJSZip CDNで、AI APIの接続先は見つからなかった。
+- `prompt()` の出現はブラウザ標準の入力ダイアログ用途であり、AIプロンプトではない。
+
+### GitHub Actions と Pages
+
+確認できた独自workflow `.github/workflows/aster-quality.yml` は、Node.js 22で `npm test` を実行する品質ゲート。AIデプロイやサーバー関数の公開処理は含まれていない。
+
+GitHub Actionsの最新実行を確認：
+- 品質ゲート：成功。
+- 実行されたテスト：6件、6件成功、失敗0件。
+- テスト対象はService Workerのキャッシュ、GET以外の非介入、キャッシュ失敗時の応答維持、オフラインフォールバック。
+- GitHub Pagesの自動生成workflowも同じcommitで実行され、Jekyll build・Deployとも成功。
+
+リポジトリメタデータでは `has_pages=true`。ただしPagesの公開元ブランチ／ディレクトリ設定を返すAPIは、この調査接続では取得できなかった。READMEには `main` のルート公開と記載されているが、設定画面/APIでの独立確認は未完了。
+
+### 現時点の結論（更新）
+
+`main` の完全なファイルツリー、アプリ本体、独自workflow、テスト、Service Worker、README、package.jsonを確認した範囲では、AI会話の実装・API接続先・バックエンドは見つかっていない。PagesはJekyll経由で正常にビルド・デプロイされているが、そのworkflowは静的サイト公開であり、AI処理の存在を示すものではない。
+
+**これはユーザー環境でAI機能が動いていないという証明ではない。** ほかのリポジトリ、外部ホスト、埋め込みサービス、ブラウザ拡張・別アプリ、実機だけに存在する設定などはこの調査から確認できない。次に必要なのは、ユーザーが実際にAI会話を操作した際のブラウザ／端末の通信記録（URL・method・payloadのうち秘密情報と個人情報を除いたもの）を確認すること。
+
+### 品質上の追加所見
+
+現在のCIは6件すべてService Workerテストで、AI会話やキャラクター人格の接続テストは存在しない。AIの実装場所が判明した後は、少なくとも「選択中キャラクターの人格だけが渡る」「履歴の上限が守られる」「秘密鍵がクライアントへ露出しない」「通信失敗時に固定会話や画面が壊れない」等の境界テストが必要になる。
