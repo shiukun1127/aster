@@ -104,7 +104,8 @@ async function createAsterFullBackupZip(envelope,photos){
   const backupId='backup-photo-'+String(i+1).padStart(6,'0');
   const backupName=String(item.name||'photo').replace(/\\/g,'/').split('/').pop().replace(/[\x00-\x1f\x7f]/g,'').trim().slice(0,180)||'photo';
   manifest.photos.push({id:backupId,name:backupName,path,type,size:blob.size});
-  zip.file(path,blob,{compression:'STORE'});
+  const photoBytes=new Uint8Array(await blob.arrayBuffer());
+  zip.file(path,photoBytes,{compression:'STORE'});
  }
  const checked=validateAsterFullBackupManifest(manifest);
  if(!checked.ok)throw new Error('invalid photo manifest');
