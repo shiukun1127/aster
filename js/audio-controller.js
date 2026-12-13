@@ -78,7 +78,7 @@
       }
       persist();emit();return true;
     }
-    function unlock(){if(destroyed)return false;unlocked=true;if(currentContext==='home'&&!settings.muted)startHomeSynth();emit();return true}
+    function unlock(){if(destroyed)return false;unlocked=true;if(currentContext==='home'&&!settings.muted&&!(manifest.tracks||[]).some(item=>item.category==='bgm'&&item.contexts&&item.contexts.includes('home')&&safeTrack(item)))startHomeSynth();emit();return true}
     function setManifest(value){if(!value||!Array.isArray(value.tracks))return false;manifest=value;emit();return true}
     async function playContext(context,category){
       category=category||'bgm';
