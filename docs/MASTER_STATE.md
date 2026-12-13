@@ -67,3 +67,14 @@ mainで確認できた既存の開発ガイドは `DEVELOPMENT.md`。次の管�
 - Main `.github/workflows/aster-quality.yml` remains Node 22 regression only and pull_request base filter `[main]`. Main does not contain `.github/workflows/aster-browser.yml`; E2E-only PRs cannot assume Chromium coverage until the browser workflow is integrated.
 - PR #179 Stage A remains Draft and its `workflow_call` path is not yet invoked. Stage B waits until Stage A is accepted into main and can be pinned by immutable SHA.
 - Main branch object reports `protected=false`, `protection.enabled=false`, required checks enforcement off. Repository rulesets query was reported empty in the PR #175 discussion. No repository settings were changed.
+
+## 7. 最新PR・統合監査（2026-12-13 12:31Z）
+
+- mainは引き続き fb62d547eee46d39131aa24121b3998789adda73。今回の再取得でも同一。
+- #159はDraft解除済み、open/unmerged、head 439bab90f01918544b64ead65a1dda928170ba3c。Node Run #49091525065とChromium Run #49091525061は成功。これはPR exact-headのCI証拠であり、実機iOS/PWA証明ではない。
+- #176はDraftの設計提案、head a8f0f7faf415bdea673b99b42106b0b62efe321c。非同期mutation/IndexedDB transaction境界、recovery、namespace、backup lifecycleを記述。AI⑤は統合レビューコメント #7672207565 を投稿。runtime実装の承認ではない。
+- #173 head 600b11a2688b39a0f90f7e3579911ffedc4a2923 と #184 head 606887eada5c680ae72e626bfbbedb8c30f2721e はDraft。今回の再取得では両exact-headのpull_request workflow runを確認できなかった。#184は#173上のpure candidate transformであり、保存UI・backup接続は未実装。
+- #178はtest-only POC、head 6ed93b0b2ba116ef406b60da1e529a848da2cd93。Node Run #49109529822とChromium Run #49109529782がexact-headで成功。10件のPlaywrightテストを持つ。これは隔離POCの証拠であり、production adapter・iOS Safari・実機検証ではない。
+- #179はDraft、head 8f7351db2dc46da5b88301747c720f4c14ae8cd1。既存caller経由のCI成功はあるが、追加したreusable workflow自体のworkflow_call実証は未確認。
+- #175の現headは 9f15bfeab6a3402294539604226f89c2d95d4098。Run #49108621111は成功。管理文書はこの監査で現head・runへ更新中。
+- いずれも未マージ。main、repository settings、実ユーザーデータに変更なし。
