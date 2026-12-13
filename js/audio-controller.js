@@ -70,12 +70,19 @@
       }catch(error){try{ctx.close()}catch(ignore){}return false}
     }
     function stop(category){
+      const hadSynth=category==='bgm'?!!homeSynth:category==='ambience'?!!atlasAmbience:false;
       if(category==='bgm')stopHomeSynth();if(category==='ambience')stopAtlasAmbience();
-      const player=players.get(category);if(!player)return;
+      const player=players.get(category);
+      if(!player){if(hadSynth)emit();return;}
       try{player.pause();player.currentTime=0}catch(error){}
       players.delete(category);emit();
     }
-    function stopAll(){Array.from(players.keys()).forEach(stop)}
+    function stopAll(){
+      Array.from(players.keys()).forEach(stop);
+      const hadSynth=!!homeSynth||!!atlasAmbience;
+      stopHomeSynth();stopAtlasAmbience();
+      if(hadSynth)emit();
+    }
     function setMuted(value){
       settings.muted=!!value;
       players.forEach((player,category)=>{player.volume=settings.muted?0:settings.volumes[category]*player._asterGain});
