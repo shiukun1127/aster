@@ -63,7 +63,7 @@ test('does not infer unit accuracy from unlinked or multi-unit sessions without 
 
 test('does not recommend a unit without an explicit display label', () => {
   const result = buildPracticeBasedDailyRecommendations([
-    event({ unitName: undefined })
+    (() => { const row = event(); delete row.curriculumRefs[0].unitName; return row; })()
   ], { today });
   assert.equal(result.candidates.length, 0);
   assert.equal(result.diagnostics.missingUnitLabelCount, 1);
