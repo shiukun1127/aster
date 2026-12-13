@@ -25,6 +25,50 @@ function event({
   };
 }
 
+test('proposes due reviews with clear date evidence and overdue priority', () => {
+  const result = buildDueReviewRecommendations([
+    { id: 'due', subject: '英語', title: '英単語', dueDate: today, completed: false },
+    { id: 'late', subject: '数学', title: '微分', dueDate: '2026-12-10', completed: false },
+    { id: 'future', subject: '国語', title: '古文', dueDate: '2026-12-14', completed: false },
+    { id: 'done', subject: '日本史', title: '近世', dueDate: today, completed: true }
+  ], { today });
+  assert.equal(result.valid, true);
+  assert.deepEqual(result.candidates.map(row => row.reviewId), ['late', 'due']);
+  assert.equal(result.candidates[0].evidence.daysOverdue, 3);
+  assert.match(result.candidates[0].reasons[1], /習熟度を判定したものではない/);
+  assert.equal(result.diagnostics.futureReviewCount, 1);
+  assert.equal(result.diagnostics.completedReviewCount, 1);
+});
+
+test('suppresses duplicate active tasks but does not confuse completed tasks with review completion', () => {
+  const reviews = [
+    { id: 'r1', subject: '英語', title: '英単語', dueDate: today, completed: false },
+    { id: 'r2', subject: '数学', title: '微分', dueDate: today, completed: false }
+  ];
+  const result = buildDueReviewRecommendations(reviews, {
+    today,
+    existingTasks: [
+      { subject: '英語', title: '英単語', date: today, done: false },
+      { subject: '数学', title: '微分', date: today, done: true }
+    ]
+  });
+  assert.deepEqual(result.candidates.map(row => row.reviewId), ['r2']);
+  assert.equal(result.diagnostics.duplicateTaskCount, 1);
+});
+
+test('rejects malformed review input and never mutates source arrays', () => {
+  const reviews = [
+    { id: 'bad', subject: '英語', title: '単語', dueDate: '2026-02-30', completed: false },
+    { id: 'ok', subject: '数学', title: '数列', dueDate: today, completed: false }
+  ];
+  const before = JSON.stringify(reviews);
+  const result = buildDueReviewRecommendations(reviews, { today });
+  assert.equal(result.valid, true);
+  assert.equal(result.diagnostics.invalidReviewCount, 1);
+  assert.equal(JSON.stringify(reviews), before);
+  assert.equal(buildDueReviewRecommendations({}, { today }).valid, false);
+});
+
 test('empty evidence produces no recommendation without inventing tasks', () => {
   const result = buildPracticeBasedDailyRecommendations([], { today });
   assert.equal(result.valid, true);
