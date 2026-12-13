@@ -806,7 +806,9 @@ test('backup restore asks for confirmation before mutating auxiliary settings', 
   assert.ok(handler.indexOf('if(!confirm(') < handler.indexOf('writeAsterAuxiliaryBatch(localStorage,nextEntries)'));
   assert.match(handler, /const previous=db;\s*let previousAuxiliary=null,importedAuxiliaryKeys=\[\],auxiliaryApplied=false,committed=false,primaryApplied=false/);
   assert.match(handler, /const rollbackAuxiliary=\(\)=>/);
-  assert.match(handler, /if\(!committed\)\{\s*let primaryRollbackOk=true/);\n  assert.match(handler, /if\(primaryApplied\)\{db=previous;primaryRollbackOk=save\(true\)\}else db=previous/);\n  assert.match(handler, /const rollback=rollbackAuxiliary\(\)/);
+  assert.match(handler, /if\(!committed\)\{\s*let primaryRollbackOk=true/);
+  assert.match(handler, /if\(primaryApplied\)\{db=previous;primaryRollbackOk=save\(true\)\}else db=previous/);
+  assert.match(handler, /const rollback=rollbackAuxiliary\(\)/);
 });
 
 
