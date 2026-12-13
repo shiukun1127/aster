@@ -47,7 +47,7 @@ supabase db reset
 supabase test db
 ```
 
-The original snapshot/RLS pgTAP test plan has **22 assertions** (`plan(22)`). The additional schema-contract suite lives at `supabase/tests/database/account_state_snapshot_schema.test.sql` and has **15 assertions** (`plan(15)`). It creates two synthetic Auth users and checks
+The original snapshot/RLS pgTAP test plan has **22 assertions** (`plan(22)`). The additional schema-contract suite lives at `supabase/tests/database/account_state_snapshot_schema.test.sql` and has **17 assertions** (`plan(17)`). It creates two synthetic Auth users and checks
 own-row visibility, cross-account isolation, first commits, idempotent replay, stale-revision
 rejection, direct INSERT/UPDATE/DELETE denial, idempotency-ledger confidentiality,
 unauthenticated RPC rejection, operation-ID misuse, unsupported schema versions,
@@ -68,7 +68,7 @@ successfully for the 22-assertion test-plan commit on branch `foundation/supabas
 - Regression test job: success.
 - Local Supabase stack cleanup: success.
 
-The schema-contract test suite also checks a representative v1 payload, malformed nested values, duplicate identities, invalid dates and ranges, unknown fields, cross-field equipment references, and that rejected candidates leave the previous revision and payload unchanged. The earlier 13-assertion run remains historical evidence only. The current SQL file declares
+The schema-contract test suite also checks current and documented legacy payloads, malformed nested values, duplicate identities, invalid dates and ranges, unknown fields, cross-field equipment references, and that rejected candidates leave the previous revision and payload unchanged. The earlier 13-assertion run remains historical evidence only. The current SQL file declares
 `plan(22)`, and the run above validates that version. The pgTAP suite itself is sequential; the independent-session harness described below is the separate proof for simultaneous first writes and updates.
 
 This CI validation uses a disposable local database. It does not verify a hosted Supabase
