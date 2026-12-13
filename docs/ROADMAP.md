@@ -35,6 +35,14 @@ GitHub Actionsの積み上げPR対応は、共通workflowと各base branch上の
 - Stage Bは#179がmainへ受け入れられ、immutable commit SHAが確定するまで開始しない。mergeは本担当では実施しない。
 - main branch objectではprotection=false / protection.enabled=falseを確認。required checksは現状強制されていない。管理者への提案・承認が必要で、設定変更は未実施。
 
+### Chromium / IndexedDB proof gate (Cycle 04 update)
+
+- PR #178 is a test-only IndexedDB cross-page POC. Exact head `832b8266899c33e22432d7f041c67a4fda65c24c`: Node Run #49108163860 passed; Chromium Run #49108163856 failed before test assertions because `page.goto('/')` had no valid baseURL/origin.
+- The failure is a Playwright harness setup issue based on the job log, not a pass/fail result for IndexedDB serialization. Add a deterministic localhost HTTP origin plus Playwright `baseURL`/webServer (or equivalent), then rerun Node + Chromium on the same new head.
+- Main baseline does not contain `.github/workflows/aster-browser.yml`; PR #178 adds it on its own branch. Do not assume main-targeted E2E-only changes receive Chromium validation until browser workflow integration is accepted.
+- Keep browser workflow integration separate from Stage A reusable Node workflow. Stage A (#179) remains Draft; Stage B waits for Stage A acceptance and immutable SHA.
+- Main quality workflow content currently specifies Node 22 (despite the latest main commit subject mentioning Node 24 action updates); the file itself is the source of truth for current runtime configuration.
+
 ## Wave 1 — ローカルデータ保護の統合基盤
 
 1. PR #159を永続化統合候補として優先レビューする。PR本文では#91と#128の作業を最新mainへ統合したと説明している。
