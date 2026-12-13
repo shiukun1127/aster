@@ -6,7 +6,7 @@
 | --- | --- | --- | --- |
 | #68 | Stacked PR CI | `main` → `foundation/stacked-pr-ci-v1` / `53114cb6` | main比較1 ahead / 35 behind、merge-base `d18db7de`。workflowのpull_request baseを全branchへ広げる提案。古いため現mainへ再積層してから評価。 |
 | #174 | Charter | `main` → `docs/common-development-charter-v1-20261213` / `ac033d44` | Draft。1 commit ahead / 0 behind。Run #49105608580 success。文書レビュー待ち。 |
-| #175 | Integration control docs | `main` → `docs/integration-control-center-cycle-01` / `7a16508b`（2026-12-13 12:14Z snapshot） | Draft。31 commits ahead / 0 behind。7 docs only。No workflow run visible yet for exact head `7a16508b`; Run #49108156763 was still in progress on previous head `35b0817b`. New commits require exact-head CI evidence. |
+| #175 | Integration control docs | `main` → `docs/integration-control-center-cycle-01` / `333b80e8`（2026-12-13 12:15Z） | Draft。32 commits ahead / 0 behind。7 docs only。Run #49108223168 success on exact head `333b80e8`; Regression tests job and all listed steps succeeded. |
 | #127 / #125 | Platform integration contract | `main` → `integration/platform-contract-20261213` / `6d3bf4eb` | Draft。merge-baseは旧SHA `206652d9`、main比較8 ahead / 2 behind。契約文書のbaselineを更新し、現mainとの差分を再監査。 |
 | #13 | PWA / quality gates | `main` → `foundation/quality-gates-and-sw-safety` / `4977f3b0` | main比較41 ahead / 41 behind、merge-base `8062d8c6`。mergeable=false。#148・mainのworkflow/testと重複・差分を精査し、直接統合しない。 |
 | #148 / #114 | Chromium journeys | `main` → `test/browser-smoke-journeys-20261213` / `3debf5ab` | main比較8 ahead / 2 behind、merge-base `206652d9`。Playwright workflowとjourneysを持つ。exact-head CI結果を確認してmain向けに再積層。 |
@@ -22,6 +22,7 @@
 | #161 / #118 | Evidence-based recommendations | `feat/practice-event-persistence-v1` → `feat/practice-based-daily-recommendations-v1` / `1ca289f8` | Draft。#173の後段。既存#74 planner adapter。practice evidenceとdue-review候補を利用し、独立plannerを作らない。 |
 | #172 / #34 | Companion portrait resolver | `main` → `creative/character-art-resolver-unification-20261213` / `dc7b8e1a` | Draft。main比較3 ahead / 0 behind。変更ファイルは`index.html`。#159と同時統合せず、app-shell ownership合意後にrebase/差分確認。 |
 
+| #178 / #169 | IndexedDB cross-page transaction POC | `main` → `test/indexeddb-state-transaction-poc-20261213` / `832b8266` | Draft、2 files (Playwright spec + Chromium workflow)。Run #49108163860 Node success; Chromium Run #49108163856 failed before assertions: `page.goto('/')` invalid URL (no configured baseURL/HTTP origin). AI⑤ posted actionable comment #7672016396. Re-run both on fixed exact head; no runtime adapter implied. |
 | #179 | Reusable quality workflow Stage A | `main` → `ci/reusable-quality-workflow-stage-a-20261213` / `8f7351db` | Draft、1 workflow file。Run #49107568100 success on exact head via existing main caller; new reusable workflow itself has not yet been invoked. Stage B waits for Stage A acceptance into main. |
 | #176 | Async mutation / multi-tab coordination proposal | `fix/core-safety-integration-20261213` (#159 head `439bab90`) → head `5a5cc26c09d2e80758c5983a022657528c0b7a7a`（AI① commentで報告） | Draft、2 design documents only。Async commit API and IndexedDB multi-tab POC proposal; AI②/③/⑤ and owner review required. No runtime implementation or accepted shared contract implied. |
 
