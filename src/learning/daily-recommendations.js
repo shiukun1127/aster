@@ -141,7 +141,7 @@ function buildPracticeBasedDailyRecommendations(events, {
     const labels = new Map();
     for (const event of subjectEvents) {
       for (const ref of event.curriculumRefs) {
-        labels.set(ref.curriculumId + '::' + ref.unitId, ref);
+        labels.set(JSON.stringify([ref.curriculumId, ref.unitId]), ref);
       }
     }
 
@@ -151,7 +151,7 @@ function buildPracticeBasedDailyRecommendations(events, {
         insufficientSampleCount += 1;
         continue;
       }
-      const ref = labels.get(unit.curriculumId + '::' + unit.unitId);
+      const ref = labels.get(JSON.stringify([unit.curriculumId, unit.unitId]));
       if (!ref || typeof ref.unitName !== 'string' || !ref.unitName.trim()) {
         missingUnitLabelCount += 1;
         continue;
