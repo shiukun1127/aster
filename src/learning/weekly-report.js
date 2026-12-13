@@ -59,7 +59,10 @@ function buildWeeklyLearningReport({
     // Historical due-date snapshots survive schedule advancement. Count each
     // distinct due occurrence once, even if the same history event was duplicated.
     for (const event of history) {
-      if (!event || typeof event !== 'object' || !inRange(event.dueDate)) continue;
+      // A historical due-date snapshot belongs to this report only when the
+      // corresponding completion event itself falls inside the report period.
+      if (!event || typeof event !== 'object' ||
+          !inRange(event.date) || !inRange(event.dueDate)) continue;
       dueOccurrences.add(JSON.stringify([reviewKey, event.dueDate]));
     }
 
@@ -80,7 +83,11 @@ function buildWeeklyLearningReport({
     }
   }
 
-  const studiedDays = new Set(periodRecords.map(record => record.date));
+  // A dated row with invalid/zero minutes is still a stored record, but
+  // it is not evidence that the user actually studied on that day.
+  const studiedDays = new Set(periodRecords
+    .filter(record => Number.isFinite(Number(record.minutes)) && Number(record.minutes) > 0)
+    .map(record => record.date));
   const completedTasks = periodTasks.filter(task => task.done === true).length;
 
   return {
