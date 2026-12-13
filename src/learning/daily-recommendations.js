@@ -133,6 +133,9 @@ function buildPracticeBasedDailyRecommendations(events, {
   );
 
   const unlinkedSessionCount = recent.filter(event => event.curriculumRefs.length === 0).length;
+  const linkedSessionsWithoutUnitBreakdownCount = recent.filter(event =>
+    event.curriculumRefs.length > 0 && event.unitBreakdown === undefined
+  ).length;
   const multiUnitWithoutBreakdownCount = recent.filter(event =>
     event.curriculumRefs.length > 1 && event.unitBreakdown === undefined
   ).length;
@@ -149,6 +152,7 @@ function buildPracticeBasedDailyRecommendations(events, {
       aboveThresholdCount,
       missingUnitLabelCount,
       unlinkedSessionCount,
+      linkedSessionsWithoutUnitBreakdownCount,
       multiUnitWithoutBreakdownCount
     }
   };
