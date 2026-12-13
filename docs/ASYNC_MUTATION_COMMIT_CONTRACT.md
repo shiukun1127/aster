@@ -28,6 +28,7 @@ The following is interface notation, not a promise to use TypeScript in the exis
 type Revision = number;
 type MutationId = string;
 type RecoveryId = string;
+type FingerprintFormatVersion = 1;
 
 type CanonicalSnapshot = Readonly<{
   schemaVersion: 1;
@@ -40,7 +41,8 @@ type StagedMutation = Readonly<{
   identityNamespace: string;          // copied from canonical snapshot
   mutationId: MutationId;             // random operation ID; stable across retries
   expectedRevision: Revision;
-  fingerprint: string;                // SHA-256 of canonical candidate bytes
+  fingerprintFormatVersion: FingerprintFormatVersion;
+  fingerprint: string;                // SHA-256 of canonical request envelope
   recoveryId: RecoveryId;              // pending record written before commit
   candidate: DeepReadonly<PersistedAsterState>; // detached complete candidate
   createdAt: string;                  // diagnostic only; not used for ordering
@@ -49,11 +51,24 @@ type StagedMutation = Readonly<{
 type StageResult =
   | { status: "staged"; candidate: StagedMutation }
   | {
-      status: "failed";
+      status: "failed";               // stage transaction abort/failure observed
       phase: "clone" | "validate" | "recovery-stage";
       errorCode: string;
       attempted: { persistence: "memory-only" };
+    }
+  | {
+      status: "uncertain";            // stage transaction had no terminal event
+      identityNamespace: string;
+      mutationId: MutationId;
+      fingerprint: string;
+      recoveryId: RecoveryId;
+      resolution: "reload-and-query-pending-store";
     };
+
+type StageReconciliation =
+  | { status: "pending-found"; candidate: StagedMutation }
+  | { status: "not-found"; retainDraft: true; reason: "no-durable-pending-record" }
+  | { status: "failed"; errorCode: string };
 
 type CommitResult =
   | {
@@ -95,6 +110,7 @@ type CommitResult =
       originalRevision?: Revision;
       recoveryId?: RecoveryId;
       currentSnapshot: CanonicalSnapshot;
+      currentMirrorStatus: "repaired" | "pending" | "unknown";
       runSuccessEffects: false;
     }
   | {
@@ -133,7 +149,19 @@ interface AsterPersistence {
     transform: (state: DeepReadonly<PersistedAsterState>) => PersistedAsterState
   ): Promise<StageResult>; // detached clone + validation + pending recovery write before commit
   commitCandidate(candidate: StagedMutation): Promise<CommitResult>;
+  reconcileStage(
+    identityNamespace: string,
+    mutationId: MutationId,
+    fingerprint: string
+  ): Promise<StageReconciliation>; // query pending store after an uncertain stage outcome
   reconcileMutation(candidate: StagedMutation): Promise<CommitResult>; // reload + query operations ledger
+  resolveRecoveryCandidate(args: {
+    recoveryId: RecoveryId;
+    action: "rebase-and-apply" | "discard";
+    newMutationId: MutationId;
+    expectedRevision: Revision;
+    candidate?: PersistedAsterState;
+  }): Promise<CommitResult | { status: "discarded"; resolutionMutationId: MutationId }>;
   readRecoveryCandidate(recoveryId: RecoveryId): Promise<DeepReadonly<PersistedAsterState> | null>;
   exportRecoveryCandidate(recoveryId: RecoveryId): Promise<BlobOrTextHandle>;
   retryMirrorRepair(): Promise<{ status: "repaired" } | { status: "pending"; errorCode: string }>;
@@ -150,9 +178,13 @@ The canonical database is proposed as `aster-state-v1`, separate from `aster-pho
 - `recovery-candidates`: immutable attempted candidates keyed by `[identityNamespace, mutationId]`.
 - `operations`: durable idempotency ledger keyed by `[identityNamespace, mutationId]`, retaining candidate fingerprint and replayable outcome/revision. It must survive later commits; a `lastMutationId` field on current state is insufficient.
 
-Before the canonical commit, `stageMutation` deep-clones and validates the complete candidate, canonicalizes it, computes its SHA-256 fingerprint, and recursively freezes the detached graph. Hashing occurs before opening an IDB transaction.
+Before the canonical commit, `stageMutation` deep-clones and validates the complete candidate, constructs a versioned fingerprint envelope, canonicalizes it, computes its SHA-256 fingerprint, and recursively freezes the detached graph. Hashing occurs before opening an IDB transaction.
 
-It then opens a short readwrite transaction over `recovery-candidates` and `operations` to durably write a `pending` recovery record keyed by `[identityNamespace, mutationId]`. This pre-commit staging means a page interruption cannot silently lose the candidate while the commit outcome is uncertain. The staging transaction also checks existing operation/pending records: same ID + same fingerprint is idempotent; same ID + different fingerprint is rejected. `stageMutation` returns `staged` only after the pending-record transaction completes. If staging fails, it returns `failed` with the candidate retained in memory for export; no canonical commit is attempted.
+The fingerprint envelope is exactly `{ fingerprintFormatVersion, schemaVersion, identityNamespace, expectedRevision, candidate }`. Fingerprint format v1 uses RFC 8785 JSON Canonicalization Scheme (JCS), encoded as UTF-8, then SHA-256. Preserve array order; sort object keys as defined by JCS; use its deterministic JSON number/string serialization. Reject unsupported values before canonicalization: `undefined`, non-finite numbers, `BigInt`, symbols, functions, `Date`, `Map`, `Set`, typed arrays/ArrayBuffer, sparse arrays, cyclic references, accessors, and non-plain object prototypes. Do not silently coerce or omit unsupported values. Including the schema version, namespace, expected revision, and complete candidate prevents the same operation ID from being replayed with a different base revision or schema.
+
+It then opens a short readwrite transaction over `recovery-candidates` and `operations` to durably write a `pending` recovery record keyed by `[identityNamespace, mutationId]`. This pre-commit staging means a page interruption cannot silently lose the candidate once the stage transaction completes. The staging transaction also checks existing operation/pending records: same ID + same fingerprint is idempotent; same ID + different fingerprint is rejected. `stageMutation` returns `staged` only after the pending-record transaction's `complete` event.
+
+Stage outcomes are distinct: (a) stage transaction completes → pending candidate is durable; (b) stage transaction abort/failure is observed → candidate is memory-only while the page remains alive and must be exportable; (c) stage transaction has no terminal event → return `uncertain` and, after reload, query the pending store by namespace + mutation ID + fingerprint. If found, resume from that record. If absent, return `not-found`, explicitly report that no durable staged candidate exists, and require the caller to retain/re-enter the draft; never claim it is recoverable. If staging fails, no canonical commit is attempted.
 
 Every canonical commit opens one readwrite transaction with scope `["state", "recovery-candidates", "operations"]`. This common scope overlaps on `state`, so concurrent writers serialize even without Web Locks. State writes, operation-ledger writes, and recovery status changes are atomic.
 
@@ -201,6 +233,8 @@ await mutationQueue.enqueue(async () => {
     case "replayed":
       publishCanonicalSnapshot(result.currentSnapshot);
       // Do not repeat EXP/reward/navigation/analytics side effects.
+      // Mirror repair status is current-state metadata; never replay old candidate bytes.
+      if (result.currentMirrorStatus === "pending") scheduleRepairFromLatestCanonicalSnapshot();
       break;
     case "failed":
       preserveFailedAttemptForRecovery(result);  // known not committed
@@ -215,6 +249,8 @@ await mutationQueue.enqueue(async () => {
 The queue must not allow an earlier failed attempt to restore an old object over a later successful commit. Candidate transforms must not mutate the base snapshot or shared nested objects. UI success indicators, EXP/reward grants, navigation, derived weekly analysis, and follow-on writes occur only after a committed result.
 
 A `committed-with-mirror-repair` result is still a successful canonical commit. Publish it and show a non-blocking repair state; do not roll back the live model. Mirror repair retries must read the latest canonical revision and must never overwrite IndexedDB from an old mirror.
+
+The operation ledger's original outcome is immutable. If an operation originally committed with mirror repair pending, a later replay returns that original outcome plus a separate `currentMirrorStatus`. It must never restore the original candidate bytes or mark the original operation as a new write. Repair always reads the latest canonical snapshot/revision and writes that current snapshot to the mirror; the current repair status is surfaced independently from the immutable operation history.
 
 ## 5. Caller migration boundary
 
@@ -239,6 +275,8 @@ The complete persisted state contract must be agreed across local registry, stor
 - The ledger key is `[identityNamespace, mutationId]`. Store SHA-256 over deterministic canonical JSON of the normalized complete candidate (stable object-key order; array order preserved).
 - Each `operations` record stores namespace, mutation ID, fingerprint, outcome kind, committed or observed revision, recovery ID if applicable, and a compact replayable result. Write it atomically with the state transition or conflict-recovery record.
 - Same identity + same fingerprint returns `replayed`; never apply again or repeat success effects. Same identity + different fingerprint is rejected as mutation-ID reuse. Successful operations remain discoverable after later commits.
+- A conflict candidate is immutable and replayable. User resolution/rebase creates a new logical operation with a new mutation ID and the then-current expected revision; the new operation record references the original recovery ID. Never rewrite the original conflict record or reuse its mutation ID. Explicit discard is also recorded as a separate resolution operation; it does not erase the original conflict history.
+- **Retention release gate:** explicit repository/product/privacy-owner approval of operation-ledger retention, compaction, and deletion is a release blocker for runtime adoption. It is not merely a rule against later cleanup.
 - Retention, compaction, and deletion of operation records require explicit owner/privacy approval. Until approved, do not silently expire idempotency guarantees.
 
 ### Deep snapshot detachment
@@ -253,6 +291,7 @@ Unresolved candidates are user data and must not silently disappear:
 - **Backup export:** expose pending and unresolved candidates in a separate recovery section, distinct from the canonical study snapshot, including source namespace, mutation ID, expected/observed revisions, and candidate payload.
 - **Backup import:** never import another installation's operation ledger as executable local idempotency history. Preserve incoming candidates as external/unresolved artifacts with source identity metadata; do not auto-merge. The import itself gets a new local mutation ID and uses the normal commit path.
 - **Schema upgrade:** preserve `state`, `recovery-candidates`, and `operations`; never delete/recreate stores containing pending/unresolved data. Test successful upgrade and aborted upgrade with recovery records present.
+- **Conflict resolution:** rebase/apply uses a new mutation ID and current expected revision; the original conflict operation and recovery record remain immutable. A discard is an explicit, separately recorded disposition.
 - **Account/local reset:** preserve or explicitly export unresolved candidates and the operation ledger before reset.
 - No retention window for unresolved candidates is assumed. Any retention policy requires owner/privacy approval and user-visible resolution semantics.
 
@@ -263,8 +302,18 @@ Unresolved candidates are user data and must not silently disappear:
 - **Uncertain:** page/connection was interrupted after a write may have been queued but before `complete` or `abort` was observed. Return `uncertain`, reload canonical state, and query `operations/[identityNamespace, mutationId]`. If present with matching fingerprint, replay its outcome; if absent, retry only with the exact same ID and fingerprint. Never generate a fresh ID for an uncertain retry.
 - A quota error followed by observed transaction abort is a known failure. If connection loss prevents observing the terminal event, it is uncertain and must be reconciled through the ledger.
 
+### Namespace lifecycle
+
+- A new installation creates a random installation-scoped namespace and stores it with the canonical state.
+- Restoring a backup into an existing installation preserves the local active namespace. Imported namespace and operation history remain inert metadata and are never installed as the active executable namespace.
+- A fresh install after site-data deletion/reinstall creates a new namespace; no idempotency guarantee is claimed for a ledger that the browser has deleted.
+- If persisted state exists but its namespace is missing or malformed, fail closed and require explicit recovery; do not silently mint a replacement namespace.
+- A copied browser profile may duplicate its namespace. Offline local storage cannot reliably detect every profile clone; require an explicit re-key workflow when a profile is intentionally duplicated. Re-key creates a new active namespace and leaves imported prior operation/recovery history inert.
+
 ## 7. Required tests before runtime adoption
 
+- **Fingerprint envelope:** changing fingerprint format version, schema version, namespace, expected revision, or any candidate byte changes the fingerprint; unsupported JSON values are rejected; canonicalization is deterministic UTF-8 JCS.
+- **Stage interruption:** observed stage abort leaves a memory-only export; no terminal event triggers reload/query; absent pending record reports not-found and retains/re-enters the draft.
 - **Commit boundary:** request success without transaction complete never returns committed; observed abort returns known-not-committed.
 - **Two-page conflict:** two independent connections start from revision N; exactly one commits N+1; the loser receives conflict and its candidate is durably exportable.
 - **Recovery write failure:** inject quota/abort during pending staging; no canonical commit is attempted and the caller retains a memory-only export. Inject abort during conflict promotion; canonical state and operation ledger remain unchanged while the pre-staged pending candidate remains durable.
@@ -272,6 +321,10 @@ Unresolved candidates are user data and must not silently disappear:
 - **ID reuse:** same mutation ID with a different fingerprint is rejected without state change.
 - **Ledger durability:** a successful operation remains discoverable after multiple later commits; abort rolls back both state and ledger.
 - **Conflict idempotency:** repeating the same conflict operation returns the same recovery record without duplicates.
+- **Conflict resolution:** a rebase uses a new mutation ID/current revision and leaves original conflict/recovery records unchanged; explicit discard is recorded separately.
+- **Namespace lifecycle:** restore preserves active local namespace; imported foreign history remains inert; missing namespace fails closed; explicit copied-profile re-key uses a new namespace.
+- **Retention gate:** runtime/release cannot proceed without owner/privacy approval of ledger retention/compaction.
+- **Replayed mirror repair:** replayed committed-with-mirror-repair returns latest canonical snapshot/current mirror status and never writes the original stale candidate to the mirror.
 - **Deep detachment:** mutate caller-owned nested objects/arrays after staging; staged fingerprint and committed bytes remain unchanged.
 - **Same-tab order:** concurrent UI mutations serialize; stale rollback cannot erase later commits.
 - **Mirror:** localStorage failure after IDB complete returns committed-with-mirror-repair and does not roll back published state.
@@ -283,10 +336,12 @@ Unresolved candidates are user data and must not silently disappear:
 
 1. Confirm canonical envelope, installation namespace, and complete `PersistedAsterState` owner.
 2. Confirm operation-ledger and recovery-candidate storage/backup lifecycle.
-3. Confirm mutation ID generation and owner-approved retention/compaction policy.
-4. Confirm user inspection, export, discard, and resolution flow; no automatic merge is proposed.
-5. Confirm typed error vocabulary and uncertain-outcome reconciliation.
-6. Confirm migration owner and stacked-PR sequence across AI①/②/③/⑤.
-7. Keep account sync disabled until `practiceEvents` and all persisted/backup fields are contract-aligned.
+3. Confirm installation namespace lifecycle, including copied profiles, fresh installs, and missing namespace recovery.
+4. Confirm mutation ID generation and owner-approved retention/compaction policy as a release gate.
+5. Confirm user inspection, export, discard, and resolution flow; no automatic merge is proposed.
+6. Confirm typed error vocabulary and uncertain-outcome reconciliation, including uncertain pending-stage outcomes.
+7. Confirm replayed mirror repair uses the latest canonical state and surfaces current repair status separately from immutable operation history.
+8. Confirm migration owner and stacked-PR sequence across AI①/②/③/⑤.
+9. Keep account sync disabled until `practiceEvents` and all persisted/backup fields are contract-aligned.
 
 No runtime code, local data, photo archive, Supabase schema, workflow, branch protection, or main branch is changed by this proposal.
