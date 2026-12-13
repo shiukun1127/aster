@@ -39,8 +39,8 @@ select is(
 -- cannot inspect it directly; use the database-owner test context only for
 -- fixture assertions, then return to authenticated for the public restore RPC.
 select throws_ok(
-  $ select count(*) from public.user_state_snapshot_history
-      where owner_id='50000000-0000-4000-8000-000000000005' $,
+  $history_access$ select count(*) from public.user_state_snapshot_history
+      where owner_id='50000000-0000-4000-8000-000000000005' $history_access$,
   '42501',
   'permission denied for table user_state_snapshot_history',
   'authenticated clients cannot read private recovery history directly'
