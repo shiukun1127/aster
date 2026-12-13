@@ -1137,7 +1137,7 @@ function characterMiniArt(ch){
 if(!ch)return '';
 const art=COMPANION_CHIBI[ch.id];
 if(!art)return characterArt(ch,'home');
-return '<img class="companion-mini-art" src="'+esc(art.src)+'" alt="'+esc(ch.name+'のちびキャラ')+'" loading="lazy" onerror="this.onerror=null;this.src='./assets/lilia.webp'">';
+return '<img class="companion-mini-art" src="'+esc(art.src)+'" alt="'+esc(ch.name+'のちびキャラ')+'" loading="lazy" onerror="this.onerror=null;this.src=&quot;./assets/lilia.webp&quot;">';
 }
 function characterArt(ch,kind='full'){
 if(!ch)return '';
