@@ -6,7 +6,15 @@ function isValidWorldDate(value){
   const parsed=new Date(value+'T12:00:00Z');
   return Number.isFinite(parsed.getTime())&&parsed.toISOString().slice(0,10)===value;
 }
-function currentWorldStage(progress,toCommon,toHokudai){\n  if(!progress||!progress.forest||!progress.forest.unlocked)return 0;\n  if(!progress.plains||!progress.plains.unlocked)return 1;\n  if(toCommon===0)return 3;\n  if(toCommon<0&&toHokudai>0&&progress.mountain&&progress.mountain.unlocked)return 4;\n  if(toHokudai<=0)return 5;\n  return 2;\n}\nfunction buildWorldProgress(data){
+function currentWorldStage(progress,toCommon,toHokudai){
+  if(!progress||!progress.forest||!progress.forest.unlocked)return 0;
+  if(!progress.plains||!progress.plains.unlocked)return 1;
+  if(toCommon===0)return 3;
+  if(toCommon<0&&toHokudai>0&&progress.mountain&&progress.mountain.unlocked)return 4;
+  if(toHokudai<=0)return 5;
+  return 2;
+}
+function buildWorldProgress(data){
   const source=data&&typeof data==='object'?data:{};
   const records=Array.isArray(source.records)?source.records:[];
   const validRecords=records.filter(r=>r&&typeof r==='object'&&!Array.isArray(r)&&typeof r.subject==='string'&&r.subject.trim());
