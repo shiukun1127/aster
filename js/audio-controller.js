@@ -42,7 +42,7 @@
     function setMuted(value){
       settings.muted=!!value;
       players.forEach((player,category)=>{player.volume=settings.muted?0:settings.volumes[category]*player._asterGain});
-      persist();emit();return settings.muted;
+      persist();emit();if(!settings.muted&&unlocked&&currentContext!=='ui')playContext(currentContext,'bgm');return settings.muted;
     }
     function setVolume(category,value){
       if(!CATEGORIES.includes(category))return false;
@@ -86,6 +86,7 @@
     function setContext(context){
       if(!CONTEXTS.includes(context))return false;
       currentContext=context;
+      if(context==='ui'){stop('bgm');emit();return false;}
       if(unlocked&&!settings.muted)return playContext(context,'bgm');
       emit();return false;
     }
@@ -140,10 +141,7 @@
       const result=original.apply(this,arguments);
       const contexts={home:'home',record:'study',party:'bond',map:'atlas',quest:'event',calendar:'event',story:'story',settings:'ui',shop:'reward'};
       const context=contexts[id];
-      if(context&&controller.snapshot().unlocked){
-        if(context==='ui')controller.stop('bgm');
-        else controller.setContext(context);
-      }
+      if(context)controller.setContext(context);
       return result;
     };
     root.__asterAudioNavigationBound=true;
