@@ -1,0 +1,63 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+
+const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+const match = html.match(/function validateStoredCollections\(data\)\{[\s\S]*?\n\}/);
+assert.ok(match, 'validateStoredCollections helper must exist');
+const validate = vm.runInNewContext(`${match[0]}; validateStoredCollections`, {
+  iso: d => [d.getFullYear(), String(d.getMonth()+1).padStart(2,'0'), String(d.getDate()).padStart(2,'0')].join('-'),
+});
+
+const valid = {
+  records: [{ id: 'r1', date: '2026-12-13', subject: '英語', content: '長文読解', minutes: 45, difficulty: 'normal' }],
+  reports: [{ date: '2026-12-13', sleep: '7', focus: '4', condition: '普通', motivation: '3', review: '', tomorrow: '数学' }],
+  studyTasks: [{ id: 't1', date: '2026-12-13', subject: '数学', title: '微積演習', minutes: 30, done: false, createdAt: '2026-12-13T00:00:00.000Z' }],
+  bosses: [{ id: 'b1', name: '12月模試', date: '2026-12-13', score: 700, full: 1000, subjectScores: { 英語: 75 } }],
+  reviews: [{ id: 'v1', subject: '日本史', title: '古代史', dueDate: '2026-12-14', step: 1, completed: false, history: [{ date: '2026-12-13', dueDate: '2026-12-13' }] }],
+  mistakes: [{ id: 'm1', subject: '数学', title: '微分', dueDate: '2026-12-14', error: '符号ミス', solution: '導関数を確認', completed: false }],
+  curricula: [{ id: 'c1', subject: '英語', name: 'LEAP', units: [{ id: 'u1', name: 'Section 1', done: true }] }],
+  inventory: ['badge-1'], partyMembers: ['lilia'], storyRead: ['chapter-1'],
+  claimed: { quest1: { exp: 10, coins: 5 } }, equipped: { badge: null, cloak: null, title: null, head: null },
+  mockTargets: { 英語: 80 }, archiveStoryRead: { 'lilia-1': true },
+  companionEpisodeIndex: { lilia: 1 }, companionTalks: { lilia: 3 }, companionBondScenes: { lilia: [2, 4] },
+  goal: 180, homeBackground: 'royal'
+};
+
+test('accepts representative valid nested application state', () => {
+  assert.equal(validate(valid), true);
+});
+
+test('rejects malformed nested study records', () => {
+  for (const record of [
+    { ...valid.records[0], date: '2026-02-30' },
+    { ...valid.records[0], minutes: 0 },
+    { ...valid.records[0], content: '' },
+    { ...valid.records[0], companions: 'lilia' },
+  ]) assert.throws(() => validate({ records: [record] }), /invalid records/);
+});
+
+test('rejects malformed daily reports and study tasks', () => {
+  assert.throws(() => validate({ reports: [{ date: 'not-a-date' }] }), /invalid reports/);
+  assert.throws(() => validate({ reports: [{ date: '2026-12-13', review: 42 }] }), /invalid reports/);
+  assert.throws(() => validate({ studyTasks: [{ ...valid.studyTasks[0], done: 'yes' }] }), /invalid studyTasks/);
+  assert.throws(() => validate({ studyTasks: [{ ...valid.studyTasks[0], minutes: 0 }] }), /invalid studyTasks/);
+});
+
+test('rejects malformed mock results and nested subject scores', () => {
+  assert.throws(() => validate({ bosses: [{ ...valid.bosses[0], score: 1200 }] }), /invalid bosses/);
+  assert.throws(() => validate({ bosses: [{ ...valid.bosses[0], subjectScores: { 英語: 140 } }] }), /invalid bosses/);
+});
+
+test('rejects malformed review history and curriculum units', () => {
+  assert.throws(() => validate({ reviews: [{ ...valid.reviews[0], history: [{ date: 'bad', dueDate: '2026-12-13' }] }] }), /invalid reviews/);
+  assert.throws(() => validate({ curricula: [{ ...valid.curricula[0], units: [{ id: 'u1', name: '', done: false }] }] }), /invalid curricula/);
+});
+
+test('rejects malformed mistakes and reward state maps', () => {
+  assert.throws(() => validate({ mistakes: [{ ...valid.mistakes[0], completed: 'false' }] }), /invalid mistakes/);
+  assert.throws(() => validate({ claimed: { quest1: { exp: -1 } } }), /invalid claimed/);
+  assert.throws(() => validate({ companionBondScenes: { lilia: '2,4' } }), /invalid companionBondScenes/);
+});
