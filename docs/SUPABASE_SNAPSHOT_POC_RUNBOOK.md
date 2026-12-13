@@ -104,7 +104,7 @@ The email signup option belongs at `[auth.email].enabled` (not the deprecated
 
 ## Independent-session concurrency proof
 
-The CI workflow also runs `supabase/tests/concurrency/snapshot_concurrency.test.mjs` after the pgTAP suite.
+The CI workflow also runs `supabase/tests/concurrency/snapshot_concurrency.test.mjs` after the pgTAP suite. The harness is skipped by default in `npm test` and runs only when `ASTER_RUN_DB_CONCURRENCY=1` is explicitly set in the disposable database job.
 This harness starts independent `psql` processes (separate PostgreSQL sessions) and uses only synthetic Auth users.
 It refuses any `DATABASE_URL` whose host is not loopback, and CI points it at the disposable local database on port 54322.
 
