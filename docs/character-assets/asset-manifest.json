@@ -53,7 +53,18 @@
             "home-sub",
             "party-card",
             "reward"
-          ]
+          ],
+          "visualAssessment": {
+            "reviewedAt": "2026-12-13",
+            "dimensions": [
+              1331,
+              1181
+            ],
+            "alphaMode": "has-transparency",
+            "composition": "closer upper-body / portrait-like chibi framing; wand and face prominent",
+            "selection": "candidate for portrait-like small reactions; not the first choice for a full-body home-sub slot",
+            "uiFitStatus": "not-tested"
+          }
         },
         {
           "assetId": "character.lilia.chibi.front_v1",
@@ -73,7 +84,18 @@
             "home-sub",
             "party-card",
             "reward"
-          ]
+          ],
+          "visualAssessment": {
+            "reviewedAt": "2026-12-13",
+            "dimensions": [
+              1216,
+              1293
+            ],
+            "alphaMode": "has-transparency",
+            "composition": "full-body chibi with feet visible, front-facing cheerful pose, holding star wand",
+            "selection": "stronger reuse-first candidate for full-body home-sub, party-card, and reward placement",
+            "uiFitStatus": "not-tested"
+          }
         }
       ]
     },
@@ -464,6 +486,7 @@
     "Alpha classifications for the other eight non-Lilia references are based on the correction documented in PR #64, not the provisional table in PR #43.",
     "No source attachment URL in this manifest is a production runtime URL.",
     "Itsuki's Issue #25 official reference was successfully retrieved and visually inspected on 2026-12-13. The reference is 1024×1536 RGBA PNG with transparent pixels; the previous block on its source verification is cleared. Itsuki chibi production may now proceed using this exact reference, but no Itsuki SD binary is yet generated.",
-    "A Kael SD prototype has been generated locally (1254×1254 RGBA PNG) and visually checked for identity preservation; it is not committed or production-approved. Nagi's first generation attempt failed, so no Nagi output exists and no retry was made."
+    "A Kael SD prototype has been generated locally (1254×1254 RGBA PNG) and visually checked for identity preservation; it is not committed or production-approved. Nagi's first generation attempt failed, so no Nagi output exists and no retry was made.",
+    "Lilia's two existing SD candidates were downloaded and visually re-inspected on 2026-12-13. The front-facing candidate (#11) is the stronger full-body option for small full-character slots; the star-wand candidate (#10) is more tightly framed and may suit portrait-like reaction placement. Neither has been UI-fit tested or registered for production."
   ]
 }
