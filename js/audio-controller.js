@@ -99,7 +99,10 @@
     function setMuted(value){
       settings.muted=!!value;
       players.forEach((player,category)=>{player.volume=settings.muted?0:settings.volumes[category]*player._asterGain});
-      if(settings.muted){stopHomeSynth();stopAtlasAmbience();}else if(unlocked&&currentContext==='home')startHomeSynth();else if(unlocked&&currentContext==='atlas'){const ambienceTrack=(manifest.tracks||[]).some(item=>item.category==='ambience'&&item.contexts&&item.contexts.includes('atlas')&&safeTrack(item));if(ambienceTrack)playContext('atlas','ambience');else startAtlasAmbience();}
+      if(settings.muted){stopHomeSynth();stopAtlasAmbience();}
+      else if(unlocked&&currentContext==='home'&&!findTrack('home','bgm'))startHomeSynth();
+      else if(unlocked&&currentContext==='atlas'){if(findTrack('atlas','ambience'))playContext('atlas','ambience');else startAtlasAmbience();}
+      else if(unlocked&&currentContext==='region'&&findTrack('region','ambience'))playContext('region','ambience');
       persist();emit();if(!settings.muted&&unlocked&&currentContext!=='ui')playContext(currentContext,'bgm');return settings.muted;
     }
     function setVolume(category,value){
@@ -108,14 +111,16 @@
       settings.volumes[category]=Math.min(1,Math.max(0,amount));
       const player=players.get(category);if(player)player.volume=settings.muted?0:settings.volumes[category]*player._asterGain;
       if(category==='ambience'){
-        if(settings.volumes.ambience<=0)stopAtlasAmbience();
+        if(settings.volumes.ambience<=0)stop('ambience');
         else if(atlasAmbience)atlasAmbience.setGain(settings.muted?0:settings.volumes.ambience);
-        else if(unlocked&&!settings.muted&&currentContext==='atlas')startAtlasAmbience();
+        else if(unlocked&&!settings.muted&&currentContext==='atlas'){if(findTrack('atlas','ambience'))playContext('atlas','ambience');else startAtlasAmbience();}
+        else if(unlocked&&!settings.muted&&currentContext==='region'&&findTrack('region','ambience'))playContext('region','ambience');
       }
       if(category==='bgm'){
-        if(settings.volumes.bgm<=0)stopHomeSynth();
+        if(settings.volumes.bgm<=0)stop('bgm');
         else if(homeSynth)homeSynth.setGain(settings.muted?0:settings.volumes.bgm);
-        else if(unlocked&&!settings.muted&&currentContext==='home'&&!!!findTrack('home','bgm'))startHomeSynth();
+        else if(unlocked&&!settings.muted&&currentContext==='home'&&!findTrack('home','bgm'))startHomeSynth();
+        else if(unlocked&&!settings.muted&&currentContext==='region'&&findTrack('region','bgm'))playContext('region','bgm');
       }
       persist();emit();return true;
     }
@@ -160,11 +165,11 @@
     }
     function setContext(context){
       if(!CONTEXTS.includes(context))return false;
+      const contextChanged=currentContext!==context;
       currentContext=context;
       if(context!=='region'){currentRegionId=null;currentLocationId=null;}
+      if(contextChanged||context==='region'){stop('bgm');stop('ambience');}
       if(context!=='home')stopHomeSynth();
-      if(context==='region'){stop('bgm');stop('ambience');}
-      else if(context!=='atlas')stop('ambience');
       if(context==='ui'){stop('bgm');stop('ambience');emit();return false;}
       if(unlocked&&!settings.muted){
         if(context==='home'&&!findTrack('home','bgm')){const started=startHomeSynth();emit();return started;}
