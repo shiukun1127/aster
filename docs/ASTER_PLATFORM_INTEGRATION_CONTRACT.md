@@ -201,3 +201,12 @@ These observations are based on the live PR metadata and the current `main` tree
 - The current `main/index.html` still initializes the app with `db=load()`; `load()` catches JSON parsing/storage errors and silently returns `blank()`. It does not expose a recovery/error flag. Therefore the current app cannot yet truthfully supply the bridge's `dataLoadError` state. Do not wire the bridge into the app or assume `false` until the persistence owner adds an explicit load/recovery result and a safe user-visible recovery path.
 - Current app shell uses `aster-data-v1` with a blank shape including `records`, `reports`, `studyTasks`, `bosses`, and `claimed`. The read model deliberately ignores raw reports/notes and returns only validated aggregates and selected fields.
 - The bridge code is committed on PR #139 head `a942ba3f8200f91aa619367e60dfab4c5a28fb2d`. GitHub Actions run [49069521873](https://github.com/shiukun1127/aster/actions/runs/49069521873) completed successfully on this exact SHA: **26/26 tests passed, 0 failures**. This verifies the local bridge module and repository regression suite, but not app-shell integration, provider connectivity, data recovery signaling, or real-device behavior.
+
+
+### App-shell bridge integration (stacked PR #145)
+- [PR #145](https://github.com/shiukun1127/aster/pull/145) wires the local read-only request builder into the browser app shell, using the recovery and stale-tab conflict gates introduced by foundation PR #91.
+- The app exposes `window.ASTERLocalAi.createLocalAgentRequest(agent, task, requestId, constraints)`. It uses the current in-memory database and local date, and rejects calls during recovery or a stale-tab conflict.
+- Both browser modules are precached in the service-worker shell (`aster-shell-v78`); the activation rule remains limited to ASTER-owned cache names.
+- Exact PR #145 head `4182cb060760546a26ca5400a77da78c605910b8` passed GitHub Actions run [49069858040](https://github.com/shiukun1127/aster/actions/runs/49069858040): **73 tests passed, 0 failed**.
+- Merge order is intentionally stacked: foundation PR #91 first, then the AI app-shell integration. PR #145 mirrors the local module files already introduced in PR #139; reconcile those identical files during merge/retargeting rather than merging two copies independently.
+- This only enables local request construction. No external AI provider, network transport, server credentials, or consent bypass is introduced. iPhone Safari real-device validation remains outstanding.
