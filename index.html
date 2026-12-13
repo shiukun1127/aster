@@ -964,6 +964,9 @@ function validateStoredCollections(data){
   if(Array.isArray(data.reports)){const seen=new Set();for(const report of data.reports){if(seen.has(report.date))throw Error('duplicate reports date');seen.add(report.date)}}
   if(data.goal!==undefined&&!number(data.goal,15,1440))throw Error('invalid goal');
   if(data.homeBackground!==undefined&&!text(data.homeBackground,80))throw Error('invalid homeBackground');
+  if(data.bonusGems!==undefined&&(!Number.isInteger(Number(data.bonusGems))||!number(data.bonusGems,-100000000,100000000)))throw Error('invalid bonusGems');
+  if(data.favoriteCompanion!==undefined&&(!text(data.favoriteCompanion,80)||!data.favoriteCompanion.trim()))throw Error('invalid favoriteCompanion');
+  if(data.homeDialogueIndex!==undefined&&(!Number.isInteger(Number(data.homeDialogueIndex))||!number(data.homeDialogueIndex,0,1000000)))throw Error('invalid homeDialogueIndex');
   return true;
 }
 function normalizeLegacyStoryRead(data){
