@@ -32,25 +32,27 @@ function buildWeeklyLearningReport({
   const dueOccurrences = new Set();
   const completedReviewIds = new Set();
 
-  for (const review of safeReviews) {
+  for (let reviewIndex = 0; reviewIndex < safeReviews.length; reviewIndex++) {
+    const review = safeReviews[reviewIndex];
     if (!review || typeof review !== 'object') continue;
     const reviewId = typeof review.id === 'string' && review.id
       ? review.id
       : null;
+    const reviewKey = reviewId || 'legacy-review-' + reviewIndex;
     const history = Array.isArray(review.history) ? review.history : [];
 
-    for (const event of history) {
+    for (let eventIndex = 0; eventIndex < history.length; eventIndex++) {
+      const event = history[eventIndex];
       if (!event || typeof event !== 'object' || !inRange(event.date)) continue;
       const refs = Array.isArray(event.curriculumRefs)
         ? event.curriculumRefs.map(ref => ref && [ref.curriculumId, ref.unitId])
         : [];
-      const identity = event.id
+      // Only explicit event IDs establish duplicate identity. Legacy entries
+      // without IDs are distinct array events, even if their snapshots match.
+      const identity = typeof event.id === 'string' && event.id
         ? String(event.id)
-        : JSON.stringify([
-            reviewId, event.date, event.dueDate || null,
-            event.outcome || null, refs
-          ]);
-      const key = (reviewId || 'legacy-review') + '|' + identity;
+        : 'legacy-event-' + eventIndex;
+      const key = reviewKey + '|' + identity;
       if (seenEvents.has(key)) continue;
       seenEvents.add(key);
       reviewEvents.push(event);
@@ -61,12 +63,12 @@ function buildWeeklyLearningReport({
     // distinct due occurrence once, even if the same history event was duplicated.
     for (const event of history) {
       if (!event || typeof event !== 'object' || !inRange(event.dueDate)) continue;
-      dueOccurrences.add((reviewId || 'legacy-review') + '|' + event.dueDate);
+      dueOccurrences.add(reviewKey + '|' + event.dueDate);
     }
 
     // An unfinished item contributes its current scheduled due occurrence.
     if (review.completed !== true && inRange(review.dueDate)) {
-      dueOccurrences.add((reviewId || 'legacy-review') + '|' + review.dueDate);
+      dueOccurrences.add(reviewKey + '|' + review.dueDate);
     }
   }
 
