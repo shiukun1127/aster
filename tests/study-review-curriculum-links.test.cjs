@@ -175,3 +175,9 @@ test('review history snapshots include the previous due date and unit reference 
   assert.match(html, /function buildReviewHistoryEvent\(item,outcome,today,curricula\)\{return \{date:today,dueDate:item\.dueDate,subject:item\.subject,title:item\.title,outcome,curriculumRefs:/);
   assert.match(html, /item\.history\.push\(buildReviewHistoryEvent\(item,outcome,today,db\.curricula\)\)/);
 });
+
+test('home review shortcut opens the planner instead of silently recording successful recall', () => {
+  assert.match(html, /function openReviewPlanner\(\)\{go\('record'\)/);
+  assert.match(html, /onclick="openReviewPlanner\(\)">結果を記録/);
+  assert.doesNotMatch(html, /onclick="completeReview\(this\.dataset\.id\);renderHomeCommandCenter\(\)">完了/);
+});
