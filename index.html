@@ -1103,7 +1103,7 @@ async function importPhotoZip(inputId='photoZip'){
   try{
     await openPhotoDB();
     const zip=await JSZip.loadAsync(file,{checkCRC32:true});
-    const entries=Object.values(zip.files).filter(f=>!f.dir&&!f.name.startsWith('__MACOSX/')&&!f.name.split('/').pop().startsWith('._')/\.(jpe?g|png|webp|gif)$/i.test(f.name));
+    const entries=Object.values(zip.files).filter(f=>!f.dir&&!f.name.startsWith('__MACOSX/')&&!f.name.split('/').pop().startsWith('._')&&/\.(jpe?g|png|webp|gif)$/i.test(f.name));
     const existing=await new Promise((resolve,reject)=>{const q=photoTransaction().getAllKeys();q.onsuccess=()=>resolve(q.result||[]);q.onerror=()=>reject(q.error)});
     const plan=planPhotoImport(entries,existing);
     if(!plan.length){if(status)status.textContent='取り込める写真が見つからなかったよ。';return toast('写真が見つからなかったよ')}
