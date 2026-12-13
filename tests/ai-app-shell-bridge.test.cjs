@@ -72,7 +72,7 @@ test('app-shell entry point is local-only and contains no transport or storage w
 });
 
 test('all inline application scripts and browser AI modules parse as JavaScript', () => {
-  const inlineScripts = [...html.matchAll(/<script(?:\\s[^>]*)?>([\\s\\S]*?)<\\/script>/gi)]
+  const inlineScripts = [...html.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/gi)]
     .map(match => match[1])
     .filter(source => source.trim().length > 0);
   assert.ok(inlineScripts.length > 0, 'main application script should be present');
