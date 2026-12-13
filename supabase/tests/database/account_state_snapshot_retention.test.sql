@@ -72,10 +72,10 @@ select is(
   'royal','restored payload matches the selected prior revision'
 );
 select throws_ok(
-  $ select * from public.commit_user_snapshot(
+  $$ select * from public.commit_user_snapshot(
     3,1,'{"records":[],"reports":[],"bosses":[],"homeBackground":"royal"}'::jsonb,
     'd2000000-0000-4000-8000-000000000001'
-  ) $,
+  ) $$,
   '22023','operation_id reused with different request',
   'restore operation IDs cannot be replayed through the ordinary commit endpoint'
 );
@@ -107,10 +107,10 @@ select is(
   'duplicate','same request remains idempotent after payload compaction'
 );
 select throws_ok(
-  $$ select * from public.commit_user_snapshot(
+  $$$ select * from public.commit_user_snapshot(
     null,1,'{"records":[],"reports":[],"bosses":[],"homeBackground":"academy"}'::jsonb,
     'd1000000-0000-4000-8000-000000000001'
-  ) $,
+  ) $$,
   '22023','operation_id reused with different request',
   'compacted operation IDs cannot be reused with different content'
 );
@@ -150,9 +150,9 @@ select is(
   'duplicate','restore retry remains idempotent after its source history expires'
 );
 select throws_ok(
-  $ select * from public.restore_user_snapshot(
+  $$ select * from public.restore_user_snapshot(
     2,3,'d2000000-0000-4000-8000-000000000001'
-  ) $,
+  ) $$,
   '22023','operation_id reused with different request',
   'restore operation ID cannot be reused for a different source revision'
 );
