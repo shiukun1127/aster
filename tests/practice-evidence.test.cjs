@@ -119,6 +119,26 @@ test('unit summaries aggregate only explicit breakdowns with sample size and lat
   assert.equal(result.units[0].latestDate, '2026-12-14');
 });
 
+test('stable unit-pair identity cannot collide when IDs contain separators', () => {
+  const left = { curriculumId: 'book::part', unitId: 'chapter' };
+  const right = { curriculumId: 'book', unitId: 'part::chapter' };
+  const result = validatePracticeEvent({
+    ...base,
+    curriculumRefs: [left, right]
+  });
+  assert.equal(result.valid, true);
+  const summary = summarizePracticeEvidence([{
+    ...base,
+    curriculumRefs: [left, right],
+    unitBreakdown: [
+      { ...left, questionCount: 4, correctCount: 3 },
+      { ...right, questionCount: 6, correctCount: 4 }
+    ]
+  }]);
+  assert.equal(summary.valid, true);
+  assert.equal(summary.units.length, 2);
+});
+
 test('rejects duplicate event IDs on import instead of inflating analysis', () => {
   const result = validatePracticeEvents([base, { ...base }]);
   assert.equal(result.valid, false);
