@@ -737,3 +737,5 @@ body:has(#home.active) .top,body:has(#home.active) .footer,body:has(#home.active
 .market-gacha p{margin:0 0 12px;color:#c5cfe0;font-size:11px}
 .market-gacha .primary{margin:8px 0}
 .home-command-intelligence{grid-column:1/-1}.home-intel-item{padding:10px 0;border-bottom:1px solid #ffffff18}.home-intel-item:last-child{border-bottom:0}.home-intel-top{display:flex;justify-content:space-between;gap:8px;align-items:center}.home-intel-top b{font-size:12px;color:#fff}.home-intel-top span{font-size:11px;color:#f3dca8}.home-intel-item p{margin:6px 0 9px;color:#d1c8df;font-size:11px;line-height:1.55}.home-intel-item button{width:100%;font-size:11px}.home-intel-note{display:block;margin-top:9px;color:#bdb2ce;font-size:10px;line-height:1.5}
+
+.audio-settings .audio-mute{display:flex;align-items:center;gap:9px;margin:14px 0;color:var(--white)}.audio-settings .audio-mute input{width:18px;height:18px;accent-color:var(--blue)}.audio-volume{display:grid;grid-template-columns:72px 1fr;align-items:center;gap:12px;margin:12px 0}.audio-volume label{font-size:13px;color:var(--muted)}.audio-volume input{width:100%;accent-color:var(--blue)}#audioStatus{margin:10px 0 0}
