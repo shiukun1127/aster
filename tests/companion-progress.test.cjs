@@ -23,7 +23,7 @@ test('completion is a separate, idempotent transition', () => {
 
 test('legacy storyRead IDs migrate to opened only, never completed', () => {
   const migrated = progress.normalizeProgress({}, ['kael-1', 'lilia-2']);
-  assert.equal(progress.getStatus(migrated, 'kael-1', true).opened, false);
+  assert.equal(progress.getStatus(migrated, 'kael-1', true).opened, true);
   assert.equal(progress.getStatus(migrated, 'kael-1', true).completed, false);
   assert.equal(progress.getStatus(migrated, 'kael-1', true).canReplay, false);
   assert.ok(Object.hasOwn(migrated.episodes, 'kael-1'));
