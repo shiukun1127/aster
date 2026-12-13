@@ -5,7 +5,7 @@
 -- These tests use synthetic auth.users only. Never run against production data.
 
 begin;
-select plan(17);
+select plan(22);
 
 insert into auth.users (
   id, aud, role, email, encrypted_password, email_confirmed_at,
@@ -76,7 +76,7 @@ select is(
   'account B cannot enumerate account A snapshot'
 );
 
--- Retries are idempotent; stale revisions do not overwrite newer state.
+-- Retry behavior, normal updates, and stale revision protection.
 select set_config(
   'request.jwt.claim.sub',
   '10000000-0000-4000-8000-000000000001',
@@ -92,11 +92,29 @@ select is(
 );
 select is(
   (select status from public.commit_user_snapshot(
-    0, 1, '{"marker":"stale-write"}'::jsonb,
+    1, 1, '{"marker":"account-a-updated"}'::jsonb,
+    'a0000000-0000-4000-8000-000000000008'
+  )),
+  'committed',
+  'a valid update commits against the current revision'
+);
+select is(
+  (select revision from public.user_state_snapshots),
+  2::bigint,
+  'a valid update advances the revision to two'
+);
+select is(
+  (select status from public.commit_user_snapshot(
+    1, 1, '{"marker":"stale-write"}'::jsonb,
     'a0000000-0000-4000-8000-000000000003'
   )),
   'conflict',
-  'stale expected revision is rejected'
+  'a stale expected revision is rejected after a newer commit'
+);
+select is(
+  (select payload ->> 'marker' from public.user_state_snapshots),
+  'account-a-updated',
+  'a stale write cannot overwrite the latest payload'
 );
 
 -- Direct table access is denied for every mutation and for the private ledger.
@@ -151,17 +169,37 @@ select throws_ok(
   'authentication required',
   'snapshot commits require an authenticated user'
 );
-select set_config(
-  'request.jwt.claim.sub',
-  '10000000-0000-4000-8000-000000000001',
-  true
+
+-- Test the FK cascade as the database owner, not as an authenticated client.
+reset role;
+delete from auth.users
+ where id = '10000000-0000-4000-8000-000000000001';
+select is(
+  (select count(*)::integer
+     from public.user_state_snapshots
+    where owner_id = '10000000-0000-4000-8000-000000000001'),
+  0,
+  'deleting an auth user cascades to its snapshot'
+);
+select is(
+  (select count(*)::integer
+     from public.user_state_snapshot_operations
+    where owner_id = '10000000-0000-4000-8000-000000000001'),
+  0,
+  'deleting an auth user cascades to its idempotency ledger'
 );
 
--- Reject malformed envelopes and payloads beyond the POC size limit.
+-- Re-enter the authenticated context to test envelope validation.
+set local role authenticated;
+select set_config(
+  'request.jwt.claim.sub',
+  '20000000-0000-4000-8000-000000000002',
+  true
+);
 select throws_ok(
   $$ select * from public.commit_user_snapshot(
        null, 2, '{"marker":"bad-version"}'::jsonb,
-       'a0000000-0000-4000-8000-000000000004'
+       'b0000000-0000-4000-8000-000000000004'
      ) $$,
   '22023',
   'unsupported schema version',
@@ -170,7 +208,7 @@ select throws_ok(
 select throws_ok(
   $$ select * from public.commit_user_snapshot(
        null, 1, '[]'::jsonb,
-       'a0000000-0000-4000-8000-000000000005'
+       'b0000000-0000-4000-8000-000000000005'
      ) $$,
   '22023',
   'payload must be a JSON object',
@@ -179,7 +217,7 @@ select throws_ok(
 select throws_ok(
   $$ select * from public.commit_user_snapshot(
        null, 1, pg_catalog.jsonb_build_object('blob', pg_catalog.repeat('x', 1048577)),
-       'a0000000-0000-4000-8000-000000000006'
+       'b0000000-0000-4000-8000-000000000006'
      ) $$,
   '22023',
   'payload exceeds 1 MiB proof-of-concept limit',
