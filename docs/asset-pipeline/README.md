@@ -32,7 +32,7 @@ The inventory command scans app source files for GitHub attachment image URLs an
 - Never infer a new pose by stretching or simply enlarging a full-body image.
 - Preserve character identity: face, hair, costume-defining features, palette, and silhouette are locked unless a change is explicitly approved.
 - Never remove backgrounds from opaque RGB artwork by assumption. Alpha requirements must be based on the inspected source and intended use.
-- Reuse existing approved art before requesting a new generation. The current first chibi batch plans ten non-Lilia characters with visually verified source references; Itsuki remains blocked until its official Issue #25 attachment is retrieved and verified. Lilia already has two chibi candidates in Issue #10 and should reuse those before generating replacements.
+- Reuse existing approved art before requesting a new generation. The current first chibi batch plans eleven non-Lilia characters with visually verified source references. Itsuki's Issue #25 reference was retrieved and visually checked on 2026-12-13; its dedicated spec is now included. Lilia already has two chibi candidates in Issue #10 and should reuse those before generating replacements. Lilia already has two chibi candidates in Issue #10 and should reuse those before generating replacements.
 - Keep generated assets out of runtime until human visual approval and integration checks are complete.
 
 ## Status boundary
