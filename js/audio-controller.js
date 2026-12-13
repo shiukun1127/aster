@@ -17,6 +17,9 @@
       /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(track.audioId||'')&&
       CATEGORIES.includes(track.category)&&Array.isArray(track.contexts)&&track.contexts.length>0&&
       track.contexts.every(context=>CONTEXTS.includes(context))&&
+      (!track.regionIds||(Array.isArray(track.regionIds)&&track.regionIds.length>0&&new Set(track.regionIds).size===track.regionIds.length&&track.regionIds.every(id=>/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(id))))&&
+      (!track.locationIds||(Array.isArray(track.locationIds)&&track.locationIds.length>0&&Array.isArray(track.regionIds)&&track.regionIds.length>0&&new Set(track.locationIds).size===track.locationIds.length&&track.locationIds.every(id=>/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(id))))&&
+      (!(track.regionIds||track.locationIds)||track.contexts.includes('region'))&&
       /^assets\/audio\/(?:[a-z0-9_-]+\/)*[a-z0-9][a-z0-9_-]*\.(mp3|ogg|wav|m4a|webm)$/.test(track.assetPath||'')&&
       ['mp3','ogg','wav','m4a','webm'].includes(track.format)&&track.assetPath.endsWith('.'+track.format)&&
       Number.isInteger(track.durationMs)&&track.durationMs>0&&track.durationMs<=3600000&&
@@ -35,15 +38,24 @@
     const settings=normalize(saved),players=new Map();
     const audioContextFactory=options.audioContextFactory||(function(){const C=root.AudioContext||root.webkitAudioContext;return C?new C():null});
     let homeSynth=null,atlasAmbience=null;
-    let unlocked=false,destroyed=false,currentContext='home';
+    let unlocked=false,destroyed=false,currentContext='home',currentRegionId=null,currentLocationId=null;
     function persist(){try{if(storage)storage.setItem(STORAGE_KEY,JSON.stringify(settings))}catch(error){}}
     function emit(){onChange(snapshot())}
-    function snapshot(){const active=Array.from(players.keys());if(homeSynth&&active.indexOf('bgm')<0)active.push('bgm');if(atlasAmbience&&active.indexOf('ambience')<0)active.push('ambience');return {muted:settings.muted,volumes:Object.assign({},settings.volumes),unlocked,activeCategories:active,currentContext}}
+    function snapshot(){const active=Array.from(players.keys());if(homeSynth&&active.indexOf('bgm')<0)active.push('bgm');if(atlasAmbience&&active.indexOf('ambience')<0)active.push('ambience');return {muted:settings.muted,volumes:Object.assign({},settings.volumes),unlocked,activeCategories:active,currentContext,currentRegionId,currentLocationId}}
+    function findTrack(context,category){
+      const candidates=(manifest.tracks||[]).filter(item=>item.category===category&&item.contexts&&item.contexts.includes(context)&&safeTrack(item));
+      if(context!=='region'||!currentRegionId)return candidates.find(item=>!item.regionIds&&!item.locationIds)||candidates[0]||null;
+      const locationMatch=currentLocationId&&candidates.find(item=>Array.isArray(item.regionIds)&&item.regionIds.includes(currentRegionId)&&Array.isArray(item.locationIds)&&item.locationIds.includes(currentLocationId));
+      if(locationMatch)return locationMatch;
+      const regionMatch=candidates.find(item=>Array.isArray(item.regionIds)&&item.regionIds.includes(currentRegionId)&&!item.locationIds);
+      if(regionMatch)return regionMatch;
+      return candidates.find(item=>!item.regionIds&&!item.locationIds)||null;
+    }
     function stopHomeSynth(){if(!homeSynth)return;try{homeSynth.stop()}catch(error){}homeSynth=null;}
     function stopAtlasAmbience(){if(!atlasAmbience)return;try{atlasAmbience.stop()}catch(error){}atlasAmbience=null;}
     function startAtlasAmbience(){
       if(atlasAmbience||!unlocked||settings.muted||currentContext!=='atlas'||settings.volumes.ambience<=0)return false;
-      const hasAsset=(manifest.tracks||[]).some(item=>item.category==='ambience'&&item.contexts&&item.contexts.includes('atlas')&&safeTrack(item));
+      const hasAsset=!!findTrack('atlas','ambience');
       if(hasAsset)return false;
       let ctx;try{ctx=audioContextFactory()}catch(error){return false}if(!ctx)return false;
       try{
@@ -102,17 +114,17 @@
       if(category==='bgm'){
         if(settings.volumes.bgm<=0)stopHomeSynth();
         else if(homeSynth)homeSynth.setGain(settings.muted?0:settings.volumes.bgm);
-        else if(unlocked&&!settings.muted&&currentContext==='home'&&!(manifest.tracks||[]).some(item=>item.category==='bgm'&&item.contexts&&item.contexts.includes('home')&&safeTrack(item)))startHomeSynth();
+        else if(unlocked&&!settings.muted&&currentContext==='home'&&!!!findTrack('home','bgm'))startHomeSynth();
       }
       persist();emit();return true;
     }
-    function unlock(){if(destroyed)return false;unlocked=true;if(currentContext==='home'&&!settings.muted&&!(manifest.tracks||[]).some(item=>item.category==='bgm'&&item.contexts&&item.contexts.includes('home')&&safeTrack(item)))startHomeSynth();if(currentContext==='atlas'&&!settings.muted){const ambienceTrack=(manifest.tracks||[]).some(item=>item.category==='ambience'&&item.contexts&&item.contexts.includes('atlas')&&safeTrack(item));if(ambienceTrack)playContext('atlas','ambience');else startAtlasAmbience();}emit();return true}
+    function unlock(){if(destroyed)return false;unlocked=true;if(currentContext==='home'&&!settings.muted&&!(manifest.tracks||[]).some(item=>item.category==='bgm'&&item.contexts&&item.contexts.includes('home')&&safeTrack(item)))startHomeSynth();if(currentContext==='atlas'&&!settings.muted){if(findTrack('atlas','ambience'))playContext('atlas','ambience');else startAtlasAmbience();}if(currentContext==='region'&&!settings.muted&&findTrack('region','ambience'))playContext('region','ambience');emit();return true}
     function setManifest(value){if(!value||!Array.isArray(value.tracks))return false;manifest=value;emit();return true}
     async function playContext(context,category){
       category=category||'bgm';
       if(destroyed||!unlocked||settings.muted||!CONTEXTS.includes(context)||!CATEGORIES.includes(category))return false;
       currentContext=context;
-      const track=(manifest.tracks||[]).find(item=>item.category===category&&item.contexts&&item.contexts.includes(context)&&safeTrack(item));
+      const track=findTrack(context,category);
       if(!track){if(category==='bgm'&&context==='home')return startHomeSynth();return false;}
       if(category==='bgm')stopHomeSynth();
       stop(category);
@@ -139,25 +151,32 @@
         emit();return false;
       }
     }
+    function setLocation(regionId,locationId){
+      if(typeof regionId!=='string'||!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(regionId))return false;
+      if(locationId!==null&&locationId!==undefined&&(typeof locationId!=='string'||!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(locationId)))return false;
+      currentRegionId=regionId;currentLocationId=locationId||null;
+      return setContext('region');
+    }
     function setContext(context){
       if(!CONTEXTS.includes(context))return false;
       currentContext=context;
+      if(context!=='region'){currentRegionId=null;currentLocationId=null;}
       if(context!=='home')stopHomeSynth();
-      if(context!=='atlas')stop('ambience');
+      if(context!=='atlas'&&context!=='region')stop('ambience');
       if(context==='ui'){stop('bgm');stop('ambience');emit();return false;}
       if(unlocked&&!settings.muted){
-        if(context==='home'&&!(manifest.tracks||[]).some(item=>item.category==='bgm'&&item.contexts&&item.contexts.includes('home')&&safeTrack(item))){const started=startHomeSynth();emit();return started;}
+        if(context==='home'&&!findTrack('home','bgm')){const started=startHomeSynth();emit();return started;}
         if(context==='atlas'){
-          const ambienceTrack=(manifest.tracks||[]).some(item=>item.category==='ambience'&&item.contexts&&item.contexts.includes('atlas')&&safeTrack(item));
-          if(ambienceTrack)playContext(context,'ambience');else startAtlasAmbience();
+          if(findTrack('atlas','ambience'))playContext(context,'ambience');else startAtlasAmbience();
         }
+        if(context==='region'&&findTrack('region','ambience'))playContext(context,'ambience');
         return playContext(context,'bgm');
       }
       emit();return false;
     }
     function destroy(){stopAll();stopHomeSynth();stopAtlasAmbience();destroyed=true;unlocked=false;emit()}
     emit();
-    return {unlock,playContext,setContext,setMuted,setVolume,setManifest,stop,stopAll,destroy,snapshot};
+    return {unlock,playContext,setContext,setLocation,setMuted,setVolume,setManifest,stop,stopAll,destroy,snapshot};
   }
   root.ASTERAudioControllerFactory=createController;
   root.ASTERAudioSafeTrack=safeTrack;
