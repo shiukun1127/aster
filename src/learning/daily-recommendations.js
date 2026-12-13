@@ -2,7 +2,7 @@
 
 const { summarizePracticeEvidence, validatePracticeEvents } = require('./practice-evidence');
 
-const ISO_DATE = /^\\d{4}-\\d{2}-\\d{2}$/;
+const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 
 function isIsoDate(value) {
   if (typeof value !== 'string' || !ISO_DATE.test(value)) return false;
