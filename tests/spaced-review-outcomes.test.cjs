@@ -10,7 +10,7 @@ const insightSource = fs.readFileSync(path.join(root, 'js/learning-insights.js')
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const validator = fs.readFileSync(path.join(root, 'js/backup-validation.js'), 'utf8');
 
-function harness(step = 0, { failSave = false } = {}) {
+function harness(step = 0, { failSave = false } = {}) {\n  class FixedDate extends Date { constructor(...args) { super(...(args.length ? args : ['2026-12-13T12:00:00'])); } static now() { return new Date('2026-12-13T12:00:00').getTime(); } }
   const item = {
     id: 'review-1', subject: '英語', title: '関係代名詞',
     dueDate: '2026-12-13', step, completed: false, history: []
