@@ -1,0 +1,45 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+
+const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+const match = html.match(/function parseStoredState\(raw,defaults\)\{[\s\S]*?\n\}/);
+assert.ok(match, 'parseStoredState helper must exist in app source');
+const parseStoredState = vm.runInNewContext(`${match[0]}; parseStoredState`, {});
+
+test('empty storage starts with defaults and no recovery gate', () => {
+  const defaults = { records: [], reports: [], goal: 180 };
+  const result = parseStoredState(null, defaults);
+  assert.equal(result.recovery, false);
+  assert.deepEqual(JSON.parse(JSON.stringify(result.state)), defaults);
+});
+
+test('valid stored data is merged with defaults for legacy optional fields', () => {
+  const defaults = { records: [], reports: [], goal: 180, inventory: [] };
+  const result = parseStoredState(JSON.stringify({ records: [{ id: 'r1' }], reports: [] }), defaults);
+  assert.equal(result.recovery, false);
+  assert.equal(result.state.goal, 180);
+  assert.deepEqual(JSON.parse(JSON.stringify(result.state.records)), [{ id: 'r1' }]);
+});
+
+test('malformed JSON is flagged without changing the original raw payload', () => {
+  const raw = '{ "records": [';
+  const result = parseStoredState(raw, { records: [], reports: [] });
+  assert.equal(result.recovery, true);
+  assert.equal(result.raw, raw);
+  assert.deepEqual(JSON.parse(JSON.stringify(result.state)), { records: [], reports: [] });
+});
+
+test('invalid roots and malformed known collection fields enter recovery mode', () => {
+  for (const raw of ['null', '[]', '"text"', JSON.stringify({ records: {} }), JSON.stringify({ reviews: {} }), JSON.stringify({ equipped: [] })]) {
+    assert.equal(parseStoredState(raw, { records: [], reports: [] }).recovery, true, raw);
+  }
+});
+
+test('unknown optional fields remain compatible and are retained', () => {
+  const result = parseStoredState(JSON.stringify({ records: [], reports: [], pluginState: { v: 1 } }), { records: [], reports: [] });
+  assert.equal(result.recovery, false);
+  assert.deepEqual(JSON.parse(JSON.stringify(result.state.pluginState)), { v: 1 });
+});
