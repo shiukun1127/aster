@@ -138,3 +138,81 @@ GitHub Actionsの最新実行を確認：
 ### 品質上の追加所見
 
 現在のCIは6件すべてService Workerテストで、AI会話やキャラクター人格の接続テストは存在しない。AIの実装場所が判明した後は、少なくとも「選択中キャラクターの人格だけが渡る」「履歴の上限が守られる」「秘密鍵がクライアントへ露出しない」「通信失敗時に固定会話や画面が壊れない」等の境界テストが必要になる。
+
+
+## 追加監査：AI基盤の別ブランチを発見（2026-12-13）
+
+### ブランチの特定
+
+リポジトリの全ブランチを確認したところ、`feature/ai-foundation-design` にAI基盤のまとまった実装が存在した。したがって、先の「mainにAI実装がない」という結果だけでは全体像として不十分だった。
+
+ただし、このブランチは現在の `main` と大きく分岐している。
+- 比較結果：`feature/ai-foundation-design` は `main` より121コミット先行、36コミット遅れ（diverged）。
+- 当該ブランチをheadとするPull Requestは見つからなかった。
+- 現在の公開版 `main` には、このブランチの `src/ai/`・`src/server/`・AI専用テスト群は含まれていない。
+
+よって、これは「公開版に統合済みのAI機能」ではなく、未統合の開発ブランチにあるAI基盤と扱う。
+
+### ブランチ内で実装されているもの
+
+- 5つの論理エージェント：ANALYST / PLANNER / TUTOR / GAME_MASTER / ARCHIVIST。
+- version 1のrequest/response contract、agent/task allowlist、応答schema検証。
+- localStorage上のASTERデータを読み取り専用の集計へ変換するread model。
+- エージェントごとの最小権限コンテキスト選択。
+- ブラウザ側のlocal request bridge（recovery状態では生成を拒否、JSON上限・task allowlist・deep freeze）。
+- Chat Completions互換のprovider adapter。
+- Node HTTP gateway、control tower、rate limit、in-memory quota、telemetry。
+- proposal / approval / backup / restore preview / data-integrity / outcome evaluation等の安全基盤。
+- AI関連の単体テスト群。
+
+### 実際にAIモデルが呼び出されるか
+
+このブランチの `index.html` は `aster-read-model.js`、`browser-bridge.js`、`browser-safety.js` を読み込む。AI LABパネルも存在するが、表示内容は「ローカル接続プレビュー」であり、選択したagent/taskのrequest JSONを端末内で組み立てて表示するだけ。
+
+確認結果：
+- ブラウザ側に `fetch()`、XHR、WebSocket、`/v1/ai/run` 呼び出しは見つからなかった。
+- AI LABはサーバー送信を行わないと画面上でも明示している。
+- provider adapterはNode側に存在するが、テストではmock fetchを使用し、実プロバイダーへのライブ通信は行っていない。
+- `src/server/ai-server.cjs` は任意起動のNodeサーバー。起動には `ASTER_AI_EXTERNAL_PROCESSING=true` が必要。
+- サーバーはデフォルトで `127.0.0.1` にbindする。
+- 本番の認証ID基盤、ブラウザへの安全なセッショントークン発行、外部AI処理の説明・同意・撤回UI、デプロイ済みサーバー、共有quota/cost管理は未実装と設計資料に明記されている。
+
+したがって、**provider transport adapterは実装されているが、ユーザーが公開版ブラウザから実際にモデルへ接続する本番AI機能はまだ完成していない**。
+
+### 12人のキャラクター人格との接続
+
+このAI基盤の5エージェントは学習分析・学習計画・教材解説・ゲーム提案・記憶候補作成を担当する論理ロールであり、12人の仲間キャラクターではない。
+
+provider側のsystem promptも「ASTER learning assistant」と各agentの役割説明を使う構成で、12人のCOMPANION_PROFILES、voiceStyle、固定台詞、個別ストーリーを選択して渡す処理は確認できなかった。
+
+よって、現時点では次の2系統を分けて管理する必要がある。
+1. **学習支援AI**：ANALYST等の5エージェント。別ブランチに安全基盤とprovider adapterがある。
+2. **仲間キャラクターAI会話**：12人の人格・口調・関係性を使う会話機能。今回確認したAI基盤では未接続。
+
+### CI・テストの状態
+
+`feature/ai-foundation-design` の最新確認可能なActions実行（2026-12-12）は失敗している。
+- 148テスト中140成功、8失敗。
+- AI関連の失敗：3件。
+  - backup corruptionテストが `checksum_mismatch` を期待する一方、実装は先に `payload_size_mismatch` を返す（テストの改変手順・期待値の不整合）。
+  - browser read-model parityテストで、別VM realm由来のplain objectをNode側の厳密なprototype判定が拒否する。
+  - TUTORのevidenceRefs重複を実装がSetで黙って重複排除し、テストが期待する拒否にならない。
+- 残り5件はapp-shell側のテスト失敗（inline script parse、backup validation、recovery等）。
+
+一方、現在の `main` の最新CIは6/6成功。ただしmainのテストはService Workerのみで、AIテストは含まれていない。
+
+### ドキュメントと実装の不一致
+
+`docs/ai/BACKEND.md` の最初のserver composition例は `ASTER_AI_PROVIDER_API_KEY` / `ASTER_AI_PROVIDER_ENDPOINT` を参照するが、実際の `src/server/ai-server.cjs` が読む環境変数は `ASTER_AI_API_KEY` / `ASTER_AI_ENDPOINT`。起動手順の例と実装が一致していないため、統合前に修正が必要。
+
+### 統合判断
+
+このブランチをそのままmainへmergeするのは推奨しない。
+理由：
+1. mainと36コミット分の差分があり、index.html・Service Workerを含む広い変更がある。
+2. 最新CIが8件失敗している。
+3. 本番認証・同意・サーバー運用が未完成。
+4. 5エージェント基盤と12人の仲間AIは別機能であり、人格接続がない。
+5. AI利用の実通信が存在するというユーザー環境の事実は、この公開リポジトリの現行コードだけでは説明できていない。
+
+次の安全な進め方は、AI基盤ブランチをmainへ一括mergeするのではなく、まず最新mainを基準に差分を再構成し、失敗テストを解消したうえで、read model・contract・provider gatewayを小さな単位で移植すること。その後に認証・同意・運用制限を実装し、最後に12人の仲間人格を別レイヤーとして接続する。
