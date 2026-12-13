@@ -28,11 +28,11 @@ The inventory command scans app source files for GitHub attachment image URLs an
 ## Non-negotiable art rules
 
 - A transparent, irregularly shaped character cutout is one deliverable per file. Never combine several cutouts into a sheet.
-- Sprite sheets are permitted only for regular rectangular grids with explicit rows, columns, and cell dimensions.
+- Dedicated chibi art uses the `character_chibi` kind and is one transparent PNG per character and pose; it must never be combined with other cutouts.\n- Sprite sheets are permitted only for regular rectangular grids with explicit rows, columns, and cell dimensions.
 - Never infer a new pose by stretching or simply enlarging a full-body image.
 - Preserve character identity: face, hair, costume-defining features, palette, and silhouette are locked unless a change is explicitly approved.
 - Never remove backgrounds from opaque RGB artwork by assumption. Alpha requirements must be based on the inspected source and intended use.
-- Reuse existing approved art before requesting a new generation.
+- Reuse existing approved art before requesting a new generation. The current first chibi batch plans ten non-Lilia characters with visually verified source references; Itsuki remains blocked until its official Issue #25 attachment is retrieved and verified. Lilia already has two chibi candidates in Issue #10 and should reuse those before generating replacements.
 - Keep generated assets out of runtime until human visual approval and integration checks are complete.
 
 ## Status boundary
