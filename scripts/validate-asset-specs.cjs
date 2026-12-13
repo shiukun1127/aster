@@ -17,7 +17,7 @@ function validateManifest(manifest) {
   const ids = new Set();
   const outputPaths = new Set();
   const allowedKinds = new Set([
-    'character_fullbody', 'character_halfbody', 'character_icon',
+    'character_fullbody', 'character_halfbody', 'character_icon', 'character_chibi',
     'expression', 'ui_icon', 'background', 'sprite_sheet'
   ]);
 
@@ -92,7 +92,7 @@ function validateManifest(manifest) {
     } else if (asset.sheet !== undefined) {
       errors.push(at + '.sheet is only allowed for sprite_sheet assets');
     }
-    if (['character_fullbody', 'character_halfbody', 'character_icon', 'expression'].includes(asset.kind) &&
+    if (['character_fullbody', 'character_halfbody', 'character_icon', 'character_chibi', 'expression'].includes(asset.kind) &&
         output.alpha !== 'required' && direction.background === 'transparent') {
       errors.push(at + ' transparent character art must require alpha');
     }
