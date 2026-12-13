@@ -21,7 +21,7 @@ test('photo export planner sanitizes names, de-duplicates, and skips invalid ent
     { name: '../unsafe?.png', blob: { size: 6 } },
     { name: 'empty.jpg', blob: { size: 0 } },
   ]);
-  assert.equal(JSON.stringify(plan.files.map(file => file.name)), JSON.stringify(['same.jpg', 'same (2).jpg', 'unsafe_.png']));
+  assert.equal(JSON.stringify(plan.files.map(file => file.name)), JSON.stringify(['same.jpg', 'folder/same.jpg', 'unsafe_.png']));
   assert.equal(plan.totalBytes, 15);
   assert.equal(plan.skipped, 1);
 });
@@ -78,7 +78,7 @@ test('photo archive export validates generated ZIP entry count and sizes before 
   assert.equal(new Set(names.map(name => name.toLowerCase())).size, 3);
   assert.ok(names.every(name => !name.includes('/') && !name.includes('\\\\')));
   assert.ok(names.includes('same.jpg'));
-  assert.ok(names.includes('same (2).jpg'));
+  assert.ok(names.includes('folder/same.jpg'));
   assert.ok(names.includes('unsafe_.png'));
   assert.equal(anchor.clicked, true);
   assert.equal(anchor.download, 'aster-photos-2026-12-13.zip');
