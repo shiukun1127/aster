@@ -46,10 +46,12 @@ supabase db reset
 supabase test db
 ```
 
-The test creates two synthetic Auth users and checks own-row visibility, cross-account
-isolation, first commits, idempotent replay, stale-revision rejection, direct-update
-denial, operation-ID misuse, unsupported schema versions, non-object payload rejection,
-and the 1 MiB payload limit. It ends with a rollback and must never be pointed at production.
+The current test plan has **17 assertions**. It creates two synthetic Auth users and checks
+own-row visibility, cross-account isolation, first commits, idempotent replay, stale-revision
+rejection, direct INSERT/UPDATE/DELETE denial, idempotency-ledger confidentiality,
+unauthenticated RPC rejection, operation-ID misuse, unsupported schema versions,
+non-object payload rejection, and the 1 MiB payload limit. It ends with a rollback and
+must never be pointed at production.
 
 ### Verified CI result — 2026-12-13
 
@@ -61,12 +63,16 @@ successfully on branch `foundation/supabase-db-tests-20261213`.
 - Supabase CLI setup and version verification: success (CLI 3.6.0).
 - Disposable local Supabase stack startup: success.
 - Database reset and migration application: success.
-- pgTAP: **1 file, 13 tests, all successful; Result: PASS**.
+- Initial pgTAP suite: **1 file, 13 tests, all successful; Result: PASS**.
 - Local Supabase stack cleanup: success.
 
-This verifies the migration and the 13 assertions in the disposable local CI database.
-It does not verify a hosted Supabase project, production credentials, real user data,
-client-side sync, or multi-device behavior.
+The test suite has since been expanded from 13 to 17 assertions to cover direct insert/delete
+denial, idempotency-ledger confidentiality, and unauthenticated RPC rejection. The expanded
+17-assertion suite is awaiting its own CI result; do not count it as passed until that run
+completes successfully.
+
+This CI validation uses a disposable local database. It does not verify a hosted Supabase
+project, production credentials, real user data, client-side sync, or multi-device behavior.
 
 ## Known development constraints and failure avoidance
 
@@ -103,6 +109,7 @@ The email signup option belongs at `[auth.email].enabled` (not the deprecated
 | Read own row | A selects `user_state_snapshots` | Exactly A's row |
 | Cross-account read | B selects the table | A's row is invisible; B sees zero rows before own commit |
 | Direct mutation | A attempts direct INSERT/UPDATE/DELETE | Permission denied |
+| Ledger confidentiality | A selects `user_state_snapshot_operations` | Permission denied |
 | First commit for B | B, expected revision `NULL` | `committed`, revision 1 for B, independent of A |
 | Cross-account write | B calls RPC with a payload naming A in JSON | Any such field is ordinary untrusted payload; stored owner remains B |
 | Normal update | A, expected revision 1 | `committed`, revision 2 |
@@ -117,8 +124,8 @@ The email signup option belongs at `[auth.email].enabled` (not the deprecated
 
 ## Acceptance gate before any ASTER integration
 
-- [x] Local migration and 13 current pgTAP assertions pass in CI.
-- [ ] Cross-account read/write/delete tests cover all operations using ordinary user JWTs.
+- [x] Initial 13-assertion local migration and pgTAP suite passed in CI.
+- [ ] Expanded 17-assertion suite passes in CI.
 - [ ] Concurrent first-write and update tests prove only one winner per revision.
 - [ ] Duplicate delivery and operation-ID misuse behave as specified.
 - [ ] Database policies and grants are inspected independently of the UI.
