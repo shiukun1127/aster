@@ -5,7 +5,7 @@
 -- These tests use synthetic auth.users only. Never run against production data.
 
 begin;
-select plan(28);
+select plan(29);
 
 insert into auth.users (
   id, aud, role, email, encrypted_password, email_confirmed_at,
@@ -282,5 +282,5 @@ select is(
   'rejected nested payloads leave the previous snapshot revision unchanged'
 );
 
-select * from finish();
+select is(\n  (select payload -> 'extensions' ->> 'marker' from public.user_state_snapshots),\n  'account-b',\n  'rejected nested payloads leave the previous snapshot payload unchanged'\n);\n\nselect * from finish();
 rollback;
