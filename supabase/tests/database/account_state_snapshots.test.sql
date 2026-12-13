@@ -1,0 +1,120 @@
+-- Integration tests for the ASTER account snapshot POC.
+-- Run against a disposable Supabase local database after applying migrations:
+--   supabase db reset
+--   supabase test db
+-- These tests use synthetic auth.users only. Never run against production data.
+
+begin;
+select plan(10);
+
+insert into auth.users (
+  id, aud, role, email, encrypted_password, email_confirmed_at,
+  raw_app_meta_data, raw_user_meta_data, created_at, updated_at
+) values
+  (
+    '10000000-0000-4000-8000-000000000001',
+    'authenticated', 'authenticated', 'aster-test-a@example.invalid', '',
+    now(), '{}'::jsonb, '{}'::jsonb, now(), now()
+  ),
+  (
+    '20000000-0000-4000-8000-000000000002',
+    'authenticated', 'authenticated', 'aster-test-b@example.invalid', '',
+    now(), '{}'::jsonb, '{}'::jsonb, now(), now()
+  );
+
+set local role authenticated;
+
+-- Account A creates its own first snapshot.
+select set_config(
+  'request.jwt.claim.sub',
+  '10000000-0000-4000-8000-000000000001',
+  true
+);
+select is(
+  (select status from public.commit_user_snapshot(
+    null, 1, '{"marker":"account-a"}'::jsonb,
+    'a0000000-0000-4000-8000-000000000001'
+  )),
+  'committed',
+  'account A can create its own snapshot'
+);
+select is(
+  (select payload ->> 'marker'
+     from public.user_state_snapshots),
+  'account-a',
+  'account A reads its own snapshot'
+);
+select is(
+  (select count(*)::integer from public.user_state_snapshots),
+  1,
+  'account A sees exactly one snapshot'
+);
+
+-- Account B creates its own snapshot and cannot read A's row.
+select set_config(
+  'request.jwt.claim.sub',
+  '20000000-0000-4000-8000-000000000002',
+  true
+);
+select is(
+  (select status from public.commit_user_snapshot(
+    null, 1, '{"marker":"account-b"}'::jsonb,
+    'b0000000-0000-4000-8000-000000000002'
+  )),
+  'committed',
+  'account B can create its own snapshot'
+);
+select is(
+  (select payload ->> 'marker'
+     from public.user_state_snapshots),
+  'account-b',
+  'account B reads only its own snapshot'
+);
+select is(
+  (select count(*)::integer from public.user_state_snapshots),
+  1,
+  'account B cannot enumerate account A snapshot'
+);
+
+-- Retries are idempotent; stale revisions do not overwrite newer state.
+select set_config(
+  'request.jwt.claim.sub',
+  '10000000-0000-4000-8000-000000000001',
+  true
+);
+select is(
+  (select status from public.commit_user_snapshot(
+    null, 1, '{"marker":"account-a"}'::jsonb,
+    'a0000000-0000-4000-8000-000000000001'
+  )),
+  'duplicate',
+  'replaying the same operation returns duplicate'
+);
+select is(
+  (select status from public.commit_user_snapshot(
+    0, 1, '{"marker":"stale-write"}'::jsonb,
+    'a0000000-0000-4000-8000-000000000003'
+  )),
+  'conflict',
+  'stale expected revision is rejected'
+);
+
+select throws_ok(
+  $$ update public.user_state_snapshots
+        set payload = '{"marker":"bypass"}'::jsonb $$,
+  '42501',
+  'permission denied for table user_state_snapshots',
+  'authenticated clients cannot bypass the commit RPC'
+);
+select throws_ok(
+  $$ select * from public.commit_user_snapshot(
+       null, 1, '{"marker":"different-request"}'::jsonb,
+       'a0000000-0000-4000-8000-000000000001'
+     ) $$,
+  '22023',
+  'operation_id reused with different request',
+  'an operation ID cannot be reused for different content'
+);
+
+select * from finish();
+rollback;
