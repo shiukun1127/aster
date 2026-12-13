@@ -77,6 +77,8 @@ test('history event freezes the unit reference and display labels at completion 
     [{ id: 'book-a', name: '英語長文', units: [{ id: 'unit-1', name: '関係詞' }] }]
   );
   assert.equal(event.outcome, 'recalled');
+  assert.equal(event.title, '関係代名詞');
+  assert.equal(event.subject, '英語');
   assert.equal(event.curriculumRefs[0].curriculumId, 'book-a');
   assert.equal(event.curriculumRefs[0].unitId, 'unit-1');
   assert.equal(event.curriculumRefs[0].unitName, '関係詞');
