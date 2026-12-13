@@ -193,12 +193,12 @@ begin
 
   -- Per-account opportunistic compaction ensures active accounts do not need a
   -- separate scheduler to enforce the 30-day request-payload window.
-  update public.user_state_snapshot_operations
+  update public.user_state_snapshot_operations as ops
      set request_payload = null,
          compacted_at = clock_timestamp()
-   where owner_id = v_owner
-     and request_payload is not null
-     and committed_at < clock_timestamp() - interval '30 days';
+   where ops.owner_id = v_owner
+     and ops.request_payload is not null
+     and ops.committed_at < clock_timestamp() - interval '30 days';
 
   select * into v_existing
     from public.user_state_snapshot_operations
