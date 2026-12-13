@@ -260,4 +260,96 @@ function buildDueReviewRecommendations(reviews, {
   };
 }
 
-module.exports = { isIsoDate, buildPracticeBasedDailyRecommendations, buildDueReviewRecommendations };
+/**
+ * Compose evidence candidates and delegate all scheduling decisions to the
+ * existing planner. The planner is injected so this module stays independent
+ * from the legacy browser bundle and cannot silently fork its budget rules.
+ */
+function buildEvidenceBasedDailyPlan({
+  practiceEvents,
+  reviews,
+  existingTasks = [],
+  today,
+  availableMinutes,
+  planBuilder,
+  practiceOptions = {},
+  reviewOptions = {}
+} = {}) {
+  if (typeof planBuilder !== 'function') {
+    return { valid: false, reason: 'planBuilder must be a function' };
+  }
+  if (!Array.isArray(existingTasks)) {
+    return { valid: false, reason: 'existingTasks must be an array' };
+  }
+
+  const practice = buildPracticeBasedDailyRecommendations(practiceEvents, {
+    ...practiceOptions,
+    today
+  });
+  if (!practice.valid) return { valid: false, source: 'practice', reason: practice.reason };
+
+  const dueReviews = buildDueReviewRecommendations(reviews, {
+    ...reviewOptions,
+    today,
+    existingTasks
+  });
+  if (!dueReviews.valid) return { valid: false, source: 'reviews', reason: dueReviews.reason };
+
+  const candidates = [
+    ...dueReviews.candidates.map(candidate => ({
+      ...candidate,
+      source: 'due-review'
+    })),
+    ...practice.candidates.map(candidate => ({
+      ...candidate,
+      source: 'practice'
+    }))
+  ];
+
+  let plan;
+  try {
+    plan = planBuilder(candidates, existingTasks, availableMinutes, today);
+  } catch (error) {
+    return { valid: false, reason: 'planBuilder failed' };
+  }
+  if (!plan || !Array.isArray(plan.tasks)) {
+    return { valid: false, reason: 'planBuilder returned an invalid plan' };
+  }
+
+  const candidateByKey = new Map(candidates.map(candidate => [
+    candidate.subject + '|' + candidate.title.trim().toLocaleLowerCase(),
+    candidate
+  ]));
+  const tasks = plan.tasks.map(task => {
+    const candidate = task && typeof task.subject === 'string' && typeof task.title === 'string'
+      ? candidateByKey.get(task.subject + '|' + task.title.trim().toLocaleLowerCase())
+      : undefined;
+    if (!candidate) return { ...task };
+    return {
+      ...task,
+      recommendationSource: candidate.source,
+      evidence: candidate.evidence,
+      ...(candidate.curriculumRefs ? { curriculumRefs: candidate.curriculumRefs } : {}),
+      ...(candidate.reviewId ? { reviewId: candidate.reviewId } : {})
+    };
+  });
+
+  return {
+    valid: true,
+    tasks,
+    plan: { ...plan, tasks },
+    diagnostics: {
+      practice: practice.diagnostics,
+      reviews: dueReviews.diagnostics,
+      candidateCount: candidates.length,
+      plannedCandidateCount: tasks.length
+    }
+  };
+}
+
+module.exports = {
+  isIsoDate,
+  buildPracticeBasedDailyRecommendations,
+  buildDueReviewRecommendations,
+  buildEvidenceBasedDailyPlan
+};
