@@ -10,7 +10,7 @@ function isIsoDate(value) {
 }
 
 function isIsoDateTime(value) {
-  if (typeof value !== 'string' || !/^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,3})?(?:Z|[+-]\\d{2}:\\d{2})$/.test(value)) return false;
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?(?:Z|[+-]\d{2}:\d{2})$/.test(value)) return false;
   return isIsoDate(value.slice(0, 10)) && Number.isFinite(Date.parse(value));
 }
 
@@ -60,7 +60,9 @@ function validatePracticeEvent(event) {
     return { valid: false, reason: 'event id is required' };
   }
   if (!isIsoDate(event.date)) return { valid: false, reason: 'date must be a valid ISO date' };
-  if (!isIsoDateTime(event.occurredAt)) return { valid: false, reason: 'occurredAt must be a valid ISO timestamp with timezone' };
+  if (!isIsoDateTime(event.occurredAt) || event.occurredAt.slice(0, 10) !== event.date) {
+    return { valid: false, reason: 'occurredAt must be a valid timezone-qualified timestamp matching date' };
+  }
   if (typeof event.subject !== 'string' || !event.subject || event.subject.length > 80) {
     return { valid: false, reason: 'subject is required' };
   }
