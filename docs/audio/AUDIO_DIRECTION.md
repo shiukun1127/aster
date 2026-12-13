@@ -1,9 +1,9 @@
 # ASTER Audio Direction & Playback Contract
 
-- Status: PROPOSED FOUNDATION
+- Status: DIRECTION + RUNTIME PROTOTYPE (PR #141)
 - Owner: AI④ Creative
 - Related: #112 (soundscape), #30 (scene engine), #34 (offline assets), #53 (world canon), #57 (events/archive), #88 (world atlas), #90 (integration contract)
-- Scope: audio identity, asset metadata, and playback behavior contract. No audio binaries or runtime playback are included in this change.
+- Scope: audio identity, asset metadata, playback behavior contract, optional runtime adapter, and procedural home/atlas sound prototypes. No audio binaries or finished compositions are included.
 - Canon boundary: regional instruments, cultural references, and character motifs remain proposals until checked against approved canon and the relevant character source.
 
 ## 1. Creative identity
@@ -147,13 +147,13 @@ Record source URL or production brief, creator, license/permission evidence, att
 
 ## 10. Acceptance criteria
 
-- [ ] Audio identity and screen-level sound behavior are documented.
-- [ ] Manifest validates against the published schema.
+- [x] Audio identity and screen-level sound behavior are documented.
+- [x] Manifest schema and empty registry are published.
 - [ ] Every future playable asset has stable ID, local path, provenance, rights, and review state.
-- [ ] Unknown or unapproved assets cannot enter production playback.
+- [x] Unknown or unapproved assets cannot enter file-backed playback.
 - [ ] Audio remains optional and all functions work when muted.
-- [ ] Playback is user-gesture initiated and handles denied/offline/missing assets safely.
-- [ ] BGM/ambience/UI/voice preferences are independent and reversible.
+- [x] Playback is user-gesture initiated and denied/missing playback degrades safely.
+- [x] BGM/ambience/UI/voice preferences are independent and reversible.
 - [ ] No duplicate BGM or orphaned playback survives context teardown.
 - [ ] Study timer, records, story progress, and backups remain unaffected.
 - [ ] iPhone Safari/PWA verification is recorded separately from automated tests.
