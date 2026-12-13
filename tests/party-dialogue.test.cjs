@@ -24,10 +24,19 @@ test('three-member parties cycle through each supported lead/member exchange in 
   assert.deepEqual(result.map(item=>item.line),[dialogue.lilia.nagi,dialogue.lilia.kael]);
 });
 
-test('does not invent a relationship between the two non-lead party members',()=>{
-  const result=selectPartyRelationshipDialogues([edge('lilia','kael'),edge('lilia','nagi')],['lilia','nagi','kael'],'lilia',dialogue);
-  assert.equal(result.some(item=>item.otherId==='kael'&&item.otherId==='nagi'),false);
+test('a relationship between two non-lead members cannot unlock a lead dialogue by itself',()=>{
+  const result=selectPartyRelationshipDialogues([edge('kael','nagi')],['lilia','nagi','kael'],'lilia',dialogue);
+  assert.deepEqual(result,[]);
+});
+test('supported lead exchanges do not add or rewrite graph edges',()=>{
+  const graph=[edge('lilia','kael'),edge('lilia','nagi')];
+  const before=JSON.stringify(graph);
+  const result=selectPartyRelationshipDialogues(graph,['lilia','nagi','kael'],'lilia',dialogue);
   assert.equal(result.length,2);
+  assert.deepEqual(result.map(item=>item.relationshipEdgeId),[
+    'relationship:lilia:nagi:profile','relationship:lilia:kael:profile'
+  ]);
+  assert.equal(JSON.stringify(graph),before);
 });
 
 test('accepts an explicitly authored edge from the other perspective without making it reciprocal',()=>{
