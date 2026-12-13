@@ -71,6 +71,21 @@ type StageReconciliation =
   | { status: "not-found"; retainDraft: true; reason: "no-durable-pending-record" }
   | { status: "failed"; errorCode: string };
 
+type RecoveryResolutionRequest =
+  | {
+      action: "rebase-and-apply";
+      recoveryId: RecoveryId;
+      newMutationId: MutationId;
+      expectedRevision: Revision;
+      candidate: PersistedAsterState;
+    }
+  | {
+      action: "discard";
+      recoveryId: RecoveryId;
+      newMutationId: MutationId;
+      expectedRevision: Revision;
+    };
+
 type CommitResult =
   | {
       status: "committed";
@@ -156,13 +171,9 @@ interface AsterPersistence {
     fingerprint: string
   ): Promise<StageReconciliation>; // query pending store after an uncertain stage outcome
   reconcileMutation(candidate: StagedMutation): Promise<CommitResult>; // reload + query operations ledger
-  resolveRecoveryCandidate(args: {
-    recoveryId: RecoveryId;
-    action: "rebase-and-apply" | "discard";
-    newMutationId: MutationId;
-    expectedRevision: Revision;
-    candidate?: PersistedAsterState;
-  }): Promise<CommitResult | { status: "discarded"; resolutionMutationId: MutationId }>;
+  resolveRecoveryCandidate(args: RecoveryResolutionRequest): Promise<
+    CommitResult | { status: "discarded"; resolutionMutationId: MutationId }
+  >;
   readRecoveryCandidate(recoveryId: RecoveryId): Promise<DeepReadonly<PersistedAsterState> | null>;
   exportRecoveryCandidate(recoveryId: RecoveryId): Promise<BlobOrTextHandle>;
   retryMirrorRepair(): Promise<{ status: "repaired" } | { status: "pending"; errorCode: string }>;
@@ -218,6 +229,20 @@ await mutationQueue.enqueue(async () => {
   );
   if (staged.status === "failed") {
     preserveFailedAttemptForRecovery(staged);
+    return;
+  }
+  if (staged.status === "uncertain") {
+    const reconciledStage = await persistence.reconcileStage(
+      staged.identityNamespace, staged.mutationId, staged.fingerprint
+    );
+    if (reconciledStage.status === "pending-found") {
+      // Resume only the exact staged identity/fingerprint.
+      const result = await persistence.commitCandidate(reconciledStage.candidate);
+      handleCommitResult(result);
+    } else {
+      // Do not claim durability; retain or ask the caller to re-enter the draft.
+      preserveOrRequestDraftAfterNotFound(reconciledStage);
+    }
     return;
   }
   const result = await persistence.commitCandidate(staged.candidate);
