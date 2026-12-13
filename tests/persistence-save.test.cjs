@@ -20,7 +20,7 @@ function createSaveHarness(overrides = {}) {
     writes: 0,
     notices: [],
     toasts: [],
-    throwOnWrite: false,
+    throwOnWrite: false,\n    throwOnRead: false,
   };
   const context = {
     KEY: state.KEY,
@@ -30,7 +30,7 @@ function createSaveHarness(overrides = {}) {
     storageConflictRaw: state.storageConflictRaw,
     lastKnownStorageValue: state.lastKnownStorageValue,
     localStorage: {
-      getItem: () => state.storageValue,
+      getItem: () => { if (state.throwOnRead) throw new Error('storage unavailable'); return state.storageValue; },
       setItem: (key, value) => {
         state.writes++;
         if (state.throwOnWrite) throw new Error('quota exceeded');
@@ -46,7 +46,7 @@ function createSaveHarness(overrides = {}) {
   context.storageConflictDetected = state.storageConflictDetected;
   context.storageConflictRaw = state.storageConflictRaw;
   context.lastKnownStorageValue = state.lastKnownStorageValue;
-  context.localStorage.getItem = () => state.storageValue;
+  context.localStorage.getItem = () => { if (state.throwOnRead) throw new Error('storage unavailable'); return state.storageValue; };
   context.localStorage.setItem = (key, value) => {
     state.writes++;
     if (state.throwOnWrite) throw new Error('quota exceeded');
@@ -96,4 +96,14 @@ test('every application save call is guarded by a failure branch', () => {
   const guarded = [...html.matchAll(/if\s*\(\s*!save\s*\(\s*\)\s*\)/g)].length;
   assert.equal(calls, 44, 'review all save call sites when this count changes');
   assert.equal(guarded, calls, 'every mutation must handle a failed save');
+});
+
+
+test('save refuses to overwrite when localStorage cannot be read', () => {
+  const h = createSaveHarness({ throwOnRead: true });
+  const previous = h.context.lastKnownStorageValue;
+  assert.equal(h.save(), false);
+  assert.equal(h.context.lastKnownStorageValue, previous);
+  assert.equal(h.state.writes, 0);
+  assert.match(h.state.toasts[0], /保存できなかった/);
 });
