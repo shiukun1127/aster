@@ -25,7 +25,7 @@ function fakePlanBuilder(candidates, existingTasks, availableMinutes, date) {
 function practiceEvent() {
   const ref = { curriculumId: 'eng-book', unitId: 'relative', curriculumName: '英語長文', unitName: '関係詞' };
   return {
-    id: 'practice-1', date: today, subject: '英語',
+    id: 'practice-1', date: today, occurredAt: today + 'T09:15:30.000Z', subject: '英語',
     questionCount: 10, correctCount: 4, retryCount: 2, hintCount: 1,
     curriculumRefs: [ref],
     unitBreakdown: [{ curriculumId: ref.curriculumId, unitId: ref.unitId, questionCount: 10, correctCount: 4 }]
