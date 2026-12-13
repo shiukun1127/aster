@@ -151,9 +151,10 @@
           "poseDescription": "Upright formal full-body chibi, distinct from official standing art.",
           "visualAssessment": {
             "reviewedAt": "2026-12-13",
-            "alphaChannel": "RGBA; alpha range 0–255; transparent area verified",
-            "uiFitStatus": "not-tested",
-            "edgeReview": "inspect upper background fringe before production"
+            "alphaChannel": "RGBA; alpha range 0–255; transparent pixels and all four transparent corners verified from downloaded Issue #16 attachment.",
+            "thumbnailReview": "Reviewed at 64×64 on light and dark backgrounds; silhouette, face, cape, and armor remain distinguishable. Fine costume details naturally reduce at this size.",
+            "edgeReview": "No obvious baked checkerboard or large matte fringe in thumbnail composite; final edge inspection on actual UI background remains required.",
+            "uiFitStatus": "thumbnail-preview-reviewed; in-app surface test pending"
           }
         }
       ]
@@ -266,8 +267,10 @@
           "poseDescription": "Full-body energetic wink and open-hand reach; holds ornate floral bow upright.",
           "visualAssessment": {
             "reviewedAt": "2026-12-13",
-            "alphaChannel": "RGBA; alpha range 0–255; all four corners alpha 0",
-            "uiFitStatus": "not-tested"
+            "alphaChannel": "RGBA; alpha range 0–255; transparent pixels and all four transparent corners verified from downloaded Issue #17 attachment.",
+            "thumbnailReview": "Reviewed at 64×64 on light and dark backgrounds; face and energetic pose remain recognizable. Bow and extended hand make the silhouette wide; reserve sufficient horizontal space.",
+            "edgeReview": "No obvious baked checkerboard or large matte fringe in thumbnail composite; fine floral details and edge quality need final in-app inspection.",
+            "uiFitStatus": "thumbnail-preview-reviewed; in-app surface test pending"
           }
         }
       ]
@@ -516,9 +519,10 @@
           ],
           "visualAssessment": {
             "reviewedAt": "2026-12-13",
-            "alphaChannel": "RGBA; alpha range 0–255; transparent area verified",
-            "uiFitStatus": "not-tested",
-            "edgeReview": "inspect gray matte/fringe in transparent margins before production"
+            "alphaChannel": "RGBA; alpha range 0–255; transparent pixels and all four transparent corners verified from downloaded Issue #25 attachment.",
+            "thumbnailReview": "Reviewed at 64×64 on light and dark backgrounds; hair, glasses/face, book, and cloak remain broadly recognizable, though book and clothing details soften at this size.",
+            "edgeReview": "No obvious baked checkerboard or large matte fringe in thumbnail composite; inspect gray matte risk against actual UI backgrounds before approval.",
+            "uiFitStatus": "thumbnail-preview-reviewed; in-app surface test pending"
           }
         }
       ]
@@ -582,6 +586,7 @@
     "No source attachment URL in this manifest is a production runtime URL.",
     "Lilia's two existing SD candidates were downloaded and visually re-inspected on 2026-12-13. The front-facing candidate (#11) is the stronger full-body option for small full-character slots; the star-wand candidate (#10) is more tightly framed and may suit portrait-like reaction placement. Neither has been UI-fit tested or registered for production.",
     "User-provided chibi attachments were located in the individual character Issues on 2026-12-13: Kael #16 (1024×1024 RGBA), Nagi #17 (1254×1254 RGBA), and Itsuki #25 (896×1097 RGBA). Alpha channels and transparent pixels were verified from the downloaded attachments. They are source-attached candidates, not yet localized, UI-tested, or production-approved.",
-    "Nagi wave_v1/v2 are local generation prototypes, not source attachments. Their workstation output paths are intentionally not stored in repository metadata; neither is a committed production asset."
+    "Nagi wave_v1/v2 are local generation prototypes, not source attachments. Their workstation output paths are intentionally not stored in repository metadata; neither is a committed production asset.",
+    "Downloaded and visually reviewed the Issue #16/#17/#25 user-provided SD PNGs on 2026-12-13. RGBA alpha range and transparent corners were verified programmatically. 64px thumbnail previews were checked on light and dark backgrounds; these checks do not replace in-app UI or final edge QA, and all three remain human-review candidates."
   ]
 }
