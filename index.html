@@ -1045,31 +1045,47 @@ function photoTransaction(mode='readonly'){return photoDB.transaction('photos',m
 async function loadPhotos(){try{await openPhotoDB();let all=await new Promise((resolve,reject)=>{let q=photoTransaction().getAll();q.onsuccess=()=>resolve(q.result||[]);q.onerror=()=>reject(q.error)});photoItems=all;renderPhotos()}catch(e){console.warn('photo archive unavailable',e)}}
 function renderPhotos(){for(let u of photoUrls.values())URL.revokeObjectURL(u);photoUrls.clear();let wall=document.getElementById('photoWall'),count=document.getElementById('photoCount');if(!wall)return;if(count)count.textContent=photoItems.length+' PHOTOS';if(!photoItems.length){wall.innerHTML='<div class="photo-empty">写真を読み込むと、ここがASTERのアルバムになる ✦<br>設定から写真.zipを選んでね。</div>';return}let n=Math.min(3,photoItems.length),tiles=[];for(let i=0;i<n;i++){let item=photoItems[(photoOffset+i)%photoItems.length],url=URL.createObjectURL(item.blob);photoUrls.set(item.name,url);tiles.push('<div class="photo-tile"><img loading="lazy" src="'+url+'" alt="ASTER photo"></div>')}wall.innerHTML=tiles.join('')}
 function shufflePhotos(){if(photoItems.length<2)return toast('写真を2枚以上読み込むと入れ替えられるよ');photoOffset=(photoOffset+3)%photoItems.length;renderPhotos();toast('アルバムを入れ替えたよ ✦')}
+function planPhotoExport(items){
+  const MAX_FILES=500,MAX_FILE_BYTES=18*1024*1024,MAX_TOTAL_BYTES=200*1024*1024;
+  if(items.length>MAX_FILES)throw Error('写真は一度に500枚まで書き出せるよ');
+  const used=new Set();let total=0,skipped=0;
+  const files=[];
+  for(const item of items){
+    if(!item||!item.blob||typeof item.blob.size!=='number'||item.blob.size<=0){skipped++;continue}
+    if(item.blob.size>MAX_FILE_BYTES)throw Error('18MBを超える写真があるためZIPを作れないよ');
+    total+=item.blob.size;if(total>MAX_TOTAL_BYTES)throw Error('写真の合計サイズが200MBを超えているよ。写真を分けて保存してね');
+    const raw=String(item.name||'photo').split(/[\\/]/).pop();
+    const safe=raw.replace(/[<>:"|?*]/g,'_').slice(0,180)||'photo';
+    const dot=safe.lastIndexOf('.'),stem=dot>0?safe.slice(0,dot):safe,ext=dot>0?safe.slice(dot):'';
+    let name=safe,n=2;while(used.has(name.toLowerCase()))name=stem+' ('+(n++)+')'+ext;
+    used.add(name.toLowerCase());files.push({name,blob:item.blob,size:item.blob.size});
+  }
+  return {files,totalBytes:total,skipped};
+}
 async function exportPhotoZip(){
   const status=document.getElementById('photoImportStatus'),btn=document.getElementById('exportPhotos');
   if(!window.JSZip){const msg='ZIP書き出し機能を読み込めていないよ。通信状態を確認して再読み込みしてね。';if(status)status.textContent=msg;return toast(msg)}
-  if(btn){btn.disabled=true;btn.textContent='写真をまとめているよ…'}
+  if(btn){btn.disabled=true;btn.textContent='写真を確認しているよ…'}
   try{
     await openPhotoDB();
     const items=await new Promise((resolve,reject)=>{const q=photoTransaction().getAll();q.onsuccess=()=>resolve(q.result||[]);q.onerror=()=>reject(q.error)});
     if(!items.length){if(status)status.textContent='書き出す写真がまだないよ。';return toast('写真がまだ登録されていないよ')}
-    const zip=new JSZip(),used=new Set();let added=0,skipped=0;
-    for(const item of items){
-      if(!item||!item.blob||typeof item.blob.size!=='number'||item.blob.size<=0){skipped++;continue}
-      const raw=String(item.name||'photo').split(/[\\/]/).pop();
-      const safe=raw.replace(/[<>:"|?*]/g,'_').slice(0,180)||'photo';
-      const dot=safe.lastIndexOf('.'),stem=dot>0?safe.slice(0,dot):safe,ext=dot>0?safe.slice(dot):'';
-      let name=safe,n=2;
-      while(used.has(name.toLowerCase())){name=stem+' ('+(n++)+')'+ext}
-      used.add(name.toLowerCase());zip.file(name,item.blob);added++;
-    }
-    if(!added)throw Error('有効な写真データが見つからなかったよ');
-    if(status)status.textContent='ZIPを作成中… '+added+'枚';
+    const plan=planPhotoExport(items);
+    if(!plan.files.length)throw Error('有効な写真データが見つからなかったよ');
+    const zip=new JSZip();
+    for(const file of plan.files)zip.file(file.name,file.blob);
+    if(status)status.textContent='ZIPを作成中… '+plan.files.length+'枚';
     const blob=await zip.generateAsync({type:'blob',compression:'STORE'});
+    if(status)status.textContent='ZIPの整合性を確認中…';
+    const verified=await JSZip.loadAsync(blob,{checkCRC32:true});
+    const entries=Object.values(verified.files).filter(f=>!f.dir);
+    if(entries.length!==plan.files.length)throw Error('ZIP内の写真枚数が一致しないため、保存を中止したよ');
+    const verifiedSizes=entries.reduce((sum,entry)=>sum+Number(entry._data&&entry._data.uncompressedSize||0),0);
+    if(verifiedSizes!==plan.totalBytes)throw Error('ZIP内の写真サイズが一致しないため、保存を中止したよ');
     const url=URL.createObjectURL(blob),a=document.createElement('a');
     a.href=url;a.download='aster-photos-'+iso(new Date())+'.zip';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
-    if(status)status.textContent=added+'枚を書き出したよ'+(skipped?'（'+skipped+'件は除外）':'')+'。';
-    toast(added+'枚の写真をZIPに保存したよ ✦');
+    if(status)status.textContent='ZIP検証済み：'+plan.files.length+'枚・'+Math.round(plan.totalBytes/1024/1024*10)/10+'MBを書き出したよ'+(plan.skipped?'（無効な'+plan.skipped+'件は除外）':'')+'。保存先にファイルがあることも確認してね。';
+    toast(plan.files.length+'枚の写真ZIPを検証して保存したよ ✦');
   }catch(error){if(status)status.textContent='書き出しに失敗したよ：'+(error&&error.message?error.message:'写真データを確認してね');toast('写真ZIPを書き出せなかったよ')}
   finally{if(btn){btn.disabled=false;btn.textContent='写真アーカイブを書き出す'}}
 }
