@@ -364,3 +364,42 @@ test('maps evidence when the actual planner trims the subject and clamps review 
   assert.equal(result.tasks[0].recommendationSource, 'due-review');
   assert.equal(result.tasks[0].reviewId, 'trimmed-subject');
 });
+
+test('caps due-review candidates so practice evidence is not crowded out of a three-task plan', () => {
+  const reviews = [1, 2, 3, 4].map(index => ({
+    id: 'due-' + index,
+    subject: '日本史',
+    title: '復習' + index,
+    dueDate: '2026-12-10',
+    completed: false
+  }));
+  const result = buildEvidenceBasedDailyPlan({
+    practiceEvents: [event({ id: 'practice-slot', subject: '英語', correctCount: 1 })],
+    reviews,
+    today,
+    availableMinutes: 75,
+    planBuilder: actualBuildDailyPlanDraft
+  });
+  assert.equal(result.valid, true);
+  assert.equal(result.tasks.length, 3);
+  assert.equal(result.tasks.filter(task => task.recommendationSource === 'due-review').length, 2);
+  assert.equal(result.tasks.filter(task => task.recommendationSource === 'practice').length, 1);
+  assert.equal(result.diagnostics.deferredDueReviewCount, 2);
+});
+
+test('allows due-review recommendations to be disabled and validates the cap', () => {
+  const reviews = [{ id: 'due-disabled', subject: '英語', title: '単語', dueDate: today, completed: false }];
+  const disabled = buildEvidenceBasedDailyPlan({
+    practiceEvents: [], reviews, today, availableMinutes: 25,
+    maxDueReviewCandidates: 0,
+    planBuilder: actualBuildDailyPlanDraft
+  });
+  assert.equal(disabled.valid, true);
+  assert.equal(disabled.tasks.length, 0);
+  assert.equal(disabled.diagnostics.deferredDueReviewCount, 1);
+  assert.equal(buildEvidenceBasedDailyPlan({
+    practiceEvents: [], reviews, today, availableMinutes: 25,
+    maxDueReviewCandidates: 4,
+    planBuilder: actualBuildDailyPlanDraft
+  }).valid, false);
+});
