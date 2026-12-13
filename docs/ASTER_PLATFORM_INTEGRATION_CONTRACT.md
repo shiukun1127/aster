@@ -44,6 +44,10 @@ ASTER is one product with multiple workstreams. Each workstream may implement it
 - Page entry/exit must be idempotent. Re-entering a page must not duplicate listeners, timers, observers or background work.
 - Deep links and restored navigation must fall back to a valid page when a destination is unavailable.
 - Back, close and cancel actions must preserve unsaved form state or clearly ask before discarding it.
+- Any embedded shortcut rail (including the home-scene navigation) is a presentation alias, not a second route registry. Its destination IDs and labels must map to the same shared navigation definitions as the global bar.
+- When two navigation surfaces are intentionally visible together, the current destination, selected/pressed state, accessible names and route availability must remain synchronized. Otherwise, hide the redundant surface at the relevant viewport/page state.
+- Navigation landmarks must have distinguishable accessible labels when more than one is present; repeated icon artwork must not create duplicate or misleading screen-reader announcements.
+- The main HTML currently contains both the home-scene `.aster-v4-bottom` and the fixed `.nav.aster-image-nav`. The shared `go(id)` updates active state only for `.nav button`; the home-scene buttons have no `data-page` state. This is a concrete integration check for the existing navigation work (#14/#37), not a request to create a parallel navigation implementation.
 
 ### 3.2 UI and accessibility
 
