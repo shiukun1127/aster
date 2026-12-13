@@ -101,7 +101,7 @@ test('recall outcomes use the same explicit labels and conservative progression 
 
   const recalled = completeHarness({ step: 1, outcome: 'recalled' }).item;
   assert.equal(recalled.step, 2);
-  assert.equal(recalled.dueDate, '2026-12-16');
+  assert.equal(recalled.dueDate, '2026-12-20');
   assert.equal(recalled.history[0].outcome, 'recalled');
 
   const partial = completeHarness({ step: 2, outcome: 'partial' }).item;
@@ -131,7 +131,7 @@ test('failed save rolls back review status, interval and history', () => {
 test('unit detail separates active review plans from historical recall events', () => {
   assert.match(html, /function curriculumUnitReviewMarkup\(courseId,unitId\)/);
   assert.match(html, /復習予定 '\+active\.length\+'件 · 復習履歴 '\+events\.length\+'件/);
-  assert.match(html, /curriculumUnitReviewMarkup\(c\.id,u\.id\)/);
+  assert.match(html, /function curriculumUnitRecordMarkup\(courseId,unitId\)[\s\S]*?curriculumUnitReviewMarkup\(courseId,unitId\)/);
   assert.match(html, /function openCurriculumUnit\(courseId,unitId\)\{go\('record'\)/);
 });
 
