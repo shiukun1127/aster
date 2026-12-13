@@ -37,8 +37,21 @@ test('failed saves roll back both record and task-link mutations', () => {
 
 test('inline application JavaScript parses without syntax errors', () => {
   const vm = require('node:vm');
-  const scripts = [...html.matchAll(/<script\\b([^>]*)>([\\s\\S]*?)<\\/script\\s*>/gi)]
-    .filter(([, attrs, body]) => !/\\bsrc\\s*=/.test(attrs) && body.trim());
-  assert.ok(scripts.length > 0, 'expected an inline application script');
-  for (const [, , body] of scripts) new vm.Script(body, { filename: 'index.html:inline-script' });
+  let cursor = 0;
+  let parsed = 0;
+  while (true) {
+    const start = html.indexOf('<script', cursor);
+    if (start < 0) break;
+    const openEnd = html.indexOf('>', start);
+    const close = html.indexOf('</script>', openEnd);
+    assert.ok(openEnd >= 0 && close >= 0, 'script tag must be closed');
+    const attrs = html.slice(start, openEnd);
+    const body = html.slice(openEnd + 1, close);
+    if (!attrs.includes('src=') && body.trim()) {
+      new vm.Script(body, { filename: 'index.html:inline-script' });
+      parsed++;
+    }
+    cursor = close + '</script>'.length;
+  }
+  assert.ok(parsed > 0, 'expected an inline application script');
 });
