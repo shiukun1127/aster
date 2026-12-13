@@ -107,7 +107,7 @@ select is(
   'duplicate','same request remains idempotent after payload compaction'
 );
 select throws_ok(
-  $$$ select * from public.commit_user_snapshot(
+  $ select * from public.commit_user_snapshot(
     null,1,'{"records":[],"reports":[],"bosses":[],"homeBackground":"academy"}'::jsonb,
     'd1000000-0000-4000-8000-000000000001'
   ) $$,
