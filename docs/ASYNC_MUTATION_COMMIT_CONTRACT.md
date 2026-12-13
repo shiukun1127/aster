@@ -14,7 +14,7 @@ This document answers the review request for a concrete API shape and result dis
 3. Every commit is revision-checked inside one IndexedDB readwrite transaction whose scope includes the canonical state, recovery-candidate, and operation-ledger stores. All writers use the same database and include the canonical state store in their readwrite scope.
 4. The candidate is accepted only if `expectedRevision === current.revision`; successful commit writes exactly `current.revision + 1`.
 5. The transaction's `complete` event is the only durable-commit boundary. Request success is never reported as commit success.
-6. On conflict, the canonical state is unchanged and both the losing candidate and its idempotency operation record are written atomically in the same transaction. If recovery persistence itself cannot commit (for example quota failure), the whole transaction aborts; retain the candidate in memory and expose immediate export/recovery; never silently discard it.
+6. On conflict, the canonical state is unchanged and the pending candidate is promoted to an unresolved recovery record while its idempotency operation record is written atomically in the same transaction. If that transaction aborts, the pre-staged pending candidate remains durable; never silently discard it.
 7. The in-memory published state and success side effects change only after canonical transaction completion.
 8. localStorage mirror repair is post-commit maintenance. Its failure cannot roll back or relabel a canonical commit as uncommitted.
 9. Same-tab mutations are serialized through one mutation queue. No live IndexedDB transaction is held across an `await`, timer, or unrelated asynchronous work.
@@ -83,7 +83,7 @@ type CommitResult =
       canonical: CanonicalSnapshot;
       attempted: {
         recoveryId: RecoveryId;
-        persistence: "durable" | "memory-only";
+        persistence: "durable";
       };
     }
   | {
@@ -107,7 +107,7 @@ type CommitResult =
       retryable: boolean;
       attempted: {
         recoveryId: RecoveryId;
-        persistence: "durable" | "memory-only";
+        persistence: "durable";
       };
     }
   | {
@@ -169,9 +169,7 @@ Within the canonical transaction, perform only IndexedDB requests and synchronou
 
 The pending candidate is durable before the commit attempt. A failed staging write returns a memory-only candidate and prevents commit. A canonical commit abort leaves the pending record intact. A completed conflict transaction promotes that pending record to an unresolved conflict record atomically with its operation-ledger record.
 
-The conflict result's `persistence: "durable"` means the recovery-candidate write was included in the same completed transaction that observed the mismatch. `"memory-only"` means durable preservation failed; the UI must keep the candidate available for export until the user resolves it. The app must not claim the candidate is safely archived in this latter case.
-
-Use a unique stable mutation ID. If the same ID is retried, first detect an existing completed operation/recovery record and return its prior outcome rather than applying the mutation twice. The exact idempotency record shape and retention policy require product/privacy review.
+A `conflict` result always reports durable recovery because the pending record was persisted before commit and its promotion completed atomically with the conflict operation record. A canonical-transaction `failed` result also reports the pending candidate as durable because an observed abort leaves the earlier staging record intact. Only a `StageResult.failed` before commit can be memory-only; the caller must keep that candidate available for export. A same-ID/different-fingerprint collision is rejected during staging and must not overwrite the prior pending/operation record.
 
 ## 4. In-memory publication and caller responsibilities
 
@@ -269,7 +267,7 @@ Unresolved candidates are user data and must not silently disappear:
 
 - **Commit boundary:** request success without transaction complete never returns committed; observed abort returns known-not-committed.
 - **Two-page conflict:** two independent connections start from revision N; exactly one commits N+1; the loser receives conflict and its candidate is durably exportable.
-- **Recovery write failure:** inject quota/abort during conflict persistence; canonical state and operation ledger remain unchanged; memory export remains available.
+- **Recovery write failure:** inject quota/abort during pending staging; no canonical commit is attempted and the caller retains a memory-only export. Inject abort during conflict promotion; canonical state and operation ledger remain unchanged while the pre-staged pending candidate remains durable.
 - **Same-ID race:** two tabs submit the same mutation ID and fingerprint; exactly one state transition occurs and the other replays the recorded outcome.
 - **ID reuse:** same mutation ID with a different fingerprint is rejected without state change.
 - **Ledger durability:** a successful operation remains discoverable after multiple later commits; abort rolls back both state and ledger.
