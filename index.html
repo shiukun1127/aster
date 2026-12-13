@@ -1171,14 +1171,14 @@ function buildLearningEvidenceSnapshot(records,reviews,curricula,bosses,today){
  const reviewRows=Array.isArray(reviews)?reviews:[];
  const courses=Array.isArray(curricula)?curricula:[];
  const mockRows=Array.isArray(bosses)?bosses:[];
- const eventKeys=new Set(),units=[];
+ const units=[];
  for(const course of courses){
   if(!course||typeof course.id!=='string'||!Array.isArray(course.units))continue;
   for(const unit of course.units){
    if(!unit||typeof unit.id!=='string')continue;
    const matches=refs=>Array.isArray(refs)&&refs.some(ref=>ref&&ref.curriculumId===course.id&&ref.unitId===unit.id);
    const linkedRecords=validRows.filter(record=>matches(record&&record.curriculumRefs));
-   const events=[];
+   const events=[],eventKeys=new Set();
    for(const review of reviewRows){
     if(!review||!Array.isArray(review.history))continue;
     review.history.forEach((event,index)=>{
@@ -1206,9 +1206,12 @@ function buildLearningEvidenceSnapshot(records,reviews,curricula,bosses,today){
  }
  const subjects=[];
  for(const subject of [...new Set([...courses.map(course=>course&&course.subject),...mockRows.flatMap(mock=>Object.keys(mock&&mock.subjectScores||{}))].filter(value=>typeof value==='string'&&value))]){
-  const subjectUnits=units.filter(unit=>unit.subject===subject);
+  const subjectUnits=units.filter(unit=>unit.subject===subject),subjectCourses=courses.filter(course=>course&&course.subject===subject),subjectCourseIds=new Set(subjectCourses.map(course=>course.id)),subjectUnitIds=new Set(subjectUnits.map(unit=>unit.curriculumId+'::'+unit.unitId));
+  const subjectRecords=validRows.filter(record=>Array.isArray(record&&record.curriculumRefs)&&record.curriculumRefs.some(ref=>ref&&subjectUnitIds.has(String(ref.curriculumId)+'::'+String(ref.unitId))));
+  const subjectRecordCount=new Set(subjectRecords.map((record,index)=>record&&record.id?String(record.id):record)).size;
+  const subjectEventKeys=new Set();for(const review of reviewRows){for(const event of Array.isArray(review&&review.history)?review.history:[]){if(!event||!dayPattern.test(String(event.date||''))||!['recalled','partial','not_recalled'].includes(event.outcome)||!Array.isArray(event.curriculumRefs)||!event.curriculumRefs.some(ref=>ref&&subjectUnitIds.has(String(ref.curriculumId)+'::'+String(ref.unitId))))continue;subjectEventKeys.add([review.id||review.title||'',event.date,event.dueDate||'',event.outcome,event.title||review.title||''].join('|'));}}
   const latestMock=mockRows.filter(mock=>mock&&mock.subjectScores&&Number.isFinite(Number(mock.subjectScores[subject]))&&dayPattern.test(String(mock.date||''))).sort((a,b)=>b.date.localeCompare(a.date))[0]||null;
-  subjects.push({subject,unitCount:subjectUnits.length,recordCount:subjectUnits.reduce((sum,unit)=>sum+unit.recordCount,0),reviewCount:subjectUnits.reduce((sum,unit)=>sum+unit.reviewCount,0),studyMinutes:subjectUnits.reduce((sum,unit)=>sum+unit.studyMinutes,0),statusCounts:{data_insufficient:subjectUnits.filter(unit=>unit.status==='data_insufficient').length,learning:subjectUnits.filter(unit=>unit.status==='learning').length,needs_review:subjectUnits.filter(unit=>unit.status==='needs_review').length,recall_pattern:subjectUnits.filter(unit=>unit.status==='recall_pattern').length,stale:subjectUnits.filter(unit=>unit.status==='stale').length},latestMock:latestMock?{date:latestMock.date,name:String(latestMock.name||''),score:Number(latestMock.subjectScores[subject])}:null});
+  subjects.push({subject,unitCount:subjectUnits.length,recordCount:subjectRecordCount,reviewCount:subjectEventKeys.size,studyMinutes:subjectUnits.reduce((sum,unit)=>sum+unit.studyMinutes,0),statusCounts:{data_insufficient:subjectUnits.filter(unit=>unit.status==='data_insufficient').length,learning:subjectUnits.filter(unit=>unit.status==='learning').length,needs_review:subjectUnits.filter(unit=>unit.status==='needs_review').length,recall_pattern:subjectUnits.filter(unit=>unit.status==='recall_pattern').length,stale:subjectUnits.filter(unit=>unit.status==='stale').length},latestMock:latestMock?{date:latestMock.date,name:String(latestMock.name||''),score:Number(latestMock.subjectScores[subject])}:null});
  }
  return {units,subjects,today:String(today||'')};
 }
