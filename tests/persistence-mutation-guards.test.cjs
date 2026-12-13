@@ -18,7 +18,7 @@ test('story read progress rolls back and does not open after a failed save', () 
 
 test('archive episode read progress rolls back and does not open after a failed save', () => {
   const line = sourceLine('openArchiveEpisode');
-  assert.match(line, /if\(!save\(\)\)\{if\(previousRead===undefined\)delete db\.storyRead;else db\.storyRead=previousRead;return\}/);
+  assert.match(line, /if\(!save\(\)\)\{if\(previousRead===undefined\)delete db\.archiveStoryRead;else db\.archiveStoryRead=previousRead;return\}/);
   assert.ok(line.indexOf('if(!save())') < line.indexOf("getElementById('storyModal')"));
 });
 
