@@ -26,7 +26,7 @@ test('record deletion clears the task backlink without deleting the plan', () =>
 });
 
 test('deleting a plan preserves the actual study record and removes its stale reference', () => {
-  assert.match(html, /if\(record\)delete record\.studyTaskId/);
+  assert.match(html, /let next=\{\.\.\.record\};delete next\.studyTaskId;db\.records\[index\]=next/);
   assert.match(html, /計画を削除したよ。実際の学習記録は残してあるよ/);
 });
 
@@ -58,7 +58,7 @@ test('inline application JavaScript parses without syntax errors', () => {
 
 test('deleteStudyTask restores the exact record backlink when save fails', () => {
   const vm = require('node:vm');
-  const match = html.match(/function deleteStudyTask\\(id\\)\\{[^\\n]*\\}/);
+  const match = html.match(/function deleteStudyTask\(id\)\{[^\n]*\}/);
   assert.ok(match, 'deleteStudyTask must be present as a standalone function');
   const record = { id: 'record-1', studyTaskId: 'task-1', content: '数学', minutes: 45 };
   const task = { id: 'task-1', recordId: 'record-1', title: '数学' };
@@ -85,7 +85,7 @@ test('deleteStudyTask restores the exact record backlink when save fails', () =>
 
 test('deleteStudyTask success preserves the actual record and removes only its backlink', () => {
   const vm = require('node:vm');
-  const match = html.match(/function deleteStudyTask\\(id\\)\\{[^\\n]*\\}/);
+  const match = html.match(/function deleteStudyTask\(id\)\{[^\n]*\}/);
   assert.ok(match);
   const record = { id: 'record-1', studyTaskId: 'task-1', content: '数学', minutes: 45 };
   const task = { id: 'task-1', recordId: 'record-1', title: '数学' };
@@ -114,7 +114,7 @@ test('deleteStudyTask success preserves the actual record and removes only its b
 
 test('deleteStudyTask without a linked record deletes only the planned task', () => {
   const vm = require('node:vm');
-  const match = html.match(/function deleteStudyTask\\(id\\)\\{[^\\n]*\\}/);
+  const match = html.match(/function deleteStudyTask\(id\)\{[^\n]*\}/);
   assert.ok(match);
   const record = { id: 'unrelated-record', content: '英語', minutes: 30 };
   const task = { id: 'task-2', title: '数学' };
