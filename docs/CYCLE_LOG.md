@@ -123,3 +123,30 @@
 - Follow-up run #49106907273 completed successfully on exact head `082b61db7ea047b24bcdfb694b093b496c48f2bc`.
 - Regression tests job completed with success; all listed steps, including `npm test`, succeeded.
 - This supersedes the earlier note that no run was yet visible for that head.
+
+## Cycle 02 — Stacked PR CI branch audit (2026-12-13 12:02Z)
+
+### Exact-head run checks
+
+- PR #159 head `439bab90f01918544b64ead65a1dda928170ba3c`: quality run #49091525065 succeeded; Regression tests and all listed steps succeeded.
+- The same #159 head: browser run #49091525061 succeeded; Chromium critical journeys and all listed steps succeeded. This confirms CI Chromium coverage, not iOS Safari, installed PWA, offline cold start, or physical-device behavior.
+- PR #168 head `8b6bdddfe7888a09554747d965c681fdd6e7d84a`: quality run #49077605652 succeeded.
+- PR #68 head `53114cb61a6fdd3a68b3791255d93607a330ad85`: quality run #49040295783 succeeded on that old head; this does not make the current stale diff safe to integrate.
+- PR #173 head `600b11a2688b39a0f90f7e3579911ffedc4a2923`: no `pull_request` workflow run was returned for this exact head.
+
+### Workflow-definition drift across stacked bases
+
+- Current main workflow has `pull_request.branches: [main]`, one Node regression job, and push branches `main`, `foundation/**`, `improve/**`, `chore/**`.
+- The base branch of #168 (`test/snapshot-concurrency-20261213`) contains a different workflow: pull_request targets `main`, `test/**`, `fix/**`, `feat/**`; it also contains a Supabase database integration job and uses checkout/setup-node v4.
+- The base branch of #173 (`feat/practice-outcome-evidence-v1`) contains an older workflow: pull_request targets only `main`; push targets only `main`, `foundation/**`, `improve/**`; it has no database integration job and uses checkout/setup-node v4.
+- This explains the observed run gap on #173: a change to main's workflow alone does not retroactively change the workflow file present on an existing stacked base branch.
+- The workflow change proposed in #68 is therefore not a complete rollout by itself. Each stacked base branch must contain the approved workflow definition before child PRs can rely on its pull_request trigger.
+
+### Updated integration decision
+
+- Do not merge #68 as-is: it is 1 ahead / 35 behind current main from merge-base `d18db7de93afebe2f85f981c3362d5631d466d7f`.
+- Do not force-update or rewrite its branch.
+- Before implementation, choose a rollout model: (a) a current-main workflow update plus controlled propagation/rebase of each active stacked base branch, or (b) a centrally maintained reusable workflow with a small, versioned caller workflow in each active base branch. Validate actual GitHub Actions behavior on a test child PR; do not assume the main-only change covers old bases.
+- Preserve least privilege. Do not switch to `pull_request_target` merely to force checks for fork/stacked PRs; it can expose privileged base context to untrusted code.
+- No workflow file, app runtime, shared contract, branch protection, branch ref, or PR state was changed in this cycle.
+- PR #175 remains Draft at head `dd7c29849cd8bfc385ce5c6623aed70e206a429a`; the current head has not yet been verified by a workflow run at this audit point.
