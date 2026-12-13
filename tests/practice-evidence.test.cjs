@@ -156,3 +156,10 @@ test('validator does not mutate caller-owned event data', () => {
   validatePracticeEvent(event);
   assert.equal(JSON.stringify(event), before);
 });
+
+test('requires a valid timezone-qualified occurrence timestamp matching the event date', () => {
+  assert.equal(validatePracticeEvent({ ...base, occurredAt: undefined }).valid, false);
+  assert.equal(validatePracticeEvent({ ...base, occurredAt: '2026-02-30T12:00:00Z' }).valid, false);
+  assert.equal(validatePracticeEvent({ ...base, date: '2026-12-14' }).valid, false);
+  assert.equal(validatePracticeEvent({ ...base, occurredAt: '2026-12-13T09:15:30' }).valid, false);
+});
