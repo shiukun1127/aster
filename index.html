@@ -948,6 +948,7 @@ function validateStoredCollections(data){
   const date=value=>typeof value==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(value)&&!Number.isNaN(new Date(value+'T12:00:00').getTime())&&iso(new Date(value+'T12:00:00'))===value;
   const text=(value,max=2000)=>typeof value==='string'&&value.length<=max;
   const id=value=>typeof value==='string'&&value.length>0&&value.length<=160;
+  const companionIds=['lilia','kael','nagi','theo','serena','ren','mira','haru','yuna','noel','itsuki','akari'];
   const number=(value,min,max)=>Number.isFinite(Number(value))&&Number(value)>=min&&Number(value)<=max;
   const list=(key,check)=>{if(data[key]!==undefined&&(!Array.isArray(data[key])||data[key].some(item=>!check(item))))throw Error('invalid '+key)};
   const map=(key,check)=>{if(data[key]!==undefined&&(!object(data[key])||Object.entries(data[key]).some(([k,v])=>!check(k,v))))throw Error('invalid '+key)};
@@ -965,16 +966,17 @@ function validateStoredCollections(data){
   if(data.claimed!==undefined&&Object.values(data.claimed).some(v=>!object(v)||(v.exp!==undefined&&!number(v.exp,0,100000000))||(v.coins!==undefined&&!number(v.coins,0,100000000))))throw Error('invalid claimed');
   if(data.equipped!==undefined&&Object.entries(data.equipped).some(([k,v])=>!['badge','cloak','title','head'].includes(k)||(v!==null&&typeof v!=='string')))throw Error('invalid equipped');
   if(data.mockTargets!==undefined&&Object.entries(data.mockTargets).some(([,v])=>!Number.isInteger(Number(v))||!number(v,1,100)))throw Error('invalid mockTargets');
-  if(data.archiveStoryRead!==undefined&&Object.values(data.archiveStoryRead).some(v=>typeof v!=='boolean'))throw Error('invalid archiveStoryRead');
+  if(data.archiveStoryRead!==undefined&&Object.entries(data.archiveStoryRead).some(([k,v])=>!k||k.length>128||typeof v!=='boolean'))throw Error('invalid archiveStoryRead');
+  for(const key of ['companionEpisodeIndex','companionTalks','companionBondScenes'])if(data[key]!==undefined&&Object.keys(data[key]).some(k=>!companionIds.includes(k)))throw Error('invalid '+key);
   if(data.companionEpisodeIndex!==undefined&&Object.values(data.companionEpisodeIndex).some(v=>!Number.isInteger(Number(v))||Number(v)<0||Number(v)>10000))throw Error('invalid companionEpisodeIndex');
   if(data.companionTalks!==undefined&&Object.values(data.companionTalks).some(v=>!Number.isInteger(Number(v))||Number(v)<0||Number(v)>1000000))throw Error('invalid companionTalks');
-  if(data.companionBondScenes!==undefined&&Object.values(data.companionBondScenes).some(v=>!Array.isArray(v)||v.some(n=>!Number.isInteger(Number(n))||Number(n)<1||Number(n)>100)))throw Error('invalid companionBondScenes');
+  if(data.companionBondScenes!==undefined&&Object.values(data.companionBondScenes).some(v=>!Array.isArray(v)||new Set(v).size!==v.length||v.some(n=>!Number.isInteger(Number(n))||![2,4,6,8,10].includes(Number(n)))))throw Error('invalid companionBondScenes');
   for(const [key,field] of [['records','id'],['studyTasks','id'],['bosses','id'],['reviews','id'],['mistakes','id'],['curricula','id']])if(Array.isArray(data[key])){const seen=new Set();for(const item of data[key]){if(seen.has(item[field]))throw Error('duplicate '+key+' '+field);seen.add(item[field])}}
   if(Array.isArray(data.reports)){const seen=new Set();for(const report of data.reports){if(seen.has(report.date))throw Error('duplicate reports date');seen.add(report.date)}}
   if(data.goal!==undefined&&!number(data.goal,15,1440))throw Error('invalid goal');
-  if(data.homeBackground!==undefined&&!text(data.homeBackground,80))throw Error('invalid homeBackground');
+  if(data.homeBackground!==undefined&&!['royal','academy','garden'].includes(data.homeBackground))throw Error('invalid homeBackground');
   if(data.bonusGems!==undefined&&(typeof data.bonusGems!=='number'||!Number.isInteger(data.bonusGems)||!number(data.bonusGems,-100000000,100000000)))throw Error('invalid bonusGems');
-  if(data.favoriteCompanion!==undefined&&(!text(data.favoriteCompanion,80)||!data.favoriteCompanion.trim()))throw Error('invalid favoriteCompanion');
+  if(data.favoriteCompanion!==undefined&&!companionIds.includes(data.favoriteCompanion))throw Error('invalid favoriteCompanion');
   if(data.homeDialogueIndex!==undefined&&(typeof data.homeDialogueIndex!=='number'||!Number.isInteger(data.homeDialogueIndex)||!number(data.homeDialogueIndex,0,1000000)))throw Error('invalid homeDialogueIndex');
   if(data.created!==undefined&&(!text(data.created,80)||Number.isNaN(Date.parse(data.created))))throw Error('invalid created');
   return true;
