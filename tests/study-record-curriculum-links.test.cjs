@@ -99,7 +99,7 @@ test('record form persists selected references and curriculum deletion preserves
   assert.match(html, /curriculumRefs:recordCurriculumRefsFromPicker\(\)/);
   assert.match(html, /function deleteCurriculum\(id\)[\s\S]*?学習記録と復習履歴の単元参照は残してあるよ/);
   assert.match(html, /function recordCurriculumUnit\(courseId,unitId\)/);
-  assert.match(html, /function curriculumUnitRecordMarkup\(courseId,unitId\)/);
+  assert.match(html, /function curriculumUnitRecordMarkup\(courseId,unitId(?:,snapshot)?\)/);
 });
 
 test('curriculum references survive the existing JSON backup serialization shape', () => {
