@@ -130,10 +130,61 @@ test('rejects non-JSON persisted state instead of silently dropping values', () 
 
 test('transform is deterministic and leaves mutation ID ownership to the caller', () => {
   const built = createPracticeEventAppendTransform(event);
-  const first = built.transform({ records: [] });
-  const second = built.transform({ records: [] });
+  const state = { records: [], curricula: [{ id: 'math-book', subject: '数学', units: [{ id: 'functions' }] }] };
+  const first = built.transform(state);
+  const second = built.transform(state);
 
   assert.deepEqual(first, second);
   assert.equal(Object.hasOwn(built, 'mutationId'), false);
   assert.equal(built.eventId, 'practice-event-1');
+});
+
+test('rejects linked events when the referenced curriculum or unit is missing', () => {
+  const built = createPracticeEventAppendTransform(event);
+  assert.throws(
+    () => built.transform({ curricula: [], practiceEvents: [] }),
+    error => error instanceof LearningMutationValidationError && error.code === 'missing-curriculum'
+  );
+  assert.throws(
+    () => built.transform({
+      curricula: [{ id: 'math-book', subject: '数学', units: [] }],
+      practiceEvents: []
+    }),
+    error => error instanceof LearningMutationValidationError && error.code === 'missing-curriculum-unit'
+  );
+  assert.throws(
+    () => built.transform({ practiceEvents: [] }),
+    error => error instanceof LearningMutationValidationError && error.code === 'missing-curricula'
+  );
+});
+
+test('rejects non-enumerable properties and accessor properties instead of silently dropping them', () => {
+  const nonEnumerable = { records: [], curricula: [{ id: 'math-book', subject: '数学', units: [{ id: 'functions' }] }] };
+  Object.defineProperty(nonEnumerable, 'hidden', { value: 'not-json', enumerable: false });
+  const built = createPracticeEventAppendTransform(event);
+  assert.throws(
+    () => built.transform(nonEnumerable),
+    error => error instanceof LearningMutationValidationError && error.code === 'non-json-property'
+  );
+
+  const accessor = { records: [], curricula: [{ id: 'math-book', subject: '数学', units: [{ id: 'functions' }] }] };
+  Object.defineProperty(accessor, 'secret', { enumerable: true, get() { return 'not-json'; } });
+  assert.throws(
+    () => built.transform(accessor),
+    error => error instanceof LearningMutationValidationError && error.code === 'non-json-property'
+  );
+});
+
+test('rejects extra named properties on arrays before JSON cloning', () => {
+  const records = [];
+  records.note = 'would be omitted by JSON.stringify';
+  const state = {
+    records,
+    curricula: [{ id: 'math-book', subject: '数学', units: [{ id: 'functions' }] }]
+  };
+  const built = createPracticeEventAppendTransform(event);
+  assert.throws(
+    () => built.transform(state),
+    error => error instanceof LearningMutationValidationError && error.code === 'array-extra-property'
+  );
 });
