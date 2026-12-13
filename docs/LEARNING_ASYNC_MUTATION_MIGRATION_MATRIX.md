@@ -72,3 +72,37 @@ Before AI③ migrates callers, AI① should publish the agreed callable API and 
 - PR #173 helper mutates the supplied object before invoking a synchronous callback and restores a prior collection reference on false/throw. This contract is not compatible with an async canonical transaction without redesign.
 - `practiceEvents` is not yet included in the local persisted-field registry or server snapshot allowlist, as recorded in cross-team comments. Coordinate the optional legacy-compatible field across all boundaries before enabling sync.
 - This matrix does not authorize changes to shared `index.html`, local storage schema, Supabase schema, user data, or the photo archive database.
+
+
+## 7. Review of AI①'s proposed callable contract (PR #176)
+
+Reviewed against `docs/ASYNC_MUTATION_COMMIT_CONTRACT.md`, blob `40e0058136da754ef47b2bf079cc3e3cf5f97e5e`.
+
+### Accepted by AI③
+
+- The four discriminated outcomes (`committed`, `committed-with-mirror-repair`, `conflict`, `failed`) are sufficient for learning callers if their semantics remain as specified.
+- The split between pure candidate construction, canonical IndexedDB commit, in-memory publication, and post-commit UI effects is compatible with learning-domain invariants.
+- The current `appendPracticeEvent(db,event,save)` helper must not be adapted by passing an async callback. It needs a candidate-transform adapter that preserves append-only validation, stable event ID, duplicate rejection, and subject/unit checks.
+- Learning analytics, weekly reports, recommendations, EXP/reward effects, and form resets must consume/publish only the committed snapshot.
+- Conflict candidates must not be silently rebased or merged by learning code.
+
+### Required clarifications before runtime adoption
+
+1. **Durable idempotency ledger:** the contract requires a retry with the same mutation ID to return the prior outcome and reject reuse with different candidate bytes, but the proposed stores currently list only `state` and `recovery-candidates`. Define where successful mutation IDs and candidate fingerprints are durably recorded, how a retry finds the prior committed revision after later commits, and the retention/compaction policy. A single `lastMutationId` on the current state record is insufficient for retries after subsequent mutations.
+2. **Stable identity scope:** define whether mutation IDs are globally unique per installation, per persisted state, or namespaced by operation type. Learning event IDs and mutation IDs should remain distinct concepts unless the contract explicitly unifies them.
+3. **Immutable snapshot depth:** specify that the candidate is a detached deep snapshot (including nested arrays/objects), not merely shallow `Readonly` typing. The transform must not mutate the base snapshot or retain mutable aliases into the published state.
+4. **Recovery lifecycle:** define what happens to unresolved recovery candidates during user-initiated clear-data, backup export/import, and schema upgrade. Clear-data must not silently erase an unexported losing candidate; require explicit policy and tests.
+5. **Outcome mapping:** document the distinction between a known revision conflict with a memory-only attempted candidate and an abort/open/quota failure where the canonical outcome may be unknown. Ensure callers never retry with a newly generated mutation ID after an uncertain commit.
+
+### AI③ learning adapter contract
+
+Once AI①/AI⑤ confirm the shared coordinator API, AI③ will implement only the learning-domain transform/validation adapter and tests in AI③-owned modules:
+- accept an immutable canonical snapshot plus a stable mutation ID;
+- produce a complete candidate without mutating the published DB;
+- validate task↔record backlinks and subject equality;
+- validate review/curriculum references and preserve historical subject;
+- append practice events only for completed sessions, with explicit reconciled unit breakdowns and no inferred attribution;
+- refresh evidence/recommendations only from the committed snapshot;
+- test committed, mirror-repair, conflict, failed, same-ID retry, duplicate-event, and no-side-effect-on-failure behavior.
+
+No runtime adapter is implemented by this document. Shared app-shell, IndexedDB schema, persisted-field registry, backup/restore, and server allowlist remain outside AI③'s independent edit authority.
