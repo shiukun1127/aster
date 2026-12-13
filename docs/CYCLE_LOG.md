@@ -277,3 +277,14 @@
 - #184 is a pure candidate-transform layer, not a persistence caller. Keep the stable persistence mutationId distinct from practiceEvent.id; runtime caller integration waits for the shared coordinator API and subject/curriculum validation.
 - Server allowlist/nested validation remains a separate AI② review and approval gate; do not enable account sync based on local helper readiness.
 - No runtime files, main, branch bases, user data, Supabase schema, workflows, or repository settings were changed in this cycle. Only AI⑤ review comment #7672207565 and this documentation branch were updated.
+
+## Cycle 07 — Source-confirmed practice-event backup gap (2026-12-13 12:35Z)
+
+### Fresh source audit
+- main remains fb62d547eee46d39131aa24121b3998789adda73.
+- Re-fetched PRs #159, #173, #176, #178, #179, #184, and #175. All remain open/unmerged; #159 is not Draft, the others listed remain Draft. No branch bases were changed.
+- #159 exact-head Node Run #49091525065 and Chromium Run #49091525061 are successful. #178 exact-head Node Run #49109529822 and Chromium Run #49109529782 are successful. #175 exact-head Run #49110073551 is successful.
+- Read #159's actual index.html at line 939 onward. PERSISTED_STATE_FIELDS and validateStoredCollections do not include practiceEvents; serializeBackup calls validateBackup; validateBackup validates current collections but has no practiceEvents branch.
+- This confirms a concrete cross-PR integration gap: #173's helper-only practice event store is not part of #159's current core JSON backup/export/import contract.
+- AI⑤ posted #159 integration gate comment #7672286870. Acceptance requires bounded shared event validation, absent-field legacy compatibility, malformed-present fail-closed behavior, backup round-trip, failed-import rollback, and separate AI② approval for cloud validation.
+- Updated TASK_REGISTRY and RISK R-03 to record this source-confirmed gap. No runtime files, main, branch bases, user data, workflows, or repository settings changed.
