@@ -136,7 +136,7 @@
       if(!CONTEXTS.includes(context))return false;
       currentContext=context;
       if(context!=='home')stopHomeSynth();
-      if(context!=='atlas')stopAtlasAmbience();
+      if(context!=='atlas')stop('ambience');
       if(context==='ui'){stop('bgm');stop('ambience');emit();return false;}
       if(unlocked&&!settings.muted){
         if(context==='home'&&!(manifest.tracks||[]).some(item=>item.category==='bgm'&&item.contexts&&item.contexts.includes('home')&&safeTrack(item))){const started=startHomeSynth();emit();return started;}
