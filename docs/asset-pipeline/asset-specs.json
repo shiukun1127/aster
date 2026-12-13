@@ -1,4 +1,465 @@
 {
   "schemaVersion": 1,
-  "assets": []
+  "assets": [
+    {
+      "id": "kael-home-chibi",
+      "characterId": "kael",
+      "kind": "character_chibi",
+      "purpose": "ホーム画面・勉強中リアクション・報酬演出で使用するカイル専用のちびキャラ立ち絵",
+      "reuseFirst": true,
+      "references": [
+        {
+          "source": "https://github.com/user-attachments/assets/31984668-a6f7-43b9-80f3-2e5a551a75b1",
+          "role": "公式キャラクター立ち絵・顔/髪/衣装/配色の唯一の同一性基準 (Issue #16)"
+        }
+      ],
+      "output": {
+        "path": "assets/characters/kael/chibi-home.png",
+        "format": "png",
+        "width": 1024,
+        "height": 1024,
+        "alpha": "required",
+        "colorProfile": "sRGB"
+      },
+      "artDirection": {
+        "composition": "全身が画面内に収まる単独キャラクター。正方形キャンバス中央に配置し、四辺に十分な透明セーフマージンを確保。スマートフォンの小型表示でも顔と主要な衣装記号が認識できる。",
+        "pose": "自然な基本待機ポーズ。キャラクターごとに公式立ち絵の性格・シルエットを反映し、他キャラクターと同じポーズの使い回しにしない。",
+        "background": "transparent",
+        "prompt": "ASTER用のカイル専用ちびキャラを1体だけ制作する。添付の公式立ち絵を唯一の視覚的正解として参照し、顔立ち・目・髪型・髪色・前髪・衣装・装飾品・配色・固有モチーフを正確に維持する。頭身は専用のデフォルメとして再設計するが、単純な縮小や既存立ち絵の変形ではなく、新規に全身を描く。元絵にないアクセサリーや衣装要素を追加しない。表情は穏やかな通常状態、ポーズはキャラクター固有の自然な待機姿勢。透明背景のPNG、単独の1ポーズのみ。",
+        "negativePrompt": "別人の顔、目の色や形の変更、髪型変更、衣装の再デザイン、配色変更、アクセサリー追加/削除、武器や小物の捏造、複数キャラクター、複数ポーズ、コラージュ、スプライトシート、背景色、床影、文字、ロゴ、透かし、切れた頭や足、低解像度、余分な指や手足"
+      },
+      "identity": {
+        "preserveFace": true,
+        "preserveHair": true,
+        "preserveCostume": true,
+        "preservePalette": true,
+        "notes": "参照先は当該キャラクターの公式Issue添付立ち絵。顔・髪・衣装・配色・固有装飾を変更しない。参照画像が曖昧または取得不能の場合は生成を停止し、推測で補完しない。",
+        "allowedChanges": [
+          "ちびキャラ用の頭身と全身比率への専用デフォルメ",
+          "基本待機ポーズの新規描画"
+        ]
+      },
+      "acceptance": {
+        "visualReview": true,
+        "alphaReview": true,
+        "identityReview": true,
+        "mobilePreview": true
+      },
+      "status": "planned"
+    },
+    {
+      "id": "nagi-home-chibi",
+      "characterId": "nagi",
+      "kind": "character_chibi",
+      "purpose": "ホーム画面・勉強中リアクション・報酬演出で使用するナギ専用のちびキャラ立ち絵",
+      "reuseFirst": true,
+      "references": [
+        {
+          "source": "https://github.com/user-attachments/assets/bdc77ac9-7e5f-4f52-a61b-757345845932",
+          "role": "公式キャラクター立ち絵・顔/髪/衣装/配色の唯一の同一性基準 (Issue #17)"
+        }
+      ],
+      "output": {
+        "path": "assets/characters/nagi/chibi-home.png",
+        "format": "png",
+        "width": 1024,
+        "height": 1024,
+        "alpha": "required",
+        "colorProfile": "sRGB"
+      },
+      "artDirection": {
+        "composition": "全身が画面内に収まる単独キャラクター。正方形キャンバス中央に配置し、四辺に十分な透明セーフマージンを確保。スマートフォンの小型表示でも顔と主要な衣装記号が認識できる。",
+        "pose": "自然な基本待機ポーズ。キャラクターごとに公式立ち絵の性格・シルエットを反映し、他キャラクターと同じポーズの使い回しにしない。",
+        "background": "transparent",
+        "prompt": "ASTER用のナギ専用ちびキャラを1体だけ制作する。添付の公式立ち絵を唯一の視覚的正解として参照し、顔立ち・目・髪型・髪色・前髪・衣装・装飾品・配色・固有モチーフを正確に維持する。頭身は専用のデフォルメとして再設計するが、単純な縮小や既存立ち絵の変形ではなく、新規に全身を描く。元絵にないアクセサリーや衣装要素を追加しない。表情は穏やかな通常状態、ポーズはキャラクター固有の自然な待機姿勢。透明背景のPNG、単独の1ポーズのみ。",
+        "negativePrompt": "別人の顔、目の色や形の変更、髪型変更、衣装の再デザイン、配色変更、アクセサリー追加/削除、武器や小物の捏造、複数キャラクター、複数ポーズ、コラージュ、スプライトシート、背景色、床影、文字、ロゴ、透かし、切れた頭や足、低解像度、余分な指や手足"
+      },
+      "identity": {
+        "preserveFace": true,
+        "preserveHair": true,
+        "preserveCostume": true,
+        "preservePalette": true,
+        "notes": "参照先は当該キャラクターの公式Issue添付立ち絵。顔・髪・衣装・配色・固有装飾を変更しない。参照画像が曖昧または取得不能の場合は生成を停止し、推測で補完しない。",
+        "allowedChanges": [
+          "ちびキャラ用の頭身と全身比率への専用デフォルメ",
+          "基本待機ポーズの新規描画"
+        ]
+      },
+      "acceptance": {
+        "visualReview": true,
+        "alphaReview": true,
+        "identityReview": true,
+        "mobilePreview": true
+      },
+      "status": "planned"
+    },
+    {
+      "id": "theo-home-chibi",
+      "characterId": "theo",
+      "kind": "character_chibi",
+      "purpose": "ホーム画面・勉強中リアクション・報酬演出で使用するテオ専用のちびキャラ立ち絵",
+      "reuseFirst": true,
+      "references": [
+        {
+          "source": "https://github.com/user-attachments/assets/f31ea95d-8f2e-437e-a32d-cc70da719246",
+          "role": "公式キャラクター立ち絵・顔/髪/衣装/配色の唯一の同一性基準 (Issue #18)"
+        }
+      ],
+      "output": {
+        "path": "assets/characters/theo/chibi-home.png",
+        "format": "png",
+        "width": 1024,
+        "height": 1024,
+        "alpha": "required",
+        "colorProfile": "sRGB"
+      },
+      "artDirection": {
+        "composition": "全身が画面内に収まる単独キャラクター。正方形キャンバス中央に配置し、四辺に十分な透明セーフマージンを確保。スマートフォンの小型表示でも顔と主要な衣装記号が認識できる。",
+        "pose": "自然な基本待機ポーズ。キャラクターごとに公式立ち絵の性格・シルエットを反映し、他キャラクターと同じポーズの使い回しにしない。",
+        "background": "transparent",
+        "prompt": "ASTER用のテオ専用ちびキャラを1体だけ制作する。添付の公式立ち絵を唯一の視覚的正解として参照し、顔立ち・目・髪型・髪色・前髪・衣装・装飾品・配色・固有モチーフを正確に維持する。頭身は専用のデフォルメとして再設計するが、単純な縮小や既存立ち絵の変形ではなく、新規に全身を描く。元絵にないアクセサリーや衣装要素を追加しない。表情は穏やかな通常状態、ポーズはキャラクター固有の自然な待機姿勢。透明背景のPNG、単独の1ポーズのみ。",
+        "negativePrompt": "別人の顔、目の色や形の変更、髪型変更、衣装の再デザイン、配色変更、アクセサリー追加/削除、武器や小物の捏造、複数キャラクター、複数ポーズ、コラージュ、スプライトシート、背景色、床影、文字、ロゴ、透かし、切れた頭や足、低解像度、余分な指や手足"
+      },
+      "identity": {
+        "preserveFace": true,
+        "preserveHair": true,
+        "preserveCostume": true,
+        "preservePalette": true,
+        "notes": "参照先は当該キャラクターの公式Issue添付立ち絵。顔・髪・衣装・配色・固有装飾を変更しない。参照画像が曖昧または取得不能の場合は生成を停止し、推測で補完しない。",
+        "allowedChanges": [
+          "ちびキャラ用の頭身と全身比率への専用デフォルメ",
+          "基本待機ポーズの新規描画"
+        ]
+      },
+      "acceptance": {
+        "visualReview": true,
+        "alphaReview": true,
+        "identityReview": true,
+        "mobilePreview": true
+      },
+      "status": "planned"
+    },
+    {
+      "id": "serena-home-chibi",
+      "characterId": "serena",
+      "kind": "character_chibi",
+      "purpose": "ホーム画面・勉強中リアクション・報酬演出で使用するセレナ専用のちびキャラ立ち絵",
+      "reuseFirst": true,
+      "references": [
+        {
+          "source": "https://github.com/user-attachments/assets/c0d58719-27ff-4ab7-ad7f-1619bd92a27e",
+          "role": "公式キャラクター立ち絵・顔/髪/衣装/配色の唯一の同一性基準 (Issue #19)"
+        }
+      ],
+      "output": {
+        "path": "assets/characters/serena/chibi-home.png",
+        "format": "png",
+        "width": 1024,
+        "height": 1024,
+        "alpha": "required",
+        "colorProfile": "sRGB"
+      },
+      "artDirection": {
+        "composition": "全身が画面内に収まる単独キャラクター。正方形キャンバス中央に配置し、四辺に十分な透明セーフマージンを確保。スマートフォンの小型表示でも顔と主要な衣装記号が認識できる。",
+        "pose": "自然な基本待機ポーズ。キャラクターごとに公式立ち絵の性格・シルエットを反映し、他キャラクターと同じポーズの使い回しにしない。",
+        "background": "transparent",
+        "prompt": "ASTER用のセレナ専用ちびキャラを1体だけ制作する。添付の公式立ち絵を唯一の視覚的正解として参照し、顔立ち・目・髪型・髪色・前髪・衣装・装飾品・配色・固有モチーフを正確に維持する。頭身は専用のデフォルメとして再設計するが、単純な縮小や既存立ち絵の変形ではなく、新規に全身を描く。元絵にないアクセサリーや衣装要素を追加しない。表情は穏やかな通常状態、ポーズはキャラクター固有の自然な待機姿勢。透明背景のPNG、単独の1ポーズのみ。",
+        "negativePrompt": "別人の顔、目の色や形の変更、髪型変更、衣装の再デザイン、配色変更、アクセサリー追加/削除、武器や小物の捏造、複数キャラクター、複数ポーズ、コラージュ、スプライトシート、背景色、床影、文字、ロゴ、透かし、切れた頭や足、低解像度、余分な指や手足"
+      },
+      "identity": {
+        "preserveFace": true,
+        "preserveHair": true,
+        "preserveCostume": true,
+        "preservePalette": true,
+        "notes": "参照先は当該キャラクターの公式Issue添付立ち絵。顔・髪・衣装・配色・固有装飾を変更しない。参照画像が曖昧または取得不能の場合は生成を停止し、推測で補完しない。",
+        "allowedChanges": [
+          "ちびキャラ用の頭身と全身比率への専用デフォルメ",
+          "基本待機ポーズの新規描画"
+        ]
+      },
+      "acceptance": {
+        "visualReview": true,
+        "alphaReview": true,
+        "identityReview": true,
+        "mobilePreview": true
+      },
+      "status": "planned"
+    },
+    {
+      "id": "ren-home-chibi",
+      "characterId": "ren",
+      "kind": "character_chibi",
+      "purpose": "ホーム画面・勉強中リアクション・報酬演出で使用するレン専用のちびキャラ立ち絵",
+      "reuseFirst": true,
+      "references": [
+        {
+          "source": "https://github.com/user-attachments/assets/d2b82e2d-5cb2-4119-9a14-b4b4fae62e8f",
+          "role": "公式キャラクター立ち絵・顔/髪/衣装/配色の唯一の同一性基準 (Issue #20)"
+        }
+      ],
+      "output": {
+        "path": "assets/characters/ren/chibi-home.png",
+        "format": "png",
+        "width": 1024,
+        "height": 1024,
+        "alpha": "required",
+        "colorProfile": "sRGB"
+      },
+      "artDirection": {
+        "composition": "全身が画面内に収まる単独キャラクター。正方形キャンバス中央に配置し、四辺に十分な透明セーフマージンを確保。スマートフォンの小型表示でも顔と主要な衣装記号が認識できる。",
+        "pose": "自然な基本待機ポーズ。キャラクターごとに公式立ち絵の性格・シルエットを反映し、他キャラクターと同じポーズの使い回しにしない。",
+        "background": "transparent",
+        "prompt": "ASTER用のレン専用ちびキャラを1体だけ制作する。添付の公式立ち絵を唯一の視覚的正解として参照し、顔立ち・目・髪型・髪色・前髪・衣装・装飾品・配色・固有モチーフを正確に維持する。頭身は専用のデフォルメとして再設計するが、単純な縮小や既存立ち絵の変形ではなく、新規に全身を描く。元絵にないアクセサリーや衣装要素を追加しない。表情は穏やかな通常状態、ポーズはキャラクター固有の自然な待機姿勢。透明背景のPNG、単独の1ポーズのみ。",
+        "negativePrompt": "別人の顔、目の色や形の変更、髪型変更、衣装の再デザイン、配色変更、アクセサリー追加/削除、武器や小物の捏造、複数キャラクター、複数ポーズ、コラージュ、スプライトシート、背景色、床影、文字、ロゴ、透かし、切れた頭や足、低解像度、余分な指や手足"
+      },
+      "identity": {
+        "preserveFace": true,
+        "preserveHair": true,
+        "preserveCostume": true,
+        "preservePalette": true,
+        "notes": "参照先は当該キャラクターの公式Issue添付立ち絵。顔・髪・衣装・配色・固有装飾を変更しない。参照画像が曖昧または取得不能の場合は生成を停止し、推測で補完しない。",
+        "allowedChanges": [
+          "ちびキャラ用の頭身と全身比率への専用デフォルメ",
+          "基本待機ポーズの新規描画"
+        ]
+      },
+      "acceptance": {
+        "visualReview": true,
+        "alphaReview": true,
+        "identityReview": true,
+        "mobilePreview": true
+      },
+      "status": "planned"
+    },
+    {
+      "id": "mira-home-chibi",
+      "characterId": "mira",
+      "kind": "character_chibi",
+      "purpose": "ホーム画面・勉強中リアクション・報酬演出で使用するミラ専用のちびキャラ立ち絵",
+      "reuseFirst": true,
+      "references": [
+        {
+          "source": "https://github.com/user-attachments/assets/d18ff374-47d5-42aa-ad6a-90470ce70a5c",
+          "role": "公式キャラクター立ち絵・顔/髪/衣装/配色の唯一の同一性基準 (Issue #21)"
+        }
+      ],
+      "output": {
+        "path": "assets/characters/mira/chibi-home.png",
+        "format": "png",
+        "width": 1024,
+        "height": 1024,
+        "alpha": "required",
+        "colorProfile": "sRGB"
+      },
+      "artDirection": {
+        "composition": "全身が画面内に収まる単独キャラクター。正方形キャンバス中央に配置し、四辺に十分な透明セーフマージンを確保。スマートフォンの小型表示でも顔と主要な衣装記号が認識できる。",
+        "pose": "自然な基本待機ポーズ。キャラクターごとに公式立ち絵の性格・シルエットを反映し、他キャラクターと同じポーズの使い回しにしない。",
+        "background": "transparent",
+        "prompt": "ASTER用のミラ専用ちびキャラを1体だけ制作する。添付の公式立ち絵を唯一の視覚的正解として参照し、顔立ち・目・髪型・髪色・前髪・衣装・装飾品・配色・固有モチーフを正確に維持する。頭身は専用のデフォルメとして再設計するが、単純な縮小や既存立ち絵の変形ではなく、新規に全身を描く。元絵にないアクセサリーや衣装要素を追加しない。表情は穏やかな通常状態、ポーズはキャラクター固有の自然な待機姿勢。透明背景のPNG、単独の1ポーズのみ。",
+        "negativePrompt": "別人の顔、目の色や形の変更、髪型変更、衣装の再デザイン、配色変更、アクセサリー追加/削除、武器や小物の捏造、複数キャラクター、複数ポーズ、コラージュ、スプライトシート、背景色、床影、文字、ロゴ、透かし、切れた頭や足、低解像度、余分な指や手足"
+      },
+      "identity": {
+        "preserveFace": true,
+        "preserveHair": true,
+        "preserveCostume": true,
+        "preservePalette": true,
+        "notes": "参照先は当該キャラクターの公式Issue添付立ち絵。顔・髪・衣装・配色・固有装飾を変更しない。参照画像が曖昧または取得不能の場合は生成を停止し、推測で補完しない。",
+        "allowedChanges": [
+          "ちびキャラ用の頭身と全身比率への専用デフォルメ",
+          "基本待機ポーズの新規描画"
+        ]
+      },
+      "acceptance": {
+        "visualReview": true,
+        "alphaReview": true,
+        "identityReview": true,
+        "mobilePreview": true
+      },
+      "status": "planned"
+    },
+    {
+      "id": "haru-home-chibi",
+      "characterId": "haru",
+      "kind": "character_chibi",
+      "purpose": "ホーム画面・勉強中リアクション・報酬演出で使用するハル専用のちびキャラ立ち絵",
+      "reuseFirst": true,
+      "references": [
+        {
+          "source": "https://github.com/user-attachments/assets/decc3ddc-2f69-49dd-a2fc-9b67cd13b67c",
+          "role": "公式キャラクター立ち絵・顔/髪/衣装/配色の唯一の同一性基準 (Issue #22)"
+        }
+      ],
+      "output": {
+        "path": "assets/characters/haru/chibi-home.png",
+        "format": "png",
+        "width": 1024,
+        "height": 1024,
+        "alpha": "required",
+        "colorProfile": "sRGB"
+      },
+      "artDirection": {
+        "composition": "全身が画面内に収まる単独キャラクター。正方形キャンバス中央に配置し、四辺に十分な透明セーフマージンを確保。スマートフォンの小型表示でも顔と主要な衣装記号が認識できる。",
+        "pose": "自然な基本待機ポーズ。キャラクターごとに公式立ち絵の性格・シルエットを反映し、他キャラクターと同じポーズの使い回しにしない。",
+        "background": "transparent",
+        "prompt": "ASTER用のハル専用ちびキャラを1体だけ制作する。添付の公式立ち絵を唯一の視覚的正解として参照し、顔立ち・目・髪型・髪色・前髪・衣装・装飾品・配色・固有モチーフを正確に維持する。頭身は専用のデフォルメとして再設計するが、単純な縮小や既存立ち絵の変形ではなく、新規に全身を描く。元絵にないアクセサリーや衣装要素を追加しない。表情は穏やかな通常状態、ポーズはキャラクター固有の自然な待機姿勢。透明背景のPNG、単独の1ポーズのみ。",
+        "negativePrompt": "別人の顔、目の色や形の変更、髪型変更、衣装の再デザイン、配色変更、アクセサリー追加/削除、武器や小物の捏造、複数キャラクター、複数ポーズ、コラージュ、スプライトシート、背景色、床影、文字、ロゴ、透かし、切れた頭や足、低解像度、余分な指や手足"
+      },
+      "identity": {
+        "preserveFace": true,
+        "preserveHair": true,
+        "preserveCostume": true,
+        "preservePalette": true,
+        "notes": "参照先は当該キャラクターの公式Issue添付立ち絵。顔・髪・衣装・配色・固有装飾を変更しない。参照画像が曖昧または取得不能の場合は生成を停止し、推測で補完しない。",
+        "allowedChanges": [
+          "ちびキャラ用の頭身と全身比率への専用デフォルメ",
+          "基本待機ポーズの新規描画"
+        ]
+      },
+      "acceptance": {
+        "visualReview": true,
+        "alphaReview": true,
+        "identityReview": true,
+        "mobilePreview": true
+      },
+      "status": "planned"
+    },
+    {
+      "id": "yuna-home-chibi",
+      "characterId": "yuna",
+      "kind": "character_chibi",
+      "purpose": "ホーム画面・勉強中リアクション・報酬演出で使用するユナ専用のちびキャラ立ち絵",
+      "reuseFirst": true,
+      "references": [
+        {
+          "source": "https://github.com/user-attachments/assets/cd10db5a-794a-444f-a890-2ad1591eeaad",
+          "role": "公式キャラクター立ち絵・顔/髪/衣装/配色の唯一の同一性基準 (Issue #23)"
+        }
+      ],
+      "output": {
+        "path": "assets/characters/yuna/chibi-home.png",
+        "format": "png",
+        "width": 1024,
+        "height": 1024,
+        "alpha": "required",
+        "colorProfile": "sRGB"
+      },
+      "artDirection": {
+        "composition": "全身が画面内に収まる単独キャラクター。正方形キャンバス中央に配置し、四辺に十分な透明セーフマージンを確保。スマートフォンの小型表示でも顔と主要な衣装記号が認識できる。",
+        "pose": "自然な基本待機ポーズ。キャラクターごとに公式立ち絵の性格・シルエットを反映し、他キャラクターと同じポーズの使い回しにしない。",
+        "background": "transparent",
+        "prompt": "ASTER用のユナ専用ちびキャラを1体だけ制作する。添付の公式立ち絵を唯一の視覚的正解として参照し、顔立ち・目・髪型・髪色・前髪・衣装・装飾品・配色・固有モチーフを正確に維持する。頭身は専用のデフォルメとして再設計するが、単純な縮小や既存立ち絵の変形ではなく、新規に全身を描く。元絵にないアクセサリーや衣装要素を追加しない。表情は穏やかな通常状態、ポーズはキャラクター固有の自然な待機姿勢。透明背景のPNG、単独の1ポーズのみ。",
+        "negativePrompt": "別人の顔、目の色や形の変更、髪型変更、衣装の再デザイン、配色変更、アクセサリー追加/削除、武器や小物の捏造、複数キャラクター、複数ポーズ、コラージュ、スプライトシート、背景色、床影、文字、ロゴ、透かし、切れた頭や足、低解像度、余分な指や手足"
+      },
+      "identity": {
+        "preserveFace": true,
+        "preserveHair": true,
+        "preserveCostume": true,
+        "preservePalette": true,
+        "notes": "参照先は当該キャラクターの公式Issue添付立ち絵。顔・髪・衣装・配色・固有装飾を変更しない。参照画像が曖昧または取得不能の場合は生成を停止し、推測で補完しない。",
+        "allowedChanges": [
+          "ちびキャラ用の頭身と全身比率への専用デフォルメ",
+          "基本待機ポーズの新規描画"
+        ]
+      },
+      "acceptance": {
+        "visualReview": true,
+        "alphaReview": true,
+        "identityReview": true,
+        "mobilePreview": true
+      },
+      "status": "planned"
+    },
+    {
+      "id": "noel-home-chibi",
+      "characterId": "noel",
+      "kind": "character_chibi",
+      "purpose": "ホーム画面・勉強中リアクション・報酬演出で使用するノエル専用のちびキャラ立ち絵",
+      "reuseFirst": true,
+      "references": [
+        {
+          "source": "https://github.com/user-attachments/assets/54159a61-8935-47b1-87de-60dcd878e936",
+          "role": "公式キャラクター立ち絵・顔/髪/衣装/配色の唯一の同一性基準 (Issue #24)"
+        }
+      ],
+      "output": {
+        "path": "assets/characters/noel/chibi-home.png",
+        "format": "png",
+        "width": 1024,
+        "height": 1024,
+        "alpha": "required",
+        "colorProfile": "sRGB"
+      },
+      "artDirection": {
+        "composition": "全身が画面内に収まる単独キャラクター。正方形キャンバス中央に配置し、四辺に十分な透明セーフマージンを確保。スマートフォンの小型表示でも顔と主要な衣装記号が認識できる。",
+        "pose": "自然な基本待機ポーズ。キャラクターごとに公式立ち絵の性格・シルエットを反映し、他キャラクターと同じポーズの使い回しにしない。",
+        "background": "transparent",
+        "prompt": "ASTER用のノエル専用ちびキャラを1体だけ制作する。添付の公式立ち絵を唯一の視覚的正解として参照し、顔立ち・目・髪型・髪色・前髪・衣装・装飾品・配色・固有モチーフを正確に維持する。頭身は専用のデフォルメとして再設計するが、単純な縮小や既存立ち絵の変形ではなく、新規に全身を描く。元絵にないアクセサリーや衣装要素を追加しない。表情は穏やかな通常状態、ポーズはキャラクター固有の自然な待機姿勢。透明背景のPNG、単独の1ポーズのみ。",
+        "negativePrompt": "別人の顔、目の色や形の変更、髪型変更、衣装の再デザイン、配色変更、アクセサリー追加/削除、武器や小物の捏造、複数キャラクター、複数ポーズ、コラージュ、スプライトシート、背景色、床影、文字、ロゴ、透かし、切れた頭や足、低解像度、余分な指や手足"
+      },
+      "identity": {
+        "preserveFace": true,
+        "preserveHair": true,
+        "preserveCostume": true,
+        "preservePalette": true,
+        "notes": "参照先は当該キャラクターの公式Issue添付立ち絵。顔・髪・衣装・配色・固有装飾を変更しない。参照画像が曖昧または取得不能の場合は生成を停止し、推測で補完しない。",
+        "allowedChanges": [
+          "ちびキャラ用の頭身と全身比率への専用デフォルメ",
+          "基本待機ポーズの新規描画"
+        ]
+      },
+      "acceptance": {
+        "visualReview": true,
+        "alphaReview": true,
+        "identityReview": true,
+        "mobilePreview": true
+      },
+      "status": "planned"
+    },
+    {
+      "id": "akari-home-chibi",
+      "characterId": "akari",
+      "kind": "character_chibi",
+      "purpose": "ホーム画面・勉強中リアクション・報酬演出で使用するアカリ専用のちびキャラ立ち絵",
+      "reuseFirst": true,
+      "references": [
+        {
+          "source": "https://github.com/user-attachments/assets/8fd00146-5335-4f64-92d0-7ffca73d5997",
+          "role": "公式キャラクター立ち絵・顔/髪/衣装/配色の唯一の同一性基準 (Issue #26)"
+        }
+      ],
+      "output": {
+        "path": "assets/characters/akari/chibi-home.png",
+        "format": "png",
+        "width": 1024,
+        "height": 1024,
+        "alpha": "required",
+        "colorProfile": "sRGB"
+      },
+      "artDirection": {
+        "composition": "全身が画面内に収まる単独キャラクター。正方形キャンバス中央に配置し、四辺に十分な透明セーフマージンを確保。スマートフォンの小型表示でも顔と主要な衣装記号が認識できる。",
+        "pose": "自然な基本待機ポーズ。キャラクターごとに公式立ち絵の性格・シルエットを反映し、他キャラクターと同じポーズの使い回しにしない。",
+        "background": "transparent",
+        "prompt": "ASTER用のアカリ専用ちびキャラを1体だけ制作する。添付の公式立ち絵を唯一の視覚的正解として参照し、顔立ち・目・髪型・髪色・前髪・衣装・装飾品・配色・固有モチーフを正確に維持する。頭身は専用のデフォルメとして再設計するが、単純な縮小や既存立ち絵の変形ではなく、新規に全身を描く。元絵にないアクセサリーや衣装要素を追加しない。表情は穏やかな通常状態、ポーズはキャラクター固有の自然な待機姿勢。透明背景のPNG、単独の1ポーズのみ。",
+        "negativePrompt": "別人の顔、目の色や形の変更、髪型変更、衣装の再デザイン、配色変更、アクセサリー追加/削除、武器や小物の捏造、複数キャラクター、複数ポーズ、コラージュ、スプライトシート、背景色、床影、文字、ロゴ、透かし、切れた頭や足、低解像度、余分な指や手足"
+      },
+      "identity": {
+        "preserveFace": true,
+        "preserveHair": true,
+        "preserveCostume": true,
+        "preservePalette": true,
+        "notes": "参照先は当該キャラクターの公式Issue添付立ち絵。顔・髪・衣装・配色・固有装飾を変更しない。参照画像が曖昧または取得不能の場合は生成を停止し、推測で補完しない。",
+        "allowedChanges": [
+          "ちびキャラ用の頭身と全身比率への専用デフォルメ",
+          "基本待機ポーズの新規描画"
+        ]
+      },
+      "acceptance": {
+        "visualReview": true,
+        "alphaReview": true,
+        "identityReview": true,
+        "mobilePreview": true
+      },
+      "status": "planned"
+    }
+  ]
 }
