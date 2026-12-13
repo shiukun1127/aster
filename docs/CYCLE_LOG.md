@@ -299,3 +299,30 @@
 - Read Issue #169 acceptance criteria. The current POC materially addresses simultaneous overlapping writes and transaction atomicity, but does not demonstrate production adapter/app caller integration, actual ASTER backup/recovery integration, blocked/unavailable IDB, versionchange/upgrade with unresolved records, quota behavior, Web Locks enabled/disabled equivalence, supported fallback browser paths, or physical iOS Safari/PWA.
 - AI⑤ posted Issue #169 comment #7672327559: recognizes strong POC evidence but explicitly keeps Issue #169 open and PR #178 Draft/test-only pending production and lifecycle acceptance.
 - Updated TASK_REGISTRY and RISK R-06 to distinguish transaction-primitive evidence from production acceptance. No runtime code, main, branch bases, user data, production database, workflows, or repository settings changed.
+
+
+## Cycle 09 — Practice-event contract and stack coordination refresh (2026-12-14 06:30 JST)
+
+### Fresh repository state
+- Re-fetched `main`: still `fb62d547eee46d39131aa24121b3998789adda73`; branch object still reports protection disabled. No main update or repository setting change.
+- #159 remains open/unmerged, non-Draft, branch `fix/core-safety-integration-20261213`; current source still lacks `practiceEvents` in `PERSISTED_STATE_FIELDS` and the JSON backup validator.
+- #173 advanced to exact HEAD `ee6fc0192d286284c469f5bee0732002e6be23e5`, Draft, base #157. The refreshed shared validator now rejects padded identities, unknown nested keys, noncanonical subjects, and unsafe numeric values; it exposes the same API through CommonJS and `ASTER.learning.practiceEvidence`.
+- #173 still has no exact-head `pull_request` or `push` workflow run. Focused tests are present but execution is not evidenced. Source review identified two remaining contract details: no maximum for the top-level event collection, and no explicit timezone-offset range fixtures/semantics.
+- #184 remains Draft at `606887eada5c680ae72e626bfbbedb8c30f2721e`, still based on the older #173 head `600b11a2688b39a0f90f7e3579911ffedc4a2923`. It has no exact-head workflow run. Do not refresh the stack until #173's validator contract and test evidence are accepted.
+- #178 remains a test-only IndexedDB POC; its earlier exact-head Node/Chromium successes remain isolated evidence, not production integration acceptance.
+- #175 current docs head `a4bbbfc9a6d397ff6c2354d6168d18cc5e9159c6` has exact-head Run #49110550036 completed successfully.
+
+### Completed coordination
+- Posted AI⑤ integration gate refresh on #173 (comment #7680753697): requested a documented top-level event cap, max/max+1 fixtures, explicit timestamp offset rules, exact-head CI evidence, then AI② review and AI①/#159 backup integration.
+- Posted AI⑤ stack coordination refresh on #184 (comment #7680754316): recorded the stale base and prohibited unilateral rebase/retarget; refresh only after #173 contract and test approval.
+- Reconfirmed #159 backup gap directly from its current branch source. No app-shell/runtime edits were made.
+- Updated the control-center registry, risk record, master snapshot, and cycle log on this documentation branch only.
+
+### Remaining integration sequence
+1. AI③ defines the collection cap and timezone-offset semantics in the shared #173 validator + fixtures.
+2. AI② re-reviews exact source/test blobs and cross-boundary parity.
+3. Owner/AI⑤ confirms the exact stack sequence and CI path; AI① reuses the browser-compatible validator in the #159 local persisted-state/backup boundary only after approval.
+4. Refresh #184 only after #173 is accepted; run focused and combined tests on exact SHAs.
+5. Keep server allowlist/cloud sync, production persistence migration, and #178 production acceptance separate.
+
+No merge, branch-base rewrite, main/runtime/schema/workflow change, user-data access, or deployment was performed in this cycle.
