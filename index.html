@@ -954,12 +954,14 @@ function validateStoredCollections(data){
   if(data.storyRead!==undefined&&(!Array.isArray(data.storyRead)||data.storyRead.some(v=>typeof v!=='string')))throw Error('invalid storyRead');
   for(const key of ['claimed','equipped','mockTargets','archiveStoryRead','companionEpisodeIndex','companionTalks','companionBondScenes'])if(data[key]!==undefined&&!object(data[key]))throw Error('invalid '+key);
   if(data.claimed!==undefined&&Object.values(data.claimed).some(v=>!object(v)||(v.exp!==undefined&&!number(v.exp,0,100000000))||(v.coins!==undefined&&!number(v.coins,0,100000000))))throw Error('invalid claimed');
-  if(data.equipped!==undefined&&Object.entries(data.equipped).some(([k,v])=>!['badge','cloak','title','head'].includes(k)&&v!==null||v!==null&&typeof v!=='string'))throw Error('invalid equipped');
+  if(data.equipped!==undefined&&Object.entries(data.equipped).some(([k,v])=>!['badge','cloak','title','head'].includes(k)||(v!==null&&typeof v!=='string')))throw Error('invalid equipped');
   if(data.mockTargets!==undefined&&Object.entries(data.mockTargets).some(([,v])=>!Number.isInteger(Number(v))||!number(v,1,100)))throw Error('invalid mockTargets');
   if(data.archiveStoryRead!==undefined&&Object.values(data.archiveStoryRead).some(v=>typeof v!=='boolean'))throw Error('invalid archiveStoryRead');
   if(data.companionEpisodeIndex!==undefined&&Object.values(data.companionEpisodeIndex).some(v=>!Number.isInteger(Number(v))||Number(v)<0||Number(v)>10000))throw Error('invalid companionEpisodeIndex');
   if(data.companionTalks!==undefined&&Object.values(data.companionTalks).some(v=>!Number.isInteger(Number(v))||Number(v)<0||Number(v)>1000000))throw Error('invalid companionTalks');
   if(data.companionBondScenes!==undefined&&Object.values(data.companionBondScenes).some(v=>!Array.isArray(v)||v.some(n=>!Number.isInteger(Number(n))||Number(n)<1||Number(n)>100)))throw Error('invalid companionBondScenes');
+  for(const [key,field] of [['records','id'],['studyTasks','id'],['bosses','id'],['reviews','id'],['mistakes','id'],['curricula','id']])if(Array.isArray(data[key])){const seen=new Set();for(const item of data[key]){if(seen.has(item[field]))throw Error('duplicate '+key+' '+field);seen.add(item[field])}}
+  if(Array.isArray(data.reports)){const seen=new Set();for(const report of data.reports){if(seen.has(report.date))throw Error('duplicate reports date');seen.add(report.date)}}
   if(data.goal!==undefined&&!number(data.goal,15,1440))throw Error('invalid goal');
   if(data.homeBackground!==undefined&&!text(data.homeBackground,80))throw Error('invalid homeBackground');
   return true;
