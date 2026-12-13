@@ -31,3 +31,27 @@ jobs:
           node-version: 22
       - name: Run regression suite
         run: npm test
+
+  database-integration:
+    name: Supabase database integration tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Supabase CLI
+        id: supabase_cli
+        uses: supabase/setup-cli@v3
+        with:
+          version: 3.6.0
+      - name: Verify Supabase CLI
+        run: supabase --version
+      - name: Start disposable local Supabase stack
+        run: supabase start
+      - name: Reset local database and apply migrations
+        run: supabase db reset
+      - name: Run pgTAP database tests
+        run: supabase test db
+      - name: Stop local Supabase stack
+        if: always() && steps.supabase_cli.outcome == 'success'
+        run: supabase stop --no-backup

@@ -31,6 +31,76 @@ This is a backend contract spike, not a complete sync feature.
 4. Obtain each user's normal authenticated access token. Never use the service-role key for the client-side tests.
 5. Execute the following checks separately under each user's authenticated JWT context. Use fresh UUID operation IDs for each new operation.
 
+## Automated local database tests
+
+The repository includes a minimal local-only Supabase configuration at
+`supabase/config.toml` and a pgTAP integration test at
+`supabase/tests/database/account_state_snapshots.test.sql`. Studio, local SMTP, and Storage
+are disabled; this is a database contract-test stack, not a complete app stack.
+
+With Docker and the Supabase CLI installed, run:
+
+```sh
+supabase start
+supabase db reset
+supabase test db
+```
+
+The current test plan has **17 assertions**. It creates two synthetic Auth users and checks
+own-row visibility, cross-account isolation, first commits, idempotent replay, stale-revision
+rejection, direct INSERT/UPDATE/DELETE denial, idempotency-ledger confidentiality,
+unauthenticated RPC rejection, operation-ID misuse, unsupported schema versions,
+non-object payload rejection, and the 1 MiB payload limit. It ends with a rollback and
+must never be pointed at production.
+
+### Verified CI result — 2026-12-13
+
+GitHub Actions run
+[49069924611](https://github.com/shiukun1127/aster/actions/runs/49069924611) completed
+successfully on branch `foundation/supabase-db-tests-20261213`.
+
+- Regression tests: success.
+- Supabase CLI setup and version verification: success (CLI 3.6.0).
+- Disposable local Supabase stack startup: success.
+- Database reset and migration application: success.
+- Initial pgTAP suite: **1 file, 13 tests, all successful; Result: PASS**.
+- Local Supabase stack cleanup: success.
+
+The test suite has since been expanded from 13 to 17 assertions to cover direct insert/delete
+denial, idempotency-ledger confidentiality, and unauthenticated RPC rejection. The expanded
+17-assertion suite is awaiting its own CI result; do not count it as passed until that run
+completes successfully.
+
+This CI validation uses a disposable local database. It does not verify a hosted Supabase
+project, production credentials, real user data, client-side sync, or multi-device behavior.
+
+## Known development constraints and failure avoidance
+
+### GitHub API rate limits
+
+A previous CI setup attempt using `supabase/setup-cli@v1` with a dynamically resolved
+`latest` version hit GitHub API rate limiting while resolving the CLI release. This was
+an environment/setup failure; it occurred before SQL assertions ran.
+
+To avoid repeatedly hitting the same wall:
+
+- Keep `supabase/setup-cli@v3` and the explicit CLI version pin (`3.6.0`) in CI.
+- Do not switch back to `@v1` or dynamically resolve `latest` unless there is a deliberate,
+  tested reason.
+- Treat GitHub API rate-limit responses (for example, HTTP 403 with a rate-limit message)
+  as a shared quota constraint, not as evidence of a broken migration or test.
+- Do not repeatedly rerun the same API-backed lookup or workflow immediately. Check the
+  available rate-limit reset time when exposed, wait for the reset window, then make one
+  targeted retry.
+- Prefer already-known commit, release, and workflow identifiers; avoid unnecessary
+  repeated metadata polling. Never expose or commit access tokens.
+
+### Supabase CLI v3 configuration
+
+Supabase CLI v3 removed the legacy `[inbucket]` section. Use `[local_smtp]` instead.
+The email signup option belongs at `[auth.email].enabled` (not the deprecated
+`[auth.email].enable_signup`).
+
 ## Required test matrix
 
 | Test | User / request | Expected result |
@@ -39,21 +109,23 @@ This is a backend contract spike, not a complete sync feature.
 | Read own row | A selects `user_state_snapshots` | Exactly A's row |
 | Cross-account read | B selects the table | A's row is invisible; B sees zero rows before own commit |
 | Direct mutation | A attempts direct INSERT/UPDATE/DELETE | Permission denied |
+| Ledger confidentiality | A selects `user_state_snapshot_operations` | Permission denied |
 | First commit for B | B, expected revision `NULL` | `committed`, revision 1 for B, independent of A |
-| Cross-account write | B calls RPC with a payload naming A in JSON | Any such field is treated as ordinary untrusted payload; stored owner remains B |
+| Cross-account write | B calls RPC with a payload naming A in JSON | Any such field is ordinary untrusted payload; stored owner remains B |
 | Normal update | A, expected revision 1 | `committed`, revision 2 |
 | Stale update | A, expected revision 1 after revision 2 exists | `conflict`, current revision 2; stored payload unchanged |
 | Retry | Repeat the exact prior operation ID and request | `duplicate`, same original result revision |
 | Operation ID misuse | Reuse that ID with a different payload or expected revision | RPC rejects request |
 | Unauthenticated call | No valid session | Rejected |
-| Invalid schema envelope | schema version other than 1, non-object JSON, or payload over 1 MiB | Rejected |
+| Invalid schema envelope | Unsupported schema version, non-object JSON, or payload over 1 MiB | Rejected |
 | Concurrent first writes | Two requests for A with expected revision NULL and different operation IDs | One commits; the other conflicts |
 | Concurrent updates | Two requests both expect current revision N | Exactly one commits N+1; other conflicts |
 | Account deletion | Delete disposable Auth user A | A's snapshot and operation rows cascade-delete |
 
 ## Acceptance gate before any ASTER integration
 
-- [ ] All cross-account read/write/delete tests pass using ordinary user JWTs.
+- [x] Initial 13-assertion local migration and pgTAP suite passed in CI.
+- [ ] Expanded 17-assertion suite passes in CI.
 - [ ] Concurrent first-write and update tests prove only one winner per revision.
 - [ ] Duplicate delivery and operation-ID misuse behave as specified.
 - [ ] Database policies and grants are inspected independently of the UI.
@@ -61,4 +133,5 @@ This is a backend contract spike, not a complete sync feature.
 - [ ] Region latency, quotas, billing, backups, export/deletion, and inactivity policies are reviewed.
 - [ ] iPhone Safari/PWA session refresh, sign-out, and account switching are manually tested.
 
-Record the project region, migration version, test date, SQL results, and unresolved failures here before treating the provider as selected.
+Record the project region, migration version, test date, SQL results, and unresolved failures here
+before treating the provider as selected.
