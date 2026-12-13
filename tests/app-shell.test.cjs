@@ -325,8 +325,8 @@ test('Lilia uses an existing transparent chibi in the compact home party rail', 
   assert.deepEqual(Object.keys(manifest), ['lilia']);
   assert.equal(manifest.lilia.sourceIssue, 10);
   assert.equal(manifest.lilia.transparent, true);
-  assert.match(manifest.lilia.src, /c7d04d1c-77c5-499d-bcc5-89dcbc135859/);
-  assert.match(manifest.lilia.alternateSrc, /a92bced6-f84c-42d4-a381-3c3151af444e/);
+  assert.match(manifest.lilia.src, /a92bced6-f84c-42d4-a381-3c3151af444e/);
+  assert.match(manifest.lilia.alternateSrc, /c7d04d1c-77c5-499d-bcc5-89dcbc135859/);
   assert.match(html, /function characterMiniArt\(ch\)/);
   assert.match(html, /class="companion-mini-art"/);
   assert.match(html, /characterMiniArt\(ch\)/);
