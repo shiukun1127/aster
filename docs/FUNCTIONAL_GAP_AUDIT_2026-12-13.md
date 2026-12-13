@@ -138,3 +138,31 @@ Do not create another duplicate backlog item; attach these criteria to the exist
 - This audit did not run the application interactively.
 - Findings are based on the inspected main-branch source and visible PR/issue metadata. Open PR code is not treated as shipped.
 - No production data, user backup, or personal study record was accessed.
+
+
+## Follow-up source-level mutation audit
+
+A second pass enumerated functions containing `save()` in current main. Several paths call `save()` but do not branch on its boolean result before rendering success, awarding feedback, or clearing in-memory state. Confirmed examples include:
+
+- `setHomeBackground()`
+- `buyItem()`, `drawGacha()`, `claimTreasure()`
+- `openStory()`, `openArchiveEpisode()`, `openCompanionStory()`
+- `togglePartyMember()`, `chooseCompanion()`, `homePartyTalk()`
+- `deleteRecord()` and the study-record form submit handler
+- `questClaim()`, `claimWeeklyEvent()`, `claimDailyEvent()`
+- `saveGoal()`
+- `deleteReport()`, report edit form, boss-result form, `deleteBoss()`
+- `clearData()`
+
+This is a confirmed source-level risk, not a claim that every operation will fail in normal conditions. If storage fails, some paths still update UI or show success. In particular, `clearData()` can leave in-memory state blank even if the write fails. Several newer study-tool handlers explicitly restore prior state when `save()` returns false, showing a safer pattern already exists.
+
+### Required audit method
+
+For every mutation:
+1. Capture the previous value or construct a candidate copy.
+2. Attempt persistence.
+3. On failure, restore previous in-memory state and stop.
+4. Only after success, re-render, show success feedback, send notifications, or grant progression.
+5. Add a focused failure-injection test for the operation.
+
+Do not mass-edit all callers in one patch. Convert small groups with focused tests and keep reward/record/backup invariants explicit.
