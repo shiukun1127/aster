@@ -273,3 +273,10 @@ test('publishes the same canonical validator through the browser global and Comm
   assert.equal(browserResult.valid, true);
   assert.equal(typeof validatePracticeEvent, 'function');
 });
+
+
+test('rejects exponent-form JSON numbers outside the safe-integer range', () => {
+  const unsafeExponent = JSON.parse(JSON.stringify(base).replace('"questionCount":10', '"questionCount":1e16'));
+  assert.equal(unsafeExponent.questionCount, 1e16);
+  assert.equal(validatePracticeEvent(unsafeExponent).valid, false);
+});
