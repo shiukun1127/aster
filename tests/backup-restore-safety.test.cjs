@@ -5,7 +5,7 @@ const path = require('node:path');
 const vm = require('node:vm');
 
 const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
-const match = html.match(/function commitBackupRestore\(x\)\{[\s\S]*?\n\}/);
+const match = html.match(/function commitBackupRestore\(x\)\{[^\n]*\}/);
 assert.ok(match, 'commitBackupRestore helper must exist');
 
 function harness(saveResult) {
