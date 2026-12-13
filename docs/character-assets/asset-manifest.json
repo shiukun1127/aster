@@ -126,32 +126,35 @@
           ]
         },
         {
-          "assetId": "character.kael.chibi.salute_v1",
+          "assetId": "character.kael.chibi.uploaded_v1",
           "kind": "chibi",
-          "sourceAttachment": "31984668-a6f7-43b9-80f3-2e5a551a75b1",
-          "sourceUrl": "https://github.com/user-attachments/assets/31984668-a6f7-43b9-80f3-2e5a551a75b1",
+          "sourceAttachment": "6e38e928-5fc3-4fe6-88fd-425da7e07568",
+          "sourceUrl": "https://github.com/user-attachments/assets/6e38e928-5fc3-4fe6-88fd-425da7e07568",
           "sourceDimensions": [
             1024,
-            1536
+            1024
           ],
           "mimeType": "image/png",
-          "alphaMode": "has-transparency",
-          "generatedOutput": "/mnt/data/a_clean_high_detail_chibi_anime_illustration_on_a.png",
-          "generatedDimensions": [
-            1254,
-            1254
-          ],
-          "generatedMimeType": "image/png",
-          "generatedAlphaMode": "has-transparency",
-          "plannedPath": "assets/characters/kael/chibi-salute-v1.png",
-          "localizationStatus": "generated-locally-not-committed",
+          "alphaMode": "rgba-alpha-channel-verified",
+          "generatedOutput": null,
+          "generatedDimensions": null,
+          "generatedMimeType": null,
+          "generatedAlphaMode": null,
+          "plannedPath": "assets/characters/kael/chibi-v1.png",
+          "localizationStatus": "source-attached-not-localized",
           "approvalStatus": "human-review-required",
           "intendedUses": [
             "home-sub",
             "party-card",
             "reward"
           ],
-          "poseDescription": "Upright formal salute with one gloved hand over the chest; unique full-body chibi silhouette."
+          "poseDescription": "Upright formal full-body chibi, distinct from official standing art.",
+          "visualAssessment": {
+            "reviewedAt": "2026-12-13",
+            "alphaChannel": "RGBA; alpha range 0–255; transparent area verified",
+            "uiFitStatus": "not-tested",
+            "edgeReview": "inspect upper background fringe before production"
+          }
         }
       ]
     },
@@ -244,6 +247,32 @@
           ],
           "poseDescription": "Full-body open-hand wave with ornate floral bow held upright in the other hand; distinct from official standing pose.",
           "notes": "Second generation corrects v1: actual RGBA with all four corner alpha values 0. Inspect edge fringe and silhouette at target sizes before production approval."
+        },
+        {
+          "assetId": "character.nagi.chibi.uploaded_v1",
+          "kind": "chibi",
+          "sourceAttachment": "b7fe31d6-8511-4880-ba49-5b972be8ef28",
+          "sourceUrl": "https://github.com/user-attachments/assets/b7fe31d6-8511-4880-ba49-5b972be8ef28",
+          "sourceDimensions": [
+            1254,
+            1254
+          ],
+          "mimeType": "image/png",
+          "alphaMode": "rgba-transparent-verified",
+          "plannedPath": "assets/characters/nagi/chibi-uploaded-v1.png",
+          "localizationStatus": "source-attached-not-localized",
+          "approvalStatus": "human-review-required",
+          "intendedUses": [
+            "home-sub",
+            "party-card",
+            "reward"
+          ],
+          "poseDescription": "Full-body energetic wink and open-hand reach; holds ornate floral bow upright.",
+          "visualAssessment": {
+            "reviewedAt": "2026-12-13",
+            "alphaChannel": "RGBA; alpha range 0–255; all four corners alpha 0",
+            "uiFitStatus": "not-tested"
+          }
         }
       ]
     },
@@ -447,7 +476,7 @@
       "characterId": "itsuki",
       "name": "イツキ",
       "sourceIssue": 25,
-      "sourceStatus": "visually-reviewed",
+      "sourceStatus": "reference-confirmed",
       "assets": [
         {
           "assetId": "character.itsuki.full_body.official_v1",
@@ -471,24 +500,30 @@
           "notes": "Retrieved from Issue #25 and visually inspected on 2026-12-13; preserve the brown tied-back hair, glasses, green cloak, cream shirt, dark layered clothing, and book as identity anchors."
         },
         {
-          "assetId": "character.itsuki.chibi.v1",
+          "assetId": "character.itsuki.chibi.uploaded_v1",
           "kind": "chibi",
-          "sourceAttachment": "9c8c55d9-ca5e-42c8-bb70-94689168062e",
-          "sourceUrl": "https://github.com/user-attachments/assets/9c8c55d9-ca5e-42c8-bb70-94689168062e",
+          "sourceAttachment": "e45df48f-8c25-4fe5-97d9-e8212066f54c",
+          "sourceUrl": "https://github.com/user-attachments/assets/e45df48f-8c25-4fe5-97d9-e8212066f54c",
           "sourceDimensions": [
-            1024,
-            1536
+            896,
+            1097
           ],
           "mimeType": "image/png",
-          "alphaMode": "has-transparency",
+          "alphaMode": "rgba-alpha-channel-verified",
           "plannedPath": "assets/characters/itsuki/chibi-v1.png",
-          "localizationStatus": "pending",
-          "approvalStatus": "planned-after-reference-verification",
+          "localizationStatus": "source-attached-not-localized",
+          "approvalStatus": "human-review-required",
           "intendedUses": [
             "home-sub",
             "party-card",
             "reward"
-          ]
+          ],
+          "visualAssessment": {
+            "reviewedAt": "2026-12-13",
+            "alphaChannel": "RGBA; alpha range 0–255; transparent area verified",
+            "uiFitStatus": "not-tested",
+            "edgeReview": "inspect gray matte/fringe in transparent margins before production"
+          }
         }
       ]
     },
@@ -549,10 +584,8 @@
     "Serena and Mira official full-body references are opaque RGB; do not register them as transparent cutouts or remove backgrounds automatically.",
     "Alpha classifications for the other eight non-Lilia references are based on the correction documented in PR #64, not the provisional table in PR #43.",
     "No source attachment URL in this manifest is a production runtime URL.",
-    "Itsuki's Issue #25 official reference was successfully retrieved and visually inspected on 2026-12-13. The reference is 1024×1536 RGBA PNG with transparent pixels; the previous block on its source verification is cleared. Itsuki chibi production may now proceed using this exact reference, but no Itsuki SD binary is yet generated.",
-    "A Kael SD prototype has been generated locally (1254×1254 RGBA PNG) and visually checked for identity preservation; it is not committed or production-approved. Nagi's first generation attempt failed, so no Nagi output exists and no retry was made.",
     "Lilia's two existing SD candidates were downloaded and visually re-inspected on 2026-12-13. The front-facing candidate (#11) is the stronger full-body option for small full-character slots; the star-wand candidate (#10) is more tightly framed and may suit portrait-like reaction placement. Neither has been UI-fit tested or registered for production.",
     "Nagi chibi prototype generated 2026-12-13 as 1254×1254 RGB PNG. Checkerboard transparency preview was baked into the pixels; alpha channel is absent. Treat as visual prototype only, not a transparent production asset.",
-    "Nagi chibi v2 generated as 1254×1254 RGBA PNG with all four corners alpha=0; unlike v1, transparency is genuine. The file remains local to the current work environment and is not yet committed to the repository or UI."
+    "User-provided chibi attachments were located in the individual character Issues on 2026-12-13: Kael #16 (1024×1024 RGBA), Nagi #17 (1254×1254 RGBA), and Itsuki #25 (896×1097 RGBA). Alpha channels and transparent pixels were verified from the downloaded attachments. They are source-attached candidates, not yet localized, UI-tested, or production-approved."
   ]
 }
