@@ -316,10 +316,13 @@ function buildEvidenceBasedDailyPlan({
     return { valid: false, reason: 'planBuilder returned an invalid plan' };
   }
 
-  const candidateByKey = new Map(candidates.map(candidate => [
-    candidate.subject + '|' + candidate.title.trim().toLocaleLowerCase(),
-    candidate
-  ]));
+  const candidateByKey = new Map();
+  for (const candidate of candidates) {
+    const key = candidate.subject + '|' + candidate.title.trim().toLocaleLowerCase();
+    // The planner's stable sort keeps the first candidate on an exact tie.
+    // Preserve that same winner when attaching its evidence after scheduling.
+    if (!candidateByKey.has(key)) candidateByKey.set(key, candidate);
+  }
   const tasks = plan.tasks.map(task => {
     const candidate = task && typeof task.subject === 'string' && typeof task.title === 'string'
       ? candidateByKey.get(task.subject + '|' + task.title.trim().toLocaleLowerCase())
