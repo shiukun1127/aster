@@ -2,15 +2,17 @@ const { test, expect } = require('@playwright/test');
 
 const DATABASE = 'aster-state-transaction-poc';
 const STORE = 'canonical-state';
+const RECOVERY_STORE = 'recovery-candidates';
 const START_CHANNEL = 'aster-state-transaction-poc-start';
 
 async function openConnection(page) {
-  return page.evaluate(async ({ database, store }) => {
+  return page.evaluate(async ({ database, store, recoveryStore }) => {
     const db = await new Promise((resolve, reject) => {
-      const request = indexedDB.open(database, 1);
+      const request = indexedDB.open(database, 2);
       request.onupgradeneeded = () => {
         const upgradeDb = request.result;
         if (!upgradeDb.objectStoreNames.contains(store)) upgradeDb.createObjectStore(store);
+        if (!upgradeDb.objectStoreNames.contains(recoveryStore)) upgradeDb.createObjectStore(recoveryStore);
       };
       request.onsuccess = () => resolve(request.result);
       request.onerror = () => reject(request.error || new Error('IndexedDB open failed'));
@@ -18,7 +20,7 @@ async function openConnection(page) {
     });
     window.__asterStatePocConnection = db;
     return { name: db.name, version: db.version, stores: [...db.objectStoreNames] };
-  }, { database: DATABASE, store: STORE });
+  }, { database: DATABASE, store: STORE, recoveryStore: RECOVERY_STORE });
 }
 
 async function seedState(page) {
@@ -50,30 +52,69 @@ async function readState(page) {
   }, { store: STORE });
 }
 
+async function readRecoveryCandidates(page) {
+  return page.evaluate(async ({ recoveryStore }) => {
+    const tx = window.__asterStatePocConnection.transaction(recoveryStore, 'readonly');
+    const request = tx.objectStore(recoveryStore).getAll();
+    const candidates = await new Promise((resolve, reject) => {
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error || new Error('Recovery candidate read failed'));
+    });
+    await new Promise((resolve, reject) => {
+      tx.oncomplete = resolve;
+      tx.onabort = () => reject(tx.error || new Error('Recovery read transaction aborted'));
+      tx.onerror = () => {};
+    });
+    return candidates;
+  }, { recoveryStore: RECOVERY_STORE });
+}
+
 async function armRevisionCommit(page, expectedRevision, candidate) {
-  await page.evaluate(({ store, expectedRevision, candidate, channelName }) => {
+  await page.evaluate(({ store, recoveryStore, expectedRevision, candidate, channelName }) => {
     const channel = new BroadcastChannel(channelName);
     window.__asterStatePocCommitPromise = new Promise((resolve, reject) => {
       channel.onmessage = event => {
         if (event.data !== 'go') return;
         channel.close();
         const db = window.__asterStatePocConnection;
-        const tx = db.transaction(store, 'readwrite');
+        // Every writer overlaps on the canonical store and includes recovery storage
+        // so a stale candidate can be preserved atomically with conflict detection.
+        const tx = db.transaction([store, recoveryStore], 'readwrite');
         const objectStore = tx.objectStore(store);
+        const recoveryObjectStore = tx.objectStore(recoveryStore);
         let outcome = 'conflict';
+        let recoveryWriteSucceeded = false;
         const read = objectStore.get('current');
         read.onsuccess = () => {
           const current = read.result;
-          if (!current || current.revision !== expectedRevision) return;
-          objectStore.put({ revision: current.revision + 1, value: candidate }, 'current');
-          outcome = 'committed';
+          if (current && current.revision === expectedRevision) {
+            objectStore.put({ revision: current.revision + 1, value: candidate }, 'current');
+            outcome = 'committed';
+            return;
+          }
+          const recoveryWrite = recoveryObjectStore.put({
+            mutationId: candidate,
+            expectedRevision,
+            observedRevision: current?.revision ?? null,
+            candidate
+          }, candidate);
+          recoveryWrite.onsuccess = () => { recoveryWriteSucceeded = true; };
         };
-        tx.oncomplete = () => resolve({ outcome });
+        tx.oncomplete = () => resolve({
+          outcome,
+          recoveryPersisted: outcome === 'conflict' && recoveryWriteSucceeded
+        });
         tx.onabort = () => reject(tx.error || new Error('Commit transaction aborted'));
         tx.onerror = () => {};
       };
     });
-  }, { store: STORE, expectedRevision, candidate, channelName: START_CHANNEL });
+  }, {
+    store: STORE,
+    recoveryStore: RECOVERY_STORE,
+    expectedRevision,
+    candidate,
+    channelName: START_CHANNEL
+  });
 }
 
 async function collectCommitResult(page) {
@@ -95,7 +136,7 @@ async function broadcastStart(page) {
   }, START_CHANNEL);
 }
 
-test('separate same-origin pages serialize revision-checked readwrite transactions', async ({ page, context }) => {
+test('separate same-origin pages serialize revision-checked writes and preserve the losing candidate', async ({ page, context }) => {
   const secondPage = await context.newPage();
   const coordinatorPage = await context.newPage();
   try {
@@ -109,14 +150,20 @@ test('separate same-origin pages serialize revision-checked readwrite transactio
     ]);
     expect(firstConnection.name).toBe(DATABASE);
     expect(secondConnection.name).toBe(DATABASE);
+    expect(firstConnection.version).toBe(2);
+    expect(secondConnection.version).toBe(2);
     expect(firstConnection.stores).toContain(STORE);
+    expect(firstConnection.stores).toContain(RECOVERY_STORE);
     expect(secondConnection.stores).toContain(STORE);
+    expect(secondConnection.stores).toContain(RECOVERY_STORE);
 
     const rounds = 12;
     for (let revision = 0; revision < rounds; revision += 1) {
+      const candidateA = 'tab-a-' + revision;
+      const candidateB = 'tab-b-' + revision;
       await Promise.all([
-        armRevisionCommit(page, revision, 'tab-a-' + revision),
-        armRevisionCommit(secondPage, revision, 'tab-b-' + revision)
+        armRevisionCommit(page, revision, candidateA),
+        armRevisionCommit(secondPage, revision, candidateB)
       ]);
       // Both pages are armed before one same-origin BroadcastChannel releases them.
       await broadcastStart(coordinatorPage);
@@ -127,11 +174,23 @@ test('separate same-origin pages serialize revision-checked readwrite transactio
 
       expect([first.outcome, second.outcome].filter(x => x === 'committed')).toHaveLength(1);
       expect([first.outcome, second.outcome].filter(x => x === 'conflict')).toHaveLength(1);
+      const loser = first.outcome === 'conflict' ? first : second;
+      expect(loser.recoveryPersisted).toBe(true);
 
       const canonical = await readState(page);
       expect(canonical.revision).toBe(revision + 1);
-      const winner = first.outcome === 'committed' ? 'tab-a-' : 'tab-b-';
-      expect(canonical.value).toBe(winner + revision);
+      const winner = first.outcome === 'committed' ? candidateA : candidateB;
+      const losingCandidate = first.outcome === 'conflict' ? candidateA : candidateB;
+      expect(canonical.value).toBe(winner);
+
+      const recoveries = await readRecoveryCandidates(page);
+      expect(recoveries).toHaveLength(revision + 1);
+      expect(recoveries[revision]).toEqual({
+        mutationId: losingCandidate,
+        expectedRevision: revision,
+        observedRevision: revision + 1,
+        candidate: losingCandidate
+      });
     }
     expect((await readState(secondPage)).revision).toBe(rounds);
   } finally {
