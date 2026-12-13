@@ -56,12 +56,12 @@ test('install precaches the application shell under the current version', async 
 
 test('activate removes only obsolete ASTER shell caches', async () => {
   const worker = createWorker({
-    cacheNames: ['aster-shell-v75', 'other-app-cache', 'aster-user-data', 'aster-shell-v76', 'aster-shell-v77']
+    cacheNames: ['aster-shell-v75', 'other-app-cache', 'aster-user-data', 'aster-shell-v76', 'aster-shell-v77', 'aster-shell-v78']
   });
   let wait;
   worker.handlers.activate({ waitUntil(promise) { wait = promise; } });
   await wait;
-  assert.deepEqual(worker.deleted, ['aster-shell-v75', 'aster-shell-v76']);
+  assert.deepEqual(worker.deleted, ['aster-shell-v75', 'aster-shell-v76', 'aster-shell-v77']);
 });
 
 test('fetch serves a cache hit without requesting the network', async () => {
