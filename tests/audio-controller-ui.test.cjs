@@ -89,3 +89,15 @@ test('approved atlas ambience asset takes priority over procedural ambience',asy
   assert.equal(players[0].paused,true);
   controller.destroy();
 });
+
+test('stopAll releases procedural home and atlas layers and updates active state',()=>{
+  const log={started:0,stopped:0,closed:0};
+  const controller=create({manifest:{tracks:[]},audioContextFactory:fakeAudioContextFactory(log)});
+  controller.unlock();
+  assert.equal(log.started,4);
+  controller.stopAll();
+  assert.equal(log.stopped,4);
+  assert.equal(controller.snapshot().activeCategories.length,0);
+  controller.destroy();
+  assert.equal(log.closed,1);
+});
