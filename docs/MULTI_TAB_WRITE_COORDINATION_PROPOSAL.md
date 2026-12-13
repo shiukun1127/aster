@@ -28,9 +28,9 @@ The design must not assume Web Locks availability. IndexedDB transaction seriali
 
 ## 3. Proposed persisted-state contract
 
-1. Introduce one canonical IndexedDB state record containing a schema version, monotonically increasing revision, and the complete serialized ASTER state.
+1. Introduce one canonical IndexedDB state record containing a schema version, monotonically increasing revision, and the complete serialized ASTER state. Use a dedicated database identity (proposed: `aster-state-v1`) and a single canonical object store; do not reuse or upgrade the existing `aster-photo-archive` database.
 2. Every mutation submits an immutable candidate plus the revision it was based on.
-3. In one readwrite transaction over the canonical state store, re-read the current record, compare its revision with the candidate's expected revision, and either write revision + 1 or return a typed conflict. No await or unrelated asynchronous work may occur while relying on a live IDB transaction.
+3. In one readwrite transaction whose scope includes the same canonical state object store for every writer, re-read the current record, compare its revision with the candidate's expected revision, and either write revision + 1 or return a typed conflict. The serialization guarantee depends on all writers using overlapping readwrite transaction scopes on that same database/store. No await or unrelated asynchronous work may occur while relying on a live IDB transaction.
 4. A stale candidate MUST NOT overwrite the canonical record. Preserve the attempted candidate and the current canonical record as separate recoverable versions; do not silently merge arrays or choose a winner.
 5. Report success only after the IndexedDB transaction's `complete` event. A request-level success is not a committed transaction.
 6. Keep localStorage as a legacy bootstrap/read-through mirror only. It must not remain a second independent write authority. Mirror failure after an IDB commit must be reported as a mirror-repair condition, not as a failed canonical commit that causes the caller to roll back already-committed state.
@@ -61,9 +61,9 @@ Do not mechanically replace `save()` with an async function and prepend `await`.
 
 Before changing the application:
 
-- Open two independent same-origin IndexedDB connections to the same database.
+- Open two independent same-origin IndexedDB connections to the dedicated state database (separate from `aster-photo-archive`).
 - Start readwrite transactions against the same canonical state store from both connections, synchronized at a deterministic test barrier.
-- Prove that the second transaction cannot read/commit against the same old revision after the first transaction commits.
+- Prove that overlapping readwrite transactions whose scopes include the same canonical object store are serialized, so the second transaction cannot read/commit against the same old revision after the first transaction commits.
 - Verify a stale expected revision produces a typed conflict and leaves the canonical record unchanged.
 - Verify transaction abort/error, blocked upgrade, versionchange, connection close, quota, and unavailable-IDB paths fail safely.
 - Prove that no transaction is kept alive across an `await`, timer, or unrelated asynchronous task.
