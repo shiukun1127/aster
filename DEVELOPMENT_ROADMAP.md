@@ -39,6 +39,8 @@ The pillars should reinforce one another. Game rewards must never undermine lear
 - [ ] Verify mobile layouts and PWA update behavior on real iPhone Safari (explicit update prompt/reload lifecycle and offline shell behavior are implemented and regression-tested in a harness; physical-device and browser-quota checks remain outstanding).
 
 ### Phase 2 — ASTER Intelligence
+- [x] Capture spaced-review recall outcomes (independent recall / hint-assisted / not yet recalled) and adapt the next interval conservatively.
+- [x] Surface recent self-reported recall outcomes in the weekly report and use repeated difficulty as a transparent recommendation signal. These are self-assessments, not proof of long-term retention.
 - [x] Build a transparent learning-priority model using score gaps, error recurrence, review due dates, and recent activity (first pass uses existing data only and shows evidence).
 - [x] Explain each recommendation with the underlying evidence.
 - [ ] Track learning quality (accuracy, retry outcomes, and retention), not only time spent.
