@@ -390,6 +390,15 @@ function buildEvidenceBasedDailyPlan({
       reasons: [...candidate.reasons.slice(0, 1), '最新模試は目標まで' + goal.gapPoints + 'pt（科目単位の参考情報）'],
       evidence: { ...candidate.evidence, subjectGoal: { ...goal, appliedBonus: gapBonus } }
     };
+  }).sort((a, b) => {
+    // Preserve the legacy planner's score scale. If its capped subject-goal
+    // bonus creates an exact tie, use the larger subject-level gap as a
+    // stable pre-order tie-break; never reinterpret it as unit mastery.
+    const scoreDifference = b.score - a.score;
+    if (scoreDifference !== 0) return scoreDifference;
+    const aGap = a.evidence && a.evidence.subjectGoal ? a.evidence.subjectGoal.gapPoints : 0;
+    const bGap = b.evidence && b.evidence.subjectGoal ? b.evidence.subjectGoal.gapPoints : 0;
+    return bGap - aGap;
   });
   const selectedDueReviews = dueReviews.candidates.slice(0, maxDueReviewCandidates);
   const candidates = [
