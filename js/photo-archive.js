@@ -76,7 +76,7 @@ function validateAsterFullBackupManifest(manifest,zipFiles){
  if(!manifest||typeof manifest!=='object'||Array.isArray(manifest)||manifest.format!=='ASTER_FULL_BACKUP'||manifest.version!==1||!Array.isArray(manifest.photos)||manifest.photos.length>ASTER_FULL_BACKUP_MAX_PHOTOS)return {ok:false,error:'manifest'};
  const ids=new Set(),paths=new Set();let total=0;
  for(const item of manifest.photos){
-  if(!item||typeof item!=='object'||typeof item.id!=='string'||!item.id.trim()||item.id.length>200||/[\\x00-\\x1f]/.test(item.id)||ids.has(item.id)||typeof item.name!=='string'||!item.name.trim()||item.name.length>180||/[\x00-\x1f]/.test(item.name)||item.name.includes('/')||item.name.includes('\\')||typeof item.path!=='string'||!/^photos\/\d{6}\.bin$/.test(item.path)||paths.has(item.path)||!['image/jpeg','image/png','image/webp','image/gif'].includes(item.type)||!Number.isInteger(item.size)||item.size<1||item.size>ASTER_FULL_BACKUP_MAX_PHOTO_BYTES)return {ok:false,error:'photo-entry'};
+  if(!item||typeof item!=='object'||typeof item.id!=='string'||!item.id.trim()||item.id.length>200||/[\x00-\x1f]/.test(item.id)||ids.has(item.id)||typeof item.name!=='string'||!item.name.trim()||item.name.length>180||/[\x00-\x1f]/.test(item.name)||item.name.includes('/')||item.name.includes('\\')||typeof item.path!=='string'||!/^photos\/\d{6}\.bin$/.test(item.path)||paths.has(item.path)||!['image/jpeg','image/png','image/webp','image/gif'].includes(item.type)||!Number.isInteger(item.size)||item.size<1||item.size>ASTER_FULL_BACKUP_MAX_PHOTO_BYTES)return {ok:false,error:'photo-entry'};
   ids.add(item.id);paths.add(item.path);total+=item.size;
   if(total>ASTER_FULL_BACKUP_MAX_BYTES)return {ok:false,error:'total-size'};
  }
