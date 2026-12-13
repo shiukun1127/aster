@@ -1,0 +1,155 @@
+(function(root){
+  'use strict';
+  const STORAGE_KEY='aster-audio-settings-v1';
+  const CATEGORIES=['bgm','ambience','ui-se','voice','motif'];
+  const CONTEXTS=['home','study','atlas','region','story','bond','reward','event','ui'];
+
+  function normalize(value){
+    const volumes={};
+    CATEGORIES.forEach(category=>{
+      const raw=Number(value&&value.volumes&&value.volumes[category]);
+      volumes[category]=Number.isFinite(raw)?Math.min(1,Math.max(0,raw)):0.7;
+    });
+    return {muted:!!(value&&value.muted),volumes};
+  }
+  function safeTrack(track){
+    return !!track&&typeof track==='object'&&
+      /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(track.audioId||'')&&
+      CATEGORIES.includes(track.category)&&Array.isArray(track.contexts)&&track.contexts.length>0&&
+      track.contexts.every(context=>CONTEXTS.includes(context))&&
+      /^assets\/audio\/(?:[a-z0-9_-]+\/)*[a-z0-9][a-z0-9_-]*\.(mp3|ogg|wav|m4a|webm)$/.test(track.assetPath||'')&&
+      track.rights&&track.rights.status==='cleared'&&track.review&&track.review.status==='approved';
+  }
+  function createController(options){
+    options=options||{};
+    const storage=options.storage||null;
+    const audioFactory=options.audioFactory||function(src){return new Audio(src)};
+    const onChange=options.onChange||function(){};
+    let manifest=options.manifest||{schemaVersion:1,tracks:[]};
+    let saved={};
+    try{saved=JSON.parse(storage&&storage.getItem(STORAGE_KEY)||'{}')||{}}catch(error){saved={}}
+    const settings=normalize(saved),players=new Map();
+    let unlocked=false,destroyed=false,currentContext='home';
+    function persist(){try{if(storage)storage.setItem(STORAGE_KEY,JSON.stringify(settings))}catch(error){}}
+    function emit(){onChange(snapshot())}
+    function snapshot(){return {muted:settings.muted,volumes:Object.assign({},settings.volumes),unlocked,activeCategories:Array.from(players.keys()),currentContext}}
+    function stop(category){
+      const player=players.get(category);if(!player)return;
+      try{player.pause();player.currentTime=0}catch(error){}
+      players.delete(category);emit();
+    }
+    function stopAll(){Array.from(players.keys()).forEach(stop)}
+    function setMuted(value){
+      settings.muted=!!value;
+      players.forEach((player,category)=>{player.volume=settings.muted?0:settings.volumes[category]*player._asterGain});
+      persist();emit();return settings.muted;
+    }
+    function setVolume(category,value){
+      if(!CATEGORIES.includes(category))return false;
+      const amount=Number(value);if(!Number.isFinite(amount))return false;
+      settings.volumes[category]=Math.min(1,Math.max(0,amount));
+      const player=players.get(category);if(player)player.volume=settings.muted?0:settings.volumes[category]*player._asterGain;
+      persist();emit();return true;
+    }
+    function unlock(){if(destroyed)return false;unlocked=true;emit();return true}
+    function setManifest(value){if(!value||!Array.isArray(value.tracks))return false;manifest=value;emit();return true}
+    async function playContext(context,category){
+      category=category||'bgm';
+      if(destroyed||!unlocked||settings.muted||!CONTEXTS.includes(context)||!CATEGORIES.includes(category))return false;
+      currentContext=context;
+      const track=(manifest.tracks||[]).find(item=>item.category===category&&item.contexts&&item.contexts.includes(context)&&safeTrack(item));
+      if(!track)return false;
+      stop(category);
+      let player;
+      try{
+        player=audioFactory('./'+track.assetPath.replace(/^\.\//,''));
+        const gain=Math.min(0.5,Math.max(0,Number(track.defaultGain)||0.35));
+        player._asterGain=gain;player.preload='none';
+        const hasSegment=track.loop&&Number.isFinite(track.loop.startMs)&&Number.isFinite(track.loop.endMs)&&track.loop.startMs>=0&&track.loop.endMs>track.loop.startMs&&track.loop.endMs<=track.durationMs;
+        player.loop=!hasSegment&&(category==='bgm'||category==='ambience');
+        player.volume=settings.volumes[category]*gain;
+        if(hasSegment){
+          const start=track.loop.startMs/1000,end=track.loop.endMs/1000;
+          player.addEventListener('timeupdate',function(){
+            if(player.currentTime>=end){try{player.currentTime=start}catch(error){}}
+          });
+          player.addEventListener('loadedmetadata',function(){if(player.currentTime<start)player.currentTime=start},{once:true});
+        }
+        players.set(category,player);
+        await player.play();emit();return true;
+      }catch(error){
+        if(players.get(category)===player)players.delete(category);
+        try{if(player)player.pause()}catch(ignore){}
+        emit();return false;
+      }
+    }
+    function setContext(context){
+      if(!CONTEXTS.includes(context))return false;
+      currentContext=context;
+      if(unlocked&&!settings.muted)return playContext(context,'bgm');
+      emit();return false;
+    }
+    function destroy(){stopAll();destroyed=true;unlocked=false;emit()}
+    emit();
+    return {unlock,playContext,setContext,setMuted,setVolume,setManifest,stop,stopAll,destroy,snapshot};
+  }
+  root.ASTERAudioControllerFactory=createController;
+  root.ASTERAudioSafeTrack=safeTrack;
+
+  function initUI(){
+    if(!root.document)return;
+    let manifest={schemaVersion:1,tracks:[]};
+    const storage=(function(){try{return root.localStorage}catch(error){return null}})();
+    const controls={
+      muted:root.document.getElementById('audioMuted'),
+      bgm:root.document.getElementById('audioVolumeBgm'),
+      ambience:root.document.getElementById('audioVolumeAmbience'),
+      ui:root.document.getElementById('audioVolumeUi'),
+      status:root.document.getElementById('audioStatus'),
+      enable:root.document.getElementById('audioEnable')
+    };
+    if(!controls.muted||!controls.bgm||!controls.ambience||!controls.ui)return;
+    function update(state){
+      controls.muted.checked=state.muted;
+      controls.bgm.value=String(Math.round(state.volumes.bgm*100));
+      controls.ambience.value=String(Math.round(state.volumes.ambience*100));
+      controls.ui.value=String(Math.round(state.volumes['ui-se']*100));
+      if(controls.status)controls.status.textContent=state.activeCategories.length?'音声を再生中':'音源は準備中。音量設定は保存されるよ。';
+    }
+    const controller=createController({storage,manifest,onChange:update});
+    root.ASTER_AUDIO=controller;
+    controls.muted.addEventListener('change',()=>controller.setMuted(controls.muted.checked));
+    controls.bgm.addEventListener('input',()=>controller.setVolume('bgm',Number(controls.bgm.value)/100));
+    controls.ambience.addEventListener('input',()=>controller.setVolume('ambience',Number(controls.ambience.value)/100));
+    controls.ui.addEventListener('input',()=>controller.setVolume('ui-se',Number(controls.ui.value)/100));
+    if(controls.enable)controls.enable.addEventListener('click',()=>{
+      controller.unlock();
+      controller.setContext(controller.snapshot().currentContext);
+      if(controls.status)controls.status.textContent='音声の再生を許可したよ。音源が追加されると画面に合わせて鳴るよ。';
+    });
+    root.fetch('./data/audio/manifest.json').then(response=>response.ok?response.json():null).then(data=>{
+      if(data&&Array.isArray(data.tracks))controller.setManifest(data)
+    }).catch(()=>{});
+    bindNavigation(controller,controls);
+  }
+  function bindNavigation(controller,controls){
+    if(root.__asterAudioNavigationBound)return;
+    if(typeof root.go!=='function')return;
+    const original=root.go;
+    root.go=function(id){
+      const result=original.apply(this,arguments);
+      const contexts={home:'home',record:'study',party:'bond',map:'atlas',quest:'event',calendar:'event',story:'story',settings:'ui',shop:'reward'};
+      const context=contexts[id];
+      if(context&&controller.snapshot().unlocked){
+        if(context==='ui')controller.stop('bgm');
+        else controller.setContext(context);
+      }
+      return result;
+    };
+    root.__asterAudioNavigationBound=true;
+  }
+  if(root.document){
+    if(root.document.readyState==='loading')root.document.addEventListener('DOMContentLoaded',initUI,{once:true});
+    else initUI();
+  }
+})(typeof window!=='undefined'?window:globalThis);
