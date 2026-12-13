@@ -27,3 +27,7 @@ This directory is the source-of-truth area for character artwork inventory and i
 - World geography and canon approval: Issue #53 before Issue #88 region art.
 
 Do not add external GitHub attachment URLs to runtime code. Do not change `index.html` from this asset-inventory branch.
+
+## Source provenance reconciliation
+
+Nagi's Issue #17 lists two full-body attachments. The canonical manifest records the retrieved, metadata-inspected primary source from PR #66 separately from the second attachment, which remains an alternate source with unknown dimensions and alpha metadata pending retrieval and visual verification. Do not collapse the two URLs or promote the alternate based on filename/order alone.
