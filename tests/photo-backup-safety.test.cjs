@@ -30,10 +30,7 @@ test('photo export planner enforces per-file, total-size, and file-count limits'
   const plan = planner();
   function errorMessage(run) { try { run(); } catch (error) { return String(error.message); } return ''; }
   assert.match(errorMessage(() => plan([{ name: 'large.jpg', blob: { size: 18 * 1024 * 1024 + 1 } }])), /18MB/);
-  assert.match(errorMessage(() => plan([
-    { name: 'a.jpg', blob: { size: 110 * 1024 * 1024 } },
-    { name: 'b.jpg', blob: { size: 91 * 1024 * 1024 } },
-  ])), /200MB/);
+  assert.match(errorMessage(() => plan(Array.from({ length: 12 }, (_, i) => ({ name: i + '.jpg', blob: { size: 18 * 1024 * 1024 } }))), /200MB/);
   assert.match(errorMessage(() => plan(Array.from({ length: 501 }, (_, i) => ({ name: i + '.jpg', blob: { size: 1 } })))), /500枚/);
 });
 
