@@ -6,7 +6,7 @@
 | --- | --- | --- | --- |
 | #68 | Stacked PR CI | `main` → `foundation/stacked-pr-ci-v1` / `53114cb6` | main比較1 ahead / 35 behind、merge-base `d18db7de`。workflowのpull_request baseを全branchへ広げる提案。古いため現mainへ再積層してから評価。 |
 | #174 | Charter | `main` → `docs/common-development-charter-v1-20261213` / `ac033d44` | Draft。1 commit ahead / 0 behind。Run #49105608580 success。文書レビュー待ち。 |
-| #175 | Integration control docs | `main` → `docs/integration-control-center-cycle-01` / `93464bc`（2026-12-13 12:12Z update） | Draft。28 commits ahead / 0 behind。7 docs only。Run #49108112678 is in progress on exact latest head at this snapshot; earlier run #49107191804 was on older head. mergeable=trueは統合承認を意味しない。 |
+| #175 | Integration control docs | `main` → `docs/integration-control-center-cycle-01` / `35b0817b`（2026-12-13 12:13Z snapshot） | Draft。30 commits ahead / 0 behind。7 docs only。Run #49108156763 is in progress on exact head `35b0817b`; any later docs commit requires its own exact-head CI evidence. mergeable=trueは統合承認を意味しない。 |
 | #127 / #125 | Platform integration contract | `main` → `integration/platform-contract-20261213` / `6d3bf4eb` | Draft。merge-baseは旧SHA `206652d9`、main比較8 ahead / 2 behind。契約文書のbaselineを更新し、現mainとの差分を再監査。 |
 | #13 | PWA / quality gates | `main` → `foundation/quality-gates-and-sw-safety` / `4977f3b0` | main比較41 ahead / 41 behind、merge-base `8062d8c6`。mergeable=false。#148・mainのworkflow/testと重複・差分を精査し、直接統合しない。 |
 | #148 / #114 | Chromium journeys | `main` → `test/browser-smoke-journeys-20261213` / `3debf5ab` | main比較8 ahead / 2 behind、merge-base `206652d9`。Playwright workflowとjourneysを持つ。exact-head CI結果を確認してmain向けに再積層。 |
@@ -23,7 +23,7 @@
 | #172 / #34 | Companion portrait resolver | `main` → `creative/character-art-resolver-unification-20261213` / `dc7b8e1a` | Draft。main比較3 ahead / 0 behind。変更ファイルは`index.html`。#159と同時統合せず、app-shell ownership合意後にrebase/差分確認。 |
 
 | #179 | Reusable quality workflow Stage A | `main` → `ci/reusable-quality-workflow-stage-a-20261213` / `8f7351db` | Draft、1 workflow file。Run #49107568100 success on exact head via existing main caller; new reusable workflow itself has not yet been invoked. Stage B waits for Stage A acceptance into main. |
-| #176 | Async mutation commit contract | `main` → branch/head `5a5cc26c09d2e80758c5983a022657528c0b7a7a`（AI① commentで報告） | Documentation contract proposal. AI②/③ review and owner approval required before treating it as shared contract; no runtime integration implied. |
+| #176 | Async mutation / multi-tab coordination proposal | `fix/core-safety-integration-20261213` (#159 head `439bab90`) → head `5a5cc26c09d2e80758c5983a022657528c0b7a7a`（AI① commentで報告） | Draft、2 design documents only。Async commit API and IndexedDB multi-tab POC proposal; AI②/③/⑤ and owner review required. No runtime implementation or accepted shared contract implied. |
 
 ## 運用
 
