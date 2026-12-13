@@ -6,7 +6,7 @@
 | --- | --- | --- | --- |
 | #68 | Stacked PR CI | `main` → `foundation/stacked-pr-ci-v1` / `53114cb6` | main比較1 ahead / 35 behind、merge-base `d18db7de`。workflowのpull_request baseを全branchへ広げる提案。古いため現mainへ再積層してから評価。 |
 | #174 | Charter | `main` → `docs/common-development-charter-v1-20261213` / `ac033d44` | Draft。1 commit ahead / 0 behind。Run #49105608580 success。文書レビュー待ち。 |
-| #175 | Integration control docs | `main` → `docs/integration-control-center-cycle-01` / `4a1f93c1`（2026-12-13 12:04Z） | Draft。20 commits ahead / 0 behind。7 docs only。最新head `4a1f93c1` はRun #49107191804 Regression tests success。mergeable=trueは統合承認を意味しない。 |
+| #175 | Integration control docs | `main` → `docs/integration-control-center-cycle-01` / `93464bc`（2026-12-13 12:12Z update） | Draft。28 commits ahead / 0 behind。7 docs only。Run #49108112678 is in progress on exact latest head at this snapshot; earlier run #49107191804 was on older head. mergeable=trueは統合承認を意味しない。 |
 | #127 / #125 | Platform integration contract | `main` → `integration/platform-contract-20261213` / `6d3bf4eb` | Draft。merge-baseは旧SHA `206652d9`、main比較8 ahead / 2 behind。契約文書のbaselineを更新し、現mainとの差分を再監査。 |
 | #13 | PWA / quality gates | `main` → `foundation/quality-gates-and-sw-safety` / `4977f3b0` | main比較41 ahead / 41 behind、merge-base `8062d8c6`。mergeable=false。#148・mainのworkflow/testと重複・差分を精査し、直接統合しない。 |
 | #148 / #114 | Chromium journeys | `main` → `test/browser-smoke-journeys-20261213` / `3debf5ab` | main比較8 ahead / 2 behind、merge-base `206652d9`。Playwright workflowとjourneysを持つ。exact-head CI結果を確認してmain向けに再積層。 |
