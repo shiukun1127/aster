@@ -5,7 +5,7 @@
 -- These tests use synthetic auth.users only. Never run against production data.
 
 begin;
-select plan(10);
+select plan(13);
 
 insert into auth.users (
   id, aud, role, email, encrypted_password, email_confirmed_at,
@@ -114,6 +114,35 @@ select throws_ok(
   '22023',
   'operation_id reused with different request',
   'an operation ID cannot be reused for different content'
+);
+
+-- Reject malformed envelopes and payloads beyond the POC size limit.
+select throws_ok(
+  $$ select * from public.commit_user_snapshot(
+       null, 2, '{"marker":"bad-version"}'::jsonb,
+       'a0000000-0000-4000-8000-000000000004'
+     ) $$,
+  '22023',
+  'unsupported schema version',
+  'unsupported schema versions are rejected'
+);
+select throws_ok(
+  $$ select * from public.commit_user_snapshot(
+       null, 1, '[]'::jsonb,
+       'a0000000-0000-4000-8000-000000000005'
+     ) $$,
+  '22023',
+  'payload must be a JSON object',
+  'non-object payloads are rejected'
+);
+select throws_ok(
+  $$ select * from public.commit_user_snapshot(
+       null, 1, pg_catalog.jsonb_build_object('blob', pg_catalog.repeat('x', 1048577)),
+       'a0000000-0000-4000-8000-000000000006'
+     ) $$,
+  '22023',
+  'payload exceeds 1 MiB proof-of-concept limit',
+  'payloads larger than 1 MiB are rejected'
 );
 
 select * from finish();
