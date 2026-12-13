@@ -417,7 +417,7 @@ function buildEvidenceBasedDailyPlan({
   // truncate title to 80 characters, and compare titles case-insensitively.
   // It clamps scores to 0..1000 and uses a stable descending score sort.
   const plannerKey = (subject, title) =>
-    String(subject || '').trim() + '|' + String(title || '').trim().slice(0, 80).toLocaleLowerCase();
+    JSON.stringify([String(subject || '').trim(), String(title || '').trim().slice(0, 80).toLocaleLowerCase()]);
   const rankedCandidates = candidates.map((candidate, index) => ({
     candidate,
     index,
