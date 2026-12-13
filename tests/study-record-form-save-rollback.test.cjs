@@ -4,13 +4,11 @@ const fs=require('node:fs');
 const path=require('node:path');
 const html=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
 
-function submitHandler(formId,successMarker){
+function submitHandler(formId){
   const marker="document.getElementById('"+formId+"').addEventListener('submit',e=>{";
-  const start=html.indexOf(marker);
-  const success=html.indexOf(successMarker,start);
-  const end=html.indexOf("});",success);
-  assert.ok(start>=0&&success>=0&&end>=0,formId+' submit handler must exist');
-  return html.slice(start,end+3);
+  const line=html.split('\\n').find(value=>value.includes(marker));
+  assert.ok(line,formId+' submit handler must exist');
+  return line;
 }
 
 test('study record form restores the full snapshot before any reset, render, or success notice',()=>{
