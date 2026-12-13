@@ -10,7 +10,7 @@ This document answers the review request for a concrete API shape and result dis
 ## 1. Invariants
 
 1. A mutation starts from one immutable canonical snapshot and its revision.
-2. Candidate construction is pure/staged: it does not mutate the currently published `db`.
+2. Candidate construction is pure/staged: it does not mutate the currently published `db`. The candidate is durably staged as a pending recovery record before the canonical commit attempt begins.
 3. Every commit is revision-checked inside one IndexedDB readwrite transaction whose scope includes the canonical state, recovery-candidate, and operation-ledger stores. All writers use the same database and include the canonical state store in their readwrite scope.
 4. The candidate is accepted only if `expectedRevision === current.revision`; successful commit writes exactly `current.revision + 1`.
 5. The transaction's `complete` event is the only durable-commit boundary. Request success is never reported as commit success.
@@ -41,9 +41,19 @@ type StagedMutation = Readonly<{
   mutationId: MutationId;             // random operation ID; stable across retries
   expectedRevision: Revision;
   fingerprint: string;                // SHA-256 of canonical candidate bytes
+  recoveryId: RecoveryId;              // pending record written before commit
   candidate: DeepReadonly<PersistedAsterState>; // detached complete candidate
   createdAt: string;                  // diagnostic only; not used for ordering
 }>;
+
+type StageResult =
+  | { status: "staged"; candidate: StagedMutation }
+  | {
+      status: "failed";
+      phase: "clone" | "validate" | "recovery-stage";
+      errorCode: string;
+      attempted: { persistence: "memory-only" };
+    };
 
 type CommitResult =
   | {
@@ -121,7 +131,7 @@ interface AsterPersistence {
     current: CanonicalSnapshot,
     mutationId: MutationId,
     transform: (state: DeepReadonly<PersistedAsterState>) => PersistedAsterState
-  ): Promise<StagedMutation>; // detached clone + validation + fingerprint, before opening IDB tx
+  ): Promise<StageResult>; // detached clone + validation + pending recovery write before commit
   commitCandidate(candidate: StagedMutation): Promise<CommitResult>;
   reconcileMutation(candidate: StagedMutation): Promise<CommitResult>; // reload + query operations ledger
   readRecoveryCandidate(recoveryId: RecoveryId): Promise<DeepReadonly<PersistedAsterState> | null>;
@@ -140,22 +150,24 @@ The canonical database is proposed as `aster-state-v1`, separate from `aster-pho
 - `recovery-candidates`: immutable attempted candidates keyed by `[identityNamespace, mutationId]`.
 - `operations`: durable idempotency ledger keyed by `[identityNamespace, mutationId]`, retaining candidate fingerprint and replayable outcome/revision. It must survive later commits; a `lastMutationId` field on current state is insufficient.
 
-Every writer opens one readwrite transaction with scope `["state", "recovery-candidates", "operations"]`. This common scope overlaps on `state`, so concurrent writers serialize even without Web Locks. State writes, operation-ledger writes, and conflict-recovery writes are atomic.
+Before the canonical commit, `stageMutation` deep-clones and validates the complete candidate, canonicalizes it, computes its SHA-256 fingerprint, and recursively freezes the detached graph. Hashing occurs before opening an IDB transaction.
 
-Before opening the transaction, deep-clone the complete candidate, validate it, canonicalize its JSON representation, and compute its SHA-256 fingerprint (for example via Web Crypto). Do not await hashing or unrelated work while an IDB transaction is live. Recursively freeze the detached object graph; TypeScript `Readonly` alone is insufficient.
+It then opens a short readwrite transaction over `recovery-candidates` and `operations` to durably write a `pending` recovery record keyed by `[identityNamespace, mutationId]`. This pre-commit staging means a page interruption cannot silently lose the candidate while the commit outcome is uncertain. The staging transaction also checks existing operation/pending records: same ID + same fingerprint is idempotent; same ID + different fingerprint is rejected. `stageMutation` returns `staged` only after the pending-record transaction completes. If staging fails, it returns `failed` with the candidate retained in memory for export; no canonical commit is attempted.
 
-Within the transaction, perform only IndexedDB requests and synchronous request callbacks:
+Every canonical commit opens one readwrite transaction with scope `["state", "recovery-candidates", "operations"]`. This common scope overlaps on `state`, so concurrent writers serialize even without Web Locks. State writes, operation-ledger writes, and recovery status changes are atomic.
+
+Within the canonical transaction, perform only IndexedDB requests and synchronous request callbacks:
 
 1. Read `operations/[identityNamespace, mutationId]`.
-2. If an operation exists with the same fingerprint, read the current canonical state and return its recorded outcome as `replayed` after transaction completion. Do not apply the mutation again or repeat success side effects.
+2. If an operation exists with the same fingerprint, read the current canonical state, remove any redundant pending record, and return its recorded outcome as `replayed` after transaction completion. Do not apply the mutation again or repeat success side effects.
 3. If an operation exists with a different fingerprint, reject mutation-ID reuse without changing canonical state.
 4. Otherwise read `state/current`.
-5. If its revision equals `expectedRevision`, write the complete candidate at revision + 1 and write a successful operation record (namespace, ID, fingerprint, outcome, committed revision) in the same transaction.
-6. Otherwise leave canonical state untouched and write both the losing candidate to `recovery-candidates` and a conflict operation record to `operations`, in the same transaction.
+5. If its revision equals `expectedRevision`, write the complete candidate at revision + 1, write a successful operation record, and remove the pending recovery record in the same transaction.
+6. Otherwise leave canonical state untouched, change the pending recovery record to `conflict`, and write a conflict operation record in the same transaction.
 7. Resolve only from `transaction.oncomplete`. Later retries can discover the recorded operation after many subsequent commits.
-8. If the transaction abort event is observed, return known-not-committed `failed`. If the page/connection is interrupted before a terminal event, return `uncertain`; reload and query the operation ledger using the exact same namespace, mutation ID, and fingerprint.
+8. If the transaction abort event is observed, return known-not-committed `failed`; the pre-staged pending candidate remains durable. If the page/connection is interrupted before a terminal event, return `uncertain`; reload and query the operation ledger using the exact same namespace, mutation ID, and fingerprint. If no operation record exists, the pending candidate remains available and only the same ID/fingerprint may be retried.
 
-If recovery-candidate persistence cannot commit (for example quota failure), the whole transaction aborts, so neither state nor operation record commits. Keep the attempted candidate in memory and expose immediate export; do not claim durable recovery.
+The pending candidate is durable before the commit attempt. A failed staging write returns a memory-only candidate and prevents commit. A canonical commit abort leaves the pending record intact. A completed conflict transaction promotes that pending record to an unresolved conflict record atomically with its operation-ledger record.
 
 The conflict result's `persistence: "durable"` means the recovery-candidate write was included in the same completed transaction that observed the mismatch. `"memory-only"` means durable preservation failed; the UI must keep the candidate available for export until the user resolves it. The app must not claim the candidate is safely archived in this latter case.
 
@@ -170,10 +182,14 @@ Recommended flow:
 ```ts
 await mutationQueue.enqueue(async () => {
   const base = currentCanonicalSnapshot();       // revision N
-  const candidate = await persistence.stageMutation(
+  const staged = await persistence.stageMutation(
     base, stableMutationId, pureTransform
   );
-  const result = await persistence.commitCandidate(candidate);
+  if (staged.status === "failed") {
+    preserveFailedAttemptForRecovery(staged);
+    return;
+  }
+  const result = await persistence.commitCandidate(staged.candidate);
 
   switch (result.status) {
     case "committed":
@@ -235,10 +251,10 @@ The complete persisted state contract must be agreed across local registry, stor
 
 Unresolved candidates are user data and must not silently disappear:
 
-- **Clear-data:** ordinary study-data clearing must not delete unresolved recovery candidates or the operation ledger. Require export or explicit user resolution/discard before destructive reset; keep installation namespace stable.
-- **Backup export:** expose unresolved candidates in a separate recovery section, distinct from the canonical study snapshot, including source namespace, mutation ID, expected/observed revisions, and candidate payload.
+- **Clear-data:** ordinary study-data clearing must not delete pending or unresolved recovery candidates or the operation ledger. Require export or explicit user resolution/discard before destructive reset; keep installation namespace stable.
+- **Backup export:** expose pending and unresolved candidates in a separate recovery section, distinct from the canonical study snapshot, including source namespace, mutation ID, expected/observed revisions, and candidate payload.
 - **Backup import:** never import another installation's operation ledger as executable local idempotency history. Preserve incoming candidates as external/unresolved artifacts with source identity metadata; do not auto-merge. The import itself gets a new local mutation ID and uses the normal commit path.
-- **Schema upgrade:** preserve `state`, `recovery-candidates`, and `operations`; never delete/recreate stores containing unresolved data. Test successful upgrade and aborted upgrade with recovery records present.
+- **Schema upgrade:** preserve `state`, `recovery-candidates`, and `operations`; never delete/recreate stores containing pending/unresolved data. Test successful upgrade and aborted upgrade with recovery records present.
 - **Account/local reset:** preserve or explicitly export unresolved candidates and the operation ledger before reset.
 - No retention window for unresolved candidates is assumed. Any retention policy requires owner/privacy approval and user-visible resolution semantics.
 
