@@ -732,6 +732,17 @@ test('unreadable local data is protected from ordinary saves until backup restor
   assert.match(html, /if\(!save\(true\)\)\{db=previous;[\s\S]{0,500}?return;\}/);
 });
 
+test('backup validation accepts optional intelligence provenance on study tasks and rejects malformed metadata', () => {
+  const valid = validBackup();
+  valid.studyTasks = [{ id: 'task-intel-1', date: '2026-12-13', subject: '英語', title: '長文演習', minutes: 25, done: false,
+    recommendation: { source: 'intelligence', score: 42, reason: '直近14日の演習結果', createdAt: '2026-12-13T09:00:00.000Z' } }];
+  assert.equal(validateBackup(valid), true);
+  const invalid = validBackup();
+  invalid.studyTasks = [{ id: 'task-intel-2', date: '2026-12-13', subject: '英語', title: '長文演習', minutes: 25, done: false,
+    recommendation: { source: 'intelligence', score: 5000, reason: 'x', createdAt: 'not-a-date' } }];
+  assert.throws(() => validateBackup(invalid), /invalid task recommendation/);
+});
+
 test('backup validation rejects unsafe IDs in every user-generated collection', () => {
   const record = { id: 'safe-id_123', date: '2026-12-12', subject: '英語', content: '長文', minutes: 30 };
   const safe = validBackup();
