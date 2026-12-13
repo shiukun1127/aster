@@ -19,8 +19,13 @@ function drawGacha(){
  if(msg){const next=nextStarGemReward();msg.textContent=next?'交換内容：'+next.name+'（重複なし・順番固定）':'コレクション完成！これ以上の星晶石消費は発生しないよ。'}
 }
 
-const TREASURE_CHESTS=[{minutes:180,name:'旅立ちの木箱',exp:35,coins:15},{minutes:600,name:'知識の宝箱',exp:60,coins:25},{minutes:1200,name:'星明かりの宝箱',exp:100,coins:40},{minutes:2400,name:'北天の秘宝',exp:160,coins:65}];
-function renderTreasures(){let el=document.getElementById('treasureGrid');if(!el)return;let m=total();el.innerHTML=TREASURE_CHESTS.map(x=>{let key='treasure:'+x.minutes,claimed=!!db.claimed[key],ready=m>=x.minutes;return '<div class="treasure-card"><div class="chest">'+(claimed?'📦':ready?'🎁':'🔒')+'</div><b>'+x.name+'</b><small>'+Math.floor(x.minutes/60)+'時間の修行 · '+(claimed?'獲得済み':ready?'発見！':'あと '+fmt(x.minutes-m))+'</small><small>+'+x.exp+' EXP · +'+x.coins+' COIN</small><button '+(!ready||claimed?'disabled':'')+' onclick="claimTreasure('+x.minutes+')">'+(claimed?'探索済み':ready?'宝箱を開ける':'未発見')+'</button></div>'}).join('')}
-function claimTreasure(minutes){let x=TREASURE_CHESTS.find(v=>v.minutes===minutes),key='treasure:'+minutes;if(!x||total()<minutes||db.claimed[key])return;let oldClaimed={...db.claimed};db.claimed[key]={exp:x.exp,coins:x.coins};if(!save()){db.claimed=oldClaimed;return}render();toast(x.name+'を開封！ ✦')}
+const TREASURE_CHESTS=[
+ {minutes:180,milestone:'firstRecord',requirement:'学習記録を1件',name:'旅立ちの木箱',exp:35,coins:15},
+ {minutes:600,milestone:'forest',requirement:'2科目の学習記録',name:'知識の宝箱',exp:60,coins:25},
+ {minutes:1200,milestone:'plains',requirement:'3科目の学習 ＋ 演習20問',name:'星明かりの宝箱',exp:100,coins:40},
+ {minutes:2400,milestone:'mountain',requirement:'復習5回 ＋ 解き直し1件',name:'北天の秘宝',exp:160,coins:65}
+];
+function renderTreasures(){let el=document.getElementById('treasureGrid');if(!el)return;let world=buildWorldProgress(db);el.innerHTML=TREASURE_CHESTS.map(x=>{let key='treasure:'+x.minutes,claimed=!!db.claimed[key],ready=isTreasureMilestoneUnlocked(world,x.milestone);return '<div class="treasure-card"><div class="chest">'+(claimed?'📦':ready?'🎁':'🔒')+'</div><b>'+x.name+'</b><small>'+x.requirement+' · '+(claimed?'獲得済み':ready?'発見！':'未解放')+'</small><small>+'+x.exp+' EXP · +'+x.coins+' COIN</small><button '+(!ready||claimed?'disabled':'')+' onclick="claimTreasure('+x.minutes+')">'+(claimed?'探索済み':ready?'宝箱を開ける':'未発見')+'</button></div>'}).join('')}
+function claimTreasure(minutes){let x=TREASURE_CHESTS.find(v=>v.minutes===minutes),key='treasure:'+minutes,world=buildWorldProgress(db);if(!x||!isTreasureMilestoneUnlocked(world,x.milestone)||db.claimed[key])return;let oldClaimed={...db.claimed};db.claimed[key]={exp:x.exp,coins:x.coins};if(!save()){db.claimed=oldClaimed;return}render();toast(x.name+'を開封！ ✦')}
 function showLevelUp(level){let n=document.getElementById('levelupNumber'),m=document.getElementById('levelupModal');if(!n||!m)return;n.textContent=String(level).padStart(2,'0');m.classList.add('show')}
 function closeLevelUp(e){if(e&&e.target!==e.currentTarget)return;let m=document.getElementById('levelupModal');if(m)m.classList.remove('show')}
