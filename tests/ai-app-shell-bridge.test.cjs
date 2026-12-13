@@ -63,3 +63,10 @@ test('app-shell entry point preserves per-agent task authorization', () => {
   const h = harness();
   assert.throws(() => h.create('TUTOR', 'study.analyze', 'r3'), /not registered for this agent/);
 });
+
+test('app-shell entry point is local-only and contains no transport or storage write path', () => {
+  const entryPoint = match[0];
+  for (const forbidden of ['fetch(', 'XMLHttpRequest', 'sendBeacon', 'localStorage', 'sessionStorage']) {
+    assert.equal(entryPoint.includes(forbidden), false, 'app-shell AI entry point must not use ' + forbidden);
+  }
+});
