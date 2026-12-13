@@ -15,7 +15,7 @@ function sourceSection(startMarker, endMarker) {
 }
 
 test('character artwork registry contains only local relative asset paths', () => {
-  const match = html.match(/const CHARACTER_ART_ASSETS=Object\\.freeze\\((\\{[^;]+\\})\\);/);
+  const match = html.match(/const CHARACTER_ART_ASSETS=Object\.freeze\((\{[^;]+\})\);/);
   assert.ok(match, 'frozen CHARACTER_ART_ASSETS registry must exist');
 
   const entries = [...match[1].matchAll(/([a-z][a-z0-9_-]*):'([^']+)'/g)];
@@ -23,7 +23,7 @@ test('character artwork registry contains only local relative asset paths', () =
 
   for (const [, characterId, assetPath] of entries) {
     assert.match(characterId, /^[a-z][a-z0-9_-]*$/);
-    assert.match(assetPath, /^\\.\\/assets\\/[a-z0-9_./-]+$/);
+    assert.match(assetPath, /^\.\/assets\/[a-z0-9_./-]+$/);
     assert.doesNotMatch(assetPath, /^https?:/i);
     assert.doesNotMatch(assetPath, /user-attachments/i);
   }
@@ -34,10 +34,10 @@ test('character artwork registry contains only local relative asset paths', () =
 test('shared resolver has safe missing-character and missing-asset fallbacks', () => {
   const resolver = sourceSection('function characterArt(', 'function renderHomeParty(');
 
-  assert.match(resolver, /if\\(!ch\\)return ''/);
-  assert.match(resolver, /if\\(!src\\)return portraitSvg\\(ch\\)/);
+  assert.match(resolver, /if\(!ch\)return ''/);
+  assert.match(resolver, /if\(!src\)return portraitSvg\(ch\)/);
   assert.match(resolver, /onerror=/);
-  assert.match(resolver, /portraitSvg\\(PARTY\\.find/);
+  assert.match(resolver, /portraitSvg\(PARTY\.find/);
   assert.match(resolver, /alt=/);
   assert.match(resolver, /decoding="async"/);
   assert.match(resolver, /loading=/);
@@ -47,20 +47,20 @@ test('party cards and profiles use the shared character artwork resolver', () =>
   const party = sourceSection('function renderParty(', 'function chooseCompanion(');
   const profile = sourceSection('function openCompanionProfile(', 'function openCompanionStory(');
 
-  assert.match(party, /characterArt\\(ch,'card'\\)/);
-  assert.doesNotMatch(party, /portraitSvg\\(ch\\)/);
+  assert.match(party, /characterArt\(ch,'card'\)/);
+  assert.doesNotMatch(party, /portraitSvg\(ch\)/);
 
-  assert.match(profile, /characterArt\\(ch,'profile'\\)/);
-  assert.doesNotMatch(profile, /portraitSvg\\(ch\\)/);
+  assert.match(profile, /characterArt\(ch,'profile'\)/);
+  assert.doesNotMatch(profile, /portraitSvg\(ch\)/);
 });
 
 test('story archive and home party views use the shared resolver', () => {
   const archive = sourceSection('function renderStoryArchive(', 'function openArchiveEpisode(');
   const home = sourceSection('function renderHomeParty(', 'function homeDialogueLines(');
 
-  assert.match(archive, /characterArt\\(ch,'card'\\)/);
-  assert.doesNotMatch(archive, /portraitSvg\\(ch\\)/);
+  assert.match(archive, /characterArt\(ch,'card'\)/);
+  assert.doesNotMatch(archive, /portraitSvg\(ch\)/);
 
-  assert.match(home, /characterArt\\(ch/);
-  assert.doesNotMatch(home, /portraitSvg\\(ch\\)/);
+  assert.match(home, /characterArt\(ch/);
+  assert.doesNotMatch(home, /portraitSvg\(ch\)/);
 });
