@@ -31,6 +31,27 @@ This is a backend contract spike, not a complete sync feature.
 4. Obtain each user's normal authenticated access token. Never use the service-role key for the client-side tests.
 5. Execute the following checks separately under each user's authenticated JWT context. Use fresh UUID operation IDs for each new operation.
 
+## Automated local database tests
+
+The repository includes a pgTAP integration test at
+`supabase/tests/account_state_snapshots.test.sql`. With the Supabase CLI installed,
+run it against the local disposable stack:
+
+```sh
+supabase start
+supabase db reset
+supabase test db
+```
+
+The test creates two synthetic Auth users and checks own-row visibility, cross-account
+isolation, first commits, idempotent replay, stale-revision rejection, direct-update
+denial, and operation-ID misuse. The test ends with a rollback. It is intended for the
+local Supabase database and must not be pointed at a production project.
+
+This test file has been added to the repository, but it has **not** been executed in
+this environment: no Supabase CLI/database service or disposable project credentials
+were available. A successful Node-only CI run is not evidence that these SQL tests pass.
+
 ## Required test matrix
 
 | Test | User / request | Expected result |
