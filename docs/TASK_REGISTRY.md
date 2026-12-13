@@ -4,6 +4,7 @@
 
 | PR / Issue | 領域 | 現在のbase → head | 依存・統合条件 |
 | --- | --- | --- | --- |
+| #68 | Stacked PR CI | `main` → `foundation/stacked-pr-ci-v1` / `53114cb6` | main比較1 ahead / 35 behind、merge-base `d18db7de`。workflowのpull_request baseを全branchへ広げる提案。古いため現mainへ再積層してから評価。 |
 | #174 | Charter | `main` → `docs/common-development-charter-v1-20261213` / `ac033d44` | Draft。1 commit ahead / 0 behind。Run #49105608580 success。文書レビュー待ち。 |
 | #175 | Integration control docs | `main` → `docs/integration-control-center-cycle-01` / `835be53d` | Draft。7 commits ahead / 0 behind。Run #49105792419 Regression tests success。 |
 | #127 / #125 | Platform integration contract | `main` → `integration/platform-contract-20261213` / `6d3bf4eb` | Draft。merge-baseは旧SHA `206652d9`、main比較8 ahead / 2 behind。契約文書のbaselineを更新し、現mainとの差分を再監査。 |
