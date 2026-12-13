@@ -12,6 +12,73 @@ function isIsoDate(value) {
 
 function compareText(a, b) { return a < b ? -1 : a > b ? 1 : 0; }
 
+/**
+ * Build subject-level goal gaps from the existing db.mockTargets + db.bosses
+ * shape. These are subject signals only; never attach them as unit mastery.
+ */
+function buildSubjectGoalSignals(mockTargets, mockResults, today) {
+  if (!isIsoDate(today)) return { valid: false, reason: 'today must be a valid ISO date' };
+  if (mockTargets !== undefined && (!mockTargets || typeof mockTargets !== 'object' || Array.isArray(mockTargets))) {
+    return { valid: false, reason: 'mockTargets must be an object' };
+  }
+  if (mockResults !== undefined && !Array.isArray(mockResults)) {
+    return { valid: false, reason: 'mockResults must be an array' };
+  }
+  const latest = (Array.isArray(mockResults) ? mockResults : [])
+    .filter(result => result && isIsoDate(result.date) && result.date <= today &&
+      result.subjectScores && typeof result.subjectScores === 'object' && !Array.isArray(result.subjectScores))
+    .sort((a, b) => b.date.localeCompare(a.date))[0];
+  const signals = {};
+  for (const [subject, rawTarget] of Object.entries(mockTargets || {})) {
+    const target = Number(rawTarget);
+    if (!subject || !Number.isFinite(target) || target < 1 || target > 100) continue;
+    const actual = latest ? Number(latest.subjectScores[subject]) : NaN;
+    if (!Number.isFinite(actual) || actual < 0 || actual > 100) {
+      signals[subject] = { subject, targetPercent: target, actualPercent: null, gapPoints: null, status: 'missing-result', latestMockDate: latest ? latest.date : null };
+      continue;
+    }
+    const gapPoints = Math.max(0, Math.round(target - actual));
+    signals[subject] = {
+      subject,
+      targetPercent: target,
+      actualPercent: actual,
+      gapPoints,
+      status: gapPoints > 0 ? 'below-target' : 'target-met',
+      latestMockDate: latest.date
+    };
+  }
+  return { valid: true, signals, latestMockDate: latest ? latest.date : null };
+}
+
+/**
+ * Descriptive seven-day workload context. It never changes the user's
+ * available-minute budget and never recommends reducing rest or sleep.
+ */
+function summarizeRecentWorkload(records, plannedTasks, today) {
+  if (!isIsoDate(today)) return { valid: false, reason: 'today must be a valid ISO date' };
+  if (records !== undefined && !Array.isArray(records)) return { valid: false, reason: 'records must be an array' };
+  if (plannedTasks !== undefined && !Array.isArray(plannedTasks)) return { valid: false, reason: 'plannedTasks must be an array' };
+  const cutoff = shiftIsoDate(today, -6);
+  const recentRecords = (records || []).filter(row => row && isIsoDate(row.date) &&
+    row.date >= cutoff && row.date <= today && Number.isFinite(row.minutes) && row.minutes >= 0);
+  const recentTasks = (plannedTasks || []).filter(task => task && isIsoDate(task.date) &&
+    task.date >= cutoff && task.date <= today && Number.isFinite(task.minutes) && task.minutes >= 0);
+  const actualMinutes = recentRecords.reduce((sum, row) => sum + row.minutes, 0);
+  const plannedMinutes = recentTasks.reduce((sum, task) => sum + task.minutes, 0);
+  return {
+    valid: true,
+    windowStart: cutoff,
+    windowEnd: today,
+    actualMinutes,
+    plannedMinutes,
+    studiedDays: new Set(recentRecords.filter(row => row.minutes > 0).map(row => row.date)).size,
+    recordCount: recentRecords.length,
+    plannedTaskCount: recentTasks.length,
+    completedTaskCount: recentTasks.filter(task => task.done === true).length,
+    differenceMinutes: actualMinutes - plannedMinutes
+  };
+}
+
 function shiftIsoDate(date, days) {
   const value = new Date(date + 'T00:00:00.000Z');
   value.setUTCDate(value.getUTCDate() + days);
@@ -274,7 +341,10 @@ function buildEvidenceBasedDailyPlan({
   planBuilder,
   practiceOptions = {},
   reviewOptions = {},
-  maxDueReviewCandidates = 2
+  maxDueReviewCandidates = 2,
+  mockTargets,
+  mockResults,
+  studyRecords = []
 } = {}) {
   if (typeof planBuilder !== 'function') {
     return { valid: false, reason: 'planBuilder must be a function' };
@@ -285,6 +355,11 @@ function buildEvidenceBasedDailyPlan({
   if (!Number.isInteger(maxDueReviewCandidates) || maxDueReviewCandidates < 0 || maxDueReviewCandidates > 3) {
     return { valid: false, reason: 'maxDueReviewCandidates must be an integer from 0 to 3' };
   }
+
+  if (!Array.isArray(studyRecords)) return { valid: false, reason: 'studyRecords must be an array' };
+  const goalResult = buildSubjectGoalSignals(mockTargets, mockResults, today);
+  if (!goalResult.valid) return goalResult;
+  const workload = summarizeRecentWorkload(studyRecords, existingTasks, today);
 
   const practice = buildPracticeBasedDailyRecommendations(practiceEvents, {
     ...practiceOptions,
@@ -302,13 +377,24 @@ function buildEvidenceBasedDailyPlan({
   // Keep due-review work from consuming the whole daily plan. The legacy
   // planner allows at most three focus tasks; reserve at least one slot for
   // practice-based evidence whenever such a candidate exists.
+  const goalAdjustedPractice = practice.candidates.map(candidate => {
+    const goal = goalResult.signals[candidate.subject];
+    if (!goal || goal.status !== 'below-target') return candidate;
+    const gapBonus = Math.min(100, goal.gapPoints * 2);
+    return {
+      ...candidate,
+      score: Math.min(1000, Math.round(candidate.score * 0.9 + gapBonus)),
+      reasons: [...candidate.reasons.slice(0, 1), '最新模試は目標まで' + goal.gapPoints + 'pt（科目単位の参考情報）'],
+      evidence: { ...candidate.evidence, subjectGoal: { ...goal, appliedBonus: gapBonus } }
+    };
+  });
   const selectedDueReviews = dueReviews.candidates.slice(0, maxDueReviewCandidates);
   const candidates = [
     ...selectedDueReviews.map(candidate => ({
       ...candidate,
       source: 'due-review'
     })),
-    ...practice.candidates.map(candidate => ({
+    ...goalAdjustedPractice.map(candidate => ({
       ...candidate,
       source: 'practice'
     }))
@@ -364,6 +450,8 @@ function buildEvidenceBasedDailyPlan({
     diagnostics: {
       practice: practice.diagnostics,
       reviews: dueReviews.diagnostics,
+      subjectGoals: goalResult.signals,
+      workload,
       candidateCount: candidates.length,
       dueReviewCandidateCount: selectedDueReviews.length,
       deferredDueReviewCount: Math.max(0, dueReviews.candidates.length - selectedDueReviews.length),
@@ -374,6 +462,8 @@ function buildEvidenceBasedDailyPlan({
 
 module.exports = {
   isIsoDate,
+  buildSubjectGoalSignals,
+  summarizeRecentWorkload,
   buildPracticeBasedDailyRecommendations,
   buildDueReviewRecommendations,
   buildEvidenceBasedDailyPlan
