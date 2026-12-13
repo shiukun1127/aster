@@ -93,6 +93,19 @@ test('Nagi primary and alternate full-body sources remain distinct and provenanc
   assert.match(alternate.sourceStatus, /not-retrieved/);
 });
 
+test('PR #66 source audit metadata is reconciled for all ten overlapping primary portraits', () => {
+  const audited = allAssets.filter((asset) => asset.kind === 'fullBody' && asset.sourceAudit);
+  assert.equal(audited.length, 10);
+  for (const asset of audited) {
+    assert.ok(asset.sourceAudit.sourceFile.endsWith('.png'));
+    assert.ok(Number.isInteger(asset.sourceAudit.byteSize) && asset.sourceAudit.byteSize > 0);
+    assert.ok(['RGB', 'RGBA'].includes(asset.sourceAudit.decodedMode));
+    assert.equal(asset.sourceAudit.hasTransparentPixels, asset.sourceAudit.decodedMode === 'RGBA');
+    assert.equal(asset.sourceAudit.hasTransparentPixels, asset.alphaMode === 'has-transparency');
+    assert.equal(asset.sourceAudit.auditedRevision, '983770c65da6433267e00aa5eb0806b16431ab17');
+  }
+});
+
 test('opaque official portraits are not mislabeled as transparent cutouts', () => {
   for (const characterId of ['serena', 'mira']) {
     const portrait = allAssets.find((asset) =>
