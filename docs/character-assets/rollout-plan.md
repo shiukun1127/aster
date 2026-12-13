@@ -24,16 +24,16 @@ Reuse approved original artwork first. Do not redraw an existing full-body illus
 | イツキ | #25 | 1 full-body character illustration | 1024×1536 PNG, RGBA | Dedicated chibi, face/portrait crop validation, expression set |
 | アカリ | #26 | 1 full-body character illustration | 832×1248 PNG, RGB opaque background | Dedicated chibi, face/portrait crop validation, expression set; transparent home overlay would need a separately approved asset |
 
-## Important implementation implications
+## Verified alpha-channel correction (Issue #64 / PR #64)\n\nThe earlier table's provisional transparency notes were inaccurate. The source-level alpha audit confirms: Kael, Nagi, Theo, Ren, Haru, Yuna, Noel, and Akari are RGBA with transparent pixels; Serena and Mira are opaque RGB. Itsuki (#25) remains unmapped because its attachment has not been retrieved and visually verified. Do not use the earlier provisional alpha labels as implementation evidence.\n\n## Important implementation implications
 
 - Issue #32 records that the non-Lilia character display currently falls back mainly to generic `portraitSvg()` output. The official character art therefore needs a character-ID-to-asset mapping before the encyclopedia/profile experience can be considered complete.
 - Existing full-body art should be tested in the profile and character-detail card first. A face crop may be sufficient for small list icons; do not commission a second portrait until the actual crop has been evaluated on an iPhone-sized viewport.
 - Transparent full-body art exists for most characters, but Serena, Mira, Haru, and Akari source images are opaque. Do not claim these are transparent cutouts or erase their backgrounds automatically.
-- The dedicated chibi gap is clear for the 11 non-Lilia characters. Create one individual transparent PNG per character, based on the corresponding official full-body reference. Each image must preserve face, hair, costume, palette, and signature accessories.
+- The dedicated chibi gap is clear for the ten verified non-Lilia source characters. Itsuki must wait for a retrievable, visually verified official reference; do not invent its design. Lilia already has two chibi candidates. Create one individual transparent PNG per character, based on the corresponding official full-body reference. Each image must preserve face, hair, costume, palette, and signature accessories.
 - Expression art for the other 11 characters should be staged after the dialogue scene renderer in Issue #30 is ready to consume semantic expression IDs. Avoid generating 16 expressions per character before the renderer and required emotional vocabulary are established.
 - For home layout Issue #33, first test the approved full-body assets in the main slot and crop/scale rules for sub-slots. Only request new home-specific art if the actual composition cannot be achieved without distorting or awkwardly cropping the source art.
 
-## Recommended production order
+## Recommended production order\n\nThe first machine-readable chibi batch is tracked in Draft PR #76 and deliberately covers ten verified non-Lilia references. It defines specifications only; no chibi binaries have yet been generated or integrated.
 
 1. Finish importing and wiring Lilia's existing full-body, chibi, and selected expression assets.
 2. Build a shared character asset manifest keyed by stable character ID, with separate fields for portrait, full-body, chibi, expression map, and scene art.
