@@ -1,7 +1,7 @@
 # Supabase snapshot POC — verification runbook
 
 > Disposable project only. Do not connect real ASTER user data or production credentials.
-> Companion migration: `supabase/migrations/20261213000100_account_state_snapshot_poc.sql`.
+> Companion migrations: `supabase/migrations/20261213000100_account_state_snapshot_poc.sql` and `supabase/migrations/20261213000200_validate_aster_snapshot_v1.sql`.
 
 ## What this prototype covers
 
@@ -17,7 +17,8 @@
 
 This is a backend contract spike, not a complete sync feature.
 
-- The RPC performs envelope-level validation only. It does not yet validate every ASTER nested collection or business invariant.
+- The database now enforces a closed version-1 ASTER payload contract before every snapshot insert/update. Required `records`, `reports`, and `bosses` collections are validated; optional known fields may be absent for legacy payloads. Unknown top-level fields are rejected until a deliberate schema-version migration defines their handling.
+- The v1 validator covers study records, reports, mock results, study tasks, reviews/history, mistakes, curricula/units, reward claims, inventory/equipment references, party membership, companion progress, preferences, and core numeric/date invariants. Photo Blobs remain outside this snapshot contract.
 - The idempotency ledger retains the request payload for comparison. Retention, compaction, and storage growth need a production policy.
 - No client adapter, authentication UI, offline queue, migration preview, conflict UI, export/delete flow, or photo sync exists.
 - No provider region, price, free-tier behavior, or iPhone Safari session behavior has been measured.
@@ -46,7 +47,7 @@ supabase db reset
 supabase test db
 ```
 
-The current pgTAP test plan has **22 assertions** (`plan(22)`). It creates two synthetic Auth users and checks
+The original snapshot/RLS pgTAP test plan has **22 assertions** (`plan(22)`). The additional schema-contract suite lives at `supabase/tests/database/account_state_snapshot_schema.test.sql` and has **17 assertions** (`plan(17)`). It creates two synthetic Auth users and checks
 own-row visibility, cross-account isolation, first commits, idempotent replay, stale-revision
 rejection, direct INSERT/UPDATE/DELETE denial, idempotency-ledger confidentiality,
 unauthenticated RPC rejection, operation-ID misuse, unsupported schema versions,
@@ -67,10 +68,8 @@ successfully for the 22-assertion test-plan commit on branch `foundation/supabas
 - Regression test job: success.
 - Local Supabase stack cleanup: success.
 
-The earlier 13-assertion run remains historical evidence only. The current SQL file declares
-`plan(22)`, and the run above validates that version. The automated SQL suite does **not** yet
-exercise truly simultaneous first writes or simultaneous updates; those remain separate
-concurrency-test requirements and must not be marked complete from this sequential pgTAP run.
+The schema-contract test suite also checks current and documented legacy payloads, malformed nested values, duplicate identities, invalid dates and ranges, unknown fields, cross-field equipment references, and that rejected candidates leave the previous revision and payload unchanged. The earlier 13-assertion run remains historical evidence only. The current SQL file declares
+`plan(22)`, and the run above validates that version. The pgTAP suite itself is sequential; the independent-session harness described below is the separate proof for simultaneous first writes and updates.
 
 This CI validation uses a disposable local database. It does not verify a hosted Supabase
 project, production credentials, real user data, client-side sync, or multi-device behavior.
@@ -149,7 +148,7 @@ This is still a local database proof, not a hosted-project or multi-device clien
 
 - [x] Initial 13-assertion local migration and pgTAP suite passed in CI.
 - [x] Current 22-assertion pgTAP suite passes in CI.
-- [ ] Independent-session concurrency harness passes in CI for first-write and update races.
+- [x] Independent-session concurrency harness passes in CI for first-write and update races (run [49077093247](https://github.com/shiukun1127/aster/actions/runs/49077093247)).
 - [ ] Duplicate delivery and operation-ID misuse behave as specified.
 - [ ] Database policies and grants are inspected independently of the UI.
 - [ ] No service-role secret appears in any public build artifact.
@@ -158,3 +157,18 @@ This is still a local database proof, not a hosted-project or multi-device clien
 
 Record the project region, migration version, test date, SQL results, and unresolved failures here
 before treating the provider as selected.
+
+
+## Server-side ASTER v1 payload contract
+
+Migration `20261213000200_validate_aster_snapshot_v1.sql` installs a database trigger on `public.user_state_snapshots`. It validates the candidate payload before an insert or update, so the check is not dependent on browser-side validation or on a particular RPC caller. The trigger also pins the accepted schema version to v1.
+
+Compatibility policy for this version:
+
+- `records`, `reports`, and `bosses` are required arrays, matching the current app's base state and backup import requirements.
+- Known optional v1 fields may be absent; the client can apply its existing defaults when restoring a legacy payload.
+- Unknown top-level fields are rejected. Adding a new persisted field requires an explicit contract update and tests, or a new schema version with a documented migration and rollback path.
+- Nested collection identities, subject references, dates, numeric ranges, party/inventory/equipment references, and core counters are checked server-side.
+- Photo archive Blobs, focus timer state, tutorial flags, and device-only preferences are not part of this snapshot payload.
+
+The contract tests use synthetic data and verify that a rejected candidate cannot advance the stored revision or replace the last known-good payload. This is a local database contract, not yet an authenticated client migration or production rollout.

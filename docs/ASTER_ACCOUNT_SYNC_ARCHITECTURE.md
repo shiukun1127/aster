@@ -238,3 +238,10 @@ Provider selection gate:
 ## 11. Explicitly not implemented
 
 This document adds no authentication, cloud database, network requests, sync queue, migration, account UI, or runtime behavior. ASTER remains local-first and device-local until the provider spike and security gates are completed.
+
+
+## Server-side snapshot validation status (2026-12-13)
+
+The local Supabase POC now has a database-enforced version-1 payload validator in migration `20261213000200_validate_aster_snapshot_v1.sql`. A trigger validates every candidate snapshot before insert/update, independently of client-side checks. The v1 contract requires `records`, `reports`, and `bosses`; optional known collections may be absent for legacy compatibility; unknown top-level keys are rejected until a deliberate schema-version change documents migration and rollback. Tests cover nested records, reports, mock results, plans, reviews, mistakes, curricula, equipment references, party membership, and preservation of the last known-good revision on rejection.
+
+This does not authorize a broad client rewrite. The current browser backup validator remains the client restore boundary and should be reconciled with this server contract by AI①/AI⑤ before the first account-sync adapter is enabled. Keep photos, focus timer state, tutorial flags, and device-local state out of the v1 snapshot.

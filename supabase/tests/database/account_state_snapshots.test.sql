@@ -32,16 +32,16 @@ select set_config(
 );
 select is(
   (select status from public.commit_user_snapshot(
-    null, 1, '{"marker":"account-a"}'::jsonb,
+    null, 1, '{"records":[],"reports":[],"bosses":[],"created":"2026-12-13T06:00:00.000Z"}'::jsonb,
     'a0000000-0000-4000-8000-000000000001'
   )),
   'committed',
   'account A can create its own snapshot'
 );
 select is(
-  (select payload ->> 'marker'
+  (select payload ->> 'created'
      from public.user_state_snapshots),
-  'account-a',
+  '2026-12-13T06:00:00.000Z',
   'account A reads its own snapshot'
 );
 select is(
@@ -58,16 +58,16 @@ select set_config(
 );
 select is(
   (select status from public.commit_user_snapshot(
-    null, 1, '{"marker":"account-b"}'::jsonb,
+    null, 1, '{"records":[],"reports":[],"bosses":[],"created":"2026-12-13T06:01:00.000Z"}'::jsonb,
     'b0000000-0000-4000-8000-000000000002'
   )),
   'committed',
   'account B can create its own snapshot'
 );
 select is(
-  (select payload ->> 'marker'
+  (select payload ->> 'created'
      from public.user_state_snapshots),
-  'account-b',
+  '2026-12-13T06:01:00.000Z',
   'account B reads only its own snapshot'
 );
 select is(
@@ -84,7 +84,7 @@ select set_config(
 );
 select is(
   (select status from public.commit_user_snapshot(
-    null, 1, '{"marker":"account-a"}'::jsonb,
+    null, 1, '{"records":[],"reports":[],"bosses":[],"created":"2026-12-13T06:00:00.000Z"}'::jsonb,
     'a0000000-0000-4000-8000-000000000001'
   )),
   'duplicate',
@@ -92,7 +92,7 @@ select is(
 );
 select is(
   (select status from public.commit_user_snapshot(
-    1, 1, '{"marker":"account-a-updated"}'::jsonb,
+    1, 1, '{"records":[],"reports":[],"bosses":[],"created":"2026-12-13T06:02:00.000Z"}'::jsonb,
     'a0000000-0000-4000-8000-000000000008'
   )),
   'committed',
@@ -105,15 +105,15 @@ select is(
 );
 select is(
   (select status from public.commit_user_snapshot(
-    1, 1, '{"marker":"stale-write"}'::jsonb,
+    1, 1, '{"records":[],"reports":[],"bosses":[],"created":"2026-12-13T06:03:00.000Z"}'::jsonb,
     'a0000000-0000-4000-8000-000000000003'
   )),
   'conflict',
   'a stale expected revision is rejected after a newer commit'
 );
 select is(
-  (select payload ->> 'marker' from public.user_state_snapshots),
-  'account-a-updated',
+  (select payload ->> 'created' from public.user_state_snapshots),
+  '2026-12-13T06:02:00.000Z',
   'a stale write cannot overwrite the latest payload'
 );
 
@@ -150,7 +150,7 @@ select throws_ok(
 
 select throws_ok(
   $$ select * from public.commit_user_snapshot(
-       null, 1, '{"marker":"different-request"}'::jsonb,
+       null, 1, '{"records":[],"reports":[],"bosses":[],"created":"2026-12-13T06:04:00.000Z"}'::jsonb,
        'a0000000-0000-4000-8000-000000000001'
      ) $$,
   '22023',
@@ -162,7 +162,7 @@ select throws_ok(
 select set_config('request.jwt.claim.sub', '', true);
 select throws_ok(
   $$ select * from public.commit_user_snapshot(
-       null, 1, '{"marker":"unauthenticated"}'::jsonb,
+       null, 1, '{"records":[],"reports":[],"bosses":[],"created":"2026-12-13T06:05:00.000Z"}'::jsonb,
        'a0000000-0000-4000-8000-000000000007'
      ) $$,
   '28000',
