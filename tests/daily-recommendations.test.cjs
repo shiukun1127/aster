@@ -303,3 +303,64 @@ test('attaches evidence from the candidate actually selected by planner tie orde
   assert.equal(result.tasks[0].recommendationSource, 'due-review');
   assert.equal(result.tasks[0].reviewId, 'review-collision');
 });
+
+function actualBuildDailyPlanDraft(priorities, existingTasks, availableMinutes, today) {
+  const budget = Number(availableMinutes);
+  if (!Number.isInteger(budget) || budget < 0 || budget > 600) return { tasks: [], plannedMinutes: 0, remainingMinutes: 0, reason: 'invalid-budget', recommendedBreakMinutes: 0 };
+  if (budget === 0) return { tasks: [], plannedMinutes: 0, remainingMinutes: 0, reason: 'rest', recommendedBreakMinutes: 0 };
+  const existing = (Array.isArray(existingTasks) ? existingTasks : []).filter(t => t && t.date === today && !t.done);
+  const alreadyPlanned = existing.reduce((sum, t) => sum + (Number.isInteger(Number(t.minutes)) && Number(t.minutes) > 0 && Number(t.minutes) <= 600 ? Number(t.minutes) : 0), 0);
+  let remaining = Math.max(0, budget - alreadyPlanned), plannedMinutes = 0;
+  const existingKeys = new Set(existing.map(t => String(t.subject || '') + '|' + String(t.title || '').trim().toLocaleLowerCase()));
+  const candidates = (Array.isArray(priorities) ? priorities : []).map((item, index) => ({
+    item, index, score: item && Number.isFinite(Number(item.score)) ? Math.max(0, Math.min(1000, Number(item.score))) : 0
+  })).sort((a, b) => b.score - a.score || a.index - b.index);
+  const tasks = [];
+  for (const candidate of candidates) {
+    if (tasks.length >= 3 || remaining < 15) break;
+    const item = candidate.item;
+    if (!item || typeof item.subject !== 'string' || !item.subject.trim() || typeof item.title !== 'string' || !item.title.trim()) continue;
+    const subject = item.subject.trim(), title = item.title.trim().slice(0, 80), key = subject + '|' + title.toLocaleLowerCase();
+    if (existingKeys.has(key)) continue;
+    const minutes = Math.min(25, remaining);
+    if (minutes < 15) break;
+    const reasons = Array.isArray(item.reasons) ? item.reasons.filter(x => typeof x === 'string' && x.trim()).slice(0, 2) : [];
+    tasks.push({ subject, title, minutes, priorityScore: candidate.score, reason: reasons.join(' ／ ') });
+    existingKeys.add(key);
+    plannedMinutes += minutes;
+    remaining -= minutes;
+  }
+  return { tasks, plannedMinutes, alreadyPlanned, remainingMinutes: remaining, reason: tasks.length ? 'ready' : alreadyPlanned >= budget ? 'budget-used' : 'no-eligible-priorities', recommendedBreakMinutes: Math.max(0, tasks.length - 1) * 5 };
+}
+
+test('attaches evidence after the actual legacy planner normalizes and truncates task keys', () => {
+  const longTitle = '英語長文：' + '関係詞'.repeat(35) + 'の演習';
+  const result = buildEvidenceBasedDailyPlan({
+    practiceEvents: [event({ id: 'actual-planner-map', unitName: '関係詞'.repeat(35) })],
+    reviews: [{ id: 'same-key-low', subject: '英語', title: longTitle, dueDate: today, completed: false }],
+    today,
+    availableMinutes: 25,
+    planBuilder: actualBuildDailyPlanDraft
+  });
+  assert.equal(result.valid, true);
+  assert.equal(result.tasks.length, 1);
+  assert.equal(result.tasks[0].title.length, 80);
+  // Both candidates normalize to the same planner key. The review is first
+  // after score clamping (1000), so its review evidence must be retained.
+  assert.equal(result.tasks[0].recommendationSource, 'due-review');
+  assert.equal(result.tasks[0].reviewId, 'same-key-low');
+});
+
+test('maps evidence when the actual planner trims the subject and clamps review priority', () => {
+  const result = buildEvidenceBasedDailyPlan({
+    practiceEvents: [],
+    reviews: [{ id: 'trimmed-subject', subject: '  英語  ', title: '英単語', dueDate: '2026-12-10', completed: false }],
+    today,
+    availableMinutes: 25,
+    planBuilder: actualBuildDailyPlanDraft
+  });
+  assert.equal(result.valid, true);
+  assert.equal(result.tasks[0].subject, '英語');
+  assert.equal(result.tasks[0].recommendationSource, 'due-review');
+  assert.equal(result.tasks[0].reviewId, 'trimmed-subject');
+});
