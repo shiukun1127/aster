@@ -41,10 +41,12 @@ The pillars should reinforce one another. Game rewards must never undermine lear
 ### Phase 2 — ASTER Intelligence
 - [x] Capture spaced-review recall outcomes (independent recall / hint-assisted / not yet recalled) and adapt the next interval conservatively.
 - [x] Surface recent self-reported recall outcomes in the weekly report and use repeated difficulty as a transparent recommendation signal. These are self-assessments, not proof of long-term retention.
+- [x] Add ranked, evidence-labelled daily focus blocks with conservative 25-minute sessions, explicit break guidance, duplicate prevention, and budget-aware generation.
+- [x] Add regression coverage for daily-plan ranking, budget limits, existing tasks, rest days, and inline script syntax.
 - [x] Build a transparent learning-priority model using score gaps, error recurrence, review due dates, and recent activity (first pass uses existing data only and shows evidence).
 - [x] Explain each recommendation with the underlying evidence.
-- [ ] Track learning quality (accuracy, retry outcomes, and retention), not only time spent.
-- [ ] Generate a practical daily plan that respects available time and rest.
+- [x] Track learning quality using first-attempt accuracy, retry outcomes, and self-reported recall outcomes with minimum sample thresholds; distinguish self-assessment from objective retention.
+- [x] Generate a practical daily plan that respects available time, existing unfinished tasks, priority ranking, duplicate prevention, and explicit rest days.
 
 ### Phase 3 — World Expansion
 - [ ] Expand companion stories and context-sensitive dialogue.
