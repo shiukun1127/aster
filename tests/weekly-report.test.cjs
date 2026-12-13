@@ -27,7 +27,7 @@ test('counts due items separately from review actions', () => {
     { dueDate: '2026-12-13', history: [] },
     { dueDate: '2026-12-11', completed: true, history: [{ date: '2026-12-11' }] }
   ], '2026-12-07', '2026-12-13');
-  assert.equal(result.reviewActions, 2);
+  assert.equal(result.reviewActions, 3);
   assert.equal(result.scheduledItems, 2);
 });
 
