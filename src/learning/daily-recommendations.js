@@ -273,13 +273,17 @@ function buildEvidenceBasedDailyPlan({
   availableMinutes,
   planBuilder,
   practiceOptions = {},
-  reviewOptions = {}
+  reviewOptions = {},
+  maxDueReviewCandidates = 2
 } = {}) {
   if (typeof planBuilder !== 'function') {
     return { valid: false, reason: 'planBuilder must be a function' };
   }
   if (!Array.isArray(existingTasks)) {
     return { valid: false, reason: 'existingTasks must be an array' };
+  }
+  if (!Number.isInteger(maxDueReviewCandidates) || maxDueReviewCandidates < 0 || maxDueReviewCandidates > 3) {
+    return { valid: false, reason: 'maxDueReviewCandidates must be an integer from 0 to 3' };
   }
 
   const practice = buildPracticeBasedDailyRecommendations(practiceEvents, {
@@ -295,8 +299,12 @@ function buildEvidenceBasedDailyPlan({
   });
   if (!dueReviews.valid) return { valid: false, source: 'reviews', reason: dueReviews.reason };
 
+  // Keep due-review work from consuming the whole daily plan. The legacy
+  // planner allows at most three focus tasks; reserve at least one slot for
+  // practice-based evidence whenever such a candidate exists.
+  const selectedDueReviews = dueReviews.candidates.slice(0, maxDueReviewCandidates);
   const candidates = [
-    ...dueReviews.candidates.map(candidate => ({
+    ...selectedDueReviews.map(candidate => ({
       ...candidate,
       source: 'due-review'
     })),
@@ -357,6 +365,8 @@ function buildEvidenceBasedDailyPlan({
       practice: practice.diagnostics,
       reviews: dueReviews.diagnostics,
       candidateCount: candidates.length,
+      dueReviewCandidateCount: selectedDueReviews.length,
+      deferredDueReviewCount: Math.max(0, dueReviews.candidates.length - selectedDueReviews.length),
       plannedCandidateCount: tasks.length
     }
   };
