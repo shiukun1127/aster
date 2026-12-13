@@ -354,3 +354,38 @@ test('a valid JSON backup round-trips through export and restore without losing 
   expect(restored.records).toHaveLength(1);
   expect(restored.records[0].content).toBe('JSON round-trip verification');
 });
+
+
+test('home task and review actions keep hostile persisted IDs inert', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(() => {
+    const pad = value => String(value).padStart(2, '0');
+    const now = new Date();
+    const today = [now.getFullYear(), pad(now.getMonth() + 1), pad(now.getDate())].join('-');
+    const state = JSON.parse(localStorage.getItem('aster-data-v1') || '{}');
+    state.studyTasks = [{
+      id: 'task" onclick="window.__asterInjected=1', date: today, subject: '英語',
+      title: 'Home task hostile ID', minutes: 25, done: false, createdAt: now.toISOString()
+    }];
+    state.reviews = [{
+      id: 'review" onclick="window.__asterInjected=2', subject: '英語',
+      title: 'Home review hostile ID', dueDate: today, step: 0,
+      completed: false, createdAt: now.toISOString(), history: []
+    }];
+    localStorage.setItem('aster-data-v1', JSON.stringify(state));
+  });
+  await page.reload();
+
+  const task = page.locator('#homeCommandTasks input[data-action="toggleStudyTask"]');
+  const review = page.locator('#homeCommandReviews button[data-action="completeHomeReview"]');
+  await expect(task).toHaveCount(1);
+  await expect(review).toHaveCount(1);
+  expect(await task.evaluate(el => el.getAttributeNames().filter(name => name.toLowerCase().startsWith('on')))).toEqual([]);
+  expect(await review.evaluate(el => el.getAttributeNames().filter(name => name.toLowerCase().startsWith('on')))).toEqual([]);
+
+  await task.check();
+  await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('aster-data-v1')).studyTasks[0].done)).toBe(true);
+  await review.click();
+  await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('aster-data-v1')).reviews[0].completed)).toBe(true);
+  expect(await page.evaluate(() => window.__asterInjected || null)).toBeNull();
+});
