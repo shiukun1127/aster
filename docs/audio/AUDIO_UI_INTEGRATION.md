@@ -10,3 +10,13 @@ This change targets the modularized Phase 1 app shell (PR #11 branch), not the l
 - Audio registry is currently empty: this integration exercises settings and safe no-track behavior, not audible playback.
 
 Before merge: PR #130's schema/manifest foundation must be included, automated tests must pass, and Safari/PWA smoke testing remains required.
+
+## Procedural home ambience pilot
+
+The runtime now includes a small original Web Audio synthesis fallback for the home context while the reviewed asset manifest is empty. It is a restrained sustained four-note pad (C3, E3, G3, B3) built from sine/triangle oscillators, not a recorded or sampled track.
+
+- Starts only after the explicit Enable Audio gesture.
+- Uses the existing BGM volume preference and master gain.
+- Stops when leaving home, muting, setting BGM to zero, or destroying the controller.
+- If a reviewed home BGM asset is later added to the manifest, that asset takes priority and the procedural fallback is not layered over it.
+- This is a functional soundscape prototype, not the final composed ASTER home theme; replace or complement it with a human-reviewed original composition after listening tests.
