@@ -1,0 +1,74 @@
+# Learning async mutation migration matrix
+
+**Owner:** AI③ Learning Intelligence & Study Lifecycle  
+**Status:** Review artifact; no runtime implementation  
+**Baseline:** PR #159 branch `fix/core-safety-integration-20261213`, app-shell blob `ea8076914890649568fc899f3bf98bfd2f5d5b8d`  
+**Persistence design dependency:** PR #176, `docs/MULTI_TAB_WRITE_COORDINATION_PROPOSAL.md`  
+**Related learning work:** PRs #129, #143, #146, #150, #157, #161, #173; Issue #151
+
+## 1. Purpose and boundary
+
+This matrix identifies AI③-owned learning mutations that must migrate when AI① replaces the synchronous boolean `save()` contract with an asynchronous IndexedDB transaction boundary.
+
+This document does not define a competing persistence implementation, edit `index.html`, change schemas, or authorize runtime migration. AI① owns the canonical writer and persisted-state envelope. AI⑤ owns shared app-shell sequencing and integration QA. AI② reviews any server snapshot/sync implications. AI③ owns learning-domain invariants, mutation call-site behavior, and learning-specific tests.
+
+## 2. Required shared mutation semantics
+
+Before AI③ migrates callers, AI① should publish the agreed callable API and typed result contract. The implementation must provide these semantics, regardless of final function names:
+
+1. Capture the expected canonical revision and an immutable candidate before asynchronous yielding.
+2. Serialize same-tab mutations so a later action cannot be erased by an earlier rollback.
+3. Do not publish a candidate into the live in-memory `db` before the canonical IndexedDB transaction commits.
+4. Treat the IndexedDB transaction `complete` event—not an individual request success—as the commit boundary.
+5. Return distinct outcomes for committed, revision conflict, and failed/aborted/unavailable writes. A canonical commit followed by a localStorage mirror failure is committed-with-mirror-repair, not a rollback.
+6. Preserve the losing candidate and current canonical value separately for conflict recovery. Do not silently merge collections or choose a winner.
+7. Run UI success effects (form reset, toast, reward, navigation, render based on new state) only after committed status.
+8. Restore and clear-data must use the same canonical transaction/revision boundary.
+9. Retain stable operation/event IDs or equivalent idempotency keys where retry could otherwise duplicate a completed action.
+
+## 3. Learning call-site migration matrix
+
+| Domain | Existing operations in PR #159 baseline | Required post-commit behavior | AI③-specific invariants |
+|---|---|---|---|
+| Study records | record form create/edit; `deleteRecord` | Reset form, render, EXP/level-up notices only after commit | Preserve record identity on edit; keep linked task subject/backlink invariants from #129; failed commit leaves original record untouched |
+| Daily plans | add/toggle/delete study task; `addBossStrategyTask`; `planCurriculumUnit`; `recordStudyTask` hand-off | Update plan UI only after commit; hand-off to record form does not mark a task complete | Task completion timestamp changes atomically with `done`; task↔record subject consistency; never create duplicate task on retry |
+| Review lifecycle | `addReview`; `completeReview`; `snoozeReview`; `deleteReview`; `reviewCurriculumUnit` | Clear input, advance schedule, render, and show completion only after commit | Preserve append-only historical review entries; failed commit must not advance step/dueDate or append history; preserve historical subject |
+| Curriculum | `addCurriculum`; `toggleCurriculumUnit`; `addCurriculumUnit`; `deleteCurriculum` | Clear form / render progress only after commit | Curriculum and unit IDs remain stable; unit completion timestamps are consistent; never infer mastery from a planned/completed checkbox |
+| Mistake notebook | `addMistake`; `completeMistake`; `deleteMistake` | Reset form / update weakness atlas only after commit | Preserve original mistake on failure; completion timestamp and status change atomically |
+| Daily report | report form create/edit; `deleteReport` | Render report and show success only after commit | Date-keyed upsert semantics remain deterministic |
+| Mock results and targets | boss form create/edit; `deleteBoss`; `saveMockTargets` | Update analysis, strategy, and recommendations only from committed state | Preserve per-subject score evidence; do not treat target settings as achieved outcomes |
+| Practice evidence | PR #173 `appendPracticeEvent` helper (currently synchronous boolean-save contract; not wired into app shell) | Append event only through the shared staged mutation boundary | Append-only; duplicate ID rejection; malformed present data fails closed; explicit per-unit breakdown only; no inferred unit accuracy |
+| Derived learning views | weekly report, subject balance/insights, recommendation and daily-plan evidence refresh | Recompute from committed snapshot after successful mutation | Derived values are not separately authoritative persisted facts; no mastery inference from session-level records |
+| Shared lifecycle boundaries | backup restore and clear-data in PR #159 app shell | Publish restored/blank state only after canonical transaction commit | AI① owns transaction implementation; AI③ verifies records/tasks/reviews/curricula/mistakes/practice evidence survive restore and that failed restore/clear preserves prior state |
+
+## 4. Migration order
+
+1. **Contract gate (AI① + AI⑤ + AI② + AI③):** publish the mutation API shape, typed result discriminants, queue behavior, conflict recovery representation, and ownership of candidate construction/publication.
+2. **Adapter and test harness (AI③, coordinated with AI①):** add learning-domain adapter tests against a fake contract implementation. Do not bridge async persistence through the existing synchronous `appendPracticeEvent(db,event,save)` callback.
+3. **Low-coupling collections:** migrate curriculum, mistakes, review creation/deletion, and plan CRUD with commit-gated UI effects.
+4. **Cross-linked learning flows:** migrate task completion and study-record create/edit/delete together; verify task↔record subject/backlink constraints.
+5. **Evidence lifecycle:** migrate practice-event append and ensure local validation, backup validation, and server allowlists agree before sync activation.
+6. **Derived views:** refresh reports/recommendations only from the committed snapshot; avoid persisting derived aggregates as competing truth.
+7. **Lifecycle and regression:** test backup restore and clear-data through AI①'s shared boundary, including failure and conflict recovery.
+8. **AI⑤ integration gate:** run exact-commit Node and browser suites; test two tabs with and without Web Locks. Do not describe Chromium coverage as physical iPhone Safari verification.
+
+## 5. Learning-specific acceptance tests
+
+- Failed or conflicted record create/edit/delete leaves the prior committed record and task backlink unchanged.
+- A task cannot become complete while its completion timestamp is absent or inconsistent.
+- Retrying the same logical task/review/practice action cannot duplicate it.
+- Review completion does not append history or advance the interval until commit.
+- Curriculum completion remains a progress flag, not evidence of demonstrated mastery.
+- Practice events are appended once; duplicate IDs are rejected; malformed existing collections are preserved and fail closed.
+- A practice event's subject must agree with referenced curriculum/unit subjects; invalid evidence is excluded from analytics without deleting the source record.
+- Unit-level accuracy is derived only from an explicit, internally reconciled unit breakdown; never split session totals evenly across units.
+- Weekly reports and recommendations refresh only after a committed learning snapshot.
+- Failed backup restore and failed clear-data leave the prior canonical state recoverable.
+- Legacy backups without optional `practiceEvents` remain compatible; malformed present values are rejected, not silently dropped.
+
+## 6. Current blockers and non-goals
+
+- PR #176 is a design-only proposal; it does not yet publish a callable async mutation API.
+- PR #173 helper mutates the supplied object before invoking a synchronous callback and restores a prior collection reference on false/throw. This contract is not compatible with an async canonical transaction without redesign.
+- `practiceEvents` is not yet included in the local persisted-field registry or server snapshot allowlist, as recorded in cross-team comments. Coordinate the optional legacy-compatible field across all boundaries before enabling sync.
+- This matrix does not authorize changes to shared `index.html`, local storage schema, Supabase schema, user data, or the photo archive database.
