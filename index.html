@@ -1252,7 +1252,7 @@ function calculateWeeklyReviewMetrics(reviews, startDate, endDate) {
   let scheduledItems = 0;
   for (const item of items) {
     if (!item || typeof item !== 'object') continue;
-    if (inRange(item.dueDate)) scheduledItems++;
+    if (!item.completed && inRange(item.dueDate)) scheduledItems++;
     if (!Array.isArray(item.history)) continue;
     for (const entry of item.history) {
       if (entry && inRange(entry.date)) reviewActions++;
