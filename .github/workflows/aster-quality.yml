@@ -8,7 +8,7 @@ on:
       - main
       - "foundation/**"
       - "improve/**"
-      - "test/**"
+      - "test/**"\n      - "feat/**"
   workflow_dispatch:
 
 permissions:
