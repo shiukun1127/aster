@@ -58,7 +58,11 @@ test('creates a pure candidate from a legacy state without practiceEvents', () =
 
 test('preserves existing validated events and appends exactly one new event', () => {
   const existing = { ...event, id: 'practice-event-old', date: '2026-12-12', occurredAt: '2026-12-12T09:15:30.000Z' };
-  const state = { practiceEvents: [existing], records: [] };
+  const state = {
+    practiceEvents: [existing],
+    records: [],
+    curricula: [{ id: 'math-book', subject: '数学', units: [{ id: 'functions' }] }]
+  };
   const built = createPracticeEventAppendTransform(event);
   const candidate = built.transform(state);
 
