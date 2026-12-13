@@ -386,7 +386,7 @@ function buildEvidenceBasedDailyPlan({
     const gapBonus = Math.min(100, goal.gapPoints * 2);
     return {
       ...candidate,
-      score: Math.min(1000, Math.round(candidate.score * 0.9 + gapBonus)),
+      score: Math.min(1000, Math.round(candidate.score + gapBonus)),
       reasons: [...candidate.reasons.slice(0, 1), '最新模試は目標まで' + goal.gapPoints + 'pt（科目単位の参考情報）'],
       evidence: { ...candidate.evidence, subjectGoal: { ...goal, appliedBonus: gapBonus } }
     };
