@@ -1482,6 +1482,15 @@ function saveMockTargets(){let next={};for(let i=0;i<SUBJECTS.length;i++){let v=
 function renderMockTrend(){let root=document.getElementById('mockTrend');if(!root)return;let arr=db.bosses.slice().sort((a,b)=>a.date.localeCompare(b.date));root.innerHTML='<b>総合得点の推移</b>'+(arr.length?arr.map(b=>'<div class="mock-trend-row"><span>'+esc(b.date.slice(5))+'</span><div class="mock-trend-track"><i style="width:'+Math.min(100,b.score/b.full*100)+'%"></i></div><b>'+Math.round(b.score/b.full*100)+'%</b></div>').join(''):'<div class="empty">模試を2回以上登録すると推移が見えてくるよ。</div>')}
 
 /* User-controlled identifiers are carried in inert data attributes, never executable inline handlers. */
+document.addEventListener('change',event=>{
+  const control=event.target.closest('input[data-action="toggleStudyTask"]');
+  if(!control)return;
+  const id=control.dataset.id;
+  if(typeof id!=='string')return;
+  toggleStudyTask(id,control.checked);
+  renderHomeCommandCenter();
+});
+
 document.addEventListener('click',event=>{
   const control=event.target.closest('button[data-action]');
   if(!control)return;
