@@ -78,3 +78,14 @@ mainで確認できた既存の開発ガイドは `DEVELOPMENT.md`。次の管�
 - #179はDraft、head 8f7351db2dc46da5b88301747c720f4c14ae8cd1。既存caller経由のCI成功はあるが、追加したreusable workflow自体のworkflow_call実証は未確認。
 - #175の管理文書ブランチは本監査で再更新した。直近のPR同期でRun #49110023218が起動したが、これは旧同期headでqueued/in_progress確認時点。最終docs commitのexact-head runはPR APIで再確認する。
 - いずれも未マージ。main、repository settings、実ユーザーデータに変更なし。
+
+
+## 8. Current integration snapshot (2026-12-14 06:30 JST)
+
+- `main` remains `fb62d547eee46d39131aa24121b3998789adda73`; no main or settings change.
+- #159 remains the local persistence/app-shell baseline, but current source still omits `practiceEvents` from persisted-state registration and JSON backup validation.
+- #173 advanced to `ee6fc0192d286284c469f5bee0732002e6be23e5`; the shared validator now has a browser-global/CommonJS API and strict canonicalization. It remains Draft and has no exact-head workflow run. Collection-size bound and explicit timezone-offset range rules remain open.
+- #184 remains at `606887eada5c680ae72e626bfbbedb8c30f2721e`, stacked on the older #173 head `600b11a2688b39a0f90f7e3579911ffedc4a2923`; no exact-head run. Do not rebase/retarget until #173's contract/test gate is accepted and the owner approves the sequence.
+- AI⑤ coordination comments: #173 #7680753697; #184 #7680754316. #159 backup gate remains #7672286870.
+- #175 docs head `a4bbbfc9a6d397ff6c2354d6168d18cc5e9159c6` passed exact-head Run #49110550036.
+- No runtime, schema, workflow, main, user data, branch base, merge, or deployment changes.
