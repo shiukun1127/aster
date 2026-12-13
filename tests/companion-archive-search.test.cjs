@@ -38,6 +38,8 @@ function loadRenderParty() {
     fmt: n => String(n),
     companionBond: () => ({ level: 1, minutes: 0, percent: 0 }),
     renderStoryArchive: () => {},
+    portraitSvg: () => '<svg></svg>',
+    characterArt: () => '<img alt="companion">',
     esc: value => String(value).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]))
   };
   vm.runInNewContext(html.slice(start, end) + '; globalThis.renderParty = renderParty', context);
