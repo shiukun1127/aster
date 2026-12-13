@@ -209,6 +209,41 @@
           ],
           "poseDescription": "Full-body wave with the other hand holding the vine-wrapped bow; distinct from official standing pose.",
           "notes": "The generated image visually preserves the dark green hair, green eyes, gold floral hair ornament, forest-green botanical cloak, white shirt, leather straps, quiver, and ornate floral bow. The checkerboard pattern is baked into RGB pixels and alpha is absent; do not use as a transparent character asset or commit as production art."
+        },
+        {
+          "assetId": "character.nagi.chibi.wave_v2",
+          "kind": "chibi",
+          "sourceAttachment": "bdc77ac9-7e5f-4f52-a61b-757345845932",
+          "sourceUrl": "https://github.com/user-attachments/assets/bdc77ac9-7e5f-4f52-a61b-757345845932",
+          "sourceDimensions": [
+            1024,
+            1536
+          ],
+          "mimeType": "image/png",
+          "alphaMode": "has-transparency",
+          "generatedOutput": "/mnt/data/a_clean_chibi_style_anime_illustration_on_a_transp.png",
+          "generatedDimensions": [
+            1254,
+            1254
+          ],
+          "generatedMimeType": "image/png",
+          "generatedAlphaMode": "rgba-transparent-verified",
+          "transparentCornerAlpha": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "plannedPath": "assets/characters/nagi/chibi-wave-v2.png",
+          "localizationStatus": "generated-locally-not-committed",
+          "approvalStatus": "human-review-required",
+          "intendedUses": [
+            "home-sub",
+            "party-card",
+            "reward"
+          ],
+          "poseDescription": "Full-body open-hand wave with ornate floral bow held upright in the other hand; distinct from official standing pose.",
+          "notes": "Second generation corrects v1: actual RGBA with all four corner alpha values 0. Inspect edge fringe and silhouette at target sizes before production approval."
         }
       ]
     },
@@ -517,6 +552,7 @@
     "Itsuki's Issue #25 official reference was successfully retrieved and visually inspected on 2026-12-13. The reference is 1024×1536 RGBA PNG with transparent pixels; the previous block on its source verification is cleared. Itsuki chibi production may now proceed using this exact reference, but no Itsuki SD binary is yet generated.",
     "A Kael SD prototype has been generated locally (1254×1254 RGBA PNG) and visually checked for identity preservation; it is not committed or production-approved. Nagi's first generation attempt failed, so no Nagi output exists and no retry was made.",
     "Lilia's two existing SD candidates were downloaded and visually re-inspected on 2026-12-13. The front-facing candidate (#11) is the stronger full-body option for small full-character slots; the star-wand candidate (#10) is more tightly framed and may suit portrait-like reaction placement. Neither has been UI-fit tested or registered for production.",
-    "Nagi chibi prototype generated 2026-12-13 as 1254×1254 RGB PNG. Checkerboard transparency preview was baked into the pixels; alpha channel is absent. Treat as visual prototype only, not a transparent production asset."
+    "Nagi chibi prototype generated 2026-12-13 as 1254×1254 RGB PNG. Checkerboard transparency preview was baked into the pixels; alpha channel is absent. Treat as visual prototype only, not a transparent production asset.",
+    "Nagi chibi v2 generated as 1254×1254 RGBA PNG with all four corners alpha=0; unlike v1, transparency is genuine. The file remains local to the current work environment and is not yet committed to the repository or UI."
   ]
 }
