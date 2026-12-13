@@ -168,8 +168,8 @@
         {
           "assetId": "character.nagi.full_body.official_v1",
           "kind": "fullBody",
-          "sourceAttachment": "bdc77ac9-7e5f-4f52-a61b-757345845932",
-          "sourceUrl": "https://github.com/user-attachments/assets/bdc77ac9-7e5f-4f52-a61b-757345845932",
+          "sourceAttachment": "df779948-167e-4393-ab6f-c412f2640019",
+          "sourceUrl": "https://github.com/user-attachments/assets/df779948-167e-4393-ab6f-c412f2640019",
           "sourceDimensions": [
             1024,
             1536
@@ -183,7 +183,19 @@
             "profile",
             "character-detail",
             "home-main"
-          ]
+          ],
+          "alternateSources": [
+            {
+              "sourceAttachment": "bdc77ac9-7e5f-4f52-a61b-757345845932",
+              "sourceUrl": "https://github.com/user-attachments/assets/bdc77ac9-7e5f-4f52-a61b-757345845932",
+              "sourceIssue": 17,
+              "sourceStatus": "alternate-source-listed-in-issue-not-retrieved-in-pr66-audit",
+              "dimensions": null,
+              "alphaMode": "unknown",
+              "notes": "Issue #17 lists this as a second full-body image. PR #66's source audit identifies it as Nagi's alternate pose and states it was not retrieved in that audit; retain separately without assuming metadata or production suitability."
+            }
+          ],
+          "notes": "Primary full-body source selected from the retrieved and metadata-inspected Issue #17 source recorded in PR #66. Issue #17 also lists a second full-body attachment; it is retained under alternateSources pending retrieval and visual verification."
         },
         {
           "assetId": "character.nagi.chibi.wave_v1",
@@ -639,6 +651,7 @@
     "Lilia's two existing SD candidates were downloaded and visually re-inspected on 2026-12-13. The front-facing candidate (#11) is the stronger full-body option for small full-character slots; the star-wand candidate (#10) is more tightly framed and may suit portrait-like reaction placement. Neither has been UI-fit tested or registered for production.",
     "User-provided chibi attachments were located in the individual character Issues on 2026-12-13: Kael #16 (1024×1024 RGBA), Nagi #17 (1254×1254 RGBA), and Itsuki #25 (896×1097 RGBA). Alpha channels and transparent pixels were verified from the downloaded attachments. They are source-attached candidates, not yet localized, UI-tested, or production-approved.",
     "Nagi wave_v1/v2 are local generation prototypes, not source attachments. Their workstation output paths are intentionally not stored in repository metadata; neither is a committed production asset.",
-    "Downloaded and visually reviewed the Issue #16/#17/#25 user-provided SD PNGs on 2026-12-13. RGBA alpha range and transparent corners were verified programmatically. 64px thumbnail previews were checked on light and dark backgrounds; these checks do not replace in-app UI or final edge QA, and all three remain human-review candidates."
+    "Downloaded and visually reviewed the Issue #16/#17/#25 user-provided SD PNGs on 2026-12-13. RGBA alpha range and transparent corners were verified programmatically. 64px thumbnail previews were checked on light and dark backgrounds; these checks do not replace in-app UI or final edge QA, and all three remain human-review candidates.",
+    "Nagi Issue #17 contains two full-body attachments. PR #66's retrieved source audit identifies df779948-167e-4393-ab6f-c412f2640019 as the inspected primary portrait and bdc77ac9-7e5f-4f52-a61b-757345845932 as an alternate that was not retrieved in that audit. The canonical manifest now separates these sources and leaves the alternate's dimensions/alpha unknown until inspected."
   ]
 }
