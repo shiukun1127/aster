@@ -119,3 +119,5 @@ test('event objects supplied by the caller are not retained by reference', () =>
   assert.throws(() => { db.practiceEvents[0].questionCount = 99; }, TypeError);
   assert.throws(() => { db.practiceEvents.push({ ...event, id: 'forged' }); }, TypeError);
 });
+
+// CI validation branch: source is identical to PR #173 except for this comment.
