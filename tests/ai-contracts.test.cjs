@@ -47,7 +47,7 @@ test('request contract accepts registered tasks and rejects cross-agent task con
 
 test('request contract rejects oversized, deep, and prototype-sensitive context', () => {
   assert.equal(validateRequest({ ...request, context: { note: 'x'.repeat(2001) } }).valid, false);
-  assert.equal(validateRequest({ ...request, context: { a: { b: { c: { d: { e: { f: { g: true } } } } } } }).valid, false);
+  assert.equal(validateRequest({ ...request, context: { a: { b: { c: { d: { e: { f: { g: true } } } } } } } }).valid, false);
   assert.equal(validateRequest({ ...request, constraints: JSON.parse('{"constructor":{"prototype":{"polluted":true}}}') }).valid, false);
   assert.equal(validateRequest({ ...request, created_at: 'not-a-date' }).valid, false);
 });
