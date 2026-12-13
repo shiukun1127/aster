@@ -117,3 +117,9 @@
 - All seven docs were fetched again after the updates. The latest PR head has no associated workflow run visible through the commit-run query at this check; do not reuse the earlier successful Run #49105792419 as evidence for this newer SHA.
 - PR #175 remains Draft, base `main` at `fb62d547eee46d39131aa24121b3998789adda73`, GitHub reports mergeable=true. This is not a merge approval.
 - No app/runtime/shared files changed.
+
+### Latest documentation head CI result
+
+- Follow-up run #49106907273 completed successfully on exact head `082b61db7ea047b24bcdfb694b093b496c48f2bc`.
+- Regression tests job completed with success; all listed steps, including `npm test`, succeeded.
+- This supersedes the earlier note that no run was yet visible for that head.
