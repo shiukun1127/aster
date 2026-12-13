@@ -1,22 +1,22 @@
 'use strict';
 
 (function exposeAsterLocalAiBridge(root, factory) {
-  const readModel = typeof module !== 'undefined' && module.exports
-    ? require('./aster-read-model.js')
-    : root && root.ASTERReadModel;
-  const api = factory(readModel);
+  const isCommonJs = typeof module !== 'undefined' && module.exports;
+  const readModel = isCommonJs ? require('./aster-read-model.js') : root && root.ASTERReadModel;
+  const agentRegistry = isCommonJs ? require('./agents.cjs') : root && root.ASTERAgentRegistry;
+  const api = factory(readModel, agentRegistry);
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   if (root) Object.defineProperty(root, 'ASTERLocalAiBridge', {
     value: api, configurable: true
   });
-})(typeof globalThis !== 'undefined' ? globalThis : null, function createBridge(readModel) {
-  const AGENT_TASKS = Object.freeze({
-    ANALYST: Object.freeze(['study.analyze', 'study.compare_periods']),
-    PLANNER: Object.freeze(['plan.draft', 'plan.review']),
-    TUTOR: Object.freeze(['tutor.explain', 'tutor.practice']),
-    GAME_MASTER: Object.freeze(['game.quest_suggest', 'game.progress_review']),
-    ARCHIVIST: Object.freeze(['memory.summarize', 'memory.review_candidates'])
-  });
+})(typeof globalThis !== 'undefined' ? globalThis : null, function createBridge(readModel, agentRegistry) {
+  if (!agentRegistry || typeof agentRegistry.getAgent !== 'function' ||
+      typeof agentRegistry.listAgents !== 'function') {
+    throw new Error('ASTER agent registry is not loaded');
+  }
+  const AGENT_TASKS = Object.freeze(Object.fromEntries(
+    agentRegistry.listAgents().map(agent => [agent.id, Object.freeze([...agent.tasks])])
+  ));
   const DANGEROUS_KEYS = new Set(['__proto__', 'prototype', 'constructor']);
 
   function isPlainObject(value) {
@@ -73,8 +73,8 @@
         !Number.isFinite(Date.parse(createdAt))) {
       throw new TypeError('createdAt must be a valid timestamp');
     }
-    if (!Object.prototype.hasOwnProperty.call(AGENT_TASKS, agent) ||
-        !AGENT_TASKS[agent].includes(task)) {
+    const registeredAgent = agentRegistry.getAgent(agent);
+    if (!registeredAgent || !registeredAgent.tasks.includes(task)) {
       throw new TypeError('task is not registered for this agent');
     }
     const suppliedConstraints = options.constraints === undefined ? {} : options.constraints;
