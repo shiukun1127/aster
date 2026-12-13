@@ -50,3 +50,13 @@ Status: three user-provided chibi candidates found in character Issues; localiza
 7. Connect only to intended UI surfaces; verify online/offline behavior.
 
 Do not turn an unapproved prototype into a production asset. Do not combine irregular transparent character cutouts into a sheet.
+
+
+## Theo — reference reviewed; two local attempts rejected
+
+- Official reference: Issue #18, attachment `f31ea95d-8f2e-437e-a32d-cc70da719246`, 832×1248 PNG / RGBA with transparent corners.
+- Identity anchors: tousled brown hair, amber eyes, brass goggles, green-and-gold coat, cream shirt, leather straps, utility satchel with colored vials, and blue potion flask.
+- Attempt 1: `a_clean_chibi_anime_illustration_on_a_transparent.png`, 1254×1254 PNG / RGB. Checkerboard is baked in; no alpha channel. Rejected.
+- Attempt 2: `a_detailed_chibi_style_anime_illustration_on_a_tra.png`, 1312×1199 PNG / RGB. Checkerboard is baked in; no alpha channel. Rejected.
+- Both attempts are visual-only and must not be committed or registered as transparent assets.
+- Next attempt should use a different generation/background workflow and be checked for a real alpha channel before any further visual review.
