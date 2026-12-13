@@ -99,7 +99,7 @@ async function main() {
     ], 1);
 
     const firstState = await psql(`
-      select revision || '|' || payload->>'marker'
+      select revision::text || '|' || (payload->>'marker')
         from public.user_state_snapshots where owner_id = '${ownerA}';
     `);
     assert.equal(firstState[0], `1|${firstWinner.marker}`, "first-write winner payload is stored intact");
@@ -110,7 +110,7 @@ async function main() {
     ], 2);
 
     const updatedState = await psql(`
-      select revision || '|' || payload->>'marker'
+      select revision::text || '|' || (payload->>'marker')
         from public.user_state_snapshots where owner_id = '${ownerA}';
     `);
     assert.equal(updatedState[0], `2|${updateWinner.marker}`, "update winner payload is stored intact");
