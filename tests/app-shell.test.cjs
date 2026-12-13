@@ -331,5 +331,5 @@ test('Lilia uses an existing transparent chibi in the compact home party rail', 
   assert.match(html, /class="companion-mini-art"/);
   assert.match(html, /characterMiniArt\(ch\)/);
   assert.match(html, /class="home-party-mini-member"/);
-  assert.match(html, /this\.src='\.\/assets\/lilia\.webp'/);
+  assert.match(html, /this\.src=&quot;\.\/assets\/lilia\.webp&quot;/);
 });
