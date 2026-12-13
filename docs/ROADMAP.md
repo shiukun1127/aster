@@ -4,6 +4,26 @@
 
 ## Wave 0 — 統合ルールと状態の固定
 
+### CI共通化の設計・展開ゲート（Cycle 02）
+
+GitHub Actionsの積み上げPR対応は、共通workflowと各base branch上のcaller workflowを分離する方式を第一候補とする。
+
+1. **Stage A — reusable workflowを先行導入**: `.github/workflows/aster-quality-reusable.yml` にNode regressionの共通処理を定義し、`workflow_call` のみで提供する。既存のmain callerはこの段階では変更しない。PRで通常の既存CIを通し、共通workflowファイル自体をmainへ安全に導入する。
+2. **Stage B — main callerを切替**: Stage Aがmainに入った後、mainのcallerを `pull_request.branches: ["**"]` で全base branch対象にし、Stage Aで導入した共通workflowをimmutable SHAで呼び出す。 `pull_request_target` は使用しない。権限は `contents: read` を基本とし、secretsは継承しない。
+3. **Stage C — active stackへcallerを展開**: 子PRのbase branchにcaller workflowが存在しないとpull_requestイベントの起点が作れないため、各active stackの親から順にcallerを展開する。既存のDB integration jobなどbranch固有の検証は削除せず、共通regressionとは別jobとして保持する。
+4. **Stage D — event実証**: main宛PR、`test/**` 宛PR、`feat/**` 宛PR、`fix/**` 宛PRを各1件以上用意し、workflow runのevent、base/head SHA、job一覧を確認する。特に#173系のbaseにcallerを置いた後、子PRで起動することを確認する。
+5. **Stage E — required check提案**: stableなjob名とexact-head runが確認できてから管理者にrequired status check案を提示する。branch protectionは読み取り権限が得られるまで未確認とし、承認なしに変更しない。
+
+設計上の注意:
+- mainのworkflowだけを変更しても、古いstack base branchにworkflowが自動で伝播するわけではない。
+- reusable workflowはmainに存在してから呼び出す。caller切替を同一の初回PRに混在させない。
+- 共通workflowの参照はimmutable commit SHAでpinし、更新時は明示的にcallerを更新する。
+- Node regressionは共通化対象。Supabase/DB jobは必要なstackでのみ実行し、共通化の際に検証を落とさない。
+- Chromiumは#148/#159の受け入れと依存関係を確認後、path-filtered caller/reusable workflowとして別段階で統合する。
+- concurrencyはPR単位の識別を維持し、異なるPR間のrunを誤ってcancelしない。pushとpull_requestの重複runコストは実測してから調整する。
+- `pull_request_target`、secretsの不用意な受け渡し、実ユーザーデータ・本番DBの利用は禁止。
+
+
 1. [共通開発憲章PR #174](https://github.com/shiukun1127/aster/pull/174) をレビューする。
 2. [プラットフォーム統合契約PR #127](https://github.com/shiukun1127/aster/pull/127) を現行main `fb62d547` に対して再監査する。PR本文の旧baseline `206652d9` を現行事実として使わない。
 3. Master State・Task Registry・Decision Logを更新し、すべての検証結果に対象SHAを付ける。
