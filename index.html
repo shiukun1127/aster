@@ -1012,11 +1012,12 @@ function save(){
 }
 let db=load(),calDate=new Date(),selectedDate=iso(new Date()),photoDB=null,photoItems=[],photoUrls=new Map(),photoOffset=0;
 if(storageRecoveryRequired)showStorageSafetyNotice('保存データの形式を確認できなかったため、元データを変更せず保護しているよ。まず復旧用ファイルを保存してね。');
-window.addEventListener('storage',event=>{
+function handleStorageChange(event){
   if(event.key===KEY||event.key===null){
-    if(event.newValue!==lastKnownStorageValue){storageConflictDetected=true;storageConflictRaw=lastKnownStorageValue;showStorageSafetyNotice('別のタブからデータ更新を検出したよ。このタブからの保存を停止したよ。元データを保存してから最新データを読み込んでね。');}
+    if(event.newValue!==lastKnownStorageValue){storageConflictDetected=true;storageConflictRaw=lastKnownStorageValue;showStorageSafetyNotice('別のタブからデータ更新を検出したよ。このタブからの保存を停止したよ。元データを保存してから最新データを読み込んでね.');}
   }
-});
+}
+window.addEventListener('storage',handleStorageChange);
 function iso(d){return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function mins(date){return db.records.filter(r=>r.date===date).reduce((a,r)=>a+r.minutes,0)}
