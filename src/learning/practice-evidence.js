@@ -1,6 +1,6 @@
 'use strict';
 
-const ISO_DATE = /^\\d{4}-\\d{2}-\\d{2}$/;
+const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 const MAX_REFS = 100;
 
 function isIsoDate(value) {
