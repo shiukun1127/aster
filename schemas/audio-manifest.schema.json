@@ -196,6 +196,28 @@
               "maxLength": 2000
             }
           }
+        },
+        "regionIds": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+            "maxLength": 80
+          },
+          "description": "Approved region IDs from the world canon. Only valid with the region context."
+        },
+        "locationIds": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+            "maxLength": 80
+          },
+          "description": "Approved location IDs within one or more region IDs. Requires regionIds and the region context."
         }
       },
       "allOf": [
@@ -350,6 +372,41 @@
             "properties": {
               "assetPath": {
                 "pattern": "\\.webm$"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "regionIds"
+            ]
+          },
+          "then": {
+            "properties": {
+              "contexts": {
+                "contains": {
+                  "const": "region"
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "locationIds"
+            ]
+          },
+          "then": {
+            "required": [
+              "regionIds"
+            ],
+            "properties": {
+              "contexts": {
+                "contains": {
+                  "const": "region"
+                }
               }
             }
           }
