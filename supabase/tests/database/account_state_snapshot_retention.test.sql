@@ -42,7 +42,7 @@ select throws_ok(
   $ select count(*) from public.user_state_snapshot_history
       where owner_id='50000000-0000-4000-8000-000000000005' $,
   '42501',
-  null,
+  'permission denied for table user_state_snapshot_history',
   'authenticated clients cannot read private recovery history directly'
 );
 
