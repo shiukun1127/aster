@@ -56,5 +56,5 @@ It is intentionally documentation-only and does not authorize any candidate for 
 
 - The current main asset tree contains only `assets/home-scenes.webp` and `assets/lilia.webp`.
 - PR #172 adds a shared resolver, but its manifest currently registers only Lilia.
-- PR #156 remains an inventory proposal; its 19 planned paths are not evidence of 19 committed binaries.
+- PR #156 remains an inventory proposal; its 21 planned paths are not evidence of 21 committed binaries.
 - No new character candidate described above is production-ready or offline-ready.
