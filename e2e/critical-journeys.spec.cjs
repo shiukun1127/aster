@@ -346,6 +346,7 @@ test('a valid JSON backup round-trips through export and restore without losing 
     mimeType: 'application/json',
     buffer: backupBytes
   });
+  await expect(page.locator('#toast')).toContainText('バックアップを安全に復元したよ');
 
   await page.evaluate(() => go('record'));
   await expect(page.locator('#recordList')).toContainText('JSON round-trip verification');
