@@ -5,6 +5,7 @@
  * Refuses non-loopback DATABASE_URL values and uses synthetic Auth users only.
  */
 import { spawn } from "node:child_process";
+import test from "node:test";
 import { strict as assert } from "node:assert";
 
 const databaseUrl = process.env.DATABASE_URL ?? "postgresql://postgres:postgres@127.0.0.1:54322/postgres";
@@ -134,7 +135,6 @@ async function main() {
   }
 }
 
-main().catch(error => {
-  console.error(error);
-  process.exitCode = 1;
+test("snapshot RPC concurrency uses independent local PostgreSQL sessions", { skip: process.env.ASTER_RUN_DB_CONCURRENCY !== "1" }, async () => {
+  await main();
 });
