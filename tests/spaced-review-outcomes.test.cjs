@@ -10,7 +10,8 @@ const insightSource = fs.readFileSync(path.join(root, 'js/learning-insights.js')
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const validator = fs.readFileSync(path.join(root, 'js/backup-validation.js'), 'utf8');
 
-function harness(step = 0, { failSave = false } = {}) {\n  class FixedDate extends Date { constructor(...args) { super(...(args.length ? args : ['2026-12-13T12:00:00'])); } static now() { return new Date('2026-12-13T12:00:00').getTime(); } }
+function harness(step = 0, { failSave = false } = {}) {
+  class FixedDate extends Date { constructor(...args) { super(...(args.length ? args : ['2026-12-13T12:00:00'])); } static now() { return new Date('2026-12-13T12:00:00').getTime(); } }
   const item = {
     id: 'review-1', subject: '英語', title: '関係代名詞',
     dueDate: '2026-12-13', step, completed: false, history: []
@@ -28,7 +29,7 @@ function harness(step = 0, { failSave = false } = {}) {\n  class FixedDate exten
     renderReviews() {},
     toast(message) { messages.push(message); }
   };
-  vm.runInNewContext(reviewSource + '\\nglobalThis.reviewApi={completeReview};', context);
+  vm.runInNewContext(reviewSource + '\nglobalThis.reviewApi={completeReview};', context);
   return { item, api: context.reviewApi, messages };
 }
 
@@ -69,7 +70,7 @@ test('failed persistence restores the review item and its history', () => {
 
 test('weekly recall summary counts only recognized outcomes inside the date window', () => {
   const context = {};
-  vm.runInNewContext(insightSource + '\\nglobalThis.summaryApi={summarizeReviewOutcomes};', context);
+  vm.runInNewContext(insightSource + '\nglobalThis.summaryApi={summarizeReviewOutcomes};', context);
   const reviews = [{
     subject: '英語',
     history: [
