@@ -1,24 +1,25 @@
 # ASTER Task Registry
 
-> 2026-12-13時点。状態はGitHub検索結果とPR本文に基づく。PRのbase/headを直接取得できないものは、本文の依存宣言を記録する。
+> 2026-12-13時点。PRのbase/headはGitHub RESTの個別PR情報で確認。ahead/behindは今回のmain `fb62d547eee46d39131aa24121b3998789adda73` とhead branchのcompare結果。stacked PRは親baseとの比較値とmainとの比較値を混同しない。
 
-| PR / Issue | 領域 | 依存・現状 | 次の統合条件 |
+| PR / Issue | 領域 | 現在のbase → head | 依存・統合条件 |
 | --- | --- | --- | --- |
-| #174 | Charter | Draft。main基準 `fb62d547`、品質CI成功 | 文書レビュー。マージは司令塔判断 |
-| #127 / #125 | Platform integration contract | Draft。branch compare: mainより8 ahead / 2 behind。文書baselineは旧SHA `206652d9` | 現mainを再監査し、古い状態記述を更新 |
-| #159 / #91 / #128 | Local persistence | #159は#91/#128の成果を最新mainへ統合したと説明。exact head `439bab90...` のNode/Chromium CI成功と報告 | tutorial/offline/SW/iOS/Android/実機未確認。#129・#173との契約統合 |
-| #129 / #111 | Task-record lifecycle | Draft。#159の永続化基盤へ再積層が必要 | relation validation、inline ID安全性、rollback、combined regression |
-| #160 | Server concurrency | CIで独立session競合試験成功と報告 | #168の親としてexact SHA/依存を再確認 |
-| #168 / #154 | Server snapshot schema | #160に積層。pgTAP・schema・concurrency CI成功と報告 | current headで再確認。local/server契約差分をレビュー |
-| #170 / #155 | Snapshot retention/recovery | #168に積層。Draft。retention valuesはPOC案 | privacy/operations/product approval、current-head CI、restore tests |
-| #150 / #84 | Weekly report | Draft。境界条件の修正がcombined branchへ追加。CI pending | #146との組合せで再実行 |
-| #146 / #115 | Unit/subject evidence | #143に積層。48 tests成功と報告 | #157との統合・実機UX検証 |
-| #157 / #151 | Practice outcome evidence | #150と#146の後段。Draft | practiceEvents schema/backup contractの合意 |
-| #173 / #151 | Practice-event persistence | #157に積層。helper-only。actual backup-import path未接続 | #159 validation/backup integration、full combined regression |
-| #161 / #118 | Evidence-based recommendations | existing #74 plannerのadapter。Draft。テスト追加、latest CI未確認 | #173/#150/#146とexact-head combined tests。approval UIとno-mutation |
-| #172 / #34 | Companion portrait resolver | Draft。mainより3 commits ahead/0 behind。#159と同じ`index.html`を変更 | #159とapp-shell差分調整、offline/device check |
-| #13 | PWA/quality gates | Open。該当branchはmainと41/41 diverged | current-main diffを再監査し、重複・既存main実装を分離 |
-| #148 / #114 | Chromium journeys | Open。browser branchはmainより8 ahead/2 behind。E2E workflowはmain未導入 | exact-head CI、dependency install再現性、backup/offline journeys追加 |
+| #174 | Charter | `main` → `docs/common-development-charter-v1-20261213` / `ac033d44` | Draft。1 commit ahead / 0 behind。Run #49105608580 success。文書レビュー待ち。 |
+| #175 | Integration control docs | `main` → `docs/integration-control-center-cycle-01` / `835be53d` | Draft。7 commits ahead / 0 behind。Run #49105792419 Regression tests success。 |
+| #127 / #125 | Platform integration contract | `main` → `integration/platform-contract-20261213` / `6d3bf4eb` | Draft。merge-baseは旧SHA `206652d9`、main比較8 ahead / 2 behind。契約文書のbaselineを更新し、現mainとの差分を再監査。 |
+| #13 | PWA / quality gates | `main` → `foundation/quality-gates-and-sw-safety` / `4977f3b0` | main比較41 ahead / 41 behind、merge-base `8062d8c6`。mergeable=false。#148・mainのworkflow/testと重複・差分を精査し、直接統合しない。 |
+| #148 / #114 | Chromium journeys | `main` → `test/browser-smoke-journeys-20261213` / `3debf5ab` | main比較8 ahead / 2 behind、merge-base `206652d9`。Playwright workflowとjourneysを持つ。exact-head CI結果を確認してmain向けに再積層。 |
+| #159 / #91 / #128 | Local persistence | `main` → `fix/core-safety-integration-20261213` / `439bab90` | main比較90 ahead / 0 behind。#91/#128の統合候補。PR本文はexact-head Node + Chromium successを報告。tutorial/offline/SW/WebKit/iOS/Android/実機は未確認。#129・#173との保存契約調整が必要。 |
+| #129 / #111 | Task-record lifecycle | `main` → `feat/study-task-record-link-v1` / `4f0cf87e` | Draft。#159より古いmain base。#159を新しい保存基盤として再積層し、task-record relation validation、rollback、delegated action安全性をcombined test。 |
+| #160 | Server concurrency | `fix/supabase-runbook-test-count-20261213` → `test/snapshot-concurrency-20261213` / `8dfd9108` | #168の親。独立session競合検証。親PRの現状とexact-head CIを確認してから後段へ。 |
+| #168 / #154 | Server snapshot schema | `test/snapshot-concurrency-20261213` → `test/server-snapshot-schema-rebased-20261213` / `8b6bdddfe7` | #160に積層。Run #49077600801 successの報告あり。local/server契約、legacy fixtures、RLS/競合をレビュー。 |
+| #170 / #155 | Snapshot retention/recovery | `test/server-snapshot-schema-rebased-20261213` → `feat/snapshot-retention-recovery-20261213` / `565b5095` | Draft。#168に積層。30日payload/5 revision/90日historyはPOC案。privacy・product・operations承認前に本番方針へしない。 |
+| #146 / #115 | Unit/subject evidence | `feat/study-review-curriculum-links-v1` → `feat/evidence-based-unit-mastery-v1` / `883fdc6a` | Draft。#143に積層。review/record/mock evidenceを分離。#157とのcombined validation。 |
+| #150 / #84 | Weekly report | `feat/evidence-based-unit-mastery-v1` → `feat/weekly-review-history-report-v1` / `68255d5f` | Draft。#146を親に持つ。history eventベースの週次集計。#157/#173を含むcombined regressionが必要。 |
+| #157 / #151 | Practice outcome evidence | `feat/weekly-review-history-report-v1` → `feat/practice-outcome-evidence-v1` / `f75aaf83` | Draft。#150の後段。multi-unitの明示的breakdownなしに単元正答率を推定しない。 |
+| #173 / #151 | Practice-event persistence | `feat/practice-outcome-evidence-v1` → `feat/practice-event-persistence-v1` / `600b11a2` | Draft。#157に積層。helper-onlyで#159の実際のbackup-import validatorへ未接続。13 validator + 11 store testsを含む。 |
+| #161 / #118 | Evidence-based recommendations | `feat/practice-event-persistence-v1` → `feat/practice-based-daily-recommendations-v1` / `1ca289f8` | Draft。#173の後段。既存#74 planner adapter。practice evidenceとdue-review候補を利用し、独立plannerを作らない。 |
+| #172 / #34 | Companion portrait resolver | `main` → `creative/character-art-resolver-unification-20261213` / `dc7b8e1a` | Draft。main比較3 ahead / 0 behind。変更ファイルは`index.html`。#159と同時統合せず、app-shell ownership合意後にrebase/差分確認。 |
 
 ## 運用
 
@@ -26,3 +27,4 @@
 - stacked PRは親が確定するまでDraftを維持する。
 - 同一ファイルを触るPRは、統合担当が積層順・競合解消担当を決める。
 - PR本文のCI報告は、現在のheadで再実行されていない限り歴史的証拠として扱う。
+- PR APIの`mergeable`は競合判定の補助情報であり、機能統合の安全性や受け入れ条件の達成を意味しない。
