@@ -140,3 +140,35 @@ test('review backup validation accepts optional references and legacy history bu
   assert.match(html, /h\.curriculumRefs!==undefined&&!isValidCurriculumRefs\(h\.curriculumRefs\)/);
   assert.match(html, /invalid review history curriculum refs/);
 });
+
+test('unit evidence panel counts scheduled items separately from completed history events', () => {
+  const db = {
+    curricula: [],
+    reviews: [{
+      id: 'review-1', title: '関係詞', completed: false, dueDate: '2026-12-14',
+      curriculumRefs: [{ curriculumId: 'book-a', unitId: 'unit-1', curriculumName: '英語', unitName: '関係詞' }],
+      history: [{
+        date: '2026-12-13', outcome: 'partial',
+        curriculumRefs: [{ curriculumId: 'book-a', unitId: 'unit-1', curriculumName: '英語', unitName: '関係詞' }]
+      }]
+    }]
+  };
+  const fn = vm.runInNewContext(
+    extractFunction('curriculumUnitReviewMarkup', 'openCurriculumUnit') + '; curriculumUnitReviewMarkup',
+    { db, normalizeCurriculumRefs, esc: value => String(value), reviewOutcomeLabel }
+  );
+  const markup = fn('book-a', 'unit-1');
+  assert.match(markup, /復習予定 1件 · 復習履歴 1件/);
+  assert.match(markup, /ヒントあり/);
+});
+
+test('editing a review updates its current references without rewriting historical snapshots', () => {
+  assert.match(html, /let before=\{subject:item\.subject,title:item\.title,dueDate:item\.dueDate,curriculumRefs:/);
+  assert.match(html, /item\.curriculumRefs=refs/);
+  assert.match(html, /history:Array\.isArray\(item\.history\)\?item\.history\.slice\(\):\[\]/);
+});
+
+test('review history snapshots include the previous due date and unit reference at the moment of completion', () => {
+  assert.match(html, /function buildReviewHistoryEvent\(item,outcome,today,curricula\)\{return \{date:today,dueDate:item\.dueDate,outcome,curriculumRefs:/);
+  assert.match(html, /item\.history\.push\(buildReviewHistoryEvent\(item,outcome,today,db\.curricula\)\)/);
+});
