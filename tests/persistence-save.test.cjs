@@ -92,8 +92,8 @@ test('save refuses to write while malformed source data is in recovery mode', ()
 
 
 test('every application save call is guarded by a failure branch', () => {
-  const calls = [...html.matchAll(/\\bsave\\s*\\(\\s*\\)/g)].length - 1; // exclude the function declaration
-  const guarded = [...html.matchAll(/if\\s*\\(\\s*!\\s*save\\s*\\(\\s*\\)\\s*\\)/g)].length;
+  const calls = [...html.matchAll(/save\s*\(\s*\)/g)].length - 1; // exclude the function declaration
+  const guarded = [...html.matchAll(/if\s*\(\s*!save\s*\(\s*\)\s*\)/g)].length;
   assert.equal(calls, 44, 'review all save call sites when this count changes');
   assert.equal(guarded, calls, 'every mutation must handle a failed save');
 });
