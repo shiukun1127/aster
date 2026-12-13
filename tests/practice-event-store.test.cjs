@@ -146,3 +146,5 @@ test('multiple appends remain immutable and survive JSON backup round-trip', () 
   assert.deepEqual(validated.value.map(row => row.id), ['practice-event-1', 'practice-event-2']);
   assert.equal(validated.value[1].occurredAt, '2026-12-14T09:15:30.000Z');
 });
+
+// Push-triggered regression validation snapshot for PR #173.
