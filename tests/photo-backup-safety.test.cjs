@@ -6,12 +6,17 @@ const vm = require('node:vm');
 
 const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
 const exportMatch = html.match(/async function exportPhotoZip\(\)\{[\s\S]*?\n\}/);
-const planMatch = html.match(/function planPhotoExport\(items\)\{[\s\S]*?\n\}/);
+function extract(name) {
+  const start = html.indexOf('function ' + name + '(');
+  const end = html.indexOf('\\n}', start);
+  assert.ok(start >= 0 && end >= 0, name + ' helper must exist');
+  return html.slice(start, end + 2);
+}
+const helperSource = [extract('normalizePhotoArchivePath'), extract('uniquePhotoArchivePath'), extract('planPhotoExport')].join('\\n');
 assert.ok(exportMatch, 'photo archive export function must exist');
-assert.ok(planMatch, 'photo export planner must exist');
 
 function planner() {
-  return vm.runInNewContext(planMatch[0] + '; planPhotoExport', {});
+  return vm.runInNewContext(helperSource + '; planPhotoExport', {});
 }
 
 test('photo export planner sanitizes names, de-duplicates, and skips invalid entries', () => {
@@ -76,7 +81,7 @@ test('photo archive export validates generated ZIP entry count and sizes before 
   const names = FakeZip.latest.entries.map(entry => entry.name);
   assert.equal(names.length, 3);
   assert.equal(new Set(names.map(name => name.toLowerCase())).size, 3);
-  assert.ok(names.every(name => !name.includes('/') && !name.includes('\\\\')));
+  assert.ok(names.every(name => !name.startsWith('/') && !name.split('/').includes('..') && !name.includes('\\\\')));
   assert.ok(names.includes('same.jpg'));
   assert.ok(names.includes('folder/same.jpg'));
   assert.ok(names.includes('unsafe_.png'));
