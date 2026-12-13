@@ -45,6 +45,10 @@ function harness(options = {}) {
     fmt: value => String(value)
   };
   vm.runInNewContext(html.slice(start, end) + ';globalThis.__testApi={initializeCompanionProgress,setActiveCompanionEpisode,completeActiveCompanionEpisode,advanceCompanionScene,renderStoryArchive,openArchiveEpisode}', context);
+  const closeStart = html.indexOf('function closeStory(e){');
+  const closeEnd = html.indexOf('const TUTORIAL_STEPS', closeStart);
+  assert.ok(closeEnd > closeStart);
+  vm.runInNewContext(html.slice(closeStart, closeEnd), context);
   return { context, nodes, api: context.__testApi };
 }
 
@@ -109,4 +113,18 @@ test('multi-scene episodes advance in order and complete only on the final scene
   assert.equal(progress.getStatus(context.db.companionProgress, 'lilia-multi', true).completed, false);
   api.advanceCompanionScene();
   assert.equal(progress.getStatus(context.db.companionProgress, 'lilia-multi', true).completed, true);
+});
+
+test('closing early keeps an episode opened and allows it to be resumed', () => {
+  const { api, context, nodes } = harness();
+  api.openArchiveEpisode('lilia', 0);
+  context.closeStory();
+  let status = progress.getStatus(context.db.companionProgress, 'lilia-1', true);
+  assert.equal(status.opened, true);
+  assert.equal(status.completed, false);
+  assert.equal(context.activeCompanionEpisodeId, null);
+  assert.equal(nodes.storyAdvanceButton.style.display, 'none');
+  api.openArchiveEpisode('lilia', 0);
+  assert.equal(nodes.storyText.textContent, '本文1');
+  assert.equal(progress.getStatus(context.db.companionProgress, 'lilia-1', true).completed, false);
 });
