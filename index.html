@@ -105,7 +105,7 @@
 <div class="home-command-grid">
 <article class="home-command-card"><div class="home-command-card-head"><b>▣ 今日の学習計画</b><button onclick="go('quest')">計画を編集 ↗</button></div><div id="homeCommandTasks"></div></article>
 <article class="home-command-card"><div class="home-command-card-head"><b>↻ 今日の復習</b><button onclick="go('quest')">復習一覧 ↗</button></div><div id="homeCommandReviews"></div></article>
-<article class="home-command-card home-command-intelligence"><div class="home-command-card-head"><b>✦ ASTER INTELLIGENCE</b><span>今日の優先候補</span></div><div id="homeIntelligence"></div><small id="homeIntelligenceNote" class="home-intel-note"></small></article><article class="home-command-card home-command-focus"><div class="home-command-card-head"><b>✦ 次のおすすめ</b></div><div id="homeCommandNext"></div><button class="primary" type="button" onclick="go('record')">勉強を記録する →</button></article>
+<article class="home-command-card home-command-intelligence"><div class="home-command-card-head"><b>✦ ASTER INTELLIGENCE</b><span>今日の優先候補</span></div><div id="homeIntelligence"></div><small id="homeIntelligenceNote" class="home-intel-note"></small><div class="home-daily-plan-control"><label for="homePlanAvailableMinutes">今日使える勉強時間</label><select id="homePlanAvailableMinutes"><option value="30">30分</option><option value="60" selected>60分</option><option value="90">90分</option><option value="120">120分</option><option value="0">今日は休む</option></select><button type="button" class="secondary" onclick="createDailyPlanFromIntelligence()">今日の計画を自動作成 ✦</button></div></article><article class="home-command-card home-command-focus"><div class="home-command-card-head"><b>✦ 次のおすすめ</b></div><div id="homeCommandNext"></div><button class="primary" type="button" onclick="go('record')">勉強を記録する →</button></article>
 </div></section>
 <div class="home-event" onclick="go('quest')"><div class="event-seal">✦</div><div class="event-copy"><small>今週の特別依頼</small><b id="homeEventName">星屑の探索者</b><span id="homeEventProgress">クエストを確認する →</span></div><div class="event-arrow">›</div></div>
   <div class="home-companion" id="companionLine">✧「今日の一歩も、ちゃんと冒険の記録になるよ。」</div>
@@ -382,6 +382,20 @@ function buildLearningPriorities(data,today,subjects){
  let active=Object.keys(totals),sum=active.reduce((n,s)=>n+totals[s],0),avg=active.length?sum/active.length:0;
  if(sum>=60&&active.length>=2){for(const subject of active){if(totals[subject]<avg*.6){let e=entry(subject);e.score+=Math.min(10,(avg-totals[subject])/20);e.reasons.push('直近7日の学習時間が、記録のある科目平均より少なめ')}}}
  return [...bySubject.values()].filter(x=>x.score>0).sort((a,b)=>b.score-a.score||a.subject.localeCompare(b.subject,'ja')).slice(0,3).map((x,i)=>({...x,rank:i+1,minutes:25}));
+}
+function createDailyPlanFromIntelligence(){
+ const today=iso(new Date()),budget=Number(document.getElementById('homePlanAvailableMinutes')?.value);
+ if(!Number.isInteger(budget)||budget<0||budget>600)return toast('使える時間を選び直してね');
+ if(budget===0)return toast('今日は休息日。計画は追加しないよ ✦');
+ ensureStudyTasks();
+ const existing=db.studyTasks.filter(t=>t.date===today),priorities=buildLearningPriorities(db,today,SUBJECTS.map(x=>x[0]));
+ const draft=buildDailyPlanDraft(priorities,existing,budget,today);
+ if(!draft.tasks.length)return toast(draft.reason==='budget-used'?'今日の未完了計画で時間枠が埋まっているよ':'今すぐ優先できる項目がないよ。自分で決めた課題を進めよう ✦');
+ const previous=db.studyTasks.slice(),createdAt=new Date().toISOString();
+ for(const item of draft.tasks)db.studyTasks.push({id:crypto.randomUUID(),date:today,subject:item.subject,title:item.title,minutes:item.minutes,done:false,createdAt});
+ if(!save()){db.studyTasks=previous;return}
+ renderStudyTasks();renderHomeCommandCenter();renderHomeIntelligence();
+ toast(draft.plannedMinutes+'分の学習計画を追加したよ。休憩も挟んで進めよう！');
 }
 function addLearningPriorityTask(subject,title,minutes){if(!SUBJECTS.some(x=>x[0]===subject))return;ensureStudyTasks();let today=iso(new Date()),safeTitle=String(title||subject+'の重点学習').slice(0,80);if(db.studyTasks.some(t=>t.date===today&&t.title===safeTitle&&!t.done))return toast('このおすすめは今日の計画に登録済みだよ');let task={id:crypto.randomUUID(),date:today,subject,title:safeTitle,minutes:Math.max(5,Math.min(600,Number(minutes)||25)),done:false,createdAt:new Date().toISOString()};db.studyTasks.push(task);if(!save()){db.studyTasks.pop();return}renderStudyTasks();renderHomeIntelligence();renderHomeCommandCenter();toast(subject+'の重点学習を今日の計画に追加したよ！')}
 function addLearningPriorityTaskFromButton(button){if(!button||!button.dataset)return;addLearningPriorityTask(button.dataset.subject,button.dataset.title,25)}
