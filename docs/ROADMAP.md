@@ -28,6 +28,13 @@ GitHub Actionsの積み上げPR対応は、共通workflowと各base branch上の
 2. [プラットフォーム統合契約PR #127](https://github.com/shiukun1127/aster/pull/127) を現行main `fb62d547` に対して再監査する。PR本文の旧baseline `206652d9` を現行事実として使わない。
 3. Master State・Task Registry・Decision Logを更新し、すべての検証結果に対象SHAを付ける。
 
+## Wave 0 — CI Stage A実装状況（2026-12-13 12:12Z update）
+
+- Stage AはDraft PR #179として作成済み。head `8f7351db2dc46da5b88301747c720f4c14ae8cd1`。reusable workflowは `workflow_call` only、Node 22 regression、`contents: read`。
+- Run #49107568100はexact headで成功。ただしこれは既存main callerによるRegression testsであり、新しいreusable workflowの呼び出し実証ではない。
+- Stage Bは#179がmainへ受け入れられ、immutable commit SHAが確定するまで開始しない。mergeは本担当では実施しない。
+- main branch objectではprotection=false / protection.enabled=falseを確認。required checksは現状強制されていない。管理者への提案・承認が必要で、設定変更は未実施。
+
 ## Wave 1 — ローカルデータ保護の統合基盤
 
 1. PR #159を永続化統合候補として優先レビューする。PR本文では#91と#128の作業を最新mainへ統合したと説明している。
