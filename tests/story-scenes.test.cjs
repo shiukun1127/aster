@@ -93,7 +93,7 @@ test('scene progress is bounded and always reports a valid one-based position', 
 test('all 36 existing companion episodes adapt to one scene without changing IDs or unlocks', () => {
   const source = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'index.html'), 'utf8');
   const start = source.indexOf('const COMPANION_EPISODES=');
-  const end = source.indexOf('function renderStoryArchive', start);
+  const end = source.indexOf('function initializeCompanionProgress', start);
   assert.notEqual(start, -1);
   assert.notEqual(end, -1);
   const episodes = require('node:vm').runInNewContext(source.slice(start, end) + '; COMPANION_EPISODES');
