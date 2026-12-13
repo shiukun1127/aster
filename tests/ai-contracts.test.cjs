@@ -62,7 +62,7 @@ test('response contract requires a matching request ID and confirmation on every
 });
 
 test('response contract rejects oversized and prototype-sensitive proposal payloads', () => {
-  const tooDeep = { a: { b: { c: { d: { e: { f: { g: 'no' } } } } } };
+  const tooDeep = { a: { b: { c: { d: { e: { f: { g: 'no' } } } } } } };
   const prototypeKey = JSON.parse('{"__proto__":{"polluted":true}}');
   assert.equal(validateResponse({ ...response, proposals: [{ ...response.proposals[0], payload: tooDeep }] }, 'req_001').valid, false);
   assert.equal(validateResponse({ ...response, proposals: [{ ...response.proposals[0], payload: prototypeKey }] }, 'req_001').valid, false);
