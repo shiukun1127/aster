@@ -164,3 +164,21 @@ test('duplicate curriculum unit IDs enter recovery mode without discarding the r
   assert.equal(result.recovery, true);
   assert.equal(result.raw, raw);
 });
+
+
+test('unavailable localStorage enters recovery mode instead of starting an overwriteable empty state', () => {
+  const match = html.match(/function load\(\)\{[\s\S]*?\n\}/);
+  assert.ok(match, 'load helper must exist');
+  const context = {
+    KEY: 'aster-data-v1',
+    storageRecoveryRequired: false,
+    storageRecoveryRaw: null,
+    localStorage: { getItem() { throw new Error('storage unavailable'); } },
+    blank: () => ({ records: [], reports: [] })
+  };
+  const load = vm.runInNewContext(match[0] + '; load', context);
+  const state = load();
+  assert.equal(context.storageRecoveryRequired, true);
+  assert.equal(context.storageRecoveryRaw, null);
+  assert.deepEqual(JSON.parse(JSON.stringify(state)), { records: [], reports: [] });
+});
