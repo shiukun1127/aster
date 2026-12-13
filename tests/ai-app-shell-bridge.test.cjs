@@ -6,6 +6,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 const bridge = require('../src/ai/browser-bridge.cjs');
+const registry = require('../src/ai/agents.cjs');
 
 const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
 const match = html.match(/function createAsterLocalAiRequest\(agent,task,requestId,constraints=\{\}\)\{[\s\S]*?\n\}/);
@@ -34,11 +35,14 @@ function harness(overrides = {}) {
 }
 
 test('app shell loads the read model and bridge before its main inline application script', () => {
+  const registryTag = '<script src="src/ai/agents.js"></script>';
   const readModelTag = '<script src="src/ai/aster-read-model.js"></script>';
   const bridgeTag = '<script src="src/ai/browser-bridge.js"></script>';
   const mainInline = '<script>\nconst SUBJECTS=';
+  assert.ok(html.includes(registryTag));
   assert.ok(html.includes(readModelTag));
   assert.ok(html.includes(bridgeTag));
+  assert.ok(html.indexOf(registryTag) < html.indexOf(readModelTag));
   assert.ok(html.indexOf(readModelTag) < html.indexOf(bridgeTag));
   assert.ok(html.indexOf(bridgeTag) < html.indexOf(mainInline));
 });
@@ -79,7 +83,7 @@ test('all inline application scripts and browser AI modules parse as JavaScript'
   inlineScripts.forEach((source, index) => {
     assert.doesNotThrow(() => new vm.Script(source, { filename: 'index.inline.' + index + '.js' }));
   });
-  for (const relative of ['src/ai/aster-read-model.js', 'src/ai/browser-bridge.js']) {
+  for (const relative of ['src/ai/agents.js', 'src/ai/aster-read-model.js', 'src/ai/browser-bridge.js']) {
     const source = fs.readFileSync(path.join(__dirname, '..', relative), 'utf8');
     assert.doesNotThrow(() => new vm.Script(source, { filename: relative }));
   }
