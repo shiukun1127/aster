@@ -18,6 +18,21 @@ exception when others then
 end;
 $$;
 
+create or replace function public.aster_snapshot_is_timestamp(p_value text)
+returns boolean
+language plpgsql
+immutable
+set search_path = ''
+as $
+begin
+  if p_value is null or pg_catalog.length(p_value) > 64 then return false; end if;
+  perform p_value::timestamptz;
+  return true;
+exception when others then
+  return false;
+end;
+$;
+
 create or replace function public.validate_aster_snapshot(p_payload jsonb)
 returns void
 language plpgsql
@@ -146,7 +161,7 @@ begin
        or (v_item->>'score')::numeric < 0
        or (v_item->>'full')::numeric <= 0
        or (v_item->>'score')::numeric > (v_item->>'full')::numeric
-       or pg_catalog.jsonb_typeof(v_item->'subjectScores') IS DISTINCT FROM 'object' then
+       or (v_item ? 'subjectScores' and pg_catalog.jsonb_typeof(v_item->'subjectScores') IS DISTINCT FROM 'object') then
       raise exception 'invalid mock result' using errcode = '22023';
     end if;
     v_ids := pg_catalog.array_append(v_ids, v_item->>'id');
@@ -156,7 +171,7 @@ begin
     if v_item ? 'memo' and pg_catalog.jsonb_typeof(v_item->'memo') IS DISTINCT FROM 'string' then
       raise exception 'invalid mock memo' using errcode = '22023';
     end if;
-    for v_key in select pg_catalog.jsonb_object_keys(v_item->'subjectScores') loop
+    for v_key in select pg_catalog.jsonb_object_keys(coalesce(v_item->'subjectScores','{}'::jsonb)) loop
       if not (v_key = any(v_subjects))
          or pg_catalog.jsonb_typeof(v_item->'subjectScores'->v_key) IS DISTINCT FROM 'number'
          or (v_item->'subjectScores'->>v_key)::numeric < 0
@@ -188,11 +203,11 @@ begin
         raise exception 'invalid study task' using errcode = '22023';
       end if;
       v_ids := pg_catalog.array_append(v_ids, v_item->>'id');
-      if v_item ? 'createdAt' and pg_catalog.jsonb_typeof(v_item->'createdAt') IS DISTINCT FROM 'string' then
+      if v_item ? 'createdAt' and (pg_catalog.jsonb_typeof(v_item->'createdAt') IS DISTINCT FROM 'string' or not public.aster_snapshot_is_timestamp(v_item->>'createdAt')) then
         raise exception 'invalid study task createdAt' using errcode = '22023';
       end if;
       if v_item ? 'completedAt' and v_item->'completedAt' <> 'null'::jsonb
-         and pg_catalog.jsonb_typeof(v_item->'completedAt') IS DISTINCT FROM 'string' then
+         and (pg_catalog.jsonb_typeof(v_item->'completedAt') IS DISTINCT FROM 'string' or not public.aster_snapshot_is_timestamp(v_item->>'completedAt')) then
         raise exception 'invalid study task completedAt' using errcode = '22023';
       end if;
     end loop;
@@ -430,7 +445,7 @@ begin
     for v_sub in select value from pg_catalog.jsonb_array_elements(p_payload->'storyRead') loop
       v_id := v_sub #>> '{}';
       if pg_catalog.jsonb_typeof(v_sub) IS DISTINCT FROM 'string' or pg_catalog.length(v_id) = 0
-         or pg_catalog.length(v_id) > 60 or v_id = any(v_ids) then
+         or v_id <> all(array['prologue','forest','plains','summit']) or v_id = any(v_ids) then
         raise exception 'invalid storyRead entry' using errcode = '22023';
       end if;
       v_ids := pg_catalog.array_append(v_ids, v_id);
@@ -479,7 +494,7 @@ begin
 end;
 $$;
 
-revoke all on function public.aster_snapshot_is_date(text) from public, anon, authenticated;
+revoke all on function public.aster_snapshot_is_date(text) from public, anon, authenticated;\nrevoke all on function public.aster_snapshot_is_timestamp(text) from public, anon, authenticated;
 revoke all on function public.validate_aster_snapshot(jsonb) from public, anon, authenticated;
 
 -- Validate before acquiring the owner lock or writing either the snapshot or ledger.
