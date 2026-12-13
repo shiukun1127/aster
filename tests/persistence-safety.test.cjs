@@ -69,3 +69,23 @@ test('non-array, non-object storyRead is rejected for recovery', () => {
   const result = parseStoredState(JSON.stringify({ storyRead: 'broken' }), { records: [], reports: [], storyRead: [] });
   assert.equal(result.recovery, true);
 });
+
+test('source-derived initial v1 fixture receives later optional defaults', () => {
+  const fixturePath = path.join(__dirname, 'fixtures', 'legacy-v1-core.synthetic.json');
+  const legacy = JSON.parse(fs.readFileSync(fixturePath, 'utf8'));
+  const defaults = {
+    records: [], reports: [], bosses: [], claimed: {}, goal: 180,
+    inventory: [], equipped: { badge: null, cloak: null, title: null, head: null },
+    partyMembers: ['lilia'], homeBackground: 'royal', studyTasks: [], reviews: [],
+    mistakes: [], curricula: [], storyRead: [], archiveStoryRead: {}
+  };
+  const result = parseStoredState(JSON.stringify(legacy), defaults);
+  assert.equal(result.recovery, false);
+  assert.equal(result.state.goal, 180);
+  assert.deepEqual(JSON.parse(JSON.stringify(result.state.records)), []);
+  assert.deepEqual(JSON.parse(JSON.stringify(result.state.inventory)), []);
+  assert.deepEqual(JSON.parse(JSON.stringify(result.state.equipped)), defaults.equipped);
+  assert.deepEqual(JSON.parse(JSON.stringify(result.state.partyMembers)), ['lilia']);
+  assert.deepEqual(JSON.parse(JSON.stringify(result.state.studyTasks)), []);
+  assert.equal(result.state.created, legacy.created);
+});
