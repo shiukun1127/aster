@@ -8,9 +8,9 @@ const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 
 function sourceSection(startMarker, endMarker) {
   const start = html.indexOf(startMarker);
-  assert.notEqual(start, -1, `missing source marker: ${startMarker}`);
+  assert.notEqual(start, -1, \`missing source marker: \${startMarker}\`);
   const end = html.indexOf(endMarker, start + startMarker.length);
-  assert.notEqual(end, -1, `missing end marker: ${endMarker}`);
+  assert.notEqual(end, -1, \`missing end marker: \${endMarker}\`);
   return html.slice(start, end);
 }
 
