@@ -79,3 +79,23 @@ test('invalid specs cannot be exported', () => {
     /Invalid asset manifest/
   );
 });
+
+
+test('chibi prompt explicitly requires one transparent cutout and forbids multi-pose sheets', () => {
+  const asset = spec({
+    id: 'kael-home-chibi',
+    characterId: 'kael',
+    kind: 'character_chibi',
+    output: { path: 'assets/characters/kael/chibi-home.png', format: 'png', width: 1024, height: 1024, alpha: 'required' },
+    artDirection: {
+      composition: 'One full-body chibi centered in a square canvas with safe transparent margins',
+      pose: 'A character-specific neutral waiting pose',
+      background: 'transparent',
+      prompt: 'Create one dedicated chibi illustration using the official full-body character reference.'
+    }
+  });
+  const job = createPromptPack({ schemaVersion: 1, assets: [asset] }).jobs[0];
+  assert.match(job.providerPrompt, /one isolated character image with a transparent background/);
+  assert.match(job.providerPrompt, /Never place multiple poses, characters, or irregular cutouts on a sheet/);
+  assert.match(job.providerPrompt, /1024x1024 pixels, PNG, alpha required/);
+});

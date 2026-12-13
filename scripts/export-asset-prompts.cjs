@@ -28,7 +28,7 @@ function buildPromptJob(asset) {
       'Every cell must be a uniform rectangle of ' + asset.sheet.cellWidth + 'x' + asset.sheet.cellHeight + ' pixels.',
       'Keep every frame fully inside its own cell; no gutters, labels, borders, or spillover.'
     );
-  } else if (['character_fullbody', 'character_halfbody', 'character_icon', 'expression'].includes(asset.kind) &&
+  } else if (['character_fullbody', 'character_halfbody', 'character_icon', 'character_chibi', 'expression'].includes(asset.kind) &&
              direction.background === 'transparent') {
     hardRules.push(
       'Return one isolated character image with a transparent background.',
