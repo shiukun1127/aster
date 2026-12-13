@@ -326,3 +326,8 @@
 5. Keep server allowlist/cloud sync, production persistence migration, and #178 production acceptance separate.
 
 No merge, branch-base rewrite, main/runtime/schema/workflow change, user-data access, or deployment was performed in this cycle.
+
+
+### Documentation-head CI note
+- The Cycle 09 docs-only updates advanced PR #175 to `f05b9e86fffba7477f298e74f30f38f0edab6ddf` (7 documentation paths, base main `fb62d547...`).
+- The prior docs head `a4bbbfc9...` passed Run #49110550036. For the new exact head, both `pull_request` and `push` workflow-run lookups currently return no run. Do not carry forward the prior run as validation of the new commit; verify again before treating #175 as green.
