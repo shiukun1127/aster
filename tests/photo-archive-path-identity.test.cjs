@@ -26,7 +26,7 @@ test('photo archive keys preserve folder paths and distinguish same basenames', 
     entry('trip/IMG_001.jpg'),
     entry('school/IMG_001.jpg')
   ]);
-  assert.deepEqual(plan.map(item => item.name), ['trip/IMG_001.jpg', 'school/IMG_001.jpg']);
+  assert.equal(JSON.stringify(plan.map(item => item.name)), JSON.stringify( ['trip/IMG_001.jpg', 'school/IMG_001.jpg']);
 });
 
 test('photo archive path normalization removes traversal segments and sanitizes unsafe characters', () => {
@@ -34,7 +34,7 @@ test('photo archive path normalization removes traversal segments and sanitizes 
     entry('../unsafe:name?.png'),
     entry('folder/./nested/../../safe.jpg')
   ]);
-  assert.deepEqual(plan.map(item => item.name), ['unsafe_name_.png', 'folder/nested/safe.jpg']);
+  assert.equal(JSON.stringify(plan.map(item => item.name)), JSON.stringify( ['unsafe_name_.png', 'folder/nested/safe.jpg']);
   assert.ok(plan.every(item => !item.name.startsWith('/') && !item.name.split('/').includes('..')));
 });
 
@@ -44,7 +44,7 @@ test('duplicate entries in the same folder receive a unique suffix without colli
     entry('trip/IMG_001.jpg'),
     entry('school/IMG_001.jpg')
   ]);
-  assert.deepEqual(plan.map(item => item.name), [
+  assert.equal(JSON.stringify(plan.map(item => item.name)), JSON.stringify( [
     'trip/IMG_001.jpg',
     'trip/IMG_001 (2).jpg',
     'school/IMG_001.jpg'
