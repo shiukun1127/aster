@@ -1058,6 +1058,7 @@ function handleStorageChange(event){
 window.addEventListener('storage',handleStorageChange);
 function iso(d){return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function inlineJsonArg(value){return esc(JSON.stringify(String(value)).replace(/\u2028/g,'\\u2028').replace(/\u2029/g,'\\u2029'))}
 function mins(date){return db.records.filter(r=>r.date===date).reduce((a,r)=>a+r.minutes,0)}
 function total(){return db.records.reduce((a,r)=>a+r.minutes,0)}
 function expOf(r){return Math.round(r.minutes*(r.difficulty==='hard'?1.5:r.difficulty==='easy'?.9:1))}
