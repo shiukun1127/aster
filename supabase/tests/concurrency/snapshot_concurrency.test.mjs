@@ -115,7 +115,7 @@ async function main() {
     ], 2);
 
     const updatedState = await psql(`
-      select revision::text || '|' || (payload->>'marker')
+      select revision::text || '|' || (payload->>'homeBackground')
         from public.user_state_snapshots where owner_id = '${ownerA}';
     `);
     assert.equal(updatedState[0], `2|${updateWinner.marker}`, "update winner payload is stored intact");
