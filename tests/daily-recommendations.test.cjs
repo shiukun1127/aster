@@ -465,6 +465,28 @@ test('adds a modest subject goal signal to practice priority without assigning m
   assert.equal(result.diagnostics.subjectGoals.英語.actualPercent, 60);
 });
 
+test('unit recommendation label lookup keeps separator-containing IDs distinct', () => {
+  const refs = [
+    { curriculumId: 'book::part', unitId: 'chapter', curriculumName: 'Book A', unitName: 'Chapter A' },
+    { curriculumId: 'book', unitId: 'part::chapter', curriculumName: 'Book B', unitName: 'Chapter B' }
+  ];
+  const result = buildPracticeBasedDailyRecommendations([
+    {
+      id: 'pair-a', date: today, subject: '英語', questionCount: 10, correctCount: 5,
+      retryCount: 0, hintCount: 0, curriculumRefs: [refs[0]],
+      unitBreakdown: [{ ...refs[0], questionCount: 10, correctCount: 5 }]
+    },
+    {
+      id: 'pair-b', date: today, subject: '英語', questionCount: 10, correctCount: 4,
+      retryCount: 0, hintCount: 0, curriculumRefs: [refs[1]],
+      unitBreakdown: [{ ...refs[1], questionCount: 10, correctCount: 4 }]
+    }
+  ], { today, minQuestions: 1 });
+  assert.equal(result.valid, true);
+  assert.equal(result.candidates.length, 2);
+  assert.deepEqual(result.candidates.map(row => row.curriculumRefs[0].unitName).sort(), ['Chapter A', 'Chapter B']);
+});
+
 test('does not change the available-minute budget based on recent workload', () => {
   let passedBudget;
   const result = buildEvidenceBasedDailyPlan({
