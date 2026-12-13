@@ -480,7 +480,7 @@ test('live integrity check also runs the shared full backup schema validator', (
   assert.equal(result.healthy, false);
   assert.ok(result.issues.some(issue =>
     issue.code === 'schema.invalid' &&
-    issue.path === '$' &&
+    issue.path === 'root' &&
     issue.message.includes('invalid nested practice result')
   ));
   delete context.validateBackup;
