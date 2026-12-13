@@ -70,7 +70,7 @@ test('stored reviews, backup validation, and export share the 0-4 review lifecyc
       return [d.getFullYear(), String(d.getMonth()+1).padStart(2,'0'), String(d.getDate()).padStart(2,'0')].join('-');
     },
   };
-  vm.runInNewContext(storedMatch[0] + '\\n' + backupMatch[0] + '\\n' + serializeMatch[0], context);
+  vm.runInNewContext(storedMatch[0] + '\n' + backupMatch[0] + '\n' + serializeMatch[0], context);
   const validateStored = vm.runInNewContext('validateStoredCollections', context);
   const validateBackup = vm.runInNewContext('validateBackup', context);
   const serializeBackup = vm.runInNewContext('serializeBackup', context);
