@@ -46,6 +46,19 @@ test('preserves separate same-day legacy completion entries without event IDs', 
   assert.equal(result.dueReviewOccurrenceCount, 1);
 });
 
+test('review identity namespaces cannot collide between explicit IDs and legacy array positions', () => {
+  const result = buildWeeklyLearningReport({
+    ...range,
+    reviews: [
+      { id: 'legacy-review-1', history: [{ id: 'same-event', date: '2026-12-10', dueDate: '2026-12-10' }] },
+      { history: [{ id: 'same-event', date: '2026-12-10', dueDate: '2026-12-10' }] }
+    ]
+  });
+  assert.equal(result.completedReviewActionCount, 2);
+  assert.equal(result.completedReviewItemCount, 1);
+  assert.equal(result.dueReviewOccurrenceCount, 2);
+});
+
 test('excludes events outside the inclusive period and preserves legacy events without dueDate', () => {
   const result = buildWeeklyLearningReport({
     ...range,
