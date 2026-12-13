@@ -5,35 +5,37 @@
 })(typeof globalThis!=='undefined'?globalThis:this,function(){
   'use strict';
 
-  /**
-   * Select an already-authored pair line only when the current party contains
-   * both companions and the source-backed graph contains an authored edge
-   * between them. The graph is read-only; no relationship is inferred.
-   *
-   * @param {Array<object>} graph
-   * @param {string[]} partyIds
-   * @param {string} leadId
-   * @param {Record<string,Record<string,string>>} dialogueByPair
-   * @returns {{line:string,otherId:string,relationshipEdgeId:string}|null}
-   */
-  function selectPartyRelationshipDialogue(graph,partyIds,leadId,dialogueByPair){
-    if(!Array.isArray(graph)||!Array.isArray(partyIds)||typeof leadId!=='string'||
-      !dialogueByPair||typeof dialogueByPair!=='object')return null;
-    const ids=[...new Set(partyIds.filter(id=>typeof id==='string'&&id))];
-    if(ids.length<2||!ids.includes(leadId))return null;
-    const candidates=Object.keys(dialogueByPair[leadId]||{});
-    for(const otherId of candidates){
-      if(!ids.includes(otherId)||otherId===leadId)continue;
-      const line=dialogueByPair[leadId][otherId];
-      if(typeof line!=='string'||!line.trim())continue;
-      const edge=graph.find(item=>item&&
-        ((item.sourceId===leadId&&item.targetId===otherId)||
-         (item.sourceId===otherId&&item.targetId===leadId))&&
-        item.canonStatus==='CANON_SOURCE'&&item.direction==='authored-perspective');
-      if(edge)return {line,otherId,relationshipEdgeId:edge.id};
-    }
-    return null;
+  function hasAuthoredEdge(graph,a,b){
+    return graph.some(edge=>edge&&
+      ((edge.sourceId===a&&edge.targetId===b)||(edge.sourceId===b&&edge.targetId===a))&&
+      edge.canonStatus==='CANON_SOURCE'&&edge.direction==='authored-perspective');
   }
 
-  return Object.freeze({selectPartyRelationshipDialogue});
+  /**
+   * Return every existing pair exchange supported by the current party and
+   * the source-backed relationship graph. In a three-member party this lets
+   * the home dialogue cycle through both lead/member exchanges. It does not
+   * invent a direct relationship between the two non-lead members.
+   */
+  function selectPartyRelationshipDialogues(graph,partyIds,leadId,dialogueByPair){
+    if(!Array.isArray(graph)||!Array.isArray(partyIds)||typeof leadId!=='string'||
+      !dialogueByPair||typeof dialogueByPair!=='object')return [];
+    const ids=[...new Set(partyIds.filter(id=>typeof id==='string'&&id))];
+    if(ids.length<2||!ids.includes(leadId))return [];
+    const pairs=dialogueByPair[leadId]||{};
+    return ids.filter(id=>id!==leadId&&Object.prototype.hasOwnProperty.call(pairs,id))
+      .filter(otherId=>typeof pairs[otherId]==='string'&&pairs[otherId].trim()&&hasAuthoredEdge(graph,leadId,otherId))
+      .map(otherId=>{
+        const edge=graph.find(item=>item&&
+          ((item.sourceId===leadId&&item.targetId===otherId)||(item.sourceId===otherId&&item.targetId===leadId))&&
+          item.canonStatus==='CANON_SOURCE'&&item.direction==='authored-perspective');
+        return {line:pairs[otherId],otherId,relationshipEdgeId:edge.id};
+      });
+  }
+
+  function selectPartyRelationshipDialogue(graph,partyIds,leadId,dialogueByPair){
+    return selectPartyRelationshipDialogues(graph,partyIds,leadId,dialogueByPair)[0]||null;
+  }
+
+  return Object.freeze({selectPartyRelationshipDialogue,selectPartyRelationshipDialogues});
 });
