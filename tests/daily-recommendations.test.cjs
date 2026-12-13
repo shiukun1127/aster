@@ -19,7 +19,7 @@ function event({
   const row = { curriculumId, unitId };
   const ref = { ...row, curriculumName, unitName };
   return {
-    id, date, subject, questionCount, correctCount, retryCount: 1, hintCount: 0,
+    id, date, occurredAt: date + 'T09:15:30.000Z', subject, questionCount, correctCount, retryCount: 1, hintCount: 0,
     curriculumRefs: [ref],
     ...(unitBreakdown ? { unitBreakdown: [{ ...row, questionCount, correctCount }] } : {})
   };
