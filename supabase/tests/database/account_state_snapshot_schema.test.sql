@@ -68,7 +68,7 @@ select is(
 select set_config('request.jwt.claim.sub','30000000-0000-4000-8000-000000000003',true);
 
 select throws_ok(
-  $$$ select * from public.commit_user_snapshot(
+  $ select * from public.commit_user_snapshot(
     1,1,
     '{"records":[{"id":"bad-subject","date":"2026-12-13","subject":"物理","content":"x","minutes":20}],"reports":[],"bosses":[]}'::jsonb,
     'c1000000-0000-4000-8000-000000000002'
@@ -77,7 +77,7 @@ select throws_ok(
   'unknown study subjects are rejected'
 );
 select throws_ok(
-  $$$ select * from public.commit_user_snapshot(
+  $ select * from public.commit_user_snapshot(
     1,1,
     '{"records":[{"id":"dup","date":"2026-12-13","subject":"数学","content":"x","minutes":20},{"id":"dup","date":"2026-12-13","subject":"数学","content":"y","minutes":20}],"reports":[],"bosses":[]}'::jsonb,
     'c1000000-0000-4000-8000-000000000003'
@@ -86,7 +86,7 @@ select throws_ok(
   'duplicate study record identities are rejected'
 );
 select throws_ok(
-  $$$ select * from public.commit_user_snapshot(
+  $ select * from public.commit_user_snapshot(
     1,1,
     '{"records":[],"reports":[{"date":"2026-12-13","sleep":"","focus":"9","condition":"普通","motivation":"3","review":"","tomorrow":""}],"bosses":[]}'::jsonb,
     'c1000000-0000-4000-8000-000000000004'
@@ -95,7 +95,7 @@ select throws_ok(
   'out-of-range report scores are rejected'
 );
 select throws_ok(
-  $$$ select * from public.commit_user_snapshot(
+  $ select * from public.commit_user_snapshot(
     1,1,
     '{"records":[],"reports":[],"bosses":[{"id":"mock-1","name":"模試","date":"2026-12-13","score":101,"full":100,"subjectScores":{}}]}'::jsonb,
     'c1000000-0000-4000-8000-000000000005'
@@ -104,7 +104,7 @@ select throws_ok(
   'mock scores cannot exceed their maximum'
 );
 select throws_ok(
-  $$$ select * from public.commit_user_snapshot(
+  $ select * from public.commit_user_snapshot(
     1,1,
     '{"records":[],"reports":[],"bosses":[],"studyTasks":[{"id":"task-1","date":"2026-12-13","subject":"数学","title":"課題","minutes":900,"done":false}]}'::jsonb,
     'c1000000-0000-4000-8000-000000000006'
@@ -113,7 +113,7 @@ select throws_ok(
   'study task durations are bounded'
 );
 select throws_ok(
-  $$$ select * from public.commit_user_snapshot(
+  $ select * from public.commit_user_snapshot(
     1,1,
     '{"records":[],"reports":[],"bosses":[],"reviews":[{"id":"review-1","subject":"数学","title":"復習","dueDate":"2026-02-31","step":0,"completed":false}]}'::jsonb,
     'c1000000-0000-4000-8000-000000000007'
@@ -122,7 +122,7 @@ select throws_ok(
   'impossible review dates are rejected'
 );
 select throws_ok(
-  $$$ select * from public.commit_user_snapshot(
+  $ select * from public.commit_user_snapshot(
     1,1,
     '{"records":[],"reports":[],"bosses":[],"mistakes":[{"id":"m1","subject":"数学","title":"ミス","dueDate":"2026-12-14","error":"誤り","solution":"","completed":"false"}]}'::jsonb,
     'c1000000-0000-4000-8000-000000000008'
@@ -131,7 +131,7 @@ select throws_ok(
   'mistake completion state must be boolean'
 );
 select throws_ok(
-  $$$ select * from public.commit_user_snapshot(
+  $ select * from public.commit_user_snapshot(
     1,1,
     '{"records":[],"reports":[],"bosses":[],"curricula":[{"id":"c1","subject":"数学","name":"教材","units":[{"id":"u1","name":"単元1","done":false},{"id":"u1","name":"単元2","done":true}]}]}'::jsonb,
     'c1000000-0000-4000-8000-000000000009'
@@ -158,7 +158,7 @@ select throws_ok(
   'unknown top-level fields require a schema-version change'
 );
 select throws_ok(
-  $$$ select * from public.commit_user_snapshot(
+  $ select * from public.commit_user_snapshot(
     1,1,
     '{"records":[],"reports":[],"bosses":[],"inventory":["star_pin"],"equipped":{"badge":"moon_crown"}}'::jsonb,
     'c1000000-0000-4000-8000-000000000011'
@@ -167,7 +167,7 @@ select throws_ok(
   'equipment references must match owned items and slots'
 );
 select throws_ok(
-  $$$ select * from public.commit_user_snapshot(
+  $ select * from public.commit_user_snapshot(
     1,1,
     '{"records":[],"reports":[],"bosses":[],"partyMembers":["lilia","lilia"]}'::jsonb,
     'c1000000-0000-4000-8000-000000000012'
