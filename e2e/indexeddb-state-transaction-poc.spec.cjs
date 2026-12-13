@@ -185,7 +185,9 @@ test('separate same-origin pages serialize revision-checked writes and preserve 
 
       const recoveries = await readRecoveryCandidates(page);
       expect(recoveries).toHaveLength(revision + 1);
-      expect(recoveries[revision]).toEqual({
+      const recoveryForRound = recoveries.filter(item => item.expectedRevision === revision);
+      expect(recoveryForRound).toHaveLength(1);
+      expect(recoveryForRound[0]).toEqual({
         mutationId: losingCandidate,
         expectedRevision: revision,
         observedRevision: revision + 1,
