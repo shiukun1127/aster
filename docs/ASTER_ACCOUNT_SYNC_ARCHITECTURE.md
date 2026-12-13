@@ -245,3 +245,13 @@ This document adds no authentication, cloud database, network requests, sync que
 The local Supabase POC now has a database-enforced version-1 payload validator in migration `20261213000200_validate_aster_snapshot_v1.sql`. A trigger validates every candidate snapshot before insert/update, independently of client-side checks. The v1 contract requires `records`, `reports`, and `bosses`; optional known collections may be absent for legacy compatibility; unknown top-level keys are rejected until a deliberate schema-version change documents migration and rollback. Tests cover nested records, reports, mock results, plans, reviews, mistakes, curricula, equipment references, party membership, and preservation of the last known-good revision on rejection.
 
 This does not authorize a broad client rewrite. The current browser backup validator remains the client restore boundary and should be reconciled with this server contract by AI①/AI⑤ before the first account-sync adapter is enabled. Keep photos, focus timer state, tutorial flags, and device-local state out of the v1 snapshot.
+
+
+## 12. Snapshot retention and recovery policy (POC proposal)
+
+- Keep exact idempotent request payloads for a **30-day retry window**. Afterward null the payload and retain a SHA-256 digest tombstone and immutable operation metadata for the lifetime of the account. Exact retries during the 30-day window return the original result; compacted operations with a different request digest are rejected.
+- Archive the prior snapshot on each successful replacement. Keep at most **five prior revisions** and no history older than **90 days**.
+- Restore is owner-scoped and must use the normal expected-revision compare-and-swap and a fresh operation ID. A restore creates a new revision; it never rolls the revision counter backward.
+- Current snapshots, recovery history, and operation tombstones all cascade-delete with the Auth account.
+- Active-account commits opportunistically compact that account's aged payloads. A server-side service-role maintenance job must call `maintain_user_snapshot_retention()` daily to cover inactive accounts and enforce global history bounds. Never expose this maintenance function to browser clients.
+- These windows/caps are POC defaults pending product, privacy, legal, export/deletion, backup, and operational review. Photo Blobs remain outside this mechanism.
