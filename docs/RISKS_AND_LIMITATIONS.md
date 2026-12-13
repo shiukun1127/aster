@@ -7,8 +7,8 @@
 | R-03 | Data/backup mismatch | #173 practice event storeがactual backup-import validatorへ未接続 | #159のstored/backup contractにoptional legacy-compatible fieldを統合、round-trip tests | High |
 | R-04 | Server/local schema drift | #168 server v1 schemaとlocal validatorの整合性が重要 | shared contract inventory、legacy fixtures、synthetic Supabase tests | High |
 | R-05 | Retention policy unapproved | #170の30-day payload / 5 revisions / 90-day historyはPOC案 | privacy・operations・product approvalまでproduction defaultにしない | Open |
-| R-06 | Incomplete CI coverage | main quality workflowはNode `npm test` 1 job。#148 browser workflowはmain未導入 | exact-head Node + Chromium + relevant Supabase tests | High |
-| R-07 | Stacked PR CI gaps | main workflowのpull_requestはbase=mainのみ。pushはmain/foundation/**/improve/**/chore/**に限定。#68はPR baseを全branchへ広げる提案だが、merge-base d18db7deからmainに対し1 ahead / 35 behindで古い | #68のworkflow差分を現mainへ再積層し、全base対象のPR CIと重複実行コストを検証。stacked PRでrequired gateを明示 | High |
+| R-06 | Incomplete CI coverage | main quality workflowはNode `npm test` 1 job。Chromium browser jobは#159 exact headで成功したがmain未導入 | exact-head Node + Chromium + relevant Supabase tests; iOS/PWA/offlineは別途検証 | High |
+| R-07 | Stacked PR CI gaps and workflow drift | mainのpull_requestはbase=mainのみ。#168 base branch has a broader test/fix/feat filter plus DB job, while #173 base branch still targets main only and has no DB job. #173 exact head has no pull_request run. #68 is 1 ahead / 35 behind main. | Pick a controlled rollout model; propagate an approved workflow to each active stacked base branch, verify child PR events on exact SHAs, and record CI cost/cancellation behavior. Do not merge stale #68 as-is. | High |
 | R-08 | Branch protection unknown | GitHub APIのmain protection readは403 Resource not accessible by integration | 管理権限で現設定を確認し、required checks案を承認依頼。設定変更は承認まで禁止 | Unknown |
 | R-09 | Mobile/PWA unverified | iOS Safari、installed PWA、offline/SW update、Android WebView未確認 | 実機release checklistを必須化 | High |
 | R-10 | Optional assets not fully offline | main SW precacheは明示的な小規模list。すべてのimageをoffline保証しない | required/optional assets inventory、offline cold-start test | Open |
