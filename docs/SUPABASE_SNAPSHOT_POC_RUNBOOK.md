@@ -35,10 +35,10 @@ This is a backend contract spike, not a complete sync feature.
 
 The repository includes a minimal local-only Supabase configuration at
 `supabase/config.toml` and a pgTAP integration test at
-`supabase/tests/database/account_state_snapshots.test.sql`. The configuration disables Studio,
-Inbucket, and Storage; it is for database contract tests, not a complete app stack.
-With Docker and the Supabase CLI installed,
-run it against the local disposable stack:
+`supabase/tests/database/account_state_snapshots.test.sql`. Studio, local SMTP, and Storage
+are disabled; this is a database contract-test stack, not a complete app stack.
+
+With Docker and the Supabase CLI installed, run:
 
 ```sh
 supabase start
@@ -48,12 +48,52 @@ supabase test db
 
 The test creates two synthetic Auth users and checks own-row visibility, cross-account
 isolation, first commits, idempotent replay, stale-revision rejection, direct-update
-denial, and operation-ID misuse. The test ends with a rollback. It is intended for the
-local Supabase database and must not be pointed at a production project.
+denial, operation-ID misuse, unsupported schema versions, non-object payload rejection,
+and the 1 MiB payload limit. It ends with a rollback and must never be pointed at production.
 
-This test file has been added to the repository, but it has **not** been executed in
-this environment: no Supabase CLI/database service or disposable project credentials
-were available. A successful Node-only CI run is not evidence that these SQL tests pass.
+### Verified CI result — 2026-12-13
+
+GitHub Actions run
+[49069924611](https://github.com/shiukun1127/aster/actions/runs/49069924611) completed
+successfully on branch `foundation/supabase-db-tests-20261213`.
+
+- Regression tests: success.
+- Supabase CLI setup and version verification: success (CLI 3.6.0).
+- Disposable local Supabase stack startup: success.
+- Database reset and migration application: success.
+- pgTAP: **1 file, 13 tests, all successful; Result: PASS**.
+- Local Supabase stack cleanup: success.
+
+This verifies the migration and the 13 assertions in the disposable local CI database.
+It does not verify a hosted Supabase project, production credentials, real user data,
+client-side sync, or multi-device behavior.
+
+## Known development constraints and failure avoidance
+
+### GitHub API rate limits
+
+A previous CI setup attempt using `supabase/setup-cli@v1` with a dynamically resolved
+`latest` version hit GitHub API rate limiting while resolving the CLI release. This was
+an environment/setup failure; it occurred before SQL assertions ran.
+
+To avoid repeatedly hitting the same wall:
+
+- Keep `supabase/setup-cli@v3` and the explicit CLI version pin (`3.6.0`) in CI.
+- Do not switch back to `@v1` or dynamically resolve `latest` unless there is a deliberate,
+  tested reason.
+- Treat GitHub API rate-limit responses (for example, HTTP 403 with a rate-limit message)
+  as a shared quota constraint, not as evidence of a broken migration or test.
+- Do not repeatedly rerun the same API-backed lookup or workflow immediately. Check the
+  available rate-limit reset time when exposed, wait for the reset window, then make one
+  targeted retry.
+- Prefer already-known commit, release, and workflow identifiers; avoid unnecessary
+  repeated metadata polling. Never expose or commit access tokens.
+
+### Supabase CLI v3 configuration
+
+Supabase CLI v3 removed the legacy `[inbucket]` section. Use `[local_smtp]` instead.
+The email signup option belongs at `[auth.email].enabled` (not the deprecated
+`[auth.email].enable_signup`).
 
 ## Required test matrix
 
@@ -64,20 +104,21 @@ were available. A successful Node-only CI run is not evidence that these SQL tes
 | Cross-account read | B selects the table | A's row is invisible; B sees zero rows before own commit |
 | Direct mutation | A attempts direct INSERT/UPDATE/DELETE | Permission denied |
 | First commit for B | B, expected revision `NULL` | `committed`, revision 1 for B, independent of A |
-| Cross-account write | B calls RPC with a payload naming A in JSON | Any such field is treated as ordinary untrusted payload; stored owner remains B |
+| Cross-account write | B calls RPC with a payload naming A in JSON | Any such field is ordinary untrusted payload; stored owner remains B |
 | Normal update | A, expected revision 1 | `committed`, revision 2 |
 | Stale update | A, expected revision 1 after revision 2 exists | `conflict`, current revision 2; stored payload unchanged |
 | Retry | Repeat the exact prior operation ID and request | `duplicate`, same original result revision |
 | Operation ID misuse | Reuse that ID with a different payload or expected revision | RPC rejects request |
 | Unauthenticated call | No valid session | Rejected |
-| Invalid schema envelope | schema version other than 1, non-object JSON, or payload over 1 MiB | Rejected |
+| Invalid schema envelope | Unsupported schema version, non-object JSON, or payload over 1 MiB | Rejected |
 | Concurrent first writes | Two requests for A with expected revision NULL and different operation IDs | One commits; the other conflicts |
 | Concurrent updates | Two requests both expect current revision N | Exactly one commits N+1; other conflicts |
 | Account deletion | Delete disposable Auth user A | A's snapshot and operation rows cascade-delete |
 
 ## Acceptance gate before any ASTER integration
 
-- [ ] All cross-account read/write/delete tests pass using ordinary user JWTs.
+- [x] Local migration and 13 current pgTAP assertions pass in CI.
+- [ ] Cross-account read/write/delete tests cover all operations using ordinary user JWTs.
 - [ ] Concurrent first-write and update tests prove only one winner per revision.
 - [ ] Duplicate delivery and operation-ID misuse behave as specified.
 - [ ] Database policies and grants are inspected independently of the UI.
@@ -85,4 +126,5 @@ were available. A successful Node-only CI run is not evidence that these SQL tes
 - [ ] Region latency, quotas, billing, backups, export/deletion, and inactivity policies are reviewed.
 - [ ] iPhone Safari/PWA session refresh, sign-out, and account switching are manually tested.
 
-Record the project region, migration version, test date, SQL results, and unresolved failures here before treating the provider as selected.
+Record the project region, migration version, test date, SQL results, and unresolved failures here
+before treating the provider as selected.
