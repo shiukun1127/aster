@@ -249,7 +249,7 @@ This does not authorize a broad client rewrite. The current browser backup valid
 
 ## 12. Snapshot retention and recovery policy (POC proposal)
 
-- Keep exact idempotent request payloads for a **30-day retry window**. Afterward null the payload and retain a SHA-256 digest tombstone and immutable operation metadata for the lifetime of the account. Exact retries during the 30-day window return the original result; compacted operations with a different request digest are rejected.
+- Keep exact idempotent request payloads for **30 days**. Afterward null the payload and retain a SHA-256 digest tombstone and immutable operation metadata for the lifetime of the account. Exact retries can still return the original result for the account lifetime because the digest is retained; a different request with the same operation ID is rejected.
 - Archive the prior snapshot on each successful replacement. Keep at most **five prior revisions** and no history older than **90 days**.
 - Restore is owner-scoped and must use the normal expected-revision compare-and-swap and a fresh operation ID. A restore creates a new revision; it never rolls the revision counter backward.
 - Current snapshots, recovery history, and operation tombstones all cascade-delete with the Auth account.
