@@ -61,3 +61,8 @@ test('tutorial completion is not shown when its marker cannot be saved', () => {
   assert.match(line, /catch\(error\)\{toast\([^}]+\);return\}/);
   assert.ok(line.indexOf('localStorage.setItem') < line.indexOf("getElementById('tutorialModal')"));
 });
+
+test('app initialization tolerates unavailable local storage when reading tutorial state', () => {
+  const line = sourceLine('init');
+  assert.match(line, /let tutorialComplete=false;try\{tutorialComplete=localStorage\.getItem\('aster-tutorial-complete'\)==='1'\}catch\(error\)\{\}/);
+});
