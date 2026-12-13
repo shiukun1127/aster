@@ -175,3 +175,101 @@ test('rejects whitespace-only event, subject and curriculum identifiers', () => 
     ...base, curriculumRefs: [{ curriculumId: '   ', unitId: 'unit-1' }]
   }).valid, false);
 });
+
+
+test('rejects padded identity strings instead of retaining ambiguous values', () => {
+  assert.equal(validatePracticeEvent({ ...base, id: ' practice-1' }).valid, false);
+  assert.equal(validatePracticeEvent({ ...base, id: 'practice-1 ' }).valid, false);
+  assert.equal(validatePracticeEvent({ ...base, subject: ' 数学' }).valid, false);
+  assert.equal(validatePracticeEvent({ ...base, subject: '数学 ' }).valid, false);
+  assert.equal(validatePracticeEvent({
+    ...base, curriculumRefs: [{ curriculumId: ' book-a', unitId: 'unit-1' }]
+  }).valid, false);
+  assert.equal(validatePracticeEvent({
+    ...base, curriculumRefs: [{ curriculumId: 'book-a', unitId: 'unit-1 ' }]
+  }).valid, false);
+  assert.equal(validatePracticeEvent({
+    ...base,
+    unitBreakdown: [{ curriculumId: ' book-a', unitId: 'unit-1', questionCount: 10, correctCount: 7 }]
+  }).valid, false);
+});
+
+test('accepts only the seven canonical ASTER subjects', () => {
+  for (const subject of ['国語', '数学', '英語', '日本史', '倫理', '理科基礎', '情報']) {
+    assert.equal(validatePracticeEvent({ ...base, subject }).valid, true);
+  }
+  for (const subject of ['物理', '社会', 'Other', '']) {
+    assert.equal(validatePracticeEvent({ ...base, subject }).valid, false);
+  }
+});
+
+test('rejects unknown keys at event, curriculum reference, and breakdown levels', () => {
+  assert.equal(validatePracticeEvent({ ...base, unexpected: true }).valid, false);
+  assert.equal(validatePracticeEvent({
+    ...base,
+    curriculumRefs: [{ ...refA, unexpected: true }]
+  }).valid, false);
+  assert.equal(validatePracticeEvent({
+    ...base,
+    unitBreakdown: [{
+      curriculumId: 'book-a', unitId: 'unit-1',
+      questionCount: 10, correctCount: 7, unexpected: true
+    }]
+  }).valid, false);
+});
+
+test('rejects non-enumerable, accessor, symbol, sparse, and extra-array properties', () => {
+  const hidden = { ...base };
+  Object.defineProperty(hidden, 'unexpected', { value: true, enumerable: false });
+  assert.equal(validatePracticeEvent(hidden).valid, false);
+
+  const accessor = { ...base };
+  Object.defineProperty(accessor, 'id', { enumerable: true, get() { return 'practice-1'; } });
+  assert.equal(validatePracticeEvent(accessor).valid, false);
+
+  const symbolKeyed = { ...base, [Symbol('hidden')]: true };
+  assert.equal(validatePracticeEvent(symbolKeyed).valid, false);
+
+  const sparseRefs = [];
+  sparseRefs.length = 1;
+  assert.equal(validatePracticeEvent({ ...base, curriculumRefs: sparseRefs }).valid, false);
+
+  const extraArrayKey = [refA];
+  extraArrayKey.extra = true;
+  assert.equal(validatePracticeEvent({ ...base, curriculumRefs: extraArrayKey }).valid, false);
+});
+
+test('count validation enforces safe integers and handles exponent-form JSON numbers by numeric value', () => {
+  const maxSafe = Number.MAX_SAFE_INTEGER;
+  assert.equal(validatePracticeEvent({
+    ...base, questionCount: maxSafe, correctCount: maxSafe
+  }).valid, true);
+  assert.equal(validatePracticeEvent({
+    ...base, questionCount: maxSafe + 1, correctCount: 1
+  }).valid, false);
+  assert.equal(validatePracticeEvent({ ...base, questionCount: 1.5 }).valid, false);
+  assert.equal(validatePracticeEvent({ ...base, questionCount: '10' }).valid, false);
+
+  const exponentInteger = JSON.parse(JSON.stringify(base).replace('"questionCount":10', '"questionCount":1e2'));
+  assert.equal(exponentInteger.questionCount, 100);
+  assert.equal(validatePracticeEvent(exponentInteger).valid, true);
+
+  const exponentFraction = JSON.parse(JSON.stringify(base).replace('"questionCount":10', '"questionCount":1e-1'));
+  assert.equal(validatePracticeEvent(exponentFraction).valid, false);
+});
+
+test('publishes the same canonical validator through the browser global and CommonJS API', () => {
+  const fs = require('node:fs');
+  const vm = require('node:vm');
+  const source = fs.readFileSync(require.resolve('../src/learning/practice-evidence'), 'utf8');
+  const sandbox = {};
+  vm.runInNewContext(source, sandbox, { filename: 'practice-evidence.js' });
+  const browserApi = sandbox.ASTER.learning.practiceEvidence;
+  assert.equal(typeof browserApi.validatePracticeEvent, 'function');
+  const browserResult = vm.runInNewContext(
+    'ASTER.learning.practiceEvidence.validatePracticeEvent(' + JSON.stringify(base) + ')',
+    sandbox
+  );
+  assert.equal(browserResult.valid, true);
+  assert.equal(typeof validatePracticeEvent, 'function');
+});
