@@ -70,7 +70,7 @@ test('rejects malformed review input and never mutates source arrays', () => {
 });
 
 test('candidate attribution uses collision-safe subject/title tuples', () => {
-  const review = { id: 'review-key', subject: 'A', title: 'B|C', dueDate: today, completed: false };
+  const review = { id: 'review-key', subject: 'A', title: 'B|Cの演習', dueDate: today, completed: false };
   const practice = event({ id: 'practice-key', subject: 'A|B', unitName: 'C' });
   const result = buildEvidenceBasedDailyPlan({
     practiceEvents: [practice],
