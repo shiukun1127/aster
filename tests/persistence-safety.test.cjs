@@ -43,3 +43,17 @@ test('unknown optional fields remain compatible and are retained', () => {
   assert.equal(result.recovery, false);
   assert.deepEqual(JSON.parse(JSON.stringify(result.state.pluginState)), { v: 1 });
 });
+
+test('legacy story-read arrays remain valid and archive progress uses a separate object', () => {
+  const defaults = { records: [], reports: [], storyRead: [], archiveStoryRead: {} };
+  const result = parseStoredState(JSON.stringify({ storyRead: ['chapter-1'], archiveStoryRead: { 'lilia-1': true } }), defaults);
+  assert.equal(result.recovery, false);
+  assert.deepEqual(JSON.parse(JSON.stringify(result.state.storyRead)), ['chapter-1']);
+  assert.deepEqual(JSON.parse(JSON.stringify(result.state.archiveStoryRead)), { 'lilia-1': true });
+});
+
+test('invalid story and archive progress container types enter recovery mode', () => {
+  const defaults = { records: [], reports: [], storyRead: [], archiveStoryRead: {} };
+  assert.equal(parseStoredState(JSON.stringify({ storyRead: {} }), defaults).recovery, true);
+  assert.equal(parseStoredState(JSON.stringify({ archiveStoryRead: [] }), defaults).recovery, true);
+});
