@@ -191,6 +191,9 @@ test('stored database validation checks critical row shapes without requiring op
   assert.equal(run({ ...valid, reports: [{}] }), false);
   assert.equal(run({ ...valid, bosses: [{ id: 'b1', name: '模試', date: '2026-12-12', score: 'bad', full: 1000 }] }), false);
   assert.equal(run({ ...valid, studyTasks: {} }), false);
+  assert.equal(run({ ...valid, homeLayout: { main: 'lilia', sub: ['kael', null] } }), true);
+  assert.equal(run({ ...valid, homeLayout: { main: 'bad id', sub: [] } }), false);
+  assert.equal(run({ ...valid, homeLayout: { main: 'lilia', sub: ['lilia', null] } }), false);
 });
 
 
@@ -237,4 +240,109 @@ test('companion dialogue progress rolls back when persistence fails', () => {
   assert.match(body, /previousTalks=db\.companionTalks/);
   assert.match(body, /if\(!save\(\)\)\{if\(previousScenes===undefined\)delete db\.companionBondScenes/);
   assert.match(body, /else db\.companionTalks=previousTalks;return\}/);
+});
+
+
+test('home character layout is independent from party composition and uses character ids', () => {
+  const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  assert.match(html, /function homeLayoutMembers\(\)/);
+  assert.match(html, /db\.homeLayout=\{main,sub\}/);
+  assert.match(html, /function resetHomeLayout\(\)/);
+  assert.match(html, /homeLayoutMembers\(\),lead=/);
+  assert.match(html, /function saveHomeLayout\(\)/);
+  assert.match(html, /if\(!save\(\)\)\{if\(previous===undefined\)delete db\.homeLayout;else db\.homeLayout=previous;return\}/);
+  assert.match(html, /homeLayoutModal/);
+  const backupStart = html.indexOf('function validateBackup(');
+  const backupEnd = html.indexOf("document.getElementById('importFile')", backupStart);
+  assert.notEqual(backupStart, -1, 'Expected backup validator');
+  assert.notEqual(backupEnd, -1, 'Expected backup import handler');
+  assert.match(html.slice(backupStart, backupEnd), /invalid home layout/);
+});
+
+
+test('home layout derives a non-persisted legacy fallback from favorite and party', () => {
+  const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  const start = html.indexOf('function homeLayoutMembers(){');
+  const end = html.indexOf('function openHomeLayoutEditor(){', start);
+  assert.notEqual(start, -1);
+  assert.notEqual(end, -1);
+  const context = {
+    db: { favoriteCompanion: 'nagi' },
+    PARTY: [{ id: 'lilia', unlock: 0 }, { id: 'kael', unlock: 0 }, { id: 'nagi', unlock: 0 }],
+    partyMembers: () => ['lilia', 'kael'],
+    total: () => 100
+  };
+  vm.runInNewContext(html.slice(start, end) + ';globalThis.homeLayoutMembers=homeLayoutMembers', context);
+  assert.deepEqual(JSON.parse(JSON.stringify(context.homeLayoutMembers())), {
+    main: 'nagi', sub: ['lilia', 'kael']
+  });
+  assert.equal(Object.hasOwn(context.db, 'homeLayout'), false, 'Fallback must not silently rewrite old saves');
+});
+
+test('home layout ignores invalid, duplicate, and locked saved members without mutating save data', () => {
+  const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  const start = html.indexOf('function homeLayoutMembers(){');
+  const end = html.indexOf('function openHomeLayoutEditor(){', start);
+  const raw = { main: 'missing', sub: ['lilia', 'lilia'] };
+  const context = {
+    db: { favoriteCompanion: 'kael', homeLayout: raw },
+    PARTY: [{ id: 'lilia', unlock: 0 }, { id: 'kael', unlock: 0 }, { id: 'noel', unlock: 500 }],
+    partyMembers: () => ['lilia'],
+    total: () => 100
+  };
+  vm.runInNewContext(html.slice(start, end) + ';globalThis.homeLayoutMembers=homeLayoutMembers', context);
+  assert.deepEqual(JSON.parse(JSON.stringify(context.homeLayoutMembers())), {
+    main: 'kael', sub: ['lilia', null]
+  });
+  assert.equal(context.db.homeLayout, raw, 'Rendering a fallback must not rewrite persisted data');
+});
+
+test('saving a home layout rejects duplicate members before persistence', () => {
+  const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  const start = html.indexOf('function saveHomeLayout(){');
+  const end = html.indexOf('function resetHomeLayout(){', start);
+  const values = { homeLayoutMain: 'lilia', homeLayoutSub1: 'lilia', homeLayoutSub2: '' };
+  const messages = [];
+  let saves = 0;
+  const context = {
+    db: {}, PARTY: [{ id: 'lilia', unlock: 0 }], total: () => 100,
+    document: { getElementById: id => ({ value: values[id] }) },
+    toast: message => messages.push(message), save: () => { saves++; return true; },
+    closeHomeLayout: () => {}, renderHomeParty: () => {}
+  };
+  vm.runInNewContext(html.slice(start, end) + ';globalThis.saveHomeLayout=saveHomeLayout', context);
+  context.saveHomeLayout();
+  assert.equal(saves, 0);
+  assert.equal(Object.hasOwn(context.db, 'homeLayout'), false);
+  assert.match(messages[0], /同じキャラクター/);
+});
+
+test('home layout save failure restores the previous in-memory layout', () => {
+  const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  const start = html.indexOf('function saveHomeLayout(){');
+  const end = html.indexOf('function resetHomeLayout(){', start);
+  const previous = { main: 'kael', sub: ['lilia', null] };
+  const values = { homeLayoutMain: 'nagi', homeLayoutSub1: '', homeLayoutSub2: '' };
+  const context = {
+    db: { homeLayout: previous }, PARTY: [{ id: 'lilia', unlock: 0 }, { id: 'kael', unlock: 0 }, { id: 'nagi', unlock: 0 }],
+    total: () => 100, document: { getElementById: id => ({ value: values[id] }) },
+    toast: () => {}, save: () => false, closeHomeLayout: () => {}, renderHomeParty: () => {}
+  };
+  vm.runInNewContext(html.slice(start, end) + ';globalThis.saveHomeLayout=saveHomeLayout', context);
+  context.saveHomeLayout();
+  assert.deepEqual(JSON.parse(JSON.stringify(context.db.homeLayout)), previous);
+});
+
+test('resetting home layout restores legacy fallback and rolls back on storage failure', () => {
+  const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  const start = html.indexOf('function resetHomeLayout(){');
+  const end = html.indexOf('function renderHomeParty(){', start);
+  const previous = { main: 'kael', sub: ['lilia', null] };
+  const context = {
+    db: { homeLayout: previous }, save: () => false, toast: () => {},
+    closeHomeLayout: () => {}, renderHomeParty: () => {}
+  };
+  vm.runInNewContext(html.slice(start, end) + ';globalThis.resetHomeLayout=resetHomeLayout', context);
+  context.resetHomeLayout();
+  assert.deepEqual(JSON.parse(JSON.stringify(context.db.homeLayout)), previous);
 });
