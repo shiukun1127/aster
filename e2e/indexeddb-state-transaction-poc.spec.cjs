@@ -42,7 +42,12 @@ async function openConnection(page) {
     });
     window.__asterStatePocConnection = db;
     return { name: db.name, version: db.version, stores: [...db.objectStoreNames] };
-  }, { database: DATABASE, store: STORE, recoveryStore: RECOVERY_STORE, operationsStore: OPERATIONS_STORE });
+  }, {
+    database: DATABASE,
+    store: STORE,
+    recoveryStore: RECOVERY_STORE,
+    operationsStore: OPERATIONS_STORE
+  });
 }
 
 async function seedState(page) {
@@ -55,6 +60,23 @@ async function seedState(page) {
       tx.onerror = () => {};
     });
   }, { store: STORE });
+}
+
+async function readStore(page, storeName) {
+  return page.evaluate(async ({ storeName }) => {
+    const tx = window.__asterStatePocConnection.transaction(storeName, 'readonly');
+    const request = tx.objectStore(storeName).getAll();
+    const values = await new Promise((resolve, reject) => {
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error || new Error('Store read failed'));
+    });
+    await new Promise((resolve, reject) => {
+      tx.oncomplete = resolve;
+      tx.onabort = () => reject(tx.error || new Error('Store read transaction aborted'));
+      tx.onerror = () => {};
+    });
+    return values;
+  }, { storeName });
 }
 
 async function readState(page) {
@@ -72,23 +94,6 @@ async function readState(page) {
     });
     return value;
   }, { store: STORE });
-}
-
-async function readRecoveryCandidates(page) {
-  return page.evaluate(async ({ recoveryStore }) => {
-    const tx = window.__asterStatePocConnection.transaction(recoveryStore, 'readonly');
-    const request = tx.objectStore(recoveryStore).getAll();
-    const candidates = await new Promise((resolve, reject) => {
-      request.onsuccess = () => resolve(request.result);
-      request.onerror = () => reject(request.error || new Error('Recovery candidate read failed'));
-    });
-    await new Promise((resolve, reject) => {
-      tx.oncomplete = resolve;
-      tx.onabort = () => reject(tx.error || new Error('Recovery read transaction aborted'));
-      tx.onerror = () => {};
-    });
-    return candidates;
-  }, { recoveryStore: RECOVERY_STORE });
 }
 
 async function armRevisionCommit(
@@ -113,8 +118,8 @@ async function armRevisionCommit(
     const operationKey = [identityNamespace, mutationId];
     const recoveryKey = [identityNamespace, mutationId];
 
-    // Stage the immutable candidate before the canonical commit attempt. Repeated
-    // staging with the same identity/fingerprint is idempotent.
+    // Persist the candidate as pending before the canonical commit attempt.
+    // A repeated stage is idempotent for the same operation identity/fingerprint.
     const stageTx = db.transaction([recoveryStore, operationsStore], 'readwrite');
     const stageRecovery = stageTx.objectStore(recoveryStore);
     const stageOperations = stageTx.objectStore(operationsStore);
@@ -157,15 +162,15 @@ async function armRevisionCommit(
       channel.onmessage = event => {
         if (event.data !== 'go') return;
         channel.close();
-        // All commit writers overlap on state, recovery, and operations stores.
+        // Every commit writer overlaps on state, recovery, and operations stores.
         const tx = db.transaction([store, recoveryStore, operationsStore], 'readwrite');
-        const objectStore = tx.objectStore(store);
-        const recoveryObjectStore = tx.objectStore(recoveryStore);
-        const operationsObjectStore = tx.objectStore(operationsStore);
+        const stateStore = tx.objectStore(store);
+        const recoveryStoreTx = tx.objectStore(recoveryStore);
+        const operationsStoreTx = tx.objectStore(operationsStore);
         let outcome = 'conflict';
         let recordedRevision = null;
 
-        const existing = operationsObjectStore.get(operationKey);
+        const existing = operationsStoreTx.get(operationKey);
         existing.onsuccess = () => {
           if (existing.result) {
             outcome = existing.result.fingerprint === fingerprint ? 'replayed' : 'id-reuse-rejected';
@@ -173,26 +178,27 @@ async function armRevisionCommit(
             return;
           }
 
-          const read = objectStore.get('current');
+          const read = stateStore.get('current');
           read.onsuccess = () => {
             const current = read.result;
             if (current && current.revision === expectedRevision) {
               const nextRevision = current.revision + 1;
-              objectStore.put({ revision: nextRevision, value: candidate }, 'current');
-              operationsObjectStore.put({
+              stateStore.put({ revision: nextRevision, value: candidate }, 'current');
+              operationsStoreTx.put({
                 identityNamespace,
                 mutationId,
                 fingerprint,
+                expectedRevision,
                 outcome: 'committed',
                 committedRevision: nextRevision
               }, operationKey);
-              recoveryObjectStore.delete(recoveryKey);
+              recoveryStoreTx.delete(recoveryKey);
               outcome = 'committed';
               recordedRevision = nextRevision;
               return;
             }
 
-            recoveryObjectStore.put({
+            recoveryStoreTx.put({
               identityNamespace,
               mutationId,
               fingerprint,
@@ -201,10 +207,11 @@ async function armRevisionCommit(
               candidate,
               status: 'conflict'
             }, recoveryKey);
-            operationsObjectStore.put({
+            operationsStoreTx.put({
               identityNamespace,
               mutationId,
               fingerprint,
+              expectedRevision,
               outcome: 'conflict',
               observedRevision: current?.revision ?? null
             }, operationKey);
@@ -248,12 +255,16 @@ async function broadcastStart(page) {
   }, START_CHANNEL);
 }
 
-test('separate same-origin pages serialize revision-checked writes and preserve the losing candidate', async ({ page, context }) => {
+test('separate same-origin pages serialize revision-checked writes and preserve losing candidates', async ({ page, context }) => {
   const originServer = await startOriginServer();
   const secondPage = await context.newPage();
   const coordinatorPage = await context.newPage();
   try {
-    await Promise.all([page.goto(originServer.url), secondPage.goto(originServer.url), coordinatorPage.goto(originServer.url)]);
+    await Promise.all([
+      page.goto(originServer.url),
+      secondPage.goto(originServer.url),
+      coordinatorPage.goto(originServer.url)
+    ]);
     await openConnection(page);
     await seedState(page);
     await closeConnection(page);
@@ -263,12 +274,12 @@ test('separate same-origin pages serialize revision-checked writes and preserve 
     ]);
     expect(firstConnection.name).toBe(DATABASE);
     expect(secondConnection.name).toBe(DATABASE);
-    expect(firstConnection.version).toBe(2);
-    expect(secondConnection.version).toBe(2);
-    expect(firstConnection.stores).toContain(STORE);
-    expect(firstConnection.stores).toContain(RECOVERY_STORE);
-    expect(secondConnection.stores).toContain(STORE);
-    expect(secondConnection.stores).toContain(RECOVERY_STORE);
+    expect(firstConnection.version).toBe(3);
+    expect(secondConnection.version).toBe(3);
+    for (const storeName of [STORE, RECOVERY_STORE, OPERATIONS_STORE]) {
+      expect(firstConnection.stores).toContain(storeName);
+      expect(secondConnection.stores).toContain(storeName);
+    }
 
     const rounds = 12;
     for (let revision = 0; revision < rounds; revision += 1) {
@@ -287,8 +298,6 @@ test('separate same-origin pages serialize revision-checked writes and preserve 
 
       expect([first.outcome, second.outcome].filter(x => x === 'committed')).toHaveLength(1);
       expect([first.outcome, second.outcome].filter(x => x === 'conflict')).toHaveLength(1);
-      const loser = first.outcome === 'conflict' ? first : second;
-      expect(loser.recoveryPersisted).toBe(true);
 
       const canonical = await readState(page);
       expect(canonical.revision).toBe(revision + 1);
@@ -296,16 +305,25 @@ test('separate same-origin pages serialize revision-checked writes and preserve 
       const losingCandidate = first.outcome === 'conflict' ? candidateA : candidateB;
       expect(canonical.value).toBe(winner);
 
-      const recoveries = await readRecoveryCandidates(page);
+      const recoveries = await readStore(page, RECOVERY_STORE);
       expect(recoveries).toHaveLength(revision + 1);
       const recoveryForRound = recoveries.filter(item => item.expectedRevision === revision);
       expect(recoveryForRound).toHaveLength(1);
       expect(recoveryForRound[0]).toEqual({
+        identityNamespace: IDENTITY_NAMESPACE,
         mutationId: losingCandidate,
+        fingerprint: losingCandidate,
         expectedRevision: revision,
         observedRevision: revision + 1,
-        candidate: losingCandidate
+        candidate: losingCandidate,
+        status: 'conflict'
       });
+
+      const operations = await readStore(page, OPERATIONS_STORE);
+      expect(operations).toHaveLength((revision + 1) * 2);
+      const operationsForRound = operations.filter(item => item.expectedRevision === revision);
+      expect(operationsForRound).toHaveLength(2);
+      expect(operationsForRound.map(item => item.outcome).sort()).toEqual(['committed', 'conflict']);
     }
     expect((await readState(secondPage)).revision).toBe(rounds);
   } finally {
@@ -315,37 +333,121 @@ test('separate same-origin pages serialize revision-checked writes and preserve 
   }
 });
 
-test('an aborted state transaction does not publish its candidate', async ({ page }) => {
+test('same mutation ID replays idempotently and rejects a different fingerprint', async ({ page, context }) => {
+  const originServer = await startOriginServer();
+  const secondPage = await context.newPage();
+  const coordinatorPage = await context.newPage();
+  try {
+    await Promise.all([
+      page.goto(originServer.url),
+      secondPage.goto(originServer.url),
+      coordinatorPage.goto(originServer.url)
+    ]);
+    await openConnection(page);
+    await seedState(page);
+    await closeConnection(page);
+    await Promise.all([openConnection(page), openConnection(secondPage)]);
+
+    await Promise.all([
+      armRevisionCommit(page, 0, 'same-payload', 'same-operation', 'fingerprint-v1'),
+      armRevisionCommit(secondPage, 0, 'same-payload', 'same-operation', 'fingerprint-v1')
+    ]);
+    await broadcastStart(coordinatorPage);
+    const [first, second] = await Promise.all([
+      collectCommitResult(page),
+      collectCommitResult(secondPage)
+    ]);
+    expect([first.outcome, second.outcome].sort()).toEqual(['committed', 'replayed']);
+    expect(first.recordedRevision).toBe(1);
+    expect(second.recordedRevision).toBe(1);
+    expect(await readState(page)).toEqual({ revision: 1, value: 'same-payload' });
+    expect(await readStore(page, OPERATIONS_STORE)).toHaveLength(1);
+    expect(await readStore(page, RECOVERY_STORE)).toHaveLength(0);
+
+    await armRevisionCommit(page, 1, 'later-payload-1', 'later-operation-1', 'fingerprint-later-1');
+    await broadcastStart(coordinatorPage);
+    expect((await collectCommitResult(page)).outcome).toBe('committed');
+
+    await armRevisionCommit(page, 2, 'later-payload-2', 'later-operation-2', 'fingerprint-later-2');
+    await broadcastStart(coordinatorPage);
+    expect((await collectCommitResult(page)).outcome).toBe('committed');
+    expect((await readState(page)).revision).toBe(3);
+
+    // A retry after later commits must replay the original operation, not apply again.
+    await armRevisionCommit(secondPage, 0, 'same-payload', 'same-operation', 'fingerprint-v1');
+    await broadcastStart(coordinatorPage);
+    const replay = await collectCommitResult(secondPage);
+    expect(replay).toEqual({ outcome: 'replayed', recordedRevision: 1 });
+    expect(await readState(page)).toEqual({ revision: 3, value: 'later-payload-2' });
+
+    // Reusing the same identity with different candidate bytes is rejected at staging.
+    await armRevisionCommit(secondPage, 0, 'different-payload', 'same-operation', 'fingerprint-v2');
+    expect(await collectCommitResult(secondPage)).toEqual({ outcome: 'id-reuse-rejected' });
+    expect(await readState(page)).toEqual({ revision: 3, value: 'later-payload-2' });
+    expect(await readStore(page, OPERATIONS_STORE)).toHaveLength(3);
+  } finally {
+    await Promise.all([closeConnection(page), closeConnection(secondPage)]);
+    await Promise.all([secondPage.close(), coordinatorPage.close()]);
+    await originServer.close();
+  }
+});
+
+test('an aborted state and operation transaction publishes neither', async ({ page }) => {
   const originServer = await startOriginServer();
   try {
     await page.goto(originServer.url);
     await openConnection(page);
     await seedState(page);
 
-    const outcome = await page.evaluate(async ({ store }) => {
-    const tx = window.__asterStatePocConnection.transaction(store, 'readwrite');
-    const objectStore = tx.objectStore(store);
-    let completeFired = false;
-    const terminal = new Promise(resolve => {
-      tx.oncomplete = () => {
-        completeFired = true;
-        resolve({ status: 'complete', completeFired });
+    const outcome = await page.evaluate(async ({ store, operationsStore, recoveryStore, identityNamespace }) => {
+      const tx = window.__asterStatePocConnection.transaction(
+        [store, operationsStore, recoveryStore],
+        'readwrite'
+      );
+      const stateStore = tx.objectStore(store);
+      const operations = tx.objectStore(operationsStore);
+      const recovery = tx.objectStore(recoveryStore);
+      let completeFired = false;
+      const terminal = new Promise(resolve => {
+        tx.oncomplete = () => {
+          completeFired = true;
+          resolve({ status: 'complete', completeFired });
+        };
+        tx.onabort = () => resolve({ status: 'aborted', completeFired });
+        tx.onerror = () => {};
+      });
+      const read = stateStore.get('current');
+      read.onsuccess = () => {
+        stateStore.put({ revision: 999, value: 'must-not-commit' }, 'current');
+        operations.put({
+          identityNamespace,
+          mutationId: 'aborted-operation',
+          fingerprint: 'aborted-fingerprint',
+          outcome: 'committed',
+          committedRevision: 999
+        }, [identityNamespace, 'aborted-operation']);
+        recovery.put({
+          identityNamespace,
+          mutationId: 'aborted-operation',
+          fingerprint: 'aborted-fingerprint',
+          candidate: 'must-not-commit',
+          status: 'conflict'
+        }, [identityNamespace, 'aborted-operation']);
+        tx.abort();
       };
-      tx.onabort = () => resolve({ status: 'aborted', completeFired });
-      tx.onerror = () => {};
+      read.onerror = () => {};
+      return terminal;
+    }, {
+      store: STORE,
+      operationsStore: OPERATIONS_STORE,
+      recoveryStore: RECOVERY_STORE,
+      identityNamespace: IDENTITY_NAMESPACE
     });
-    const read = objectStore.get('current');
-    read.onsuccess = () => {
-      objectStore.put({ revision: 999, value: 'must-not-commit' }, 'current');
-      tx.abort();
-    };
-    read.onerror = () => {};
-    return terminal;
-  }, { store: STORE });
 
     expect(outcome).toEqual({ status: 'aborted', completeFired: false });
     expect(await readState(page)).toEqual({ revision: 0, value: 'seed' });
-    await closeConnection(page);
+    expect(await readStore(page, OPERATIONS_STORE)).toHaveLength(0);
+    expect(await readStore(page, RECOVERY_STORE)).toHaveLength(0);
   } finally {
     await closeConnection(page);
     await originServer.close();
