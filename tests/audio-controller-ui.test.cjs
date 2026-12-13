@@ -101,3 +101,27 @@ test('stopAll releases procedural home and atlas layers and updates active state
   controller.destroy();
   assert.equal(log.closed,1);
 });
+
+test('region audio selects location override before approved region fallback',async()=>{
+  const regionTrack={...track,audioId:'amber-coast-theme',contexts:['region'],regionIds:['amber-coast'],assetPath:'assets/audio/regions/amber-coast.mp3'};
+  const locationTrack={...track,audioId:'amber-harbor-theme',contexts:['region'],regionIds:['amber-coast'],locationIds:['harbor'],assetPath:'assets/audio/locations/amber-harbor.mp3'};
+  const {controller,players}=setup({tracks:[regionTrack,locationTrack]});
+  controller.unlock();
+  await controller.setLocation('amber-coast','harbor');
+  assert.equal(players.at(-1).src,'./assets/audio/locations/amber-harbor.mp3');
+  await controller.setLocation('amber-coast','old-town');
+  assert.equal(players.at(-1).src,'./assets/audio/regions/amber-coast.mp3');
+  assert.equal(controller.snapshot().currentRegionId,'amber-coast');
+  assert.equal(controller.snapshot().currentLocationId,'old-town');
+});
+test('region selectors require stable slug IDs and valid region context',()=>{
+  const regional={...track,contexts:['region'],regionIds:['amber-coast']};
+  assert.equal(context.ASTERAudioSafeTrack(regional),true);
+  assert.equal(context.ASTERAudioSafeTrack({...regional,regionIds:['Amber Coast']}),false);
+  assert.equal(context.ASTERAudioSafeTrack({...regional,locationIds:['harbor']}),false);
+  assert.equal(context.ASTERAudioSafeTrack({...regional,contexts:['home']}),false);
+  const {controller}=setup({tracks:[]});
+  assert.equal(controller.setLocation('../outside','harbor'),false);
+  assert.equal(controller.setLocation('amber-coast','Harbor'),false);
+  assert.equal(controller.snapshot().currentContext,'home');
+});
