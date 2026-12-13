@@ -41,3 +41,9 @@ The storage key observed in the inspected revisions is consistently `aster-data-
 ## Limits
 
 This repository history can establish the shapes represented by committed source defaults and import logic. It cannot establish the exact contents of any user's browser storage, the exact JSON exported by every deployed build, or whether a user has old backups from code not represented in the inspected history. Real backup samples, with personal data removed, would improve confidence before broad migration guarantees are made.
+
+## Backup and restore hardening follow-up
+
+The current app keeps the photo archive in IndexedDB, separate from the main JSON state in localStorage. The JSON backup therefore does not include photos. The settings UI now states this explicitly and provides a separate ZIP export for the photo archive. ZIP export skips invalid empty entries, sanitizes filenames, and de-duplicates case-insensitive filename collisions so a later import does not silently overwrite same-named photos.
+
+Legacy `storyRead` migration is now shared by local-state loading and JSON backup import. If a legacy object-shaped `storyRead` is present alongside a malformed `archiveStoryRead` value, migration rejects the payload and preserves the original raw JSON for recovery instead of replacing the malformed archive value with an empty object.
