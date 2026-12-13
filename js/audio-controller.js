@@ -44,7 +44,8 @@
     function snapshot(){const active=Array.from(players.keys());if(homeSynth&&active.indexOf('bgm')<0)active.push('bgm');if(atlasAmbience&&active.indexOf('ambience')<0)active.push('ambience');return {muted:settings.muted,volumes:Object.assign({},settings.volumes),unlocked,activeCategories:active,currentContext,currentRegionId,currentLocationId}}
     function findTrack(context,category){
       const candidates=(manifest.tracks||[]).filter(item=>item.category===category&&item.contexts&&item.contexts.includes(context)&&safeTrack(item));
-      if(context!=='region'||!currentRegionId)return candidates.find(item=>!item.regionIds&&!item.locationIds)||candidates[0]||null;
+      if(context!=='region')return candidates[0]||null;
+      if(!currentRegionId)return candidates.find(item=>!item.regionIds&&!item.locationIds)||null;
       const locationMatch=currentLocationId&&candidates.find(item=>Array.isArray(item.regionIds)&&item.regionIds.includes(currentRegionId)&&Array.isArray(item.locationIds)&&item.locationIds.includes(currentLocationId));
       if(locationMatch)return locationMatch;
       const regionMatch=candidates.find(item=>Array.isArray(item.regionIds)&&item.regionIds.includes(currentRegionId)&&!item.locationIds);
