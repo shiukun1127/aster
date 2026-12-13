@@ -69,6 +69,29 @@ test('rejects malformed review input and never mutates source arrays', () => {
   assert.equal(buildDueReviewRecommendations({}, { today }).valid, false);
 });
 
+test('candidate attribution uses collision-safe subject/title tuples', () => {
+  const review = { id: 'review-key', subject: 'A', title: 'B|C', dueDate: today, completed: false };
+  const practice = event({ id: 'practice-key', subject: 'A|B', unitName: 'C' });
+  const result = buildEvidenceBasedDailyPlan({
+    practiceEvents: [practice],
+    reviews: [review],
+    existingTasks: [],
+    today,
+    availableMinutes: 60,
+    planBuilder: candidates => ({
+      tasks: candidates.map(candidate => ({
+        subject: candidate.subject, title: candidate.title, minutes: 25
+      }))
+    })
+  });
+  assert.equal(result.valid, true);
+  assert.equal(result.tasks.length, 2);
+  assert.equal(result.tasks[0].recommendationSource, 'due-review');
+  assert.equal(result.tasks[1].recommendationSource, 'practice');
+  assert.equal(result.tasks[0].reviewId, 'review-key');
+  assert.equal(result.tasks[1].evidence.type, 'practice-accuracy');
+});
+
 test('empty evidence produces no recommendation without inventing tasks', () => {
   const result = buildPracticeBasedDailyRecommendations([], { today });
   assert.equal(result.valid, true);
