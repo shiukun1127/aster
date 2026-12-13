@@ -36,7 +36,11 @@ test('successful append commits one normalized event and preserves explicit evid
   assert.equal(db.practiceEvents[0].occurredAt, event.occurredAt);
   assert.equal(db.practiceEvents[0].retryCount, 2);
   assert.equal(db.practiceEvents[0].hintCount, 1);
+  assert.equal(result.eventId, event.id);
   assert.deepEqual(db.practiceEvents[0].curriculumRefs, [ref]);
+  assert.equal(Object.isFrozen(db.practiceEvents), true);
+  assert.equal(Object.isFrozen(db.practiceEvents[0]), true);
+  assert.equal(Object.isFrozen(db.practiceEvents[0].curriculumRefs[0]), true);
   assert.notEqual(db.practiceEvents[0], event);
   assert.notEqual(db.practiceEvents[0].curriculumRefs[0], ref);
 });
@@ -112,4 +116,6 @@ test('event objects supplied by the caller are not retained by reference', () =>
   appendPracticeEvent(db, input, () => true);
   input.curriculumRefs[0].unitName = 'changed';
   assert.equal(db.practiceEvents[0].curriculumRefs[0].unitName, '関数');
+  assert.throws(() => { db.practiceEvents[0].questionCount = 99; }, TypeError);
+  assert.throws(() => { db.practiceEvents.push({ ...event, id: 'forged' }); }, TypeError);
 });
