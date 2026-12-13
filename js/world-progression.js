@@ -1,7 +1,7 @@
 // Phase 3: derive world discovery from meaningful learning actions.
 // This module is intentionally pure and local-first: no new persisted fields,
 // timers, streak requirements, or reward claims are introduced.
-function buildWorldProgress(data){
+function isValidWorldDate(value){\n  if(typeof value!=='string'||!/^\\d{4}-\\d{2}-\\d{2}$/.test(value))return false;\n  const parsed=new Date(value+'T12:00:00Z');\n  return Number.isFinite(parsed.getTime())&&parsed.toISOString().slice(0,10)===value;\n}\nfunction buildWorldProgress(data){
   const source=data&&typeof data==='object'?data:{};
   const records=Array.isArray(source.records)?source.records:[];
   const validRecords=records.filter(r=>r&&typeof r==='object'&&!Array.isArray(r)&&typeof r.subject==='string'&&r.subject.trim());
