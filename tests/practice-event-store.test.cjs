@@ -119,3 +119,30 @@ test('event objects supplied by the caller are not retained by reference', () =>
   assert.throws(() => { db.practiceEvents[0].questionCount = 99; }, TypeError);
   assert.throws(() => { db.practiceEvents.push({ ...event, id: 'forged' }); }, TypeError);
 });
+
+test('multiple appends remain immutable and survive JSON backup round-trip', () => {
+  const db = { records: [] };
+  let saves = 0;
+  const first = appendPracticeEvent(db, event, () => { saves++; return true; });
+  const second = appendPracticeEvent(db, {
+    ...event,
+    id: 'practice-event-2',
+    date: '2026-12-14',
+    occurredAt: '2026-12-14T09:15:30.000Z',
+    questionCount: 4,
+    correctCount: 3
+  }, () => { saves++; return true; });
+
+  assert.equal(first.saved, true);
+  assert.equal(second.saved, true);
+  assert.equal(saves, 2);
+  assert.equal(db.practiceEvents.length, 2);
+  assert.equal(Object.isFrozen(db.practiceEvents), true);
+
+  const restored = JSON.parse(JSON.stringify({ practiceEvents: db.practiceEvents }));
+  const validated = readPracticeEvents(restored);
+  assert.equal(validated.valid, true);
+  assert.equal(validated.value.length, 2);
+  assert.deepEqual(validated.value.map(row => row.id), ['practice-event-1', 'practice-event-2']);
+  assert.equal(validated.value[1].occurredAt, '2026-12-14T09:15:30.000Z');
+});
