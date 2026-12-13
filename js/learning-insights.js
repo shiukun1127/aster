@@ -21,7 +21,7 @@ function buildDailyPlanDraft(priorities,existingTasks,availableMinutes,today){
  const alreadyPlanned=existing.reduce((sum,t)=>sum+(Number.isInteger(Number(t.minutes))&&Number(t.minutes)>0&&Number(t.minutes)<=600?Number(t.minutes):0),0);
  let remaining=Math.max(0,budget-alreadyPlanned),plannedMinutes=0;
  const existingKeys=new Set(existing.map(t=>String(t.subject||'')+'|'+String(t.title||'').trim().toLocaleLowerCase()));
- const candidates=(Array.isArray(priorities)?priorities:[]).map((item,index)=>({item,index,score:Number.isFinite(Number(item&&item.score))?Math.max(0,Math.min(1000,Number(item.score))):0})).sort((a,b)=>b.score-a.score||a.index-b.index);
+ const candidates=(Array.isArray(priorities)?priorities:[]).map((item,index)=>({item,index,score:item&&Number.isFinite(Number(item.score))?Math.max(0,Math.min(1000,Number(item.score))):0})).sort((a,b)=>b.score-a.score||a.index-b.index);
  const tasks=[];
  for(const candidate of candidates){
   if(tasks.length>=3||remaining<15)break;
