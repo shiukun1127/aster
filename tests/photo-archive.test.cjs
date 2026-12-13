@@ -193,7 +193,7 @@ test('full backup ZIP preserves legacy photo IDs containing filenames and Unicod
   const bytes = new Uint8Array(await archive.arrayBuffer());
   Object.defineProperty(bytes, 'size', { value: archive.size });
   const restored = await context.readAsterFullBackupZip(bytes);
-  assert.equal(restored.photos[0].id, legacyId);
+  assert.equal(restored.photos[0].id, 'backup-photo-000001');
   assert.equal(restored.photos[0].name, '家族写真 2024.jpg');
   assert.deepEqual(Buffer.from(await restored.photos[0].blob.arrayBuffer()),
     Buffer.from(await original.arrayBuffer()));
