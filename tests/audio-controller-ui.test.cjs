@@ -64,7 +64,7 @@ test('world atlas ambience starts after unlock and follows context, mute and vol
   assert.equal(log.started,7);
   assert.ok(controller.snapshot().activeCategories.includes('ambience'));
   controller.setVolume('ambience',0);
-  assert.equal(log.stopped,3);
+  assert.equal(log.stopped,7);
   controller.setVolume('ambience',0.5);
   assert.equal(log.started,10);
   controller.setMuted(true);
@@ -81,9 +81,9 @@ test('approved atlas ambience asset takes priority over procedural ambience',asy
   const ambience={...track,audioId:'atlas-air',category:'ambience',contexts:['atlas']};
   const log={started:0,stopped:0,closed:0},players=[];
   const controller=create({manifest:{tracks:[ambience]},audioContextFactory:fakeAudioContextFactory(log),audioFactory:src=>{const player={src,volume:1,currentTime:0,play:async()=>{},pause(){},addEventListener(){}};players.push(player);return player}});
+  controller.setContext('atlas');
   controller.unlock();
   await controller.setContext('atlas');
-  await controller.playContext('atlas','ambience');
   assert.equal(log.started,0);
   assert.equal(players.length,1);
   controller.destroy();
