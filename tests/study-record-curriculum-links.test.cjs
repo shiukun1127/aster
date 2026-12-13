@@ -137,3 +137,26 @@ test('failed record persistence restores the complete prior record array', () =>
   assert.match(html, /let previousRecords=db\.records\.slice\(\)[\s\S]*?if\(!save\(\)\)\{db\.records=previousRecords/);
   assert.match(html, /curriculumRefs:recordCurriculumRefsFromPicker\(\)/);
 });
+
+const isValidCurriculumRefs = vm.runInNewContext(
+  extractFunction('isValidCurriculumRefs', 'recordCurriculumRefsFromPicker') + '; isValidCurriculumRefs'
+);
+
+test('backup validation accepts optional stable references including archived units', () => {
+  assert.equal(isValidCurriculumRefs([]), true);
+  assert.equal(isValidCurriculumRefs([{
+    curriculumId: 'deleted-book', unitId: 'deleted-unit',
+    curriculumName: 'Archived Book', unitName: 'Archived Unit'
+  }]), true);
+  assert.equal(isValidCurriculumRefs(undefined), false);
+});
+
+test('backup validation rejects malformed or duplicate curriculum references', () => {
+  assert.equal(isValidCurriculumRefs([{ curriculumId: 'book-a', unitId: 'unit-1' }, { curriculumId: 'book-a', unitId: 'unit-1' }]), false);
+  assert.equal(isValidCurriculumRefs([{ curriculumId: '', unitId: 'unit-1' }]), false);
+  assert.equal(isValidCurriculumRefs([{ curriculumId: 'book-a', unitId: 'unit-1', unitName: 42 }]), false);
+});
+
+test('backup import validation delegates optional record references to the pure validator', () => {
+  assert.match(html, /r\.curriculumRefs!==undefined&&!isValidCurriculumRefs\(r\.curriculumRefs\)/);
+});
