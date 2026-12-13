@@ -8,7 +8,7 @@ on:
       - main
       - "foundation/**"
       - "improve/**"
-      - "test/**"\n      - "feat/**"
+      - "test/**"
       - "feat/**"
   workflow_dispatch:
 
