@@ -1087,7 +1087,8 @@ async function loadPhotos(){try{await openPhotoDB();let all=await new Promise((r
 function renderPhotos(){for(let u of photoUrls.values())URL.revokeObjectURL(u);photoUrls.clear();let wall=document.getElementById('photoWall'),count=document.getElementById('photoCount');if(!wall)return;if(count)count.textContent=photoItems.length+' PHOTOS';if(!photoItems.length){wall.innerHTML='<div class="photo-empty">写真を読み込むと、ここがASTERのアルバムになる ✦<br>設定から写真.zipを選んでね。</div>';return}let n=Math.min(3,photoItems.length),tiles=[];for(let i=0;i<n;i++){let item=photoItems[(photoOffset+i)%photoItems.length],url=URL.createObjectURL(item.blob);photoUrls.set(item.name,url);tiles.push('<div class="photo-tile"><img loading="lazy" src="'+url+'" alt="ASTER photo"></div>')}wall.innerHTML=tiles.join('')}
 function shufflePhotos(){if(photoItems.length<2)return toast('写真を2枚以上読み込むと入れ替えられるよ');photoOffset=(photoOffset+3)%photoItems.length;renderPhotos();toast('アルバムを入れ替えたよ ✦')}
 function normalizePhotoArchivePath(value,maxSegment=180){
-  const parts=String(value||'photo').replace(/\\\\/g,'/').split('/').filter(part=>part&&part!=='.'&&part!=='..').map(part=>part.replace(/[<>:"|?*]/g,'_').replace(/[\\u0000-\\u001f]/g,'_').slice(0,maxSegment)).filter(Boolean);
+  const raw=String(value||'photo').split(String.fromCharCode(92)).join('/');
+  const parts=raw.split('/').filter(part=>part&&part!=='.'&&part!=='..').map(part=>part.split('').filter(ch=>{const code=ch.charCodeAt(0);return code>=32&&code!==127}).join('').replace(/[<>:"|?*]/g,'_').slice(0,maxSegment)).filter(Boolean);
   return parts.join('/')||'photo';
 }
 function uniquePhotoArchivePath(value,used,maxSegment=180){
