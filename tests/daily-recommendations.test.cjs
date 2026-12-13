@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { buildPracticeBasedDailyRecommendations, buildDueReviewRecommendations, buildEvidenceBasedDailyPlan } = require('../src/learning/daily-recommendations');
+const { buildPracticeBasedDailyRecommendations, buildDueReviewRecommendations, buildEvidenceBasedDailyPlan, buildSubjectGoalSignals, summarizeRecentWorkload } = require('../src/learning/daily-recommendations');
 
 const today = '2026-12-13';
 
@@ -119,6 +119,7 @@ test('uses explicit per-unit breakdowns for multi-unit sessions without spreadin
   const multi = {
     id: 'multi-explicit',
     date: today,
+    occurredAt: today + 'T09:15:30.000Z',
     subject: '数学',
     questionCount: 10,
     correctCount: 6,
@@ -359,7 +360,7 @@ function actualBuildDailyPlanDraft(priorities, existingTasks, availableMinutes, 
 test('attaches evidence after the actual legacy planner normalizes and truncates task keys', () => {
   const longTitle = '英語長文：' + '関係詞'.repeat(35) + 'の演習';
   const result = buildEvidenceBasedDailyPlan({
-    practiceEvents: [event({ id: 'actual-planner-map', unitName: '関係詞'.repeat(35) })],
+    practiceEvents: [event({ id: 'actual-planner-map', unitName: '関係詞'.repeat(30) })],
     reviews: [{ id: 'same-key-low', subject: '英語', title: longTitle, dueDate: today, completed: false }],
     today,
     availableMinutes: 25,
@@ -495,12 +496,12 @@ test('unit recommendation label lookup keeps separator-containing IDs distinct',
   ];
   const result = buildPracticeBasedDailyRecommendations([
     {
-      id: 'pair-a', date: today, subject: '英語', questionCount: 10, correctCount: 5,
+      id: 'pair-a', date: today, occurredAt: today + 'T09:15:30.000Z', subject: '英語', questionCount: 10, correctCount: 5,
       retryCount: 0, hintCount: 0, curriculumRefs: [refs[0]],
       unitBreakdown: [{ ...refs[0], questionCount: 10, correctCount: 5 }]
     },
     {
-      id: 'pair-b', date: today, subject: '英語', questionCount: 10, correctCount: 4,
+      id: 'pair-b', date: today, occurredAt: today + 'T09:15:30.000Z', subject: '英語', questionCount: 10, correctCount: 4,
       retryCount: 0, hintCount: 0, curriculumRefs: [refs[1]],
       unitBreakdown: [{ ...refs[1], questionCount: 10, correctCount: 4 }]
     }
