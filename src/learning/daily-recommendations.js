@@ -10,6 +10,8 @@ function isIsoDate(value) {
   return Number.isFinite(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value;
 }
 
+function compareText(a, b) { return a < b ? -1 : a > b ? 1 : 0; }
+
 function shiftIsoDate(date, days) {
   const value = new Date(date + 'T00:00:00.000Z');
   value.setUTCDate(value.getUTCDate() + days);
@@ -126,8 +128,8 @@ function buildPracticeBasedDailyRecommendations(events, {
     a.evidence.accuracy - b.evidence.accuracy ||
     b.evidence.questionCount - a.evidence.questionCount ||
     b.evidence.latestDate.localeCompare(a.evidence.latestDate) ||
-    a.subject.localeCompare(b.subject) ||
-    a.title.localeCompare(b.title)
+    compareText(a.subject, b.subject) ||
+    compareText(a.title, b.title)
   );
 
   const unlinkedSessionCount = recent.filter(event => event.curriculumRefs.length === 0).length;
