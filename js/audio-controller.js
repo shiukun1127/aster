@@ -18,6 +18,10 @@
       CATEGORIES.includes(track.category)&&Array.isArray(track.contexts)&&track.contexts.length>0&&
       track.contexts.every(context=>CONTEXTS.includes(context))&&
       /^assets\/audio\/(?:[a-z0-9_-]+\/)*[a-z0-9][a-z0-9_-]*\.(mp3|ogg|wav|m4a|webm)$/.test(track.assetPath||'')&&
+      ['mp3','ogg','wav','m4a','webm'].includes(track.format)&&track.assetPath.endsWith('.'+track.format)&&
+      Number.isInteger(track.durationMs)&&track.durationMs>0&&track.durationMs<=3600000&&
+      typeof track.defaultGain==='number'&&Number.isFinite(track.defaultGain)&&track.defaultGain>=0&&track.defaultGain<=0.5&&
+      (!track.loop||(Number.isInteger(track.loop.startMs)&&Number.isInteger(track.loop.endMs)&&track.loop.startMs>=0&&track.loop.endMs>track.loop.startMs&&track.loop.endMs<=track.durationMs))&&
       track.rights&&track.rights.status==='cleared'&&track.review&&track.review.status==='approved';
   }
   function createController(options){
@@ -63,7 +67,7 @@
       let player;
       try{
         player=audioFactory('./'+track.assetPath.replace(/^\.\//,''));
-        const gain=Math.min(0.5,Math.max(0,Number(track.defaultGain)||0.35));
+        const rawGain=Number(track.defaultGain);const gain=Number.isFinite(rawGain)?Math.min(0.5,Math.max(0,rawGain)):0.35;
         player._asterGain=gain;player.preload='none';
         const hasSegment=track.loop&&Number.isFinite(track.loop.startMs)&&Number.isFinite(track.loop.endMs)&&track.loop.startMs>=0&&track.loop.endMs>track.loop.startMs&&track.loop.endMs<=track.durationMs;
         player.loop=!hasSegment&&(category==='bgm'||category==='ambience');
