@@ -241,6 +241,15 @@ function createAsterRepository(storage,key){
       try{return {raw:storage.getItem(key),error:null}}
       catch(error){return {raw:null,error:'read'}}
     },
+    getConflictPreview(localData){
+      if(!hasBaseline)return {ok:false,error:'baseline-unavailable',merge:null};
+      let currentRaw;
+      try{currentRaw=storage.getItem(key)}catch(error){return {ok:false,error:'read',merge:null}}
+      let baseData,remoteData;
+      try{baseData=lastRaw===null?{}:JSON.parse(lastRaw);remoteData=currentRaw===null?{}:JSON.parse(currentRaw)}
+      catch(error){return {ok:false,error:'parse',merge:null}}
+      return {ok:true,merge:createAsterThreeWayMerge(baseData,localData,remoteData)};
+    },
     key
   });
 }
