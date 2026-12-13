@@ -1073,7 +1073,55 @@ async function exportPhotoZip(){
   }catch(error){if(status)status.textContent='書き出しに失敗したよ：'+(error&&error.message?error.message:'写真データを確認してね');toast('写真ZIPを書き出せなかったよ')}
   finally{if(btn){btn.disabled=false;btn.textContent='写真アーカイブを書き出す'}}
 }
-async function importPhotoZip(inputId='photoZip'){let input=document.getElementById(inputId),file=input&&input.files&&input.files[0],status=document.getElementById('photoImportStatus'),btn=document.getElementById('importPhotos');if(!file)return toast('先に写真.zipを選んでね');if(!window.JSZip){let msg='ZIP読み込み機能を読み込めていないよ。通信状態を確認して再読み込みしてね。';if(status)status.textContent=msg;return toast(msg)}if(btn){btn.disabled=true;btn.textContent='写真を読み込み中…'}if(status)status.textContent='ZIPを展開しているよ…';try{await openPhotoDB();let zip=await JSZip.loadAsync(file,{checkCRC32:false}),entries=Object.values(zip.files).filter(f=>!f.dir&&!f.name.startsWith('__MACOSX/')&&!f.name.split('/').pop().startsWith('._')&&/\.(jpe?g|png|webp|gif)$/i.test(f.name));let added=0,failed=0;for(let i=0;i<entries.length;i++){let f=entries[i];try{let blob=await f.async('blob');if(blob.size>18*1024*1024){failed++;continue}let name=f.name.split('/').pop();let record={name,blob,type:blob.type||'image/jpeg',addedAt:Date.now()};await new Promise((resolve,reject)=>{let q=photoTransaction('readwrite').put(record);q.onsuccess=resolve;q.onerror=()=>reject(q.error)});added++;if(status)status.textContent='写真を保存中… '+(i+1)+' / '+entries.length}catch(e){failed++}}let all=await new Promise((resolve,reject)=>{let q=photoTransaction().getAll();q.onsuccess=()=>resolve(q.result||[]);q.onerror=()=>reject(q.error)});photoItems=all;photoOffset=0;renderPhotos();if(status)status.textContent=added+'枚を追加したよ'+(failed?'（'+failed+'枚は読み込み対象外）':'')+'。合計 '+all.length+'枚';toast(added+'枚の写真を追加したよ ✦')}catch(e){console.error(e);if(status)status.textContent='読み込みに失敗したよ：'+(e&&e.message?e.message:'ZIPファイルを確認してね');toast('ZIPを読み込めなかったよ')}finally{if(btn){btn.disabled=false;btn.textContent='ZIPから写真を取り込む ✦'}if(input)input.value=''}}
+function planPhotoImport(entries,existingNames=[]){
+  const MAX_FILES=500,MAX_FILE_BYTES=18*1024*1024,MAX_TOTAL_BYTES=200*1024*1024;
+  if(entries.length>MAX_FILES)throw Error('写真は一度に500枚まで取り込めるよ');
+  const used=new Set(existingNames.map(x=>String(x).toLowerCase()));let total=0;
+  return entries.map(entry=>{
+    const size=Number(entry&&entry._data&&entry._data.uncompressedSize);
+    if(!Number.isFinite(size)||size<0||size>MAX_FILE_BYTES)throw Error('1枚あたり18MBを超える写真、またはサイズ不明の写真が含まれているよ');
+    total+=size;if(total>MAX_TOTAL_BYTES)throw Error('写真の合計サイズが200MBを超えているよ');
+    const raw=String(entry.name||'photo').split(/[\\/]/).pop();
+    const safe=raw.replace(/[<>:"|?*]/g,'_').slice(0,160)||'photo';
+    const dot=safe.lastIndexOf('.'),stem=dot>0?safe.slice(0,dot):safe,ext=dot>0?safe.slice(dot):'';
+    let name=safe,n=2;while(used.has(name.toLowerCase()))name=stem+' ('+(n++)+')'+ext;
+    used.add(name.toLowerCase());return {entry,name,size};
+  });
+}
+function putPhotoRecordsAtomically(records){
+  return new Promise((resolve,reject)=>{
+    let tx;try{tx=photoDB.transaction('photos','readwrite');const store=tx.objectStore('photos');for(const record of records)store.put(record)}
+    catch(error){reject(error);return}
+    tx.oncomplete=()=>resolve();tx.onerror=()=>reject(tx.error||Error('photo transaction failed'));tx.onabort=()=>reject(tx.error||Error('photo transaction aborted'));
+  });
+}
+async function importPhotoZip(inputId='photoZip'){
+  let input=document.getElementById(inputId),file=input&&input.files&&input.files[0],status=document.getElementById('photoImportStatus'),btn=document.getElementById('importPhotos');
+  if(!file)return toast('先に写真.zipを選んでね');
+  if(!window.JSZip){let msg='ZIP読み込み機能を読み込めていないよ。通信状態を確認して再読み込みしてね。';if(status)status.textContent=msg;return toast(msg)}
+  if(btn){btn.disabled=true;btn.textContent='写真を読み込み中…'}if(status)status.textContent='ZIPを確認しているよ…';
+  try{
+    await openPhotoDB();
+    const zip=await JSZip.loadAsync(file,{checkCRC32:true});
+    const entries=Object.values(zip.files).filter(f=>!f.dir&&!f.name.startsWith('__MACOSX/')&&!f.name.split('/').pop().startsWith('._')/\.(jpe?g|png|webp|gif)$/i.test(f.name));
+    const existing=await new Promise((resolve,reject)=>{const q=photoTransaction().getAllKeys();q.onsuccess=()=>resolve(q.result||[]);q.onerror=()=>reject(q.error)});
+    const plan=planPhotoImport(entries,existing);
+    if(!plan.length){if(status)status.textContent='取り込める写真が見つからなかったよ。';return toast('写真が見つからなかったよ')}
+    const records=[];
+    for(let i=0;i<plan.length;i++){
+      const item=plan[i],blob=await item.entry.async('blob');
+      if(blob.size!==item.size)throw Error('展開後のサイズが一致しない写真があるよ');
+      records.push({name:item.name,blob,type:blob.type||'image/jpeg',addedAt:Date.now()});
+      if(status)status.textContent='写真を確認中… '+(i+1)+' / '+plan.length;
+    }
+    await putPhotoRecordsAtomically(records);
+    const all=await new Promise((resolve,reject)=>{const q=photoTransaction().getAll();q.onsuccess=()=>resolve(q.result||[]);q.onerror=()=>reject(q.error)});
+    photoItems=all;photoOffset=0;renderPhotos();
+    if(status)status.textContent=records.length+'枚を追加したよ。合計 '+all.length+'枚';
+    toast(records.length+'枚の写真を追加したよ ✦');
+  }catch(e){console.error(e);if(status)status.textContent='読み込みに失敗したよ：'+(e&&e.message?e.message:'ZIPファイルを確認してね');toast('ZIPを読み込めなかったよ。既存の写真は変更していないよ')}
+  finally{if(btn){btn.disabled=false;btn.textContent='ZIPから写真を取り込む ✦'}if(input)input.value=''}
+}
 async function clearPhotos(){if(!confirm('ASTERに取り込んだ写真をすべて削除する？'))return;try{await openPhotoDB();await new Promise((resolve,reject)=>{let q=photoTransaction('readwrite').clear();q.onsuccess=resolve;q.onerror=()=>reject(q.error)});photoItems=[];renderPhotos();document.getElementById('photoImportStatus').textContent='写真アーカイブを削除したよ。';toast('写真を削除したよ')}catch(e){toast('削除できなかったよ')}}
 function toast(t){let el=document.getElementById('toast');el.textContent=t;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),2200)}
 function setHomeBackground(id){if(!['royal','academy','garden'].includes(id))return;let previous=db.homeBackground;db.homeBackground=id;if(!save()){db.homeBackground=previous;return}applyHomeBackground();toast('ホーム背景を変更したよ ✦')}function applyHomeBackground(){let id=db.homeBackground||'royal',stage=document.querySelector('.home-main-visual');if(stage)stage.dataset.homeBg=id;document.querySelectorAll('.home-bg-option').forEach(b=>b.classList.toggle('active',b.dataset.bg===id));let label={royal:'星降る王都',academy:'魔法学院',garden:'星見の庭園'}[id];let status=document.getElementById('homeBgStatus');if(status)status.textContent='現在：'+label}
