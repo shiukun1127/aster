@@ -1,6 +1,6 @@
 -- Snapshot retention and recovery tests. Synthetic Auth users; disposable local DB only.
 begin;
-select plan(11);
+select plan(12);
 
 insert into auth.users (
   id, aud, role, email, encrypted_password, email_confirmed_at,
