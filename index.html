@@ -973,9 +973,9 @@ function validateStoredCollections(data){
   if(Array.isArray(data.reports)){const seen=new Set();for(const report of data.reports){if(seen.has(report.date))throw Error('duplicate reports date');seen.add(report.date)}}
   if(data.goal!==undefined&&!number(data.goal,15,1440))throw Error('invalid goal');
   if(data.homeBackground!==undefined&&!text(data.homeBackground,80))throw Error('invalid homeBackground');
-  if(data.bonusGems!==undefined&&(!Number.isInteger(Number(data.bonusGems))||!number(data.bonusGems,-100000000,100000000)))throw Error('invalid bonusGems');
+  if(data.bonusGems!==undefined&&(typeof data.bonusGems!=='number'||!Number.isInteger(data.bonusGems)||!number(data.bonusGems,-100000000,100000000)))throw Error('invalid bonusGems');
   if(data.favoriteCompanion!==undefined&&(!text(data.favoriteCompanion,80)||!data.favoriteCompanion.trim()))throw Error('invalid favoriteCompanion');
-  if(data.homeDialogueIndex!==undefined&&(!Number.isInteger(Number(data.homeDialogueIndex))||!number(data.homeDialogueIndex,0,1000000)))throw Error('invalid homeDialogueIndex');
+  if(data.homeDialogueIndex!==undefined&&(typeof data.homeDialogueIndex!=='number'||!Number.isInteger(data.homeDialogueIndex)||!number(data.homeDialogueIndex,0,1000000)))throw Error('invalid homeDialogueIndex');
   if(data.created!==undefined&&(!text(data.created,80)||Number.isNaN(Date.parse(data.created))))throw Error('invalid created');
   return true;
 }
