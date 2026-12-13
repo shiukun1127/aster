@@ -31,14 +31,17 @@ type RecoveryId = string;
 
 type CanonicalSnapshot = Readonly<{
   schemaVersion: 1;
+  identityNamespace: string;           // installation-scoped; not a domain ID
   revision: Revision;
-  state: Readonly<PersistedAsterState>;
+  state: DeepReadonly<PersistedAsterState>; // detached deep snapshot
 }>;
 
 type StagedMutation = Readonly<{
-  mutationId: MutationId;             // stable across retries
+  identityNamespace: string;          // copied from canonical snapshot
+  mutationId: MutationId;             // random operation ID; stable across retries
   expectedRevision: Revision;
-  candidate: Readonly<PersistedAsterState>; // complete candidate, not a patch
+  fingerprint: string;                // SHA-256 of canonical candidate bytes
+  candidate: DeepReadonly<PersistedAsterState>; // detached complete candidate
   createdAt: string;                  // diagnostic only; not used for ordering
 }>;
 
@@ -68,8 +71,21 @@ type CommitResult =
       };
     }
   | {
-      status: "failed";
+      status: "replayed";
       mutationId: MutationId;
+      identityNamespace: string;
+      fingerprint: string;
+      originalOutcome: "committed" | "committed-with-mirror-repair" | "conflict";
+      originalRevision?: Revision;
+      recoveryId?: RecoveryId;
+      currentSnapshot: CanonicalSnapshot;
+      runSuccessEffects: false;
+    }
+  | {
+      status: "failed";               // known not committed
+      mutationId: MutationId;
+      identityNamespace: string;
+      fingerprint: string;
       phase: "validate" | "open" | "read" | "write" | "abort" | "quota";
       errorCode: string;
       retryable: boolean;
@@ -77,6 +93,15 @@ type CommitResult =
         recoveryId: RecoveryId;
         persistence: "durable" | "memory-only";
       };
+    }
+  | {
+      status: "uncertain";            // no terminal transaction event was observed
+      mutationId: MutationId;
+      identityNamespace: string;
+      fingerprint: string;
+      phase: "connection-lost" | "page-interrupted" | "terminal-event-missing";
+      resolution: "reload-and-query-operation-ledger";
+      retry: "reuse-exact-same-mutation-id-and-fingerprint-only";
     };
 
 type LoadResult =
@@ -89,10 +114,11 @@ interface AsterPersistence {
   stageMutation(
     current: CanonicalSnapshot,
     mutationId: MutationId,
-    transform: (state: Readonly<PersistedAsterState>) => PersistedAsterState
-  ): StagedMutation;
+    transform: (state: DeepReadonly<PersistedAsterState>) => PersistedAsterState
+  ): Promise<StagedMutation>; // detached clone + validation + fingerprint, before opening IDB tx
   commitCandidate(candidate: StagedMutation): Promise<CommitResult>;
-  readRecoveryCandidate(recoveryId: RecoveryId): Promise<Readonly<PersistedAsterState> | null>;
+  reconcileMutation(candidate: StagedMutation): Promise<CommitResult>; // reload + query operations ledger
+  readRecoveryCandidate(recoveryId: RecoveryId): Promise<DeepReadonly<PersistedAsterState> | null>;
   exportRecoveryCandidate(recoveryId: RecoveryId): Promise<BlobOrTextHandle>;
   retryMirrorRepair(): Promise<{ status: "repaired" } | { status: "pending"; errorCode: string }>;
 }
@@ -104,18 +130,26 @@ interface AsterPersistence {
 
 The canonical database is proposed as `aster-state-v1`, separate from `aster-photo-archive`. Proposed object stores:
 
-- `state`: one canonical record under a stable key such as `current`.
-- `recovery-candidates`: immutable attempted candidates keyed by stable recovery ID / mutation ID.
+- `state`: one canonical record under a stable key such as `current`, including an installation-scoped `identityNamespace`.
+- `recovery-candidates`: immutable attempted candidates keyed by `[identityNamespace, mutationId]`.
+- `operations`: durable idempotency ledger keyed by `[identityNamespace, mutationId]`, retaining candidate fingerprint and replayable outcome/revision. It must survive later commits; a `lastMutationId` field on current state is insufficient.
 
-Every writer opens one readwrite transaction with scope `["state", "recovery-candidates"]`. This common scope intentionally overlaps on `state`, so concurrent writers serialize even if Web Locks is absent.
+Every writer opens one readwrite transaction with scope `["state", "recovery-candidates", "operations"]`. This common scope overlaps on `state`, so concurrent writers serialize even without Web Locks. State writes, operation-ledger writes, and conflict-recovery writes are atomic.
+
+Before opening the transaction, deep-clone the complete candidate, validate it, canonicalize its JSON representation, and compute its SHA-256 fingerprint (for example via Web Crypto). Do not await hashing or unrelated work while an IDB transaction is live. Recursively freeze the detached object graph; TypeScript `Readonly` alone is insufficient.
 
 Within the transaction, perform only IndexedDB requests and synchronous request callbacks:
 
-1. Read `state/current`.
-2. If its revision equals `expectedRevision`, put the complete candidate at revision + 1.
-3. Otherwise, leave `state/current` untouched and put the losing candidate plus its base revision into `recovery-candidates` (idempotently by mutation ID).
-4. Resolve the public promise only from `transaction.oncomplete`, returning either committed or conflict.
-5. If the transaction aborts, errors, or cannot open, return a typed failed result. Keep the attempted candidate in memory and expose export even if durable recovery storage failed.
+1. Read `operations/[identityNamespace, mutationId]`.
+2. If an operation exists with the same fingerprint, read the current canonical state and return its recorded outcome as `replayed` after transaction completion. Do not apply the mutation again or repeat success side effects.
+3. If an operation exists with a different fingerprint, reject mutation-ID reuse without changing canonical state.
+4. Otherwise read `state/current`.
+5. If its revision equals `expectedRevision`, write the complete candidate at revision + 1 and write a successful operation record (namespace, ID, fingerprint, outcome, committed revision) in the same transaction.
+6. Otherwise leave canonical state untouched and write both the losing candidate to `recovery-candidates` and a conflict operation record to `operations`, in the same transaction.
+7. Resolve only from `transaction.oncomplete`. Later retries can discover the recorded operation after many subsequent commits.
+8. If the transaction abort event is observed, return known-not-committed `failed`. If the page/connection is interrupted before a terminal event, return `uncertain`; reload and query the operation ledger using the exact same namespace, mutation ID, and fingerprint.
+
+If recovery-candidate persistence cannot commit (for example quota failure), the whole transaction aborts, so neither state nor operation record commits. Keep the attempted candidate in memory and expose immediate export; do not claim durable recovery.
 
 The conflict result's `persistence: "durable"` means the recovery-candidate write was included in the same completed transaction that observed the mismatch. `"memory-only"` means durable preservation failed; the UI must keep the candidate available for export until the user resolves it. The app must not claim the candidate is safely archived in this latter case.
 
@@ -130,7 +164,7 @@ Recommended flow:
 ```ts
 await mutationQueue.enqueue(async () => {
   const base = currentCanonicalSnapshot();       // revision N
-  const candidate = persistence.stageMutation(
+  const candidate = await persistence.stageMutation(
     base, stableMutationId, pureTransform
   );
   const result = await persistence.commitCandidate(candidate);
@@ -144,8 +178,15 @@ await mutationQueue.enqueue(async () => {
     case "conflict":
       preserveConflictForUserResolution(result); // do not publish attempted state
       break;
+    case "replayed":
+      publishCanonicalSnapshot(result.currentSnapshot);
+      // Do not repeat EXP/reward/navigation/analytics side effects.
+      break;
     case "failed":
-      preserveFailedAttemptForRecovery(result);  // do not show success
+      preserveFailedAttemptForRecovery(result);  // known not committed
+      break;
+    case "uncertain":
+      reconcileByReloadingAndQueryingSameMutationId(result);
       break;
   }
 });
@@ -169,7 +210,40 @@ The coordinated migration must cover all mutation owners, including:
 
 The complete persisted state contract must be agreed across local registry, stored-data validation, backup import/export, server allowlist/nested validation, and shared fixtures before account snapshot upload is enabled. A legacy payload without optional `practiceEvents` remains readable; malformed present values must fail closed and must not be silently dropped.
 
-## 6. Required tests before runtime adoption
+## 6. Recovery, identity, idempotency, and uncertain outcomes
+
+### Mutation identity and durable operation ledger
+
+- `identityNamespace` is a random installation-scoped identifier stored in the canonical state envelope. It is distinct from study-record IDs, practice-event IDs, task IDs, and other domain identifiers.
+- `mutationId` identifies one logical persistence operation. Generate it once when the user action is staged and reuse it exactly on retries. A `practiceEvent.id` is not automatically a persistence mutation ID.
+- The ledger key is `[identityNamespace, mutationId]`. Store SHA-256 over deterministic canonical JSON of the normalized complete candidate (stable object-key order; array order preserved).
+- Each `operations` record stores namespace, mutation ID, fingerprint, outcome kind, committed or observed revision, recovery ID if applicable, and a compact replayable result. Write it atomically with the state transition or conflict-recovery record.
+- Same identity + same fingerprint returns `replayed`; never apply again or repeat success effects. Same identity + different fingerprint is rejected as mutation-ID reuse. Successful operations remain discoverable after later commits.
+- Retention, compaction, and deletion of operation records require explicit owner/privacy approval. Until approved, do not silently expire idempotency guarantees.
+
+### Deep snapshot detachment
+
+`stageMutation` must create a detached deep clone of the complete persisted candidate before hashing or commit. Validate the clone, canonicalize/fingerprint it, and recursively freeze its object graph. The live model, caller input, staged candidate, and published snapshot must not share mutable nested arrays or objects. Cloning/validation failure is known not committed. Add a regression test that mutates caller-owned nested objects and arrays after staging and proves the staged/committed candidate is unchanged.
+
+### Recovery-candidate lifecycle
+
+Unresolved candidates are user data and must not silently disappear:
+
+- **Clear-data:** ordinary study-data clearing must not delete unresolved recovery candidates or the operation ledger. Require export or explicit user resolution/discard before destructive reset; keep installation namespace stable.
+- **Backup export:** expose unresolved candidates in a separate recovery section, distinct from the canonical study snapshot, including source namespace, mutation ID, expected/observed revisions, and candidate payload.
+- **Backup import:** never import another installation's operation ledger as executable local idempotency history. Preserve incoming candidates as external/unresolved artifacts with source identity metadata; do not auto-merge. The import itself gets a new local mutation ID and uses the normal commit path.
+- **Schema upgrade:** preserve `state`, `recovery-candidates`, and `operations`; never delete/recreate stores containing unresolved data. Test successful upgrade and aborted upgrade with recovery records present.
+- **Account/local reset:** preserve or explicitly export unresolved candidates and the operation ledger before reset.
+- No retention window for unresolved candidates is assumed. Any retention policy requires owner/privacy approval and user-visible resolution semantics.
+
+### Known failure versus uncertain commit
+
+- **Known conflict:** transaction completed and observed a revision mismatch; canonical candidate did not commit. Return `conflict` with preserved attempt.
+- **Known failure:** validation/open failed before a write transaction, or the transaction's `abort` terminal event was observed. Return `failed`; report whether attempt is durable or memory-only.
+- **Uncertain:** page/connection was interrupted after a write may have been queued but before `complete` or `abort` was observed. Return `uncertain`, reload canonical state, and query `operations/[identityNamespace, mutationId]`. If present with matching fingerprint, replay its outcome; if absent, retry only with the exact same ID and fingerprint. Never generate a fresh ID for an uncertain retry.
+- A quota error followed by observed transaction abort is a known failure. If connection loss prevents observing the terminal event, it is uncertain and must be reconciled through the ledger.
+
+## 7. Required tests before runtime adoption
 
 - **Commit boundary:** request success without transaction complete never returns committed; abort returns failed.
 - **Two-page conflict:** two independent connections start from revision N; exactly one commits N+1; the other receives conflict and its attempted candidate is durably exportable.
