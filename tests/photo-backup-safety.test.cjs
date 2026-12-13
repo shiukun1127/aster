@@ -5,62 +5,110 @@ const path = require('node:path');
 const vm = require('node:vm');
 
 const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
-const match = html.match(/async function exportPhotoZip\(\)\{[\s\S]*?\n\}/);
-assert.ok(match, 'photo archive export function must exist');
+const exportMatch = html.match(/async function exportPhotoZip\(\)\{[\s\S]*?\n\}/);
+const planMatch = html.match(/function planPhotoExport\(items\)\{[\s\S]*?\n\}/);
+assert.ok(exportMatch, 'photo archive export function must exist');
+assert.ok(planMatch, 'photo export planner must exist');
 
-test('photo archive export creates a ZIP with unique safe filenames and skips invalid entries', async () => {
+function planner() {
+  return vm.runInNewContext(planMatch[0] + '; planPhotoExport', {});
+}
+
+test('photo export planner sanitizes names, de-duplicates, and skips invalid entries', () => {
+  const plan = planner()([
+    { name: 'same.jpg', blob: { size: 4 } },
+    { name: 'folder/same.jpg', blob: { size: 5 } },
+    { name: '../unsafe?.png', blob: { size: 6 } },
+    { name: 'empty.jpg', blob: { size: 0 } },
+  ]);
+  assert.deepEqual(plan.files.map(file => file.name), ['same.jpg', 'same (2).jpg', 'unsafe_.png']);
+  assert.equal(plan.totalBytes, 15);
+  assert.equal(plan.skipped, 1);
+});
+
+test('photo export planner enforces per-file, total-size, and file-count limits', () => {
+  const plan = planner();
+  assert.throws(() => plan([{ name: 'large.jpg', blob: { size: 18 * 1024 * 1024 + 1 } }]), /18MB/);
+  assert.throws(() => plan([
+    { name: 'a.jpg', blob: { size: 110 * 1024 * 1024 } },
+    { name: 'b.jpg', blob: { size: 91 * 1024 * 1024 } },
+  ]), /200MB/);
+  assert.throws(() => plan(Array.from({ length: 501 }, (_, i) => ({ name: i + '.jpg', blob: { size: 1 } }))), /500枚/);
+});
+
+test('photo archive export validates generated ZIP entry count and sizes before download', async () => {
   class FakeZip {
     constructor() { this.entries = []; FakeZip.latest = this; }
     file(name, blob) { this.entries.push({ name, blob }); }
     async generateAsync() { return new Blob(['zip']); }
+    static async loadAsync() {
+      return { files: Object.fromEntries(FakeZip.latest.entries.map(entry => [entry.name, { dir: false, _data: { uncompressedSize: entry.blob.size } }])) };
+    }
   }
   const status = { textContent: '' };
   const button = { disabled: false, textContent: '' };
-  const anchor = { href: '', download: '', click() {}, remove() {} };
-  const clicks = [];
+  const anchor = { href: '', download: '', clicked: false, click() { this.clicked = true; }, remove() {} };
+  const toasts = [];
   const context = {
-    window: { JSZip: FakeZip },
-    JSZip: FakeZip,
+    window: { JSZip: FakeZip }, JSZip: FakeZip,
     openPhotoDB: async () => {},
-    photoTransaction: () => ({
-      getAll: () => {
-        const request = {};
-        queueMicrotask(() => {
-          request.result = [
-            { name: 'same.jpg', blob: { size: 4 } },
-            { name: 'folder/same.jpg', blob: { size: 5 } },
-            { name: '../unsafe?.png', blob: { size: 6 } },
-            { name: 'empty.jpg', blob: { size: 0 } },
-          ];
-          request.onsuccess();
-        });
-        return request;
-      }
-    }),
+    photoTransaction: () => ({ getAll: () => {
+      const request = {};
+      queueMicrotask(() => {
+        request.result = [
+          { name: 'same.jpg', blob: { size: 4 } },
+          { name: 'folder/same.jpg', blob: { size: 5 } },
+          { name: '../unsafe?.png', blob: { size: 6 } },
+          { name: 'empty.jpg', blob: { size: 0 } },
+        ];
+        request.onsuccess();
+      });
+      return request;
+    } }),
     document: {
       getElementById: id => id === 'photoImportStatus' ? status : button,
-      createElement: () => anchor,
-      body: { appendChild: () => {} },
+      createElement: () => anchor, body: { appendChild() {} },
     },
-    URL: { createObjectURL: () => 'blob:photo-zip', revokeObjectURL: () => {} },
-    setTimeout: () => {},
-    iso: () => '2026-12-13',
-    toast: message => clicks.push(message),
-    Blob,
+    URL: { createObjectURL: () => 'blob:photo-zip', revokeObjectURL() {} },
+    setTimeout() {}, iso: () => '2026-12-13', toast: message => toasts.push(message), Blob,
   };
-  const exportPhotoZip = vm.runInNewContext(match[0] + '; exportPhotoZip', context);
+  const exportPhotoZip = vm.runInNewContext(exportMatch[0] + '; exportPhotoZip', context);
   await exportPhotoZip();
   const names = FakeZip.latest.entries.map(entry => entry.name);
   assert.equal(names.length, 3);
   assert.equal(new Set(names.map(name => name.toLowerCase())).size, 3);
-  assert.ok(names.every(name => !name.includes('/') && !name.includes('\\')));
-  assert.ok(names.some(name => name === 'same.jpg'));
-  assert.ok(names.some(name => name === 'same (2).jpg'));
-  assert.ok(names.some(name => name === 'unsafe_.png'));
+  assert.ok(names.every(name => !name.includes('/') && !name.includes('\\\\')));
+  assert.ok(names.includes('same.jpg'));
+  assert.ok(names.includes('same (2).jpg'));
+  assert.ok(names.includes('unsafe_.png'));
+  assert.equal(anchor.clicked, true);
   assert.equal(anchor.download, 'aster-photos-2026-12-13.zip');
   assert.equal(button.disabled, false);
-  assert.match(status.textContent, /3枚を書き出したよ/);
-  assert.ok(clicks.some(message => message.includes('3枚')));
+  assert.match(status.textContent, /ZIP検証済み/);
+  assert.ok(toasts.some(message => message.includes('3枚')));
+});
+
+test('photo ZIP export is blocked when the archive exceeds safe per-image limits', async () => {
+  class FakeZip { constructor() {} file() { throw new Error('must not build ZIP'); } }
+  const status = { textContent: '' }, button = { disabled: false, textContent: '' };
+  const anchor = { clicked: false, click() { this.clicked = true; }, remove() {} };
+  const context = {
+    window: { JSZip: FakeZip }, JSZip: FakeZip,
+    openPhotoDB: async () => {},
+    photoTransaction: () => ({ getAll: () => {
+      const request = {};
+      queueMicrotask(() => { request.result = [{ name: 'too-big.jpg', blob: { size: 19 * 1024 * 1024 } }]; request.onsuccess(); });
+      return request;
+    } }),
+    document: { getElementById: id => id === 'photoImportStatus' ? status : button, createElement: () => anchor, body: { appendChild() {} } },
+    URL: { createObjectURL() { throw new Error('download must not start'); } },
+    setTimeout() {}, iso: () => '2026-12-13', toast() {}, Blob,
+  };
+  const exportPhotoZip = vm.runInNewContext(exportMatch[0] + '; exportPhotoZip', context);
+  await exportPhotoZip();
+  assert.equal(anchor.clicked, false);
+  assert.match(status.textContent, /18MB/);
+  assert.equal(button.disabled, false);
 });
 
 test('settings clearly explains that JSON data backup excludes the separate photo archive', () => {
