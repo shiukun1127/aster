@@ -12,7 +12,7 @@ GitHub Actionsの積み上げPR対応は、共通workflowと各base branch上の
 2. **Stage B — main callerを切替**: Stage Aがmainに入った後、mainのcallerを `pull_request.branches: ["**"]` で全base branch対象にし、Stage Aで導入した共通workflowをimmutable SHAで呼び出す。 `pull_request_target` は使用しない。権限は `contents: read` を基本とし、secretsは継承しない。
 3. **Stage C — active stackへcallerを展開**: 子PRのbase branchにcaller workflowが存在しないとpull_requestイベントの起点が作れないため、各active stackの親から順にcallerを展開する。既存のDB integration jobなどbranch固有の検証は削除せず、共通regressionとは別jobとして保持する。
 4. **Stage D — event実証**: main宛PR、`test/**` 宛PR、`feat/**` 宛PR、`fix/**` 宛PRを各1件以上用意し、workflow runのevent、base/head SHA、job一覧を確認する。特に#173系のbaseにcallerを置いた後、子PRで起動することを確認する。
-5. **Stage E — required check提案**: stableなjob名とexact-head runが確認できてから管理者にrequired status check案を提示する。branch protectionは読み取り権限が得られるまで未確認とし、承認なしに変更しない。
+5. **Stage E — required check提案**: stableなjob名とexact-head runが確認できてから管理者にrequired status check案を提示する。2026-12-13時点のmain branch objectは`protected=false` / `protection.enabled=false`。別rulesetの有無は未確認。管理者の承認なしに設定変更しない。
 
 設計上の注意:
 - mainのworkflowだけを変更しても、古いstack base branchにworkflowが自動で伝播するわけではない。
