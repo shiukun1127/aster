@@ -49,7 +49,7 @@ function buildWeeklyLearningReport({
       const identity = typeof event.id === 'string' && event.id
         ? String(event.id)
         : 'legacy-event-' + eventIndex;
-      const key = reviewKey + '|' + identity;
+      const key = JSON.stringify([reviewKey, identity]);
       if (seenEvents.has(key)) continue;
       seenEvents.add(key);
       reviewEvents.push(event);
@@ -60,12 +60,12 @@ function buildWeeklyLearningReport({
     // distinct due occurrence once, even if the same history event was duplicated.
     for (const event of history) {
       if (!event || typeof event !== 'object' || !inRange(event.dueDate)) continue;
-      dueOccurrences.add(reviewKey + '|' + event.dueDate);
+      dueOccurrences.add(JSON.stringify([reviewKey, event.dueDate]));
     }
 
     // An unfinished item contributes its current scheduled due occurrence.
     if (review.completed !== true && inRange(review.dueDate)) {
-      dueOccurrences.add(reviewKey + '|' + review.dueDate);
+      dueOccurrences.add(JSON.stringify([reviewKey, review.dueDate]));
     }
   }
 
