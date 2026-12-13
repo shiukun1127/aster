@@ -103,8 +103,11 @@ test('unit summaries aggregate only explicit breakdowns with sample size and lat
   assert.equal(result.units[0].correctCount, 11);
   assert.equal(result.units[0].sessionCount, 2);
   assert.equal(result.units[0].accuracy, 11 / 15);
-  assert.equal(result.units[0].retryCount, 3);
-  assert.equal(result.units[0].hintCount, 1);
+  assert.equal(result.units[0].retryCount, undefined);
+  assert.equal(result.units[0].hintCount, undefined);
+  assert.deepEqual(JSON.parse(JSON.stringify(result.sessionSummary)), {
+    sessionCount: 2, questionCount: 15, correctCount: 11, retryCount: 3, hintCount: 1
+  });
   assert.equal(result.units[0].latestDate, '2026-12-14');
 });
 
