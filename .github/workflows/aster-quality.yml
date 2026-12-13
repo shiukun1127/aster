@@ -2,12 +2,13 @@ name: ASTER quality gates
 
 on:
   pull_request:
-    branches: [main]
+    branches: [main, "test/**", "fix/**", "feat/**"]
   push:
     branches:
       - main
       - "foundation/**"
       - "improve/**"
+      - "test/**"
   workflow_dispatch:
 
 permissions:
@@ -52,6 +53,11 @@ jobs:
         run: supabase db reset
       - name: Run pgTAP database tests
         run: supabase test db
+      - name: Prove snapshot concurrency with independent PostgreSQL sessions
+        env:
+          DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:54322/postgres
+          ASTER_RUN_DB_CONCURRENCY: "1"
+        run: node --test supabase/tests/concurrency/snapshot_concurrency.test.mjs
       - name: Stop local Supabase stack
         if: always() && steps.supabase_cli.outcome == 'success'
         run: supabase stop --no-backup
