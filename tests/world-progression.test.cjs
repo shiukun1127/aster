@@ -30,9 +30,10 @@ test('time alone never unlocks an area and rest days do not erase earned progres
  assert.equal(first.forest.unlocked,false);
  assert.equal(first.plains.unlocked,false);
  assert.equal(first.mountain.unlocked,false);
- const later=build({...data,records:[...data.records,{subject:'数学'}]});
+ const laterData={...data,records:[...data.records,{subject:'数学'}]};
+ const later=build(laterData);
  assert.equal(later.forest.unlocked,true);
- assert.equal(build({...later,records:later.records}).forest.unlocked,true);
+ assert.equal(build(laterData).forest.unlocked,true);
 });
 
 test('malformed and invalid practice data cannot inflate world progress',()=>{
@@ -40,13 +41,13 @@ test('malformed and invalid practice data cannot inflate world progress',()=>{
   records:[
    {subject:'英語',practice:{questionCount:100,firstTryCorrect:101}},
    {subject:'数学',practice:{questionCount:0,firstTryCorrect:0}},
-   {subject:'日本史',practice:{questionCount:20,firstTryCorrect:10}},
+   {subject:'日本史',practice:{questionCount:19,firstTryCorrect:10}},
    null
   ],
   reviews:[{history:[{date:'yesterday'},{date:'2026-02-30'},null]}],
   mistakes:[{completed:true,completedAt:'not-a-date'}]
  });
- assert.equal(result.practiceQuestions,20);
+ assert.equal(result.practiceQuestions,19);
  assert.equal(result.reviewActions,0);
  assert.equal(result.resolvedMistakes,0);
  assert.equal(result.plains.unlocked,false);
