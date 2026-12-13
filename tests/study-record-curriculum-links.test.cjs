@@ -132,3 +132,8 @@ test('free-text study content is never used to infer curriculum references', () 
     { id: 'book-a', name: 'Book A', units: [{ id: 'chapter-3', name: 'Chapter 3' }] }
   ]).length, 0);
 });
+
+test('failed record persistence restores the complete prior record array', () => {
+  assert.match(html, /let previousRecords=db\.records\.slice\(\)[\s\S]*?if\(!save\(\)\)\{db\.records=previousRecords/);
+  assert.match(idx.content, /curriculumRefs:recordCurriculumRefsFromPicker\(\)/);
+});
