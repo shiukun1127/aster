@@ -260,7 +260,7 @@ test('a real photo ZIP imports into IndexedDB and exports with verified contents
       request.onsuccess = () => resolve(request.result.map(item => item.name));
     });
   });
-  expect(names).toEqual(['one.jpg']);
+  expect(names).toEqual(['trip/one.jpg']);
 
   const downloadPromise = page.waitForEvent('download');
   await page.locator('#exportPhotos').click();
@@ -268,8 +268,8 @@ test('a real photo ZIP imports into IndexedDB and exports with verified contents
   const exportedBytes = await fs.promises.readFile(await download.path());
   const exportedZip = await JSZip.loadAsync(exportedBytes, { checkCRC32: true });
   const exportedNames = Object.values(exportedZip.files).filter(file => !file.dir).map(file => file.name);
-  expect(exportedNames).toEqual(['one.jpg']);
-  expect(await exportedZip.file('one.jpg').async('nodebuffer')).toEqual(imageBytes);
+  expect(exportedNames).toEqual(['trip/one.jpg']);
+  expect(await exportedZip.file('trip/one.jpg').async('nodebuffer')).toEqual(imageBytes);
   await expect(page.locator('#photoImportStatus')).toContainText('ZIP検証済み');
 });
 
