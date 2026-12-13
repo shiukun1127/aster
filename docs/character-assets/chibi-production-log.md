@@ -20,7 +20,7 @@ Status: prototype stage; no new chibi is production-approved or integrated.
 - Pose: full-body wave while holding the ornate vine-wrapped bow; distinct from the official standing pose.
 - Identity checks: dark green hair, green eyes, gold floral hair ornament, botanical forest-green cloak, white shirt, leather straps, quiver, floral bow, dark trousers, and boots are represented.
 - Critical defect: the checkerboard transparency preview is baked into the RGB pixels. The output has no alpha channel and is NOT a transparent cutout.
-- Current status: visual prototype only. Do not commit as a production transparent character asset. A clean transparent regeneration or carefully verified background extraction is required.
+- Current status: v1 is visual-only and rejected for production. A second generation (v2) now exists as a 1254×1254 RGBA PNG with all four corner alpha values verified as 0. v2 is locally generated but not committed; inspect edge fringe and target-size readability before approval.
 
 ## Itsuki — reference gate cleared
 
@@ -42,3 +42,13 @@ Status: prototype stage; no new chibi is production-approved or integrated.
 7. Commit the binary locally, register the final path and metadata, connect only to the intended UI, and verify online/offline behavior.
 
 Do not turn an unapproved prototype into a production asset. Do not combine irregular transparent character cutouts into a sheet.
+
+
+### Nagi — v2 transparent regeneration
+
+- Output: `/mnt/data/a_clean_chibi_style_anime_illustration_on_a_transp.png`
+- Dimensions: 1254×1254.
+- Format/mode: PNG / RGBA.
+- Alpha verification: all four corner pixels have alpha 0; genuine transparency is present (unlike v1).
+- Pose: open-hand wave with ornate floral bow held upright in the other hand.
+- Status: local candidate; not committed to the repository, not UI-tested, and not production-approved.
