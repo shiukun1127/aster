@@ -91,6 +91,7 @@ test('rejects invalid persisted progression field types and ranges', () => {
 
 
 
+
 test('persisted state registry covers every db property referenced by the app', () => {
   const registryMatch = html.match(/const PERSISTED_STATE_FIELDS=Object\.freeze\(\[([\s\S]*?)\]\);/);
   assert.ok(registryMatch, 'persistent state field registry must exist');
@@ -100,8 +101,8 @@ test('persisted state registry covers every db property referenced by the app', 
   const validator = html.match(/function validateStoredCollections\(data\)\{[\s\S]*?\n\}/)?.[0] || '';
   for (const field of registered) {
     assert.ok(
-      validator.includes(\`'\${field}'\`) || validator.includes(\`data.\${field}\`),
-      \`persisted field "\${field}" must have an explicit validation policy\`
+      validator.includes("'" + field + "'") || validator.includes("data." + field),
+      'persisted field "' + field + '" must have an explicit validation policy'
     );
   }
 });
