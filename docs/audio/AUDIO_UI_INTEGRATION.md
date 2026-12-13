@@ -29,3 +29,13 @@ The controller also has a quiet procedural ambience fallback for the world atlas
 - Stops when leaving the atlas, muting, setting ambience volume to zero, or destroying the controller.
 - A reviewed local atlas ambience track takes priority; the procedural layer is not stacked with it.
 - This is a navigation atmosphere prototype, not a finished regional soundscape. Region-specific audio remains blocked on approved world-canon/location IDs.
+
+## Region and location audio routing
+
+The manifest/controller contract now supports approved `regionIds` and optional `locationIds` on region-context tracks.
+
+- `setLocation(regionId, locationId)` accepts stable slug-shaped IDs and switches to the region context.
+- An exact location track wins over its region-level fallback; otherwise the region track is used.
+- Region/location selectors are validated by the runtime and JSON Schema. Location IDs require region IDs, and scoped tracks must use the region context.
+- No canonical region or location IDs are populated yet. #53 has not approved a world-canon registry, and #88's World Atlas / Region / Location hierarchy remains a planned dependency. This is a routing contract only; it does not invent or expose placeholder regions as production content.
+- When no approved regional audio exists, the controller stays silent for region BGM/ambience. It does not reuse the map's procedural ambience as if it were a regional soundscape.
