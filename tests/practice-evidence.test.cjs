@@ -13,6 +13,7 @@ const refB = { curriculumId: 'book-a', unitId: 'unit-2', curriculumName: 'Book A
 const base = {
   id: 'practice-1',
   date: '2026-12-13',
+  occurredAt: '2026-12-13T09:15:30.000Z',
   subject: '数学',
   questionCount: 10,
   correctCount: 7,
