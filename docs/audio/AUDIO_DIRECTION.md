@@ -123,26 +123,27 @@ Record source URL or production brief, creator, license/permission evidence, att
 
 ## 9. Staged delivery
 
-### Stage A — registry foundation (this PR)
+### Stage A — registry foundation (completed)
 - Publish sound direction and context map.
 - Add a versioned manifest schema and an empty manifest.
-- Add no binary audio, no runtime playback, and no save changes.
+- Require local assets, provenance, rights clearance, and human approval before file-backed playback.
 
-### Stage B — playback adapter
-- Implement a small isolated audio controller after confirming app preferences/storage ownership.
-- Add master mute and category preferences with rollback on persistence failure.
-- Add one BGM and one-shot effect support, with silence fallback.
-- Add deterministic unit tests for concurrency, teardown, missing asset, denied playback, and preference rollback.
+### Stage B — playback adapter (implemented prototype; PR #141)
+- Add an isolated audio controller with independent BGM, ambience, UI, voice, and motif preferences.
+- Require explicit user activation and persist preferences separately from learning records.
+- Validate local paths, formats, gain, loop metadata, rights, and review status.
+- Add regression coverage for unlock gating, teardown, denied playback, home/atlas procedural fallback lifecycle, and scoped region/location track resolution.
+- Remaining: persistence-failure rollback, crossfade, visibility/background recovery, and one-shot UI cue playback.
 
-### Stage C — home vertical slice
-- Add one original, rights-cleared home BGM and a few short UI cues.
-- Verify user-gesture enablement, mute, category controls, transitions, offline behavior, and no timer interference.
-- Verify iPhone Safari and installed PWA.
+### Stage C — home and atlas vertical slices (partially implemented)
+- Add procedural home and world-atlas ambience prototypes as temporary fallbacks; these are not finished compositions.
+- Add approved original home BGM and short UI cues after composition and listening review.
+- Verify offline behavior, no timer interference, and iPhone Safari / installed PWA playback.
 
-### Stage D — place and story
-- Add one canon-approved location soundscape with #53/#88.
-- Add scene cue references with #30.
-- Add event cue references with #57.
+### Stage D — region, story, and event (routing foundation only)
+- Add manifest selectors for approved `regionIds` and optional `locationIds`; location-specific tracks take priority over region fallback.
+- Do not populate region/location IDs or ship regional tracks until #53 canon and #88 location IDs are approved.
+- Add scene cue references with #30 and event cue references with #57 after their data contracts are ready.
 - Only then consider optional character motifs and voice.
 
 ## 10. Acceptance criteria
@@ -154,7 +155,7 @@ Record source URL or production brief, creator, license/permission evidence, att
 - [ ] Audio remains optional and all functions work when muted.
 - [x] Playback is user-gesture initiated and denied/missing playback degrades safely.
 - [x] BGM/ambience/UI/voice preferences are independent and reversible.
-- [ ] No duplicate BGM or orphaned playback survives context teardown.
+- [x] Procedural home/atlas layers and file-backed tracks stop on context teardown in automated regression tests.\n- [ ] Crossfade and browser visibility/background recovery are implemented.
 - [ ] Study timer, records, story progress, and backups remain unaffected.
 - [ ] iPhone Safari/PWA verification is recorded separately from automated tests.
 
@@ -163,5 +164,5 @@ Record source URL or production brief, creator, license/permission evidence, att
 - No binary audio production in this PR.
 - No voice acting or character voice synthesis.
 - No automatic generation of twelve character themes.
-- No runtime playback integration or save-schema modification.
+- No study save-schema modification; the optional audio runtime is implemented as a separate preference/controller layer.
 - No regional instrument/cultural canon without #53 review.
