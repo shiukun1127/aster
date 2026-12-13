@@ -54,6 +54,7 @@ test('does not infer unit accuracy from unlinked or multi-unit sessions without 
     curriculumRefs: [],
     unitBreakdown: undefined
   };
+  const linkedWithoutBreakdown = { ...event({ id: 'linked-no-breakdown' }), unitBreakdown: undefined };
   const multi = {
     ...event({ id: 'multi' }),
     curriculumRefs: [
@@ -62,9 +63,10 @@ test('does not infer unit accuracy from unlinked or multi-unit sessions without 
     ],
     unitBreakdown: undefined
   };
-  const result = buildPracticeBasedDailyRecommendations([unlinked, multi], { today });
+  const result = buildPracticeBasedDailyRecommendations([unlinked, linkedWithoutBreakdown, multi], { today });
   assert.equal(result.candidates.length, 0);
   assert.equal(result.diagnostics.unlinkedSessionCount, 1);
+  assert.equal(result.diagnostics.linkedSessionsWithoutUnitBreakdownCount, 2);
   assert.equal(result.diagnostics.multiUnitWithoutBreakdownCount, 1);
 });
 
