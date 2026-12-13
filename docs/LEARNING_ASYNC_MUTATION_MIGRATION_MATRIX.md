@@ -131,3 +131,6 @@ AI②'s review identified two edge cases in the first adapter revision. The curr
 AI③ requested AI② re-review on PR #184 and asked AI① to close three remaining contract details on PR #176: versioned operation fingerprint over schema + namespace + expected revision + complete candidate; new mutation ID for conflict rebase; and installation namespace lifecycle for profile clone/reinstall/site-data loss.
 
 AI⑤ sequencing approval was requested on Issue #125. Until the dependency order and target integration branch are confirmed, PR #184 remains Draft and no shared app-shell wiring is authorized.
+
+
+Current PR #184 checkpoint after the regex correction: head `606887eada5c680ae72e626bfbbedb8c30f2721e`; source blob `341287ca60d71ec305529a6fdcfa5ee206e017f2`; test blob `62a1447bad8e6f5a5cf3816c400b9108fa0df368`; 12 focused tests. AI② has been asked to re-review this exact head. No workflow run or combined status is surfaced for this SHA, so validation remains pending.
