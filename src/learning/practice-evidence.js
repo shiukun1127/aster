@@ -14,8 +14,8 @@ function isCount(value, { min = 0, max = Number.MAX_SAFE_INTEGER } = {}) {
 }
 
 function validateCurriculumRefs(refs) {
-  if (!Array.isArray(refs) || refs.length === 0 || refs.length > MAX_REFS) {
-    return { valid: false, reason: 'curriculumRefs must contain 1..100 references' };
+  if (!Array.isArray(refs) || refs.length > MAX_REFS) {
+    return { valid: false, reason: 'curriculumRefs must be an array of at most 100 references' };
   }
   const seen = new Set();
   for (const ref of refs) {
@@ -71,7 +71,7 @@ function validatePracticeEvent(event) {
   if (!refsResult.valid) return refsResult;
 
   if (event.unitBreakdown !== undefined) {
-    if (!Array.isArray(event.unitBreakdown) ||
+    if (event.curriculumRefs.length === 0 || !Array.isArray(event.unitBreakdown) ||
         event.unitBreakdown.length !== event.curriculumRefs.length) {
       return { valid: false, reason: 'unitBreakdown must cover every linked unit exactly once' };
     }
