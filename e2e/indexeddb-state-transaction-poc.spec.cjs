@@ -37,6 +37,18 @@ function canonicalizeJcs(value) {
   }
   if (Array.isArray(value)) {
     const parts = [];
+    for (const key of Reflect.ownKeys(value)) {
+      if (key === 'length') continue;
+      if (typeof key !== 'string' || !/^(0|[1-9][0-9]*)$/.test(key) ||
+          Number(key) >= value.length || String(Number(key)) !== key) {
+        throw new TypeError('Array extra properties are not supported');
+      }
+      const descriptor = Object.getOwnPropertyDescriptor(value, key);
+      if (!descriptor || !descriptor.enumerable ||
+          !Object.prototype.hasOwnProperty.call(descriptor, 'value')) {
+        throw new TypeError('Array accessors/non-enumerable properties are not supported');
+      }
+    }
     for (let index = 0; index < value.length; index += 1) {
       if (!Object.prototype.hasOwnProperty.call(value, index)) {
         throw new TypeError('Sparse arrays are not supported');
@@ -46,6 +58,9 @@ function canonicalizeJcs(value) {
     return '[' + parts.join(',') + ']';
   }
   if (typeof value === 'object') {
+    if (Reflect.ownKeys(value).some(key => typeof key === 'symbol')) {
+      throw new TypeError('Symbol keys are not supported');
+    }
     const prototype = Object.getPrototypeOf(value);
     if (prototype !== Object.prototype && prototype !== null) {
       throw new TypeError('Only plain objects are supported');
@@ -463,9 +478,28 @@ test('versioned request fingerprint binds schema, namespace, revision, format, a
     expect(requestFingerprint(changed)).not.toBe(original);
   }
 
+  expect(requestFingerprint({
+    ...base,
+    candidate: { second: 2, first: 1 }
+  })).toBe(requestFingerprint({
+    ...base,
+    candidate: { first: 1, second: 2 }
+  }));
   expect(() => requestFingerprint({ ...base, candidate: { invalid: undefined } })).toThrow();
   expect(() => requestFingerprint({ ...base, candidate: { invalid: Number.NaN } })).toThrow();
   expect(() => requestFingerprint({ ...base, candidate: new Date() })).toThrow();
+  const symbolKeyed = { ...base.candidate, [Symbol('unsupported')]: true };
+  expect(() => requestFingerprint({ ...base, candidate: symbolKeyed })).toThrow();
+  const namedArray = [1, 2];
+  namedArray.extra = true;
+  expect(() => requestFingerprint({ ...base, candidate: { values: namedArray } })).toThrow();
+  const sparseArray = [];
+  sparseArray.length = 2;
+  sparseArray[1] = 1;
+  expect(() => requestFingerprint({ ...base, candidate: { values: sparseArray } })).toThrow();
+  const accessor = {};
+  Object.defineProperty(accessor, 'value', { enumerable: true, get() { return 1; } });
+  expect(() => requestFingerprint({ ...base, candidate: accessor })).toThrow();
 });
 
 test('completed pending stage remains recoverable after page interruption', async ({ page, context }) => {
