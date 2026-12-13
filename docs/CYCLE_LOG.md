@@ -150,3 +150,30 @@
 - Preserve least privilege. Do not switch to `pull_request_target` merely to force checks for fork/stacked PRs; it can expose privileged base context to untrusted code.
 - No workflow file, app runtime, shared contract, branch protection, branch ref, or PR state was changed in this cycle.
 - PR #175 remains Draft at head `dd7c29849cd8bfc385ce5c6623aed70e206a429a`; the current head has not yet been verified by a workflow run at this audit point.
+
+## Cycle 02 — CI reusable workflow architecture (2026-12-13 12:04Z)
+
+### Latest exact-head CI confirmation
+
+- PR #175 head `4a1f93c1d75f14251faebd49d6858ecabfe5b50f`: Workflow Run #49107191804 completed successfully. Regression tests job and all listed steps succeeded.
+- PR #175 remains Draft, base main `fb62d547eee46d39131aa24121b3998789adda73`, 20 commits ahead / 0 behind, exactly seven documentation files changed, GitHub mergeable=true. No merge approval implied.
+
+### Reusable workflow design decision (proposed)
+
+- Preferred architecture: a reusable workflow with `workflow_call` for common Node regression, plus a small caller workflow present on each active PR base branch.
+- Rollout must be staged: (A) introduce reusable workflow without replacing existing caller; (B) after it is on main, update main caller to invoke it using an immutable commit SHA and `pull_request.branches: ["**"]`; (C) propagate compatible callers through active stacked base branches in parent-first order; (D) verify actual PR events on main/test/feat/fix base branches; (E) propose required checks only after stable job names and exact-head evidence.
+- Existing branch-specific DB integration jobs must remain enabled where needed. Do not flatten them away when centralizing Node regression.
+- Browser journeys remain a separate later integration slice, gated by the accepted #148/#159 implementation and path coverage.
+- Use `pull_request`, not `pull_request_target`; minimum `contents: read`; do not inherit secrets.
+- Pin reusable workflow references to immutable SHAs and update callers deliberately when the reusable workflow changes.
+- GitHub reads workflow definitions from the PR base context; a main-only change does not automatically repair an old stack base. Each active base branch needs a caller before child PRs can rely on the trigger.
+- Keep concurrency scoped per PR/ref; measure duplicate push/PR runs before optimizing.
+
+### Evidence and unresolved decisions
+
+- main caller: `pull_request.branches: [main]`; Node regression only.
+- #168 base caller: base filter includes main/test/fix/feat and has a separate Supabase DB job.
+- #173 base caller: base filter main only; no DB job; exact #173 head has no PR workflow run.
+- #68 remains stale (1 ahead / 35 behind current main) and is not to be merged as-is.
+- This cycle changed documentation only. No workflow, application code, branch, PR base, branch protection, secret, or user data was changed.
+- Next implementation candidate: Stage A reusable workflow-only PR from current main; Stage B caller PR only after Stage A lands. Active-stack propagation requires parent-owner coordination and must not rewrite existing branches.
