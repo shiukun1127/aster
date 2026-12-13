@@ -148,7 +148,7 @@ test('full backup ZIP normalizes legacy IDs and unsafe filenames', async () => {
   };
   const original = new Blob([Buffer.from('legacy-photo')], { type: 'image/jpeg' });
   const archive = await context.createAsterFullBackupZip(envelope, [{
-    id: 'legacy:my old photo.jpg', name: 'folder/old\\u0000photo.jpg', type: 'image/jpeg', blob: original
+    id: 'legacy:my old photo.jpg', name: 'folder/old' + String.fromCharCode(0) + 'photo.jpg', type: 'image/jpeg', blob: original
   }]);
   const bytes = new Uint8Array(await archive.arrayBuffer());
   Object.defineProperty(bytes, 'size', { value: archive.size });
