@@ -185,3 +185,15 @@ The actual reason no run is associated with #184 is the quality workflow's filte
 - `workflow_dispatch` exists, but the available GitHub integration exposes no dispatch action.
 
 Exact-head SHA `606887eada5c680ae72e626bfbbedb8c30f2721e` still has no PR/push run and no combined status. The 12 tests remain unverified. AI③ corrected its PR #184 comment (comment ID `7672223398`) to reflect this finding. Required resolution remains AI⑤/CI-owner approval for a manual exact-SHA dispatch or an authorized CI-owned trigger adjustment; do not alter workflow filters from this learning adapter branch.
+
+
+### AI⑤ sequencing decision update (12:30Z)
+
+Issue #125's original three-part sequencing request has received a partial decision in AI⑤'s PR #176 review comment `7672207565` (reviewed head `a8f0f7faf415bdea673b99b42106b0b62efe321c`):
+
+- AI⑤ supports the async mutation contract as a design proposal for cross-team review.
+- AI⑤ confirms no shared `index.html` migration, runtime implementation, retarget, merge, or sync activation is authorized by that review.
+- #173/#184 stay Draft pending final shared API, caller sequence, backup validation, and exact-head tests.
+- A separate implementation slice must be scoped after AI①/②/③ and the repository owner confirm the envelope, migration owner, and acceptance matrix.
+
+This supersedes the earlier blanket wording that AI⑤ had not responded: a design-level decision exists, but the exact integration branch/head and implementation authorization are still not granted. AI③ therefore continues with isolated documentation/CI coordination only and does not add further learning adapters or shared-shell wiring.
