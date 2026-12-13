@@ -6,7 +6,7 @@ const html=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
 
 function submitHandler(formId){
   const marker="document.getElementById('"+formId+"').addEventListener('submit',e=>{";
-  const line=html.split('\\n').find(value=>value.includes(marker));
+  const line=html.split(String.fromCharCode(10)).find(value=>value.includes(marker));
   assert.ok(line,formId+' submit handler must exist');
   return line;
 }
