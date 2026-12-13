@@ -19,6 +19,17 @@ test('fresh launch renders the home screen and primary navigation', async ({ pag
   await expect(page.locator('.brand').first()).toHaveText('ASTER');
   await expect(page.locator('.aster-v4-bottom button[aria-label="記録"]')).toBeVisible();
   await expect(page.locator('#recordForm')).toHaveCount(1);
+
+  // The record page initializes the review scheduler during startup. Exercise
+  // its filter handlers so initialization regressions are caught in Chromium.
+  await page.locator('.aster-v4-bottom button[aria-label="記録"]').click();
+  await expect(page.locator('#reviewPlanner')).toBeVisible();
+  await expect(page.locator('[data-review-filter="due"]')).toHaveClass(/active/);
+  await page.locator('[data-review-filter="all"]').click();
+  await expect(page.locator('[data-review-filter="all"]')).toHaveClass(/active/);
+  await page.locator('[data-review-filter="due"]').click();
+  await expect(page.locator('[data-review-filter="due"]')).toHaveClass(/active/);
+
   expect(pageErrors).toEqual([]);
 });
 
