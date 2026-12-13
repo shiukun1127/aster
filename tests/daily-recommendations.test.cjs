@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { buildPracticeBasedDailyRecommendations, buildDueReviewRecommendations } = require('../src/learning/daily-recommendations');
+const { buildPracticeBasedDailyRecommendations, buildDueReviewRecommendations, buildEvidenceBasedDailyPlan } = require('../src/learning/daily-recommendations');
 
 const today = '2026-12-13';
 
@@ -206,4 +206,79 @@ test('recommendation generation is read-only and bounded', () => {
   const result = buildPracticeBasedDailyRecommendations(input, { today, maxCandidates: 1 });
   assert.equal(JSON.stringify(input), before);
   assert.equal(result.candidates.length, 1);
+});
+
+
+test('delegates scheduling to the existing planner and preserves source evidence', () => {
+  const practice = event({ id: 'practice-low', correctCount: 2 });
+  const reviews = [
+    { id: 'review-late', subject: '国語', title: '古文助動詞', dueDate: '2026-12-10', completed: false }
+  ];
+  const existingTasks = [{ id: 'existing', subject: '英語', title: '英単語', date: today, minutes: 25, done: false }];
+  const before = JSON.stringify({ practice, reviews, existingTasks });
+  let received;
+  const result = buildEvidenceBasedDailyPlan({
+    practiceEvents: [practice],
+    reviews,
+    existingTasks,
+    today,
+    availableMinutes: 50,
+    planBuilder(candidates, tasks, minutes, date) {
+      received = { candidates, tasks, minutes, date };
+      return {
+        tasks: candidates.slice(0, 2).map(candidate => ({
+          subject: candidate.subject,
+          title: candidate.title,
+          minutes: 25,
+          priorityScore: candidate.score,
+          reason: candidate.reasons.join(' ／ ')
+        })),
+        plannedMinutes: 50,
+        remainingMinutes: 0,
+        reason: 'ready',
+        recommendedBreakMinutes: 5
+      };
+    }
+  });
+  assert.equal(result.valid, true);
+  assert.equal(received.minutes, 50);
+  assert.equal(received.date, today);
+  assert.equal(received.tasks, existingTasks);
+  assert.deepEqual(received.candidates.map(candidate => candidate.source), ['due-review', 'practice']);
+  assert.equal(result.tasks[0].recommendationSource, 'due-review');
+  assert.equal(result.tasks[0].reviewId, 'review-late');
+  assert.equal(result.tasks[1].recommendationSource, 'practice');
+  assert.equal(result.tasks[1].curriculumRefs[0].unitId, 'unit-1');
+  assert.equal(result.diagnostics.candidateCount, 2);
+  assert.equal(JSON.stringify({ practice, reviews, existingTasks }), before);
+});
+
+test('passes zero-minute rest days unchanged to the planner and creates no tasks', () => {
+  let receivedMinutes;
+  const result = buildEvidenceBasedDailyPlan({
+    practiceEvents: [],
+    reviews: [],
+    today,
+    availableMinutes: 0,
+    planBuilder(candidates, existingTasks, minutes) {
+      receivedMinutes = minutes;
+      assert.deepEqual(candidates, []);
+      return { tasks: [], plannedMinutes: 0, remainingMinutes: 0, reason: 'rest', recommendedBreakMinutes: 0 };
+    }
+  });
+  assert.equal(result.valid, true);
+  assert.equal(receivedMinutes, 0);
+  assert.deepEqual(result.tasks, []);
+  assert.equal(result.plan.reason, 'rest');
+});
+
+test('does not invent a fallback planner or accept an invalid planner result', () => {
+  assert.equal(buildEvidenceBasedDailyPlan({ today, practiceEvents: [], reviews: [] }).valid, false);
+  const result = buildEvidenceBasedDailyPlan({
+    today,
+    practiceEvents: [],
+    reviews: [],
+    planBuilder: () => ({ tasks: 'not-an-array' })
+  });
+  assert.equal(result.valid, false);
 });
