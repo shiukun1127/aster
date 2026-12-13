@@ -29,7 +29,7 @@ function harness(step = 0, { failSave = false } = {}) {
     renderReviews() {},
     toast(message) { messages.push(message); }
   };
-  vm.runInNewContext(reviewSource + '\nglobalThis.reviewApi={completeReview};', context);
+  vm.runInNewContext(reviewSource + '\nglobalThis.reviewApi={completeReview};', context);\n  context.renderReviews = () => {};
   return { item, api: context.reviewApi, messages };
 }
 
