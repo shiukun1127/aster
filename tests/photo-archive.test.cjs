@@ -162,3 +162,23 @@ test('full backup ZIP export refuses a primary data envelope that import would r
   };
   await assert.rejects(context.createAsterFullBackupZip(envelope, []), /backup data too large/);
 });
+
+
+test('full backup ZIP preserves legacy photo IDs containing filenames and Unicode', async () => {
+  const envelope = {
+    format: 'ASTER_BACKUP', version: 2, exportedAt: '2026-12-13T00:00:00.000Z',
+    data: { records: [], reports: [], bosses: [] }, auxiliary: {}
+  };
+  const legacyId = 'legacy:家族写真 2024.jpg';
+  const original = new Blob([Buffer.from('legacy-photo-bytes')], { type: 'image/jpeg' });
+  const archive = await context.createAsterFullBackupZip(envelope, [{
+    id: legacyId, name: '家族写真 2024.jpg', type: 'image/jpeg', blob: original
+  }]);
+  const bytes = new Uint8Array(await archive.arrayBuffer());
+  Object.defineProperty(bytes, 'size', { value: archive.size });
+  const restored = await context.readAsterFullBackupZip(bytes);
+  assert.equal(restored.photos[0].id, legacyId);
+  assert.equal(restored.photos[0].name, '家族写真 2024.jpg');
+  assert.deepEqual(Buffer.from(await restored.photos[0].blob.arrayBuffer()),
+    Buffer.from(await original.arrayBuffer()));
+});
