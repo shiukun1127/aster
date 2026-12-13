@@ -31,12 +31,12 @@ This is a planning/traceability document. A source attachment is not a local run
 | `haru` | Issue #22 | Transparent | Not confirmed | PR #76 spec | Planned only |
 | `yuna` | Issue #23 | Transparent | Not confirmed | PR #76 spec | Planned only |
 | `noel` | Issue #24 | Transparent | Not confirmed | PR #76 spec | Planned only |
-| `itsuki` | Issue #25 attachment exists, but not visually verified | Unknown | Not confirmed | No spec until official reference is verified | Blocked |
+| `itsuki` | Issue #25, visually verified 2026-12-13 | Transparent RGBA PNG (1024×1536) | Not confirmed | Can now be specified from official reference | Ready for SD planning; no SD binary yet |
 | `akari` | Issue #26 | Transparent | Not confirmed | PR #76 spec | Planned only |
 
 ## Production gates
 
-1. **Source gate:** confirm exact issue attachment and character ID. For Itsuki, stop until the official image is retrievable and visually inspected.
+1. **Source gate:** confirm exact issue attachment and character ID. Itsuki's Issue #25 reference was retrieved and visually inspected on 2026-12-13; its source gate is now cleared.
 2. **Binary gate:** download the source, record exact dimensions / format / alpha behavior, and preserve the original file.
 3. **Approval gate:** record whether the file is only a reference, an approved candidate, or approved for production.
 4. **Localization gate:** commit the actual binary under `assets/characters/<characterId>/...`; do not point runtime code at GitHub user-attachment URLs.
