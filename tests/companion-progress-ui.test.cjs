@@ -5,6 +5,7 @@ const vm = require('node:vm');
 const fs = require('node:fs');
 const path = require('node:path');
 const progress = require('../js/companion-progress.js');
+const scenes = require('../js/story-scenes.js');
 
 function harness(options = {}) {
   const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
@@ -13,7 +14,8 @@ function harness(options = {}) {
   assert.notEqual(start, -1);
   assert.ok(end > start);
   const nodes = {
-    storyCompleteButton: { style: { display: 'none' } },
+    storyAdvanceButton: { style: { display: 'none' }, textContent: '' },
+    storySceneProgress: { style: { display: 'none' }, textContent: '' },
     storyEyebrow: { textContent: '' },
     storyTitle: { textContent: '' },
     storyText: { textContent: '' },
@@ -22,10 +24,13 @@ function harness(options = {}) {
   };
   const context = {
     ASTERCompanionProgress: progress,
+    ASTERStoryScenes: scenes,
     db: options.db || { companionProgress: { version: 1, episodes: {} } },
     activeCompanionEpisodeId: null,
+    activeCompanionEpisode: null,
+    activeCompanionSceneIndex: 0,
     PARTY: [{ id: 'lilia', name: 'リリア', job: '魔法使い', role: 'Mage', unlock: 0 }],
-    COMPANION_EPISODES: { lilia: [
+    COMPANION_EPISODES: options.episodes || { lilia: [
       { id: 'lilia-1', eyebrow: 'EP 01', title: '星の地図', text: '本文1', unlock: 0 },
       { id: 'lilia-2', eyebrow: 'EP 02', title: '夜の灯り', text: '本文2', unlock: 10 }
     ] },
@@ -39,7 +44,7 @@ function harness(options = {}) {
     esc: value => String(value),
     fmt: value => String(value)
   };
-  vm.runInNewContext(html.slice(start, end) + ';globalThis.__testApi={initializeCompanionProgress,setActiveCompanionEpisode,completeActiveCompanionEpisode,renderStoryArchive,openArchiveEpisode}', context);
+  vm.runInNewContext(html.slice(start, end) + ';globalThis.__testApi={initializeCompanionProgress,setActiveCompanionEpisode,completeActiveCompanionEpisode,advanceCompanionScene,renderStoryArchive,openArchiveEpisode}', context);
   return { context, nodes, api: context.__testApi };
 }
 
@@ -58,7 +63,9 @@ test('opening an episode records opened state but requires explicit completion',
   let status = progress.getStatus(context.db.companionProgress, 'lilia-1', true);
   assert.equal(status.opened, true);
   assert.equal(status.completed, false);
-  assert.equal(nodes.storyCompleteButton.style.display, 'block');
+  assert.equal(nodes.storyAdvanceButton.style.display, 'block');
+  assert.equal(nodes.storyAdvanceButton.textContent, '読み終えた！');
+  assert.equal(nodes.storySceneProgress.textContent, 'SCENE 1 / 1');
   assert.equal(nodes.storyTitle.textContent, '星の地図');
   api.completeActiveCompanionEpisode();
   status = progress.getStatus(context.db.companionProgress, 'lilia-1', true);
@@ -72,7 +79,7 @@ test('failed open save restores progress and does not activate the reader', () =
   api.openArchiveEpisode('lilia', 0);
   assert.equal(progress.getStatus(context.db.companionProgress, 'lilia-1', true).opened, false);
   assert.equal(context.activeCompanionEpisodeId, null);
-  assert.equal(nodes.storyCompleteButton.style.display, 'none');
+  assert.equal(nodes.storyAdvanceButton.style.display, 'none');
 });
 
 test('failed completion save keeps the episode opened but not completed', () => {
@@ -84,4 +91,22 @@ test('failed completion save keeps the episode opened but not completed', () => 
   assert.equal(status.opened, true);
   assert.equal(status.completed, false);
   assert.equal(context.activeCompanionEpisodeId, 'lilia-1');
+});
+
+test('multi-scene episodes advance in order and complete only on the final scene', () => {
+  const { api, context, nodes } = harness({ episodes: { lilia: [
+    { id: 'lilia-multi', eyebrow: 'EP MULTI', title: '二つの場面', text: '旧本文', unlock: 0,
+      scenes: [{ id: 'first', text: '第一場面' }, { id: 'second', text: '第二場面' }] }
+  ] } });
+  api.openArchiveEpisode('lilia', 0);
+  assert.equal(nodes.storyText.textContent, '第一場面');
+  assert.equal(nodes.storySceneProgress.textContent, 'SCENE 1 / 2');
+  assert.equal(nodes.storyAdvanceButton.textContent, '次の場面へ →');
+  api.advanceCompanionScene();
+  assert.equal(nodes.storyText.textContent, '第二場面');
+  assert.equal(nodes.storySceneProgress.textContent, 'SCENE 2 / 2');
+  assert.equal(nodes.storyAdvanceButton.textContent, '読み終えた！');
+  assert.equal(progress.getStatus(context.db.companionProgress, 'lilia-multi', true).completed, false);
+  api.advanceCompanionScene();
+  assert.equal(progress.getStatus(context.db.companionProgress, 'lilia-multi', true).completed, true);
 });
