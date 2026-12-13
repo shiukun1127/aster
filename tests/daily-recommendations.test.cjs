@@ -403,3 +403,91 @@ test('allows due-review recommendations to be disabled and validates the cap', (
     planBuilder: actualBuildDailyPlanDraft
   }).valid, false);
 });
+
+test('builds subject-only mock goal gaps from the latest non-future mock result', () => {
+  const result = buildSubjectGoalSignals(
+    { 英語: 80, 数学: 70, 国語: 75, 不正: 120 },
+    [
+      { date: '2026-12-12', subjectScores: { 英語: 60, 数学: 72 } },
+      { date: '2026-12-14', subjectScores: { 英語: 10, 数学: 10 } },
+      { date: '2026-12-10', subjectScores: { 英語: 65, 数学: 68 } }
+    ],
+    today
+  );
+  assert.equal(result.valid, true);
+  assert.equal(result.latestMockDate, '2026-12-12');
+  assert.equal(result.signals.英語.gapPoints, 20);
+  assert.equal(result.signals.数学.status, 'target-met');
+  assert.equal(result.signals.国語.status, 'missing-result');
+  assert.equal(result.signals.不正, undefined);
+});
+
+test('summarizes recent actual workload separately from planned workload without changing either', () => {
+  const records = [
+    { date: today, minutes: 90, subject: '英語' },
+    { date: '2026-12-10', minutes: 60, subject: '数学' },
+    { date: '2026-12-05', minutes: 200, subject: '日本史' },
+    { date: '2026-12-14', minutes: 200, subject: '国語' }
+  ];
+  const tasks = [
+    { date: today, minutes: 50, done: true },
+    { date: '2026-12-11', minutes: 40, done: false },
+    { date: '2026-12-05', minutes: 100, done: false }
+  ];
+  const before = JSON.stringify({ records, tasks });
+  const result = summarizeRecentWorkload(records, tasks, today);
+  assert.equal(result.actualMinutes, 150);
+  assert.equal(result.plannedMinutes, 90);
+  assert.equal(result.studiedDays, 2);
+  assert.equal(result.completedTaskCount, 1);
+  assert.equal(result.differenceMinutes, 60);
+  assert.equal(JSON.stringify({ records, tasks }), before);
+});
+
+test('adds a modest subject goal signal to practice priority without assigning mock scores to units', () => {
+  const result = buildEvidenceBasedDailyPlan({
+    practiceEvents: [event({ id: 'goal-gap-practice', subject: '英語', correctCount: 5 })],
+    reviews: [],
+    today,
+    availableMinutes: 25,
+    mockTargets: { 英語: 80 },
+    mockResults: [{ date: today, subjectScores: { 英語: 60 } }],
+    studyRecords: [{ date: today, minutes: 120, subject: '英語' }],
+    planBuilder: actualBuildDailyPlanDraft
+  });
+  assert.equal(result.valid, true);
+  const task = result.tasks[0];
+  assert.equal(task.recommendationSource, 'practice');
+  assert.equal(task.evidence.subjectGoal.gapPoints, 20);
+  assert.equal(task.evidence.subjectGoal.appliedBonus, 40);
+  assert.equal(task.curriculumRefs[0].unitId, 'unit-1');
+  assert.equal(result.diagnostics.workload.actualMinutes, 120);
+  assert.equal(result.diagnostics.subjectGoals.英語.actualPercent, 60);
+});
+
+test('does not change the available-minute budget based on recent workload', () => {
+  let passedBudget;
+  const result = buildEvidenceBasedDailyPlan({
+    practiceEvents: [],
+    reviews: [],
+    today,
+    availableMinutes: 25,
+    studyRecords: [{ date: today, minutes: 500, subject: '英語' }],
+    planBuilder(candidates, tasks, budget) {
+      passedBudget = budget;
+      return actualBuildDailyPlanDraft(candidates, tasks, budget, today);
+    }
+  });
+  assert.equal(result.valid, true);
+  assert.equal(passedBudget, 25);
+  assert.equal(result.diagnostics.workload.actualMinutes, 500);
+});
+
+test('rejects malformed goal and workload containers instead of guessing', () => {
+  assert.equal(buildSubjectGoalSignals([], [], today).valid, false);
+  assert.equal(summarizeRecentWorkload({}, [], today).valid, false);
+  assert.equal(buildEvidenceBasedDailyPlan({
+    practiceEvents: [], reviews: [], today, availableMinutes: 25,
+    mockTargets: [], planBuilder: actualBuildDailyPlanDraft
+  }).valid, false);
+});
