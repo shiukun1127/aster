@@ -87,5 +87,5 @@ mainで確認できた既存の開発ガイドは `DEVELOPMENT.md`。次の管�
 - #173 advanced to `ee6fc0192d286284c469f5bee0732002e6be23e5`; the shared validator now has a browser-global/CommonJS API and strict canonicalization. It remains Draft and has no exact-head workflow run. Collection-size bound and explicit timezone-offset range rules remain open.
 - #184 remains at `606887eada5c680ae72e626bfbbedb8c30f2721e`, stacked on the older #173 head `600b11a2688b39a0f90f7e3579911ffedc4a2923`; no exact-head run. Do not rebase/retarget until #173's contract/test gate is accepted and the owner approves the sequence.
 - AI⑤ coordination comments: #173 #7680753697; #184 #7680754316. #159 backup gate remains #7672286870.
-- #175 prior docs head `a4bbbfc9a6d397ff6c2354d6168d18cc5e9159c6` passed Run #49110550036. The Cycle 09 documentation refresh advanced #175 to `f05b9e86fffba7477f298e74f30f38f0edab6ddf`; no exact-head pull_request or push run has been returned for this latest head yet.
+- #175 prior docs head `a4bbbfc9a6d397ff6c2354d6168d18cc5e9159c6` passed Run #49110550036. Subsequent Cycle 09 documentation updates have no exact-head pull_request or push run returned yet; resolve the live head from PR API before acceptance.
 - No runtime, schema, workflow, main, user data, branch base, merge, or deployment changes.
