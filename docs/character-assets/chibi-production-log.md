@@ -32,13 +32,14 @@ Status: prototype stage; no new chibi is production-approved or integrated.
 - Identity anchors represented: dark green hair, green eyes, gold floral hair ornament, botanical forest-green cloak, white shirt, leather straps, quiver, and floral bow.
 - Status: local candidate; not committed, not UI-tested, and not production-approved. Edge fringe and target-size readability still require review.
 
-## Itsuki — reference gate cleared; first generation attempt rejected
+## Itsuki — reference gate cleared; generation attempts rejected
 
 - Character ID: `itsuki`
 - Official reference: Issue #25, attachment `9c8c55d9-ca5e-42c8-bb70-94689168062e`
 - Retrieved and visually inspected on 2026-12-13; 1024×1536 PNG / RGBA.
 - Identity anchors to preserve: brown tied-back hair, glasses, dark green cloak, cream shirt, dark layered clothing, and book.
-- A first generation attempt did not preserve the correct character identity and returned an opaque RGB image. It is rejected and must not be registered or committed.
+- Latest attempt: `/mnt/data/a_clean_chibi_anime_illustration_on_a_transparent.png`, 1254×1254 PNG / RGB. The checkerboard is baked into pixels; there is no alpha channel. Reject for production and do not commit.
+- The depiction is closer to the verified reference (brown tied-back hair, glasses, green cloak, cream shirt, dark layered clothing, and book), but it fails the required transparent-background gate.
 - No valid Itsuki SD candidate exists yet.
 
 ## Production gate for each character
