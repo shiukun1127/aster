@@ -152,3 +152,27 @@ Not verified from this audit:
 - The current failed story playback CI run; its owning story workstream must diagnose and rerun it on the latest head.
 
 This document is a coordination contract, not proof that the listed platform capabilities are already implemented.
+
+
+## 8. Cross-PR reconciliation notes (2026-12-13)
+
+These observations are based on the live PR metadata and the current `main` tree. They are coordination findings, not merge approvals.
+
+### AI foundation
+- PR #81 currently adds only `docs/AI_FOUNDATION_INTEGRATION_PLAN.md`; it does not port or enable AI runtime code.
+- Its audit document records a baseline of `b4e37b8d372153134023b1061025912a380dd586`, while current `main` is `206652d9a065a2b75e343990f37b8a721b0ae19b`. Re-run the inventory and branch-divergence comparison against current main before using its file-level port plan.
+- Issue #80 remains the owner for the actual staged AI integration. Keep PR #81 documentation-only unless its owner explicitly expands scope.
+
+### PWA and offline dependencies
+- PR #63 is merged (2026-12-12). Current main already contains its ASTER-only cache cleanup baseline: `sw.js` deletes obsolete caches only when their names start with `aster-shell-`. PR #13 remains open but overlaps this merged foundation; review its remaining diff against current main before treating it as a separate required change.
+- PR #68 changes the same quality workflow. Integrate its stacked-PR trigger on top of the merged #63 workflow and verify the final workflow file once, rather than accepting competing copies.
+- PR #45 is the active JSZip vendoring proposal, stacked on PR #42. It includes the local JSZip bundle, license/source notices, Service Worker precache update and ZIP round-trip tests. It is not in current main, which still references the JSZip CDN and uses shell cache v77. Keep #34 open until the exact final chain is tested and iOS/PWA offline behavior is checked.
+- PR #44 is closed and should not be treated as the active JSZip delivery path. PR #11 is a separate broad stability/modularization branch; avoid duplicating its changes or assuming that its branch state is already in main.
+- PRs #66 and #67 are inventory/test-only and stacked on the companion-art source-audit line. Their planned image paths are not runtime assets. Do not switch any image URL or precache entry until the exact original file is retrieved, visually mapped, approved, committed, and tested.
+
+### Required integration sequence
+1. Rebase/refresh each candidate against current main or its explicitly declared parent; capture exact parent/head SHAs.
+2. Resolve overlapping PWA workflow and Service Worker edits before combining PRs.
+3. Land the cache-safety baseline, then the tested JSZip vendor path, then reviewed asset batches with matching cache updates.
+4. Re-run source inventory and AI branch comparison after each parent lands; old audit counts and test results are not proof for a new head.
+5. Keep real-device offline verification as a separate release gate.
