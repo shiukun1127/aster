@@ -97,7 +97,7 @@ test('a deleted reference resolves again if the same stable IDs are restored', (
 
 test('record form persists selected references and curriculum deletion preserves record payloads', () => {
   assert.match(html, /curriculumRefs:recordCurriculumRefsFromPicker\(\)/);
-  assert.match(html, /function deleteCurriculum\(id\)[\s\S]*?過去の学習記録にある単元参照は残してあるよ/);
+  assert.match(html, /function deleteCurriculum\(id\)[\s\S]*?学習記録と復習履歴の単元参照は残してあるよ/);
   assert.match(html, /function recordCurriculumUnit\(courseId,unitId\)/);
   assert.match(html, /function curriculumUnitRecordMarkup\(courseId,unitId\)/);
 });
