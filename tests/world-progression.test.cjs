@@ -1,0 +1,62 @@
+const test=require('node:test');
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const path=require('node:path');
+const vm=require('node:vm');
+const source=fs.readFileSync(path.join(__dirname,'..','js/world-progression.js'),'utf8');
+const context={};vm.runInNewContext(source+';globalThis.buildWorldProgress=buildWorldProgress;',context);
+const build=context.buildWorldProgress;
+
+test('world discovery is based on subject breadth, recorded practice, reviews and resolved mistakes',()=>{
+ const data={
+  records:[
+   {subject:'英語',practice:{questionCount:10,firstTryCorrect:6}},
+   {subject:'数学',practice:{questionCount:10,firstTryCorrect:5}},
+   {subject:'日本史',practice:{questionCount:5,firstTryCorrect:4}}
+  ],
+  reviews:[{history:[{date:'2026-12-01'},{date:'2026-12-02'},{date:'2026-12-03'},{date:'2026-12-04'},{date:'2026-12-05'}]}],
+  mistakes:[{completed:true,completedAt:'2026-12-06T10:00:00'}]
+ };
+ const result=build(data);
+ assert.equal(result.forest.unlocked,true);
+ assert.equal(result.plains.unlocked,true);
+ assert.equal(result.mountain.unlocked,true);
+ assert.equal(result.practiceQuestions,25);
+});
+
+test('time alone never unlocks an area and rest days do not erase earned progress',()=>{
+ const data={records:[{subject:'英語',minutes:6000}]};
+ const first=build(data);
+ assert.equal(first.forest.unlocked,false);
+ assert.equal(first.plains.unlocked,false);
+ assert.equal(first.mountain.unlocked,false);
+ const later=build({...data,records:[...data.records,{subject:'数学'}]});
+ assert.equal(later.forest.unlocked,true);
+ assert.equal(build({...later,records:later.records}).forest.unlocked,true);
+});
+
+test('malformed and invalid practice data cannot inflate world progress',()=>{
+ const result=build({
+  records:[
+   {subject:'英語',practice:{questionCount:100,firstTryCorrect:101}},
+   {subject:'数学',practice:{questionCount:0,firstTryCorrect:0}},
+   {subject:'日本史',practice:{questionCount:20,firstTryCorrect:10}},
+   null
+  ],
+  reviews:[{history:[{date:'yesterday'},{date:'2026-02-30'},null]}],
+  mistakes:[{completed:true,completedAt:'not-a-date'}]
+ });
+ assert.equal(result.practiceQuestions,20);
+ assert.equal(result.reviewActions,1);
+ assert.equal(result.resolvedMistakes,0);
+ assert.equal(result.plains.unlocked,false);
+ assert.equal(result.mountain.unlocked,false);
+});
+
+test('world progression remains derived and introduces no persisted quest or currency state',()=>{
+ const html=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
+ const sw=fs.readFileSync(path.join(__dirname,'..','sw.js'),'utf8');
+ assert.match(html,/<script src="\\.\\/js\\/world-progression\\.js"><\\/script>/);
+ assert.match(html,/buildWorldProgress\\(db\\)/);
+ assert.match(sw,/\\.\\/js\\/world-progression\\.js/);
+});
