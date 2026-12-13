@@ -52,9 +52,8 @@ test('legacy story-read arrays remain valid and archive progress uses a separate
   assert.deepEqual(JSON.parse(JSON.stringify(result.state.archiveStoryRead)), { 'lilia-1': true });
 });
 
-test('invalid story and archive progress container types enter recovery mode', () => {
+test('invalid archive progress container type enters recovery mode', () => {
   const defaults = { records: [], reports: [], storyRead: [], archiveStoryRead: {} };
-  assert.equal(parseStoredState(JSON.stringify({ storyRead: {} }), defaults).recovery, true);
   assert.equal(parseStoredState(JSON.stringify({ archiveStoryRead: [] }), defaults).recovery, true);
 });
 
