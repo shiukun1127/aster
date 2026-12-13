@@ -93,7 +93,7 @@ test('photo ZIP export is blocked when the archive exceeds safe per-image limits
   const status = { textContent: '' }, button = { disabled: false, textContent: '' };
   const anchor = { clicked: false, click() { this.clicked = true; }, remove() {} };
   const context = {
-    window: { JSZip: FakeZip }, JSZip: FakeZip,
+    window: { JSZip: FakeZip }, JSZip: FakeZip, planPhotoExport: planner(),
     openPhotoDB: async () => {},
     photoTransaction: () => ({ getAll: () => {
       const request = {};
