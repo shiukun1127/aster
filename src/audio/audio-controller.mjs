@@ -21,9 +21,13 @@ export function isSafeAudioTrack(track) {
   return track.rights?.status === "cleared" && track.review?.status === "approved";
 }
 
+function getDefaultStorage() {
+  try { return globalThis.localStorage; } catch { return null; }
+}
+
 export function createAudioController({
   audioFactory = (src) => new Audio(src),
-  storage = globalThis.localStorage,
+  storage = getDefaultStorage(),
   manifest = { schemaVersion: 1, tracks: [] },
   onStateChange = () => {},
 } = {}) {
