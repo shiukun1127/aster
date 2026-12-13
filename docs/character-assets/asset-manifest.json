@@ -123,7 +123,14 @@
             "profile",
             "character-detail",
             "home-main"
-          ]
+          ],
+          "sourceAudit": {
+            "sourceFile": "31984668-a6f7-43b9-80f3-2e5a551a75b1.png",
+            "byteSize": 1931918,
+            "decodedMode": "RGBA",
+            "hasTransparentPixels": true,
+            "auditedRevision": "983770c65da6433267e00aa5eb0806b16431ab17"
+          }
         },
         {
           "assetId": "character.kael.chibi.uploaded_v1",
@@ -195,7 +202,14 @@
               "notes": "Issue #17 lists this as a second full-body image. PR #66's source audit identifies it as Nagi's alternate pose and states it was not retrieved in that audit; retain separately without assuming metadata or production suitability."
             }
           ],
-          "notes": "Primary full-body source selected from the retrieved and metadata-inspected Issue #17 source recorded in PR #66. Issue #17 also lists a second full-body attachment; it is retained under alternateSources pending retrieval and visual verification."
+          "notes": "Primary full-body source selected from the retrieved and metadata-inspected Issue #17 source recorded in PR #66. Issue #17 also lists a second full-body attachment; it is retained under alternateSources pending retrieval and visual verification.",
+          "sourceAudit": {
+            "sourceFile": "df779948-167e-4393-ab6f-c412f2640019.png",
+            "byteSize": 2214475,
+            "decodedMode": "RGBA",
+            "hasTransparentPixels": true,
+            "auditedRevision": "983770c65da6433267e00aa5eb0806b16431ab17"
+          }
         },
         {
           "assetId": "character.nagi.chibi.wave_v1",
@@ -311,7 +325,14 @@
             "profile",
             "character-detail",
             "home-main"
-          ]
+          ],
+          "sourceAudit": {
+            "sourceFile": "f31ea95d-8f2e-437e-a32d-cc70da719246.png",
+            "byteSize": 1769733,
+            "decodedMode": "RGBA",
+            "hasTransparentPixels": true,
+            "auditedRevision": "983770c65da6433267e00aa5eb0806b16431ab17"
+          }
         }
       ]
     },
@@ -339,7 +360,14 @@
             "profile",
             "character-detail",
             "home-main"
-          ]
+          ],
+          "sourceAudit": {
+            "sourceFile": "c0d58719-27ff-4ab7-ad7f-1619bd92a27e.png",
+            "byteSize": 2142015,
+            "decodedMode": "RGB",
+            "hasTransparentPixels": false,
+            "auditedRevision": "983770c65da6433267e00aa5eb0806b16431ab17"
+          }
         },
         {
           "assetId": "character.serena.chibi.uploaded_v1",
@@ -393,7 +421,14 @@
             "profile",
             "character-detail",
             "home-main"
-          ]
+          ],
+          "sourceAudit": {
+            "sourceFile": "d2b82e2d-5cb2-4119-9a14-b4b4fae62e8f.png",
+            "byteSize": 1698217,
+            "decodedMode": "RGBA",
+            "hasTransparentPixels": true,
+            "auditedRevision": "983770c65da6433267e00aa5eb0806b16431ab17"
+          }
         },
         {
           "assetId": "character.ren.chibi.uploaded_v1",
@@ -447,7 +482,14 @@
             "profile",
             "character-detail",
             "home-main"
-          ]
+          ],
+          "sourceAudit": {
+            "sourceFile": "d18ff374-47d5-42aa-ad6a-90470ce70a5c.png",
+            "byteSize": 1617142,
+            "decodedMode": "RGB",
+            "hasTransparentPixels": false,
+            "auditedRevision": "983770c65da6433267e00aa5eb0806b16431ab17"
+          }
         }
       ]
     },
@@ -475,7 +517,14 @@
             "profile",
             "character-detail",
             "home-main"
-          ]
+          ],
+          "sourceAudit": {
+            "sourceFile": "decc3ddc-2f69-49dd-a2fc-9b67cd13b67c.png",
+            "byteSize": 1918812,
+            "decodedMode": "RGBA",
+            "hasTransparentPixels": true,
+            "auditedRevision": "983770c65da6433267e00aa5eb0806b16431ab17"
+          }
         }
       ]
     },
@@ -503,7 +552,14 @@
             "profile",
             "character-detail",
             "home-main"
-          ]
+          ],
+          "sourceAudit": {
+            "sourceFile": "cd10db5a-794a-444f-a890-2ad1591eeaad.png",
+            "byteSize": 1827459,
+            "decodedMode": "RGBA",
+            "hasTransparentPixels": true,
+            "auditedRevision": "983770c65da6433267e00aa5eb0806b16431ab17"
+          }
         }
       ]
     },
@@ -531,7 +587,14 @@
             "profile",
             "character-detail",
             "home-main"
-          ]
+          ],
+          "sourceAudit": {
+            "sourceFile": "54159a61-8935-47b1-87de-60dcd878e936.png",
+            "byteSize": 1827198,
+            "decodedMode": "RGBA",
+            "hasTransparentPixels": true,
+            "auditedRevision": "983770c65da6433267e00aa5eb0806b16431ab17"
+          }
         }
       ]
     },
@@ -615,7 +678,14 @@
             "profile",
             "character-detail",
             "home-main"
-          ]
+          ],
+          "sourceAudit": {
+            "sourceFile": "8fd00146-5335-4f64-92d0-7ffca73d5997.png",
+            "byteSize": 1877311,
+            "decodedMode": "RGBA",
+            "hasTransparentPixels": true,
+            "auditedRevision": "983770c65da6433267e00aa5eb0806b16431ab17"
+          }
         }
       ]
     }
@@ -652,6 +722,7 @@
     "User-provided chibi attachments were located in the individual character Issues on 2026-12-13: Kael #16 (1024×1024 RGBA), Nagi #17 (1254×1254 RGBA), and Itsuki #25 (896×1097 RGBA). Alpha channels and transparent pixels were verified from the downloaded attachments. They are source-attached candidates, not yet localized, UI-tested, or production-approved.",
     "Nagi wave_v1/v2 are local generation prototypes, not source attachments. Their workstation output paths are intentionally not stored in repository metadata; neither is a committed production asset.",
     "Downloaded and visually reviewed the Issue #16/#17/#25 user-provided SD PNGs on 2026-12-13. RGBA alpha range and transparent corners were verified programmatically. 64px thumbnail previews were checked on light and dark backgrounds; these checks do not replace in-app UI or final edge QA, and all three remain human-review candidates.",
-    "Nagi Issue #17 contains two full-body attachments. PR #66's retrieved source audit identifies df779948-167e-4393-ab6f-c412f2640019 as the inspected primary portrait and bdc77ac9-7e5f-4f52-a61b-757345845932 as an alternate that was not retrieved in that audit. The canonical manifest now separates these sources and leaves the alternate's dimensions/alpha unknown until inspected."
+    "Nagi Issue #17 contains two full-body attachments. PR #66's retrieved source audit identifies df779948-167e-4393-ab6f-c412f2640019 as the inspected primary portrait and bdc77ac9-7e5f-4f52-a61b-757345845932 as an alternate that was not retrieved in that audit. The canonical manifest now separates these sources and leaves the alternate's dimensions/alpha unknown until inspected.",
+    "PR #66 source-registry reconciliation: all 10 overlapping primary full-body records (Kael, Nagi, Theo, Serena, Ren, Mira, Haru, Yuna, Noel, Akari) match this manifest on source URL and dimensions. The manifest now carries PR #66's source filename, byte size, decoded mode, alpha-presence finding, and audited revision as nested sourceAudit metadata. PR #66 remains separately stacked on PR #64; no branch retargeting or dependency change is implied."
   ]
 }
