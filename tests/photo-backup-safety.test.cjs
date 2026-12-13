@@ -28,12 +28,13 @@ test('photo export planner sanitizes names, de-duplicates, and skips invalid ent
 
 test('photo export planner enforces per-file, total-size, and file-count limits', () => {
   const plan = planner();
-  assert.throws(() => plan([{ name: 'large.jpg', blob: { size: 18 * 1024 * 1024 + 1 } }]), error => String(error.message).includes('18MB'));
-  assert.throws(() => plan([
+  function errorMessage(run) { try { run(); } catch (error) { return String(error.message); } return ''; }
+  assert.match(errorMessage(() => plan([{ name: 'large.jpg', blob: { size: 18 * 1024 * 1024 + 1 } }])), /18MB/);
+  assert.match(errorMessage(() => plan([
     { name: 'a.jpg', blob: { size: 110 * 1024 * 1024 } },
     { name: 'b.jpg', blob: { size: 91 * 1024 * 1024 } },
-   ]), error => String(error.message).includes('200MB'));
-  assert.throws(() => plan(Array.from({ length: 501 }, (_, i) => ({ name: i + '.jpg', blob: { size: 1 } }))), error => String(error.message).includes('500枚'));
+  ])), /200MB/);
+  assert.match(errorMessage(() => plan(Array.from({ length: 501 }, (_, i) => ({ name: i + '.jpg', blob: { size: 1 } })))), /500枚/);
 });
 
 test('photo archive export validates generated ZIP entry count and sizes before download', async () => {
