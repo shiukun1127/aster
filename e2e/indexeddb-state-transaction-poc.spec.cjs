@@ -710,15 +710,21 @@ test('replayed mirror repair uses the latest canonical snapshot, never stale ope
         localStorage.setItem('aster-state-mirror-poc', JSON.stringify(currentSnapshot));
         currentMirrorStatus = 'repaired';
       }
+      const verifyTx = window.__asterStatePocConnection.transaction(operationsStore, 'readonly');
+      const verify = verifyTx.objectStore(operationsStore).get([identityNamespace, 'old-mirror-operation']);
+      const operationAfterReplay = await new Promise((resolve, reject) => {
+        verify.onsuccess = () => resolve(verify.result);
+        verify.onerror = () => reject(verify.error);
+      });
+      await new Promise((resolve, reject) => {
+        verifyTx.oncomplete = resolve;
+        verifyTx.onabort = () => reject(verifyTx.error || new Error('Operation verification aborted'));
+        verifyTx.onerror = () => {};
+      });
       return {
         originalOutcome: operation.outcome,
         currentMirrorStatus,
-        operationAfterReplay: await new Promise((resolve, reject) => {
-          const verifyTx = window.__asterStatePocConnection.transaction(operationsStore, 'readonly');
-          const verify = verifyTx.objectStore(operationsStore).get([identityNamespace, 'old-mirror-operation']);
-          verify.onsuccess = () => resolve(verify.result);
-          verify.onerror = () => reject(verify.error);
-        }),
+        operationAfterReplay,
         mirrorAfterRepair: JSON.parse(localStorage.getItem('aster-state-mirror-poc')),
         currentSnapshot
       };
