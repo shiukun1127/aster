@@ -26,8 +26,8 @@ test('daily plan ranks the highest priority first and keeps focused blocks bound
     { subject: '英語', title: '長文', score: 45, reasons: ['正答率の低下'] },
     { subject: '日本史', title: '近世', score: 30 }
   ], [], 120, today);
-  assert.deepEqual(result.tasks.map(x => x.subject), ['数学', '英語', '日本史']);
-  assert.deepEqual(result.tasks.map(x => x.minutes), [25, 25, 25]);
+  assert.deepEqual(JSON.parse(JSON.stringify(result.tasks.map(x => x.subject))), ['数学', '英語', '日本史']);
+  assert.deepEqual(JSON.parse(JSON.stringify(result.tasks.map(x => x.minutes))), [25, 25, 25]);
   assert.equal(result.plannedMinutes, 75);
   assert.equal(result.remainingMinutes, 45);
   assert.equal(result.recommendedBreakMinutes, 10);
@@ -52,7 +52,7 @@ test('daily plan deduplicates by subject and title while allowing the same title
     { subject: '英語', title: '基礎演習', score: 70 },
     { subject: '数学', title: '基礎演習', score: 60 }
   ], [{ date: today, subject: '英語', title: '基礎演習', minutes: 25, done: false }], 90, today);
-  assert.deepEqual(result.tasks.map(x => x.subject), ['数学']);
+  assert.deepEqual(JSON.parse(JSON.stringify(result.tasks.map(x => x.subject))), ['数学']);
 });
 
 test('daily plan ignores malformed candidates and never creates more than three recommendations', () => {
