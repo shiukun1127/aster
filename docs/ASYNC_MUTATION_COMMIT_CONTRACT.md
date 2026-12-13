@@ -68,6 +68,7 @@ type StageResult =
 
 type StageReconciliation =
   | { status: "pending-found"; candidate: StagedMutation }
+  | { status: "already-recorded"; result: CommitResult }
   | { status: "not-found"; retainDraft: true; reason: "no-durable-pending-record" }
   | { status: "failed"; errorCode: string };
 
@@ -239,6 +240,9 @@ await mutationQueue.enqueue(async () => {
       // Resume only the exact staged identity/fingerprint.
       const result = await persistence.commitCandidate(reconciledStage.candidate);
       handleCommitResult(result);
+    } else if (reconciledStage.status === "already-recorded") {
+      // A prior commit/conflict exists; replay its outcome without repeating effects.
+      handleCommitResult(reconciledStage.result);
     } else {
       // Do not claim durability; retain or ask the caller to re-enter the draft.
       preserveOrRequestDraftAfterNotFound(reconciledStage);
