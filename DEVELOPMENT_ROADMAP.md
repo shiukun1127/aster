@@ -53,6 +53,7 @@ The pillars should reinforce one another. Game rewards must never undermine lear
 - [x] Replace the main world-area and Chronicle chapter unlock gates with derived learning milestones: subject breadth, recorded practice volume, spaced-review actions, and resolved mistakes.
 - [x] Add home companion dialogue that responds to today's recorded practice, review, mistake-resolution, or study activity without revealing subject details.
 - [ ] Expand companion stories and longer character-specific scenes.
+- [x] Move treasure-chest unlocks from raw study-time thresholds to the same learning milestones as the world map.
 - [ ] Expand the map and world narrative while keeping progression non-punitive.
 - [x] Replace random cosmetic summons with fixed-order guaranteed exchanges; duplicates and post-completion spending are impossible.
 - [ ] Review currency earning rates and the remaining time-based rewards for balance and clarity.
@@ -62,7 +63,7 @@ The pillars should reinforce one another. Game rewards must never undermine lear
 - Added a pure, local-first world progression module. Forest discovery requires two distinct study subjects; the plains require three subjects plus 20 recorded practice questions; the mountain requires five spaced-review actions plus one resolved mistake note.
 - World discovery is derived from existing study records, review history, and mistake records. It adds no persisted progression counters, network dependency, streak requirement, or new currency.
 - Rest days do not remove previously earned milestones. Study minutes alone cannot unlock these three areas.
-- Updated the adventure map, progress bar, and main Chronicle chapter gates to use the same three learning milestones. Companion episode and treasure unlocks retain their existing rules for now and remain part of the next Phase 3 audit.
+- Updated the adventure map, progress bar, and main Chronicle chapter gates to use the same three learning milestones. Companion episode unlocks retain their existing rules for now and remain part of the next Phase 3 audit.
 - Replaced random cosmetic summons with a fixed-order, guaranteed exchange. The next unowned item is previewed on the shop button; the button disables when gems are insufficient or the collection is complete. Duplicate rewards and post-completion spending are prevented, with save-failure rollback.
 - Added tests for milestone thresholds, time-only non-unlocks, persistence-free derivation, malformed records, Chronicle unlocks, date-scoped companion dialogue context, deterministic exchange, and currency rollback. Browser presentation checks remain part of verification.
 
