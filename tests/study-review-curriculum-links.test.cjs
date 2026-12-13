@@ -71,7 +71,7 @@ test('new and edited review forms share the curriculum picker and stable referen
 test('history event freezes the unit reference and display labels at completion time', () => {
   const refs = [{ curriculumId: 'book-a', unitId: 'unit-1', curriculumName: '英語長文', unitName: '関係詞' }];
   const event = buildReviewHistoryEvent(
-    { dueDate: '2026-12-13', curriculumRefs: refs },
+    { dueDate: '2026-12-13', subject: '英語', title: '関係代名詞', curriculumRefs: refs },
     'recalled',
     '2026-12-13',
     [{ id: 'book-a', name: '英語長文', units: [{ id: 'unit-1', name: '関係詞' }] }]
