@@ -57,3 +57,16 @@ test('invalid story and archive progress container types enter recovery mode', (
   assert.equal(parseStoredState(JSON.stringify({ storyRead: {} }), defaults).recovery, true);
   assert.equal(parseStoredState(JSON.stringify({ archiveStoryRead: [] }), defaults).recovery, true);
 });
+
+test('legacy object-shaped storyRead is migrated into archiveStoryRead without losing progress', () => {
+  const defaults = { records: [], reports: [], storyRead: [], archiveStoryRead: {} };
+  const result = parseStoredState(JSON.stringify({ storyRead: { 'lilia-1': true } }), defaults);
+  assert.equal(result.recovery, false);
+  assert.deepEqual(JSON.parse(JSON.stringify(result.state.storyRead)), []);
+  assert.deepEqual(JSON.parse(JSON.stringify(result.state.archiveStoryRead)), { 'lilia-1': true });
+});
+
+test('non-array, non-object storyRead is rejected for recovery', () => {
+  const result = parseStoredState(JSON.stringify({ storyRead: 'broken' }), { records: [], reports: [], storyRead: [] });
+  assert.equal(result.recovery, true);
+});
