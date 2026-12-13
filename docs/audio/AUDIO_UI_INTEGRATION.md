@@ -20,3 +20,12 @@ The runtime now includes a small original Web Audio synthesis fallback for the h
 - Stops when leaving home, muting, setting BGM to zero, or destroying the controller.
 - If a reviewed home BGM asset is later added to the manifest, that asset takes priority and the procedural fallback is not layered over it.
 - This is a functional soundscape prototype, not the final composed ASTER home theme; replace or complement it with a human-reviewed original composition after listening tests.
+## World atlas ambience pilot
+
+The controller also has a quiet procedural ambience fallback for the world atlas (map navigation context). It uses a separate ambience preference and never plays while the player is in study, story, or home contexts.
+
+- Starts only after the same explicit audio-enable gesture.
+- Uses a restrained three-tone sustained texture and the independent ambience volume.
+- Stops when leaving the atlas, muting, setting ambience volume to zero, or destroying the controller.
+- A reviewed local atlas ambience track takes priority; the procedural layer is not stacked with it.
+- This is a navigation atmosphere prototype, not a finished regional soundscape. Region-specific audio remains blocked on approved world-canon/location IDs.
