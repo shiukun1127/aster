@@ -56,7 +56,7 @@ Required work:
 
 ### P1 — Weekly report omits a metric already calculated
 
-In `renderWeeklyReport()`, `revDone` is calculated from reviews completed in the last seven days but is not rendered. The report currently shows the number of reviews registered in the period, not the number completed.
+In `renderWeeklyReport()`, the report filters review records by their current `dueDate`, calculates `revDone` from the terminal `completed` flag, but renders neither value. This does not count review actions completed during the period: `completeReview()` appends each action to `history` and usually moves the current `dueDate` forward. The report therefore cannot infer completed review actions from the current due date or terminal completion flag.
 
 Expected behavior:
 - Show reviews completed / reviews due or registered in the period, with clear labels.
