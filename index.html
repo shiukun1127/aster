@@ -1081,11 +1081,22 @@ function title(l){return l>=30?'HOKKAIDO 難問への挑戦':l>=20?'MASTER':l>=1
 function weekStart(d=new Date()){let x=new Date(d);x.setHours(0,0,0,0);x.setDate(x.getDate()-((x.getDay()+6)%7));return iso(x)}
 function weekMins(){let start=weekStart();return db.records.filter(r=>r.date>=start).reduce((a,r)=>a+r.minutes,0)}
 function monthMins(){let m=iso(new Date()).slice(0,7);return db.records.filter(r=>r.date.startsWith(m)).reduce((a,r)=>a+r.minutes,0)}
-function openPhotoDB(){return new Promise((resolve,reject)=>{let req=indexedDB.open('aster-photo-archive',1);req.onupgradeneeded=()=>{let d=req.result;if(!d.objectStoreNames.contains('photos'))d.createObjectStore('photos',{keyPath:'name'})};req.onsuccess=()=>{photoDB=req.result;resolve(photoDB)};req.onerror=()=>reject(req.error)})}
+function openPhotoDB(){if(photoDB)return Promise.resolve(photoDB);return new Promise((resolve,reject)=>{let req;try{req=indexedDB.open('aster-photo-archive',1)}catch(error){reject(error);return}req.onupgradeneeded=()=>{let d=req.result;if(!d.objectStoreNames.contains('photos'))d.createObjectStore('photos',{keyPath:'name'})};req.onblocked=()=>{let status=document.getElementById('photoImportStatus');if(status)status.textContent='写真アーカイブを別のタブが使用中だよ。ほかのASTERタブを閉じてからもう一度試してね。'};req.onsuccess=()=>{photoDB=req.result;photoDB.onversionchange=()=>{let stale=photoDB;photoDB=null;stale.close();let status=document.getElementById('photoImportStatus');if(status)status.textContent='写真アーカイブが更新されたよ。操作を続ける前にもう一度試してね。'};resolve(photoDB)};req.onerror=()=>reject(req.error||new Error('写真アーカイブを開けなかったよ'))})}
 function photoTransaction(mode='readonly'){return photoDB.transaction('photos',mode).objectStore('photos')}
-async function loadPhotos(){try{await openPhotoDB();let all=await new Promise((resolve,reject)=>{let q=photoTransaction().getAll();q.onsuccess=()=>resolve(q.result||[]);q.onerror=()=>reject(q.error)});photoItems=all;renderPhotos()}catch(e){console.warn('photo archive unavailable',e)}}
+async function loadPhotos(){try{await openPhotoDB();let all=await new Promise((resolve,reject)=>{let q=photoTransaction().getAll();q.onsuccess=()=>resolve(q.result||[]);q.onerror=()=>reject(q.error||new Error('写真一覧を読み込めなかったよ'))});photoItems=all;renderPhotos()}catch(e){console.warn('photo archive unavailable',e);let status=document.getElementById('photoImportStatus');if(status)status.textContent='写真アーカイブを開けなかったよ。ブラウザの空き容量やほかのタブを確認してね。'}}
 function renderPhotos(){for(let u of photoUrls.values())URL.revokeObjectURL(u);photoUrls.clear();let wall=document.getElementById('photoWall'),count=document.getElementById('photoCount');if(!wall)return;if(count)count.textContent=photoItems.length+' PHOTOS';if(!photoItems.length){wall.innerHTML='<div class="photo-empty">写真を読み込むと、ここがASTERのアルバムになる ✦<br>設定から写真.zipを選んでね。</div>';return}let n=Math.min(3,photoItems.length),tiles=[];for(let i=0;i<n;i++){let item=photoItems[(photoOffset+i)%photoItems.length],url=URL.createObjectURL(item.blob);photoUrls.set(item.name,url);tiles.push('<div class="photo-tile"><img loading="lazy" src="'+url+'" alt="ASTER photo"></div>')}wall.innerHTML=tiles.join('')}
 function shufflePhotos(){if(photoItems.length<2)return toast('写真を2枚以上読み込むと入れ替えられるよ');photoOffset=(photoOffset+3)%photoItems.length;renderPhotos();toast('アルバムを入れ替えたよ ✦')}
+function normalizePhotoArchivePath(value,maxSegment=180){
+  const parts=String(value||'photo').replace(/\\\\/g,'/').split('/').filter(part=>part&&part!=='.'&&part!=='..').map(part=>part.replace(/[<>:"|?*]/g,'_').replace(/[\\u0000-\\u001f]/g,'_').slice(0,maxSegment)).filter(Boolean);
+  return parts.join('/')||'photo';
+}
+function uniquePhotoArchivePath(value,used,maxSegment=180){
+  const parts=normalizePhotoArchivePath(value,maxSegment).split('/'),leaf=parts.pop();
+  const dot=leaf.lastIndexOf('.'),stem=dot>0?leaf.slice(0,dot):leaf,ext=dot>0?leaf.slice(dot):'';
+  let candidate=leaf,n=2,name=[...parts,candidate].join('/');
+  while(used.has(name.toLowerCase())){candidate=stem+' ('+(n++)+')'+ext;name=[...parts,candidate].join('/')}
+  used.add(name.toLowerCase());return name;
+}
 function planPhotoExport(items){
   const MAX_FILES=500,MAX_FILE_BYTES=18*1024*1024,MAX_TOTAL_BYTES=200*1024*1024;
   if(items.length>MAX_FILES)throw Error('写真は一度に500枚まで書き出せるよ');
@@ -1095,11 +1106,8 @@ function planPhotoExport(items){
     if(!item||!item.blob||typeof item.blob.size!=='number'||item.blob.size<=0){skipped++;continue}
     if(item.blob.size>MAX_FILE_BYTES)throw Error('18MBを超える写真があるためZIPを作れないよ');
     total+=item.blob.size;if(total>MAX_TOTAL_BYTES)throw Error('写真の合計サイズが200MBを超えているよ。写真を分けて保存してね');
-    const raw=String(item.name||'photo').split(/[\\/]/).pop();
-    const safe=raw.replace(/[<>:"|?*]/g,'_').slice(0,180)||'photo';
-    const dot=safe.lastIndexOf('.'),stem=dot>0?safe.slice(0,dot):safe,ext=dot>0?safe.slice(dot):'';
-    let name=safe,n=2;while(used.has(name.toLowerCase()))name=stem+' ('+(n++)+')'+ext;
-    used.add(name.toLowerCase());files.push({name,blob:item.blob,size:item.blob.size});
+    const name=uniquePhotoArchivePath(item.name,used,180);
+    files.push({name,blob:item.blob,size:item.blob.size});
   }
   return {files,totalBytes:total,skipped};
 }
@@ -1138,11 +1146,8 @@ function planPhotoImport(entries,existingNames=[]){
     const size=Number(entry&&entry._data&&entry._data.uncompressedSize);
     if(!Number.isFinite(size)||size<0||size>MAX_FILE_BYTES)throw Error('1枚あたり18MBを超える写真、またはサイズ不明の写真が含まれているよ');
     total+=size;if(total>MAX_TOTAL_BYTES)throw Error('写真の合計サイズが200MBを超えているよ');
-    const raw=String(entry.name||'photo').split(/[\\/]/).pop();
-    const safe=raw.replace(/[<>:"|?*]/g,'_').slice(0,160)||'photo';
-    const dot=safe.lastIndexOf('.'),stem=dot>0?safe.slice(0,dot):safe,ext=dot>0?safe.slice(dot):'';
-    let name=safe,n=2;while(used.has(name.toLowerCase()))name=stem+' ('+(n++)+')'+ext;
-    used.add(name.toLowerCase());return {entry,name,size};
+    const name=uniquePhotoArchivePath(entry.name||'photo',used,160);
+    return {entry,name,size};
   });
 }
 function putPhotoRecordsAtomically(records){
