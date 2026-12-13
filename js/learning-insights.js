@@ -14,23 +14,27 @@ function renderMockTrend(){let root=document.getElementById('mockTrend');if(!roo
 
 function buildDailyPlanDraft(priorities,existingTasks,availableMinutes,today){
  const budget=Number(availableMinutes);
- if(!Number.isInteger(budget)||budget<0||budget>600)return {tasks:[],plannedMinutes:0,remainingMinutes:0,reason:'invalid-budget'};
- if(budget===0)return {tasks:[],plannedMinutes:0,remainingMinutes:0,reason:'rest'};
+ if(!Number.isInteger(budget)||budget<0||budget>600)return {tasks:[],plannedMinutes:0,remainingMinutes:0,reason:'invalid-budget',recommendedBreakMinutes:0};
+ if(budget===0)return {tasks:[],plannedMinutes:0,remainingMinutes:0,reason:'rest',recommendedBreakMinutes:0};
  const existing=(Array.isArray(existingTasks)?existingTasks:[]).filter(t=>t&&t.date===today&&!t.done);
  const alreadyPlanned=existing.reduce((sum,t)=>sum+(Number.isInteger(Number(t.minutes))&&Number(t.minutes)>0&&Number(t.minutes)<=600?Number(t.minutes):0),0);
  let remaining=Math.max(0,budget-alreadyPlanned),plannedMinutes=0;
- const existingTitles=new Set(existing.map(t=>String(t.title||'').trim()));
+ const existingKeys=new Set(existing.map(t=>String(t.subject||'')+'|'+String(t.title||'').trim().toLocaleLowerCase()));
+ const candidates=(Array.isArray(priorities)?priorities:[]).map((item,index)=>({item,index,score:Number.isFinite(Number(item&&item.score))?Math.max(0,Math.min(1000,Number(item.score))):0})).sort((a,b)=>b.score-a.score||a.index-b.index);
  const tasks=[];
- for(const item of (Array.isArray(priorities)?priorities:[])){
-  if(remaining<15)break;
+ for(const candidate of candidates){
+  if(tasks.length>=3||remaining<15)break;
+  const item=candidate.item;
   if(!item||typeof item.subject!=='string'||!item.subject.trim()||typeof item.title!=='string'||!item.title.trim())continue;
-  if(existingTitles.has(item.title.trim()))continue;
+  const subject=item.subject.trim(),title=item.title.trim().slice(0,80),key=subject+'|'+title.toLocaleLowerCase();
+  if(existingKeys.has(key))continue;
   const minutes=Math.min(25,remaining);
   if(minutes<15)break;
-  tasks.push({subject:item.subject,title:item.title.trim().slice(0,80),minutes});
-  existingTitles.add(item.title.trim());
+  const reasons=Array.isArray(item.reasons)?item.reasons.filter(x=>typeof x==='string'&&x.trim()).slice(0,2):[];
+  tasks.push({subject,title,minutes,priorityScore:candidate.score,reason:reasons.join(' ／ ')});
+  existingKeys.add(key);
   plannedMinutes+=minutes;
   remaining-=minutes;
  }
- return {tasks,plannedMinutes,alreadyPlanned,remainingMinutes:remaining,reason:tasks.length?'ready':alreadyPlanned>=budget?'budget-used':'no-priorities'};
+ return {tasks,plannedMinutes,alreadyPlanned,remainingMinutes:remaining,reason:tasks.length?'ready':alreadyPlanned>=budget?'budget-used':'no-eligible-priorities',recommendedBreakMinutes:Math.max(0,tasks.length-1)*5};
 }
