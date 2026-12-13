@@ -2,54 +2,51 @@
 
 Updated: 2026-12-13  
 Tracking: Issue #65  
-Status: prototype stage; no new chibi is production-approved or integrated.
+Status: three user-provided chibi candidates found in character Issues; localization and UI QA remain open.
 
-## Kael — local prototype recovered and verified
+## Kael — user-provided chibi found in Issue #16
 
-- Character ID: `kael`
-- Official reference: Issue #16, attachment `31984668-a6f7-43b9-80f3-2e5a551a75b1`
-- Prototype output: `/mnt/data/a_clean_high_detail_chibi_anime_illustration_on_a.png`
-- Output metadata: 1254×1254 PNG / RGBA.
-- Alpha verification: all four corner pixels have alpha 0; the image contains transparent pixels.
-- Visual comparison: silver-lavender hair, blue-violet eyes, navy uniform, wine-red cape, silver shoulder armor, star ornaments, gloves, and sword are consistent with the official reference.
-- Pose: upright formal salute with one gloved hand over the chest; distinct full-body chibi silhouette.
-- Status: local candidate; not committed to the repository, not UI-tested, and not production-approved.
+- Attachment: `6e38e928-5fc3-4fe6-88fd-425da7e07568`
+- Dimensions: 1024×1024 PNG / RGBA.
+- Alpha: alpha channel present; range 0–255; transparent pixels verified.
+- Visual: silver hair, blue-violet eyes, dark navy outfit, red cape, silver shoulder armor, and gold accents.
+- Status: source-attached candidate; not localized or UI-tested; human approval required.
+- QA note: inspect the upper transparent margin for any residual matte/fringe before production.
 
-## Nagi — first visual prototype (rejected)
+## Nagi — user-provided chibi found in Issue #17
 
-- Character ID: `nagi`
-- Official reference: Issue #17, primary attachment `bdc77ac9-7e5f-4f52-a61b-757345845932`
-- Prototype v1: 1254×1254 PNG / RGB, no alpha channel.
-- Defect: checkerboard transparency preview is baked into the pixels. Rejected for production; do not commit as a transparent character asset.
+- Attachment: `b7fe31d6-8511-4880-ba49-5b972be8ef28`
+- Dimensions: 1254×1254 PNG / RGBA.
+- Alpha: alpha channel present; all four corners alpha 0; transparent pixels verified.
+- Visual: dark green hair, green eye, floral hair ornament, botanical green outfit, quiver, and ornate floral bow.
+- Pose: energetic wink and open-hand reach while holding the bow.
+- Status: source-attached candidate; not localized or UI-tested; human approval required.
 
-## Nagi — v2 transparent regeneration
+## Itsuki — user-provided chibi found in Issue #25
 
-- Output: `/mnt/data/a_clean_chibi_style_anime_illustration_on_a_transp.png`
-- Dimensions: 1254×1254.
-- Format/mode: PNG / RGBA.
-- Alpha verification: all four corner pixels have alpha 0; the image contains genuine transparent pixels.
-- Pose: open-hand wave with ornate floral bow held upright in the other hand.
-- Identity anchors represented: dark green hair, green eyes, gold floral hair ornament, botanical forest-green cloak, white shirt, leather straps, quiver, and floral bow.
-- Status: local candidate; not committed, not UI-tested, and not production-approved. Edge fringe and target-size readability still require review.
+- Attachment: `e45df48f-8c25-4fe5-97d9-e8212066f54c`
+- Dimensions: 896×1097 PNG / RGBA.
+- Alpha: alpha channel present; range 0–255; transparent pixels verified.
+- Visual: brown tied-back hair, glasses, dark green cloak with gold botanical trim, cream shirt, dark layered clothes, and a book.
+- Status: source-attached candidate; not localized or UI-tested; human approval required.
+- Correction: the earlier local generation attempt was a separate failed RGB image. It must not be confused with this user-provided Issue #25 attachment, which does have an alpha channel.
+- QA note: inspect transparent margins for gray matte/fringe before production.
 
-## Itsuki — reference gate cleared; generation attempts rejected
+## Earlier local prototypes
 
-- Character ID: `itsuki`
-- Official reference: Issue #25, attachment `9c8c55d9-ca5e-42c8-bb70-94689168062e`
-- Retrieved and visually inspected on 2026-12-13; 1024×1536 PNG / RGBA.
-- Identity anchors to preserve: brown tied-back hair, glasses, dark green cloak, cream shirt, dark layered clothing, and book.
-- Latest attempt: `/mnt/data/a_clean_chibi_anime_illustration_on_a_transparent.png`, 1254×1254 PNG / RGB. The checkerboard is baked into pixels; there is no alpha channel. Reject for production and do not commit.
-- The depiction is closer to the verified reference (brown tied-back hair, glasses, green cloak, cream shirt, dark layered clothing, and book), but it fails the required transparent-background gate.
-- No valid Itsuki SD candidate exists yet.
+- Nagi v1 local output: rejected; checkerboard baked into RGB pixels.
+- Nagi v2 local output: RGBA with transparent corners; remains a local prototype, separate from the user-provided Issue #17 attachment.
+- Kael local prototype: historical prototype record only; the newly found Issue #16 attachment is now the primary candidate.
+- Itsuki local generation attempt: rejected because it was RGB; it is distinct from the valid RGBA attachment now found in Issue #25.
 
 ## Production gate for each character
 
-1. Retrieve and inspect the exact official reference.
-2. Generate one character and one pose per transparent PNG.
-3. Verify dimensions, PNG/RGBA, transparent corners/edges, full silhouette, and no crop.
-4. Compare face, hair, costume, palette, and signature accessories against the official reference.
-5. Check the pose/silhouette is distinct from other SD characters.
-6. Obtain author approval before production registration.
-7. Commit the binary locally, register the final path and metadata, connect only to the intended UI, and verify online/offline behavior.
+1. Retrieve and inspect the exact official reference and character-specific SD attachment.
+2. Verify PNG/RGBA, transparent pixels, clean edges, full silhouette, and no crop.
+3. Compare face, hair, costume, palette, and signature accessories against the official reference.
+4. Check distinct pose/silhouette and readability at target mobile sizes.
+5. Obtain author approval before production registration.
+6. Copy approved binaries into local `assets/characters/<characterId>/...` paths and register metadata.
+7. Connect only to intended UI surfaces; verify online/offline behavior.
 
 Do not turn an unapproved prototype into a production asset. Do not combine irregular transparent character cutouts into a sheet.
