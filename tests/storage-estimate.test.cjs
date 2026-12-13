@@ -5,8 +5,8 @@ const path = require('node:path');
 const vm = require('node:vm');
 
 const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
-const helperMatch = html.match(/function formatStorageEstimate\(estimate\)\{[\\s\\S]*?\n\}/);
-const refreshMatch = html.match(/async function refreshStorageEstimate\(\)\{[\\s\\S]*?\n\}/);
+const helperMatch = html.match(/function formatStorageEstimate\(estimate\)\{[\s\S]*?\n\}/);
+const refreshMatch = html.match(/async function refreshStorageEstimate\(\)\{[\s\S]*?\n\}/);
 assert.ok(helperMatch, 'storage estimate formatter must exist');
 assert.ok(refreshMatch, 'storage estimate refresh action must exist');
 
