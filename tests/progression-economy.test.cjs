@@ -46,3 +46,11 @@ test('failed persistence rolls back both currency and inventory',()=>{
  assert.deepEqual(Array.from(h.db.inventory),[]);
  assert.equal(h.notices.length,0);
 });
+
+
+test('shop previews the next guaranteed item and disables exchange when unavailable',()=>{
+ const html=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
+ assert.ok(html.includes('id="starGemExchange"'));
+ assert.ok(html.includes('次の未所持アイテムを交換。ランダム・重複なし。'));
+ assert.ok(source.includes("exchangeButton.disabled=starGems()<5||!nextReward"));
+});
