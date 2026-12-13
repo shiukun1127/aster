@@ -59,6 +59,7 @@ declare
   v_child jsonb;
   v_id text;
   v_ids text[];
+  v_course_ids text[];
   v_subject text;
   v_number numeric;
   v_inventory jsonb;
@@ -169,7 +170,10 @@ begin
        or pg_catalog.length(v_item->>'tomorrow') > 2000 then
       raise exception 'invalid daily report' using errcode = '22023';
     end if;
-      end loop;
+    v_id := v_item->>'date';
+    if v_id = any(v_ids) then raise exception 'duplicate daily report date' using errcode = '22023'; end if;
+    v_ids := pg_catalog.array_append(v_ids, v_id);
+  end loop;
 
   -- Mock results / boss records.
   v_ids := array[]::text[];
@@ -283,7 +287,7 @@ begin
 
   -- Editable curricula and their units.
   if p_payload ? 'curricula' then
-    v_ids := array[]::text[];
+    v_course_ids := array[]::text[];
     for v_item in select value from pg_catalog.jsonb_array_elements(p_payload->'curricula') loop
       if pg_catalog.jsonb_typeof(v_item) IS DISTINCT FROM 'object'
          or pg_catalog.jsonb_typeof(v_item->'id') IS DISTINCT FROM 'string'
@@ -297,8 +301,8 @@ begin
         raise exception 'invalid curriculum' using errcode = '22023';
       end if;
       v_id := v_item->>'id';
-      if v_id = any(v_ids) then raise exception 'duplicate curriculum id' using errcode = '22023'; end if;
-      v_ids := pg_catalog.array_append(v_ids, v_id);
+      if v_id = any(v_course_ids) then raise exception 'duplicate curriculum id' using errcode = '22023'; end if;
+      v_course_ids := pg_catalog.array_append(v_course_ids, v_id);
       v_ids := array[]::text[];
       for v_child in select value from pg_catalog.jsonb_array_elements(v_item->'units') loop
         if pg_catalog.jsonb_typeof(v_child) IS DISTINCT FROM 'object'
