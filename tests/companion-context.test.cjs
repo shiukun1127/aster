@@ -35,3 +35,19 @@ test('companion context stays empty on rest days and ignores malformed records',
   studyRecords:0,practiceQuestions:0,reviewActions:0,resolvedMistakes:0
  });
 });
+
+
+test('home companion dialogue reacts to learning context without naming the subject',()=>{
+ const today='2026-12-13';
+ const sandbox={
+  db:{goal:180,records:[{date:today,subject:'英語',practice:{questionCount:12,firstTryCorrect:8}}]},
+  iso:()=>today,
+  mins:()=>0,
+  partyMembers:()=>['lilia'],
+  PARTY:[{id:'lilia',name:'リリア'}]
+ };
+ vm.runInNewContext(source+';globalThis.dialogueApi=homeDialogueLines;',sandbox);
+ const lines=sandbox.dialogueApi({id:'lilia'});
+ assert.ok(lines.some(line=>line.includes('演習')));
+ assert.ok(lines.every(line=>!line.includes('英語')));
+});
