@@ -394,7 +394,7 @@ body:has(#home.active)>.nav.aster-image-nav{display:none!important}
 /* ASTER HOME v4: fixed 1179x666 reference canvas. Every overlay is positioned in this coordinate space. */
 .aster-home-v3{display:none!important}
 body:has(#home.active){overflow:hidden!important}
-body:has(#home.active) .shell{width:100vw!important;max-width:none!important;height:100dvh!important;min-height:0!important;margin:0!important;padding:0!important;overflow:hidden!important}
+body:has(#home.active) .shell{width:100vw!important;max-width:none!important;height:100dvh!important;min-height:0!important;margin:0!important;padding:0!important;overflow-x:hidden!important;overflow-y:auto!important}
 body:has(#home.active) .top,body:has(#home.active) .footer,body:has(#home.active)>.nav{display:none!important}
 #home.active{display:block!important;position:relative!important;width:100vw!important;height:100dvh!important;min-height:0!important;overflow:hidden!important;margin:0!important;padding:0!important}
 .aster-home-legacy{display:none!important}
@@ -1482,15 +1482,6 @@ function saveMockTargets(){let next={};for(let i=0;i<SUBJECTS.length;i++){let v=
 function renderMockTrend(){let root=document.getElementById('mockTrend');if(!root)return;let arr=db.bosses.slice().sort((a,b)=>a.date.localeCompare(b.date));root.innerHTML='<b>総合得点の推移</b>'+(arr.length?arr.map(b=>'<div class="mock-trend-row"><span>'+esc(b.date.slice(5))+'</span><div class="mock-trend-track"><i style="width:'+Math.min(100,b.score/b.full*100)+'%"></i></div><b>'+Math.round(b.score/b.full*100)+'%</b></div>').join(''):'<div class="empty">模試を2回以上登録すると推移が見えてくるよ。</div>')}
 
 /* User-controlled identifiers are carried in inert data attributes, never executable inline handlers. */
-document.addEventListener('change',event=>{
-  const control=event.target.closest('input[data-action="toggleStudyTask"]');
-  if(!control)return;
-  const id=control.dataset.id;
-  if(typeof id!=='string')return;
-  toggleStudyTask(id,control.checked);
-  renderHomeCommandCenter();
-});
-
 document.addEventListener('click',event=>{
   const control=event.target.closest('button[data-action]');
   if(!control)return;
@@ -1543,7 +1534,10 @@ document.addEventListener('change',event=>{
   const control=event.target.closest('[data-action="toggleCurriculumUnit"],[data-action="toggleStudyTask"]');
   if(!control)return;
   if(control.dataset.action==='toggleCurriculumUnit')toggleCurriculumUnit(control.dataset.courseId,control.dataset.unitId,control.checked);
-  else if(typeof control.dataset.id==='string')toggleStudyTask(control.dataset.id,control.checked);
+  else if(typeof control.dataset.id==='string'){
+    toggleStudyTask(control.dataset.id,control.checked);
+    renderHomeCommandCenter();
+  }
 });
 
 </script></body></html>
