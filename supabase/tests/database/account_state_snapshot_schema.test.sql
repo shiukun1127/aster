@@ -1,6 +1,6 @@
 -- Full snapshot contract tests. Synthetic Auth users only; local disposable DB only.
 begin;
-select plan(15);
+select plan(17);
 
 insert into auth.users (
   id, aud, role, email, encrypted_password, email_confirmed_at,
@@ -8,6 +8,10 @@ insert into auth.users (
 ) values (
   '30000000-0000-4000-8000-000000000003',
   'authenticated', 'authenticated', 'aster-schema-c@example.invalid', '',
+  now(), '{}'::jsonb, '{}'::jsonb, now(), now()
+), (
+  '40000000-0000-4000-8000-000000000004',
+  'authenticated', 'authenticated', 'aster-schema-legacy@example.invalid', '',
   now(), '{}'::jsonb, '{}'::jsonb, now(), now()
 );
 
@@ -44,6 +48,24 @@ select is(
   1::bigint,
   'valid snapshot creates revision one'
 );
+
+-- A documented legacy v1 payload with only the three required collections is accepted.
+select set_config('request.jwt.claim.sub','40000000-0000-4000-8000-000000000004',true);
+select is(
+  (select status from public.commit_user_snapshot(
+    null,1,'{"records":[],"reports":[],"bosses":[]}'::jsonb,
+    'c2000000-0000-4000-8000-000000000001'
+  )),
+  'committed',
+  'legacy payload with absent optional fields is accepted'
+);
+select is(
+  (select revision from public.user_state_snapshots
+    where owner_id='40000000-0000-4000-8000-000000000004'),
+  1::bigint,
+  'legacy payload creates its initial revision'
+);
+select set_config('request.jwt.claim.sub','30000000-0000-4000-8000-000000000003',true);
 
 select throws_ok(
   $$ select * from public.commit_user_snapshot(
@@ -159,6 +181,6 @@ select is(
 );
 
 reset role;
-delete from auth.users where id='30000000-0000-4000-8000-000000000003';
+delete from auth.users where id in ('30000000-0000-4000-8000-000000000003','40000000-0000-4000-8000-000000000004');
 select * from finish();
 rollback;
