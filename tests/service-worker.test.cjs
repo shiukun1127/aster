@@ -51,7 +51,7 @@ function createWorker({
   const caches = {
     async open(name) {
       if (failCacheOpen) throw new Error('cache storage unavailable');
-      if (name === 'aster-shell-v100') return shellCache;
+      if (name === 'aster-shell-v102') return shellCache;
       if (name === 'aster-images-v1') return images;
       throw new Error('Unexpected cache name: ' + name);
     },
@@ -114,7 +114,7 @@ test('activate removes only obsolete ASTER-owned caches', async () => {
   let wait;
   worker.handlers.activate({ waitUntil(promise) { wait = promise; } });
   await wait;
-  assert.deepEqual(worker.deleted, ['aster-shell-v97', 'aster-shell-v98', 'aster-images-v0']);
+  assert.deepEqual(worker.deleted, ['aster-shell-v97', 'aster-shell-v98', 'aster-shell-v100', 'aster-images-v0']);
 });
 
 test('fetch serves a shell cache hit without requesting the network', async () => {

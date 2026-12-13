@@ -291,11 +291,11 @@ test('photo transaction abort rejects the operation', async () => {
   await assert.rejects(result, /quota exceeded/);
 });
 
-test('photo archive has a dedicated ZIP export and explicit separate-backup notice', () => {
+test('photo archive has a dedicated ZIP export and is included in complete backups', () => {
   assert.match(applicationSource, /async function exportPhotoZip\(\)/);
   assert.match(html, /写真アーカイブを書き出す/);
-  assert.match(html, /通常のJSONバックアップには含まれない/);
-  assert.match(html, /写真アーカイブはJSONバックアップとは別管理/);
+  assert.match(html, /写真アーカイブは完全バックアップZIPに含められる/);
+  assert.match(applicationSource, /createAsterFullBackupZip\(envelope\.backup,photos\)/);
 });
 
 test('photo import, load, and deletion await transaction completion helper', () => {
@@ -729,7 +729,18 @@ test('unreadable local data is protected from ordinary saves until backup restor
   assert.match(loadSource, /asterDataRecoveryRaw=result\.raw/);
   assert.match(saveSource, /asterDataLoadError&&!allowRecovery/);
   assert.match(saveSource, /preserveAsterRecoveryData\(localStorage,KEY,asterDataRecoveryRaw\)/);
-  assert.match(html, /if\(!save\(true\)\)\{db=previous;return\}/);
+  assert.match(html, /if\(!save\(true\)\)\{\s*db=previous;[\s\S]{0,500}?return;\s*\}/);
+});
+
+test('backup validation accepts optional intelligence provenance on study tasks and rejects malformed metadata', () => {
+  const valid = validBackup();
+  valid.studyTasks = [{ id: 'task-intel-1', date: '2026-12-13', subject: '英語', title: '長文演習', minutes: 25, done: false,
+    recommendation: { source: 'intelligence', score: 42, reason: '直近14日の演習結果', createdAt: '2026-12-13T09:00:00.000Z' } }];
+  assert.equal(validateBackup(valid), true);
+  const invalid = validBackup();
+  invalid.studyTasks = [{ id: 'task-intel-2', date: '2026-12-13', subject: '英語', title: '長文演習', minutes: 25, done: false,
+    recommendation: { source: 'intelligence', score: 5000, reason: 'x', createdAt: 'not-a-date' } }];
+  assert.throws(() => validateBackup(invalid), /invalid task recommendation/);
 });
 
 test('backup validation rejects unsafe IDs in every user-generated collection', () => {
@@ -779,7 +790,7 @@ test('backup import accepts the versioned envelope and validates its app-data pa
   assert.match(html, /const envelope=normalizeAsterBackupEnvelope\(parsed\)/);
   assert.match(html, /validateBackup\(envelope\.data\)/);
   assert.match(html, /writeAsterAuxiliaryBatch\(localStorage,nextEntries\)/);
-  assert.match(html, /const rollback=writeAsterAuxiliaryBatch/);
+  assert.match(html, /const rollback=rollbackAuxiliary\(\)/);
 });
 
 test('backup export includes validated auxiliary local state', () => {
@@ -793,9 +804,11 @@ test('backup restore asks for confirmation before mutating auxiliary settings', 
   const handlerEnd = html.indexOf('function clearData()', handlerStart);
   const handler = html.slice(handlerStart, handlerEnd);
   assert.ok(handler.indexOf('if(!confirm(') < handler.indexOf('writeAsterAuxiliaryBatch(localStorage,nextEntries)'));
-  assert.match(handler, /let previous=db,previousAuxiliary=null,importedAuxiliaryKeys=\[\],auxiliaryApplied=false,committed=false/);
+  assert.match(handler, /const previous=db;\s*let previousAuxiliary=null,importedAuxiliaryKeys=\[\],auxiliaryApplied=false,committed=false,primaryApplied=false/);
   assert.match(handler, /const rollbackAuxiliary=\(\)=>/);
-  assert.match(handler, /if\(!committed\)\{\s*db=previous/);
+  assert.match(handler, /if\(!committed\)\{\s*let primaryRollbackOk=true/);
+  assert.match(handler, /if\(primaryApplied\)\{db=previous;primaryRollbackOk=save\(true\)\}else db=previous/);
+  assert.match(handler, /const rollback=rollbackAuxiliary\(\)/);
 });
 
 
