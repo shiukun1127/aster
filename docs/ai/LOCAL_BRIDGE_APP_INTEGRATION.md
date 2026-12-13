@@ -17,8 +17,9 @@ used or included.
 
 The app loads, in order, before its main inline script:
 
-1. `src/ai/aster-read-model.js`
-2. `src/ai/browser-bridge.js`
+1. `src/ai/agents.js` — the single browser/CommonJS agent-task registry.
+2. `src/ai/aster-read-model.js`
+3. `src/ai/browser-bridge.js`
 
 The app then exposes:
 
@@ -40,7 +41,7 @@ identifier. The bridge uses the current app database and local date.
   rejected. The bridge is never called with a hard-coded healthy-state flag.
 - If a stale-tab storage conflict is detected, request creation is rejected until
   the user reloads the current data.
-- Agent/task authorization is checked against the five-agent task allowlist.
+- Agent/task authorization is checked against the shared five-agent registry; browser and Node adapters consume the same canonical task definitions.
 - The request includes only the selected agent's minimized context, bounded
   constraints, a schema version, request ID, and timestamp.
 - Source database state is not mutated.
@@ -50,8 +51,8 @@ identifier. The bridge uses the current app database and local date.
 
 ## PWA behavior
 
-The service-worker shell cache is bumped to `aster-shell-v78` and precaches both
-local AI modules. The existing activation rule still deletes only obsolete
+The service-worker shell cache is bumped to `aster-shell-v78` and precaches the
+shared agent registry and both local AI modules. The existing activation rule still deletes only obsolete
 `aster-shell-*` caches; unrelated app/user caches remain untouched.
 
 ## Verification
