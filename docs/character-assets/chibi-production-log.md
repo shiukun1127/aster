@@ -4,23 +4,23 @@ Updated: 2026-12-13
 Tracking: Issue #65  
 Status: prototype stage; no new chibi is production-approved or integrated.
 
-## Kael — first prototype
+## Kael — prototype status requires artifact recovery
 
 - Character ID: `kael`
 - Official reference: Issue #16, attachment `31984668-a6f7-43b9-80f3-2e5a551a75b1`
-- Reference metadata checked: 1024×1536 PNG, RGBA with transparent pixels.
-- Prototype output: 1254×1254 PNG, RGBA; all four corners have alpha 0.
-- Pose: formal hand-to-chest salute, distinct from the standing reference pose.
-- Identity checks: silver hair, blue-violet eyes, navy-and-gold uniform, white chest crest, silver shoulder armor, burgundy-lined navy cape, ornate sword, and dark boots are retained.
-- Current status: generated locally; awaiting author review. Not committed to `assets/`, not wired to UI, not marked production-ready.
+- A prior work note described a 1254×1254 RGBA prototype, but its exact file is not currently available in this execution environment for independent inspection.
+- Therefore its dimensions, alpha channel, and visual fidelity are not treated as verified here. Do not register or commit it until the actual image file is recovered and checked.
 
-## Nagi — generation attempt
+## Nagi — first visual prototype (not production-ready)
 
 - Character ID: `nagi`
 - Official reference: Issue #17, primary attachment `bdc77ac9-7e5f-4f52-a61b-757345845932`
-- Reference metadata checked: 1024×1536 PNG, RGBA with transparent pixels.
-- First image-generation attempt returned an error. No Nagi image was produced.
-- No retry was made. Resume only in a later explicit generation turn.
+- Reference metadata checked: 1024×1536 PNG, RGB source artwork.
+- Prototype output: 1254×1254 PNG, RGB (no alpha channel).
+- Pose: full-body wave while holding the ornate vine-wrapped bow; distinct from the official standing pose.
+- Identity checks: dark green hair, green eyes, gold floral hair ornament, botanical forest-green cloak, white shirt, leather straps, quiver, floral bow, dark trousers, and boots are represented.
+- Critical defect: the checkerboard transparency preview is baked into the RGB pixels. The output has no alpha channel and is NOT a transparent cutout.
+- Current status: visual prototype only. Do not commit as a production transparent character asset. A clean transparent regeneration or carefully verified background extraction is required.
 
 ## Itsuki — reference gate cleared
 
