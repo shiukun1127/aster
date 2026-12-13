@@ -144,7 +144,8 @@ async function armRevisionCommit(
   expectedRevision,
   candidate,
   mutationId = candidate,
-  fingerprint = candidate
+  fingerprint = candidate,
+  resolvesRecoveryId = null
 ) {
   await page.evaluate(async ({
     store,
@@ -155,6 +156,7 @@ async function armRevisionCommit(
     candidate,
     mutationId,
     fingerprint,
+    resolvesRecoveryId,
     channelName
   }) => {
     const db = window.__asterStatePocConnection;
@@ -227,14 +229,18 @@ async function armRevisionCommit(
             if (current && current.revision === expectedRevision) {
               const nextRevision = current.revision + 1;
               stateStore.put({ revision: nextRevision, value: candidate }, 'current');
-              operationsStoreTx.put({
+              const operationRecord = {
                 identityNamespace,
                 mutationId,
                 fingerprint,
                 expectedRevision,
                 outcome: 'committed',
                 committedRevision: nextRevision
-              }, operationKey);
+              };
+              if (resolvesRecoveryId) {
+                operationRecord.resolvesRecoveryId = [identityNamespace, resolvesRecoveryId];
+              }
+              operationsStoreTx.put(operationRecord, operationKey);
               recoveryStoreTx.delete(recoveryKey);
               outcome = 'committed';
               recordedRevision = nextRevision;
@@ -275,6 +281,7 @@ async function armRevisionCommit(
     candidate,
     mutationId,
     fingerprint,
+    resolvesRecoveryId,
     channelName: START_CHANNEL
   });
 }
@@ -494,6 +501,228 @@ test('completed pending stage remains recoverable after page interruption', asyn
   } finally {
     await closeConnection(recoveryPage);
     if (recoveryPage) await recoveryPage.close();
+    await originServer.close();
+  }
+});
+
+test('conflict rebase uses a new mutation ID and preserves original conflict history', async ({ page, context }) => {
+  const originServer = await startOriginServer();
+  const secondPage = await context.newPage();
+  const coordinatorPage = await context.newPage();
+  try {
+    await Promise.all([
+      page.goto(originServer.url),
+      secondPage.goto(originServer.url),
+      coordinatorPage.goto(originServer.url)
+    ]);
+    await openConnection(page);
+    await seedState(page);
+    await closeConnection(page);
+    await Promise.all([openConnection(page), openConnection(secondPage)]);
+
+    await Promise.all([
+      armRevisionCommit(page, 0, 'conflict-candidate-a', 'conflict-op-a', 'fp-a'),
+      armRevisionCommit(secondPage, 0, 'conflict-candidate-b', 'conflict-op-b', 'fp-b')
+    ]);
+    await broadcastStart(coordinatorPage);
+    const [first, second] = await Promise.all([
+      collectCommitResult(page),
+      collectCommitResult(secondPage)
+    ]);
+    const losingId = first.outcome === 'conflict' ? 'conflict-op-a' : 'conflict-op-b';
+    expect([first.outcome, second.outcome].filter(x => x === 'conflict')).toHaveLength(1);
+
+    const originalRecovery = (await readStore(page, RECOVERY_STORE))
+      .find(item => item.mutationId === losingId);
+    const originalOperation = (await readStore(page, OPERATIONS_STORE))
+      .find(item => item.mutationId === losingId);
+    expect(originalRecovery.status).toBe('conflict');
+    expect(originalOperation.outcome).toBe('conflict');
+
+    await armRevisionCommit(
+      page,
+      1,
+      'user-resolved-candidate',
+      'new-resolution-operation',
+      'fp-resolution',
+      losingId
+    );
+    await broadcastStart(coordinatorPage);
+    expect((await collectCommitResult(page)).outcome).toBe('committed');
+    expect(await readState(page)).toEqual({ revision: 2, value: 'user-resolved-candidate' });
+
+    const recoveriesAfter = await readStore(page, RECOVERY_STORE);
+    const operationsAfter = await readStore(page, OPERATIONS_STORE);
+    expect(recoveriesAfter.find(item => item.mutationId === losingId)).toEqual(originalRecovery);
+    expect(operationsAfter.find(item => item.mutationId === losingId)).toEqual(originalOperation);
+    const resolutionOperation = operationsAfter.find(item => item.mutationId === 'new-resolution-operation');
+    expect(resolutionOperation.outcome).toBe('committed');
+    expect(resolutionOperation.resolvesRecoveryId).toEqual([IDENTITY_NAMESPACE, losingId]);
+  } finally {
+    await Promise.all([closeConnection(page), closeConnection(secondPage)]);
+    await Promise.all([secondPage.close(), coordinatorPage.close()]);
+    await originServer.close();
+  }
+});
+
+test('copied profile re-key leaves imported operation history inert under the old namespace', async ({ browser }) => {
+  const originServer = await startOriginServer();
+  const originalContext = await browser.newContext();
+  const copiedContext = await browser.newContext();
+  const originalPage = await originalContext.newPage();
+  const copiedPage = await copiedContext.newPage();
+  try {
+    await Promise.all([originalPage.goto(originServer.url), copiedPage.goto(originServer.url)]);
+    await Promise.all([openConnection(originalPage), openConnection(copiedPage)]);
+
+    const copiedState = { identityNamespace: 'copied-installation', revision: 4, value: 'copied-state' };
+    const copiedOperation = {
+      identityNamespace: 'copied-installation',
+      mutationId: 'historical-operation',
+      fingerprint: 'historical-fingerprint',
+      outcome: 'committed',
+      committedRevision: 4
+    };
+    for (const target of [originalPage, copiedPage]) {
+      await target.evaluate(async ({ store, operationsStore, identityNamespace, state, operation }) => {
+        const tx = window.__asterStatePocConnection.transaction([store, operationsStore], 'readwrite');
+        tx.objectStore(store).put(state, 'current');
+        tx.objectStore(operationsStore).put(operation, [identityNamespace, operation.mutationId]);
+        await new Promise((resolve, reject) => {
+          tx.oncomplete = resolve;
+          tx.onabort = () => reject(tx.error || new Error('Clone seed aborted'));
+          tx.onerror = () => {};
+        });
+      }, {
+        store: STORE,
+        operationsStore: OPERATIONS_STORE,
+        identityNamespace: 'copied-installation',
+        state: copiedState,
+        operation: copiedOperation
+      });
+    }
+
+    // Explicitly re-key the copied profile; do not import its old operation history
+    // into the new executable namespace.
+    await copiedPage.evaluate(async ({ store, oldNamespace, newNamespace }) => {
+      const tx = window.__asterStatePocConnection.transaction(store, 'readwrite');
+      const objectStore = tx.objectStore(store);
+      const current = objectStore.get('current');
+      current.onsuccess = () => objectStore.put({
+        ...current.result,
+        identityNamespace: newNamespace
+      }, 'current');
+      await new Promise((resolve, reject) => {
+        tx.oncomplete = resolve;
+        tx.onabort = () => reject(tx.error || new Error('Re-key aborted'));
+        tx.onerror = () => {};
+      });
+    }, { store: STORE, oldNamespace: 'copied-installation', newNamespace: 'rekeyed-installation' });
+
+    const result = await copiedPage.evaluate(async ({ store, operationsStore, oldNamespace, newNamespace }) => {
+      const tx = window.__asterStatePocConnection.transaction([store, operationsStore], 'readonly');
+      const stateRequest = tx.objectStore(store).get('current');
+      const oldOperationRequest = tx.objectStore(operationsStore).get([oldNamespace, 'historical-operation']);
+      const newOperationRequest = tx.objectStore(operationsStore).get([newNamespace, 'historical-operation']);
+      const values = await Promise.all([
+        new Promise((resolve, reject) => {
+          stateRequest.onsuccess = () => resolve(stateRequest.result);
+          stateRequest.onerror = () => reject(stateRequest.error);
+        }),
+        new Promise((resolve, reject) => {
+          oldOperationRequest.onsuccess = () => resolve(oldOperationRequest.result);
+          oldOperationRequest.onerror = () => reject(oldOperationRequest.error);
+        }),
+        new Promise((resolve, reject) => {
+          newOperationRequest.onsuccess = () => resolve(newOperationRequest.result);
+          newOperationRequest.onerror = () => reject(newOperationRequest.error);
+        })
+      ]);
+      await new Promise((resolve, reject) => {
+        tx.oncomplete = resolve;
+        tx.onabort = () => reject(tx.error || new Error('Re-key read aborted'));
+        tx.onerror = () => {};
+      });
+      return { state: values[0], oldOperation: values[1], newOperation: values[2] };
+    }, {
+      store: STORE,
+      operationsStore: OPERATIONS_STORE,
+      oldNamespace: 'copied-installation',
+      newNamespace: 'rekeyed-installation'
+    });
+    expect(result.state.identityNamespace).toBe('rekeyed-installation');
+    expect(result.oldOperation.fingerprint).toBe('historical-fingerprint');
+    expect(result.newOperation).toBeUndefined();
+  } finally {
+    await Promise.all([closeConnection(originalPage), closeConnection(copiedPage)]);
+    await Promise.all([originalContext.close(), copiedContext.close()]);
+    await originServer.close();
+  }
+});
+
+test('replayed mirror repair uses the latest canonical snapshot, never stale operation bytes', async ({ page }) => {
+  const originServer = await startOriginServer();
+  try {
+    await page.goto(originServer.url);
+    await openConnection(page);
+    await seedState(page);
+    const result = await page.evaluate(async ({ store, operationsStore, identityNamespace }) => {
+      const tx = window.__asterStatePocConnection.transaction([store, operationsStore], 'readwrite');
+      tx.objectStore(store).put({ revision: 9, value: 'latest-canonical' }, 'current');
+      tx.objectStore(operationsStore).put({
+        identityNamespace,
+        mutationId: 'old-mirror-operation',
+        fingerprint: 'old-fingerprint',
+        outcome: 'committed-with-mirror-repair',
+        committedRevision: 2,
+        staleCandidate: { revision: 2, value: 'stale-candidate' }
+      }, [identityNamespace, 'old-mirror-operation']);
+      await new Promise((resolve, reject) => {
+        tx.oncomplete = resolve;
+        tx.onabort = () => reject(tx.error || new Error('Mirror fixture seed aborted'));
+        tx.onerror = () => {};
+      });
+
+      localStorage.setItem('aster-state-mirror-poc', JSON.stringify({ revision: 2, value: 'stale-candidate' }));
+      const replayTx = window.__asterStatePocConnection.transaction([store, operationsStore], 'readonly');
+      const operationRequest = replayTx.objectStore(operationsStore).get([identityNamespace, 'old-mirror-operation']);
+      const stateRequest = replayTx.objectStore(store).get('current');
+      const [operation, currentSnapshot] = await Promise.all([
+        new Promise((resolve, reject) => {
+          operationRequest.onsuccess = () => resolve(operationRequest.result);
+          operationRequest.onerror = () => reject(operationRequest.error);
+        }),
+        new Promise((resolve, reject) => {
+          stateRequest.onsuccess = () => resolve(stateRequest.result);
+          stateRequest.onerror = () => reject(stateRequest.error);
+        })
+      ]);
+      await new Promise((resolve, reject) => {
+        replayTx.oncomplete = resolve;
+        replayTx.onabort = () => reject(replayTx.error || new Error('Mirror replay read aborted'));
+        replayTx.onerror = () => {};
+      });
+
+      const beforeRepair = JSON.parse(localStorage.getItem('aster-state-mirror-poc'));
+      const currentMirrorStatus = beforeRepair.revision === currentSnapshot.revision ? 'repaired' : 'pending';
+      if (currentMirrorStatus === 'pending') {
+        // Repair is based on the latest canonical record, not the old operation payload.
+        localStorage.setItem('aster-state-mirror-poc', JSON.stringify(currentSnapshot));
+      }
+      return {
+        originalOutcome: operation.outcome,
+        currentMirrorStatus,
+        mirrorAfterRepair: JSON.parse(localStorage.getItem('aster-state-mirror-poc')),
+        currentSnapshot
+      };
+    }, { store: STORE, operationsStore: OPERATIONS_STORE, identityNamespace: IDENTITY_NAMESPACE });
+
+    expect(result.originalOutcome).toBe('committed-with-mirror-repair');
+    expect(result.currentMirrorStatus).toBe('pending');
+    expect(result.currentSnapshot).toEqual({ revision: 9, value: 'latest-canonical' });
+    expect(result.mirrorAfterRepair).toEqual(result.currentSnapshot);
+  } finally {
+    await closeConnection(page);
     await originServer.close();
   }
 });
