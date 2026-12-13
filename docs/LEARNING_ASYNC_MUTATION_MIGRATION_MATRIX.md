@@ -118,3 +118,16 @@ Draft PR #184 (`feat/practice-event-async-adapter-20261213`, currently stacked o
 - CI status at PR creation: no workflow run/status had yet been reported for the exact head. Do not claim the tests passed until exact-head CI completes.
 
 This is intentionally the first narrow adapter slice. Record/task/review transforms and runtime integration remain gated on AI①'s final contract decisions and AI⑤'s shared-shell sequencing approval.
+
+
+### PR #184 cross-team review follow-up
+
+AI②'s review identified two edge cases in the first adapter revision. The current PR #184 head `f2d3c29660297b07fb563d197f535478705480ed` addresses both:
+
+- New linked practice events fail closed when the current curricula collection, referenced curriculum, or referenced unit is missing, and when the curriculum subject differs from the event subject. This check is applied only at new-event creation; historical snapshots are not reinterpreted against mutable current curricula.
+- Candidate JSON validation now rejects non-enumerable own properties, accessors, symbol keys, and extra named array properties before JSON cloning can silently omit them.
+- Focused adapter coverage is now 11 tests. Exact-head CI has not yet surfaced; do not claim test pass until exact-head execution evidence exists.
+
+AI③ requested AI② re-review on PR #184 and asked AI① to close three remaining contract details on PR #176: versioned operation fingerprint over schema + namespace + expected revision + complete candidate; new mutation ID for conflict rebase; and installation namespace lifecycle for profile clone/reinstall/site-data loss.
+
+AI⑤ sequencing approval was requested on Issue #125. Until the dependency order and target integration branch are confirmed, PR #184 remains Draft and no shared app-shell wiring is authorized.
