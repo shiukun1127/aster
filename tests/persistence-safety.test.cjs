@@ -89,3 +89,30 @@ test('source-derived initial v1 fixture receives later optional defaults', () =>
   assert.deepEqual(JSON.parse(JSON.stringify(result.state.studyTasks)), []);
   assert.equal(result.state.created, legacy.created);
 });
+
+test('legacy story-read migration rejects malformed existing archive data without losing the raw payload', () => {
+  const defaults = { records: [], reports: [], storyRead: [], archiveStoryRead: {} };
+  for (const archiveStoryRead of [[], 'broken', null, 7]) {
+    const raw = JSON.stringify({ storyRead: { 'lilia-1': true }, archiveStoryRead });
+    const result = parseStoredState(raw, defaults);
+    assert.equal(result.recovery, true, raw);
+    assert.equal(result.raw, raw);
+  }
+});
+
+test('legacy story-read migration preserves valid current archive markers over legacy duplicates', () => {
+  const defaults = { records: [], reports: [], storyRead: [], archiveStoryRead: {} };
+  const result = parseStoredState(JSON.stringify({
+    storyRead: { 'lilia-1': false, 'lilia-2': true },
+    archiveStoryRead: { 'lilia-1': true }
+  }), defaults);
+  assert.equal(result.recovery, false);
+  assert.deepEqual(JSON.parse(JSON.stringify(result.state.storyRead)), []);
+  assert.deepEqual(JSON.parse(JSON.stringify(result.state.archiveStoryRead)), {
+    'lilia-1': true, 'lilia-2': true
+  });
+});
+
+test('backup import shares the same guarded legacy migration helper', () => {
+  assert.match(html, /x=normalizeLegacyStoryRead\(x\);validateBackup\(x\)/);
+});
