@@ -70,3 +70,17 @@ test('app-shell entry point is local-only and contains no transport or storage w
     assert.equal(entryPoint.includes(forbidden), false, 'app-shell AI entry point must not use ' + forbidden);
   }
 });
+
+test('all inline application scripts and browser AI modules parse as JavaScript', () => {
+  const inlineScripts = [...html.matchAll(/<script(?:\\s[^>]*)?>([\\s\\S]*?)<\\/script>/gi)]
+    .map(match => match[1])
+    .filter(source => source.trim().length > 0);
+  assert.ok(inlineScripts.length > 0, 'main application script should be present');
+  inlineScripts.forEach((source, index) => {
+    assert.doesNotThrow(() => new vm.Script(source, { filename: 'index.inline.' + index + '.js' }));
+  });
+  for (const relative of ['src/ai/aster-read-model.js', 'src/ai/browser-bridge.js']) {
+    const source = fs.readFileSync(path.join(__dirname, '..', relative), 'utf8');
+    assert.doesNotThrow(() => new vm.Script(source, { filename: relative }));
+  }
+});
