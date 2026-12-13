@@ -384,7 +384,9 @@ test('home task and review actions keep hostile persisted IDs inert', async ({ p
   expect(await task.evaluate(el => el.getAttributeNames().filter(name => name.toLowerCase().startsWith('on')))).toEqual([]);
   expect(await review.evaluate(el => el.getAttributeNames().filter(name => name.toLowerCase().startsWith('on')))).toEqual([]);
 
-  await task.check();
+  // The dashboard checkbox is visually hidden and styled through its label.
+  // Trigger the native checkbox click so the delegated data-action handler is exercised.
+  await task.evaluate(el => el.click());
   await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('aster-data-v1')).studyTasks[0].done)).toBe(true);
   await review.click();
   await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('aster-data-v1')).reviews[0].completed)).toBe(true);
