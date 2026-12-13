@@ -1430,7 +1430,7 @@ function finishStudyTimer(){if(focusTimer.status==='idle')return;let elapsed=foc
 
 /* Daily study plan: task completion is separate from earned study records. */
 function ensureStudyTasks(){if(!Array.isArray(db.studyTasks))db.studyTasks=[]}
-function renderStudyTasks(){let list=document.getElementById('studyTaskList');if(!list)return;ensureStudyTasks();let day=document.getElementById('taskDate')?.value||iso(new Date()),tasks=db.studyTasks.filter(t=>t.date===day).sort((a,b)=>(a.done?1:0)-(b.done?1:0)||String(a.createdAt).localeCompare(String(b.createdAt))),done=tasks.filter(t=>t.done).length;let sum=document.getElementById('planSummary');if(sum)sum.textContent=done+' / '+tasks.length+' 完了';list.innerHTML=tasks.length?tasks.map(t=>'<div class="study-task '+(t.done?'done':'')+'"><div class="study-task-top"><input class="study-task-check" type="checkbox" '+(t.done?'checked':'')+' aria-label="完了にする" onchange="toggleStudyTask(\''+t.id+'\',this.checked)"><div class="study-task-main"><b>'+esc(t.title)+'</b><div class="study-task-meta">'+esc(t.subject)+' · 予定 '+Number(t.minutes||0)+'分'+(t.done?' · 完了':'')+'</div></div></div><div class="study-task-actions"><button type="button" class="secondary" data-action="recordStudyTask" data-id="'+esc(t.id)+'">この内容を記録する</button><button type="button" class="secondary" data-action="deleteStudyTask" data-id="'+esc(t.id)+'">削除</button></div></div>').join(''):'<div class="task-empty">この日の計画はまだないよ。まずは小さな1件から ✦</div>'}
+function renderStudyTasks(){let list=document.getElementById('studyTaskList');if(!list)return;ensureStudyTasks();let day=document.getElementById('taskDate')?.value||iso(new Date()),tasks=db.studyTasks.filter(t=>t.date===day).sort((a,b)=>(a.done?1:0)-(b.done?1:0)||String(a.createdAt).localeCompare(String(b.createdAt))),done=tasks.filter(t=>t.done).length;let sum=document.getElementById('planSummary');if(sum)sum.textContent=done+' / '+tasks.length+' 完了';list.innerHTML=tasks.length?tasks.map(t=>'<div class="study-task '+(t.done?'done':'')+'"><div class="study-task-top"><input class="study-task-check" type="checkbox" '+(t.done?'checked':'')+' aria-label="完了にする" data-action="toggleStudyTask" data-id="'+esc(t.id)+'"><div class="study-task-main"><b>'+esc(t.title)+'</b><div class="study-task-meta">'+esc(t.subject)+' · 予定 '+Number(t.minutes||0)+'分'+(t.done?' · 完了':'')+'</div></div></div><div class="study-task-actions"><button type="button" class="secondary" data-action="recordStudyTask" data-id="'+esc(t.id)+'">この内容を記録する</button><button type="button" class="secondary" data-action="deleteStudyTask" data-id="'+esc(t.id)+'">削除</button></div></div>').join(''):'<div class="task-empty">この日の計画はまだないよ。まずは小さな1件から ✦</div>'}
 function addStudyTask(e){e.preventDefault();let title=document.getElementById('taskTitle').value.trim(),minutes=Number(document.getElementById('taskMinutes').value);if(!title||!Number.isFinite(minutes)||minutes<5||minutes>600)return toast('内容と予定時間を確認してね');ensureStudyTasks();db.studyTasks.push({id:crypto.randomUUID(),date:document.getElementById('taskDate').value,subject:document.getElementById('taskSubject').value,title,minutes,done:false,createdAt:new Date().toISOString()});if(!save()){db.studyTasks.pop();return}document.getElementById('taskTitle').value='';renderStudyTasks();toast('今日の計画に追加したよ！')}
 function toggleStudyTask(id,done){ensureStudyTasks();let t=db.studyTasks.find(x=>x.id===id);if(!t)return;let old=t.done;t.done=!!done;t.completedAt=t.done?new Date().toISOString():null;if(!save()){t.done=old;return}renderStudyTasks()}
 function deleteStudyTask(id){ensureStudyTasks();let old=db.studyTasks;db.studyTasks=old.filter(t=>t.id!==id);if(!save()){db.studyTasks=old;return}renderStudyTasks();toast('計画を削除したよ')}
@@ -1481,13 +1481,19 @@ document.addEventListener('click',event=>{
   const action=control.dataset.action,id=control.dataset.id;
   const courseId=control.dataset.courseId,unitId=control.dataset.unitId;
   switch(action){
-    case 'buyItem': case 'equipItem': case 'openStory': case 'openCompanionProfile':
-    case 'editRecord': case 'deleteRecord': case 'recordStudyTask': case 'deleteStudyTask':
-    case 'completeReview': case 'snoozeReview': case 'deleteReview': case 'addCurriculumUnit':
-    case 'deleteCurriculum':
-      event.preventDefault();
-      if(typeof window[action]==='function'&&typeof id==='string')window[action](id);
-      break;
+    case 'buyItem': event.preventDefault(); if(typeof id==='string')buyItem(id); break;
+    case 'equipItem': event.preventDefault(); if(typeof id==='string')equipItem(id); break;
+    case 'openStory': event.preventDefault(); if(typeof id==='string')openStory(id); break;
+    case 'openCompanionProfile': event.preventDefault(); if(typeof id==='string')openCompanionProfile(id); break;
+    case 'editRecord': event.preventDefault(); if(typeof id==='string')editRecord(id); break;
+    case 'deleteRecord': event.preventDefault(); if(typeof id==='string')deleteRecord(id); break;
+    case 'recordStudyTask': event.preventDefault(); if(typeof id==='string')recordStudyTask(id); break;
+    case 'deleteStudyTask': event.preventDefault(); if(typeof id==='string')deleteStudyTask(id); break;
+    case 'completeReview': event.preventDefault(); if(typeof id==='string')completeReview(id); break;
+    case 'snoozeReview': event.preventDefault(); if(typeof id==='string')snoozeReview(id); break;
+    case 'deleteReview': event.preventDefault(); if(typeof id==='string')deleteReview(id); break;
+    case 'addCurriculumUnit': event.preventDefault(); if(typeof id==='string')addCurriculumUnit(id); break;
+    case 'deleteCurriculum': event.preventDefault(); if(typeof id==='string')deleteCurriculum(id); break;
     case 'editReport': case 'deleteReport':
       event.preventDefault();
       if(typeof window[action]==='function'&&typeof control.dataset.date==='string')window[action](control.dataset.date);
@@ -1505,9 +1511,10 @@ document.addEventListener('click',event=>{
   }
 });
 document.addEventListener('change',event=>{
-  const control=event.target.closest('[data-action="toggleCurriculumUnit"]');
+  const control=event.target.closest('[data-action="toggleCurriculumUnit"],[data-action="toggleStudyTask"]');
   if(!control)return;
-  toggleCurriculumUnit(control.dataset.courseId,control.dataset.unitId,control.checked);
+  if(control.dataset.action==='toggleCurriculumUnit')toggleCurriculumUnit(control.dataset.courseId,control.dataset.unitId,control.checked);
+  else if(typeof control.dataset.id==='string')toggleStudyTask(control.dataset.id,control.checked);
 });
 
 </script></body></html>
