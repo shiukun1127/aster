@@ -212,7 +212,8 @@ begin
    where owner_id = v_owner and operation_id = p_operation_id;
 
   if found then
-    if v_existing.request_digest is distinct from v_request_digest
+    if v_existing.operation_kind <> 'commit'
+       or v_existing.request_digest is distinct from v_request_digest
        or (v_existing.request_payload is not null
            and v_existing.request_payload is distinct from p_payload) then
       raise exception 'operation_id reused with different request'
