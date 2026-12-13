@@ -60,3 +60,15 @@ test('world progression remains derived and introduces no persisted quest or cur
  assert.ok(html.includes('buildWorldProgress(db)'));
  assert.ok(sw.includes("'./js/world-progression.js'"));
 });
+
+
+test('chronicle chapters use the same learning milestones as the world map',()=>{
+ const story=fs.readFileSync(path.join(__dirname,'..','js/story.js'),'utf8');
+ const context={db:{records:[{subject:'英語',minutes:900},{subject:'数学',minutes:900}]}};
+ vm.runInNewContext(source+'\n'+story+';globalThis.storyApi={chapters:STORY_CHAPTERS,unlocked:isStoryChapterUnlocked};',context);
+ const api=context.storyApi;
+ assert.equal(api.unlocked(api.chapters.find(c=>c.id==='prologue')),true);
+ assert.equal(api.unlocked(api.chapters.find(c=>c.id==='forest')),true);
+ assert.equal(api.unlocked(api.chapters.find(c=>c.id==='plains')),false);
+ assert.equal(api.unlocked(api.chapters.find(c=>c.id==='summit')),false);
+});
