@@ -294,8 +294,8 @@ test('photo transaction abort rejects the operation', async () => {
 test('photo archive has a dedicated ZIP export and explicit separate-backup notice', () => {
   assert.match(applicationSource, /async function exportPhotoZip\(\)/);
   assert.match(html, /写真アーカイブを書き出す/);
-  assert.match(html, /通常のJSONバックアップには含まれない/);
-  assert.match(html, /写真アーカイブはJSONバックアップとは別管理/);
+  assert.match(html, /写真アーカイブは完全バックアップZIPに含められる/);
+  assert.match(html, /完全バックアップZIPには含められる/);
 });
 
 test('photo import, load, and deletion await transaction completion helper', () => {
@@ -729,7 +729,7 @@ test('unreadable local data is protected from ordinary saves until backup restor
   assert.match(loadSource, /asterDataRecoveryRaw=result\.raw/);
   assert.match(saveSource, /asterDataLoadError&&!allowRecovery/);
   assert.match(saveSource, /preserveAsterRecoveryData\(localStorage,KEY,asterDataRecoveryRaw\)/);
-  assert.match(html, /if\(!save\(true\)\)\{db=previous;return\}/);
+  assert.match(html, /if\(!save\(true\)\)\{db=previous;[\s\S]{0,500}?return;\}/);
 });
 
 test('backup validation rejects unsafe IDs in every user-generated collection', () => {
@@ -779,7 +779,7 @@ test('backup import accepts the versioned envelope and validates its app-data pa
   assert.match(html, /const envelope=normalizeAsterBackupEnvelope\(parsed\)/);
   assert.match(html, /validateBackup\(envelope\.data\)/);
   assert.match(html, /writeAsterAuxiliaryBatch\(localStorage,nextEntries\)/);
-  assert.match(html, /const rollback=writeAsterAuxiliaryBatch/);
+  assert.match(html, /const rollback=rollbackAuxiliary\(\)/);
 });
 
 test('backup export includes validated auxiliary local state', () => {
@@ -793,7 +793,7 @@ test('backup restore asks for confirmation before mutating auxiliary settings', 
   const handlerEnd = html.indexOf('function clearData()', handlerStart);
   const handler = html.slice(handlerStart, handlerEnd);
   assert.ok(handler.indexOf('if(!confirm(') < handler.indexOf('writeAsterAuxiliaryBatch(localStorage,nextEntries)'));
-  assert.match(handler, /let previous=db,previousAuxiliary=null,importedAuxiliaryKeys=\[\],auxiliaryApplied=false,committed=false/);
+  assert.match(handler, /const previous=db;\s*let previousAuxiliary=null,importedAuxiliaryKeys=\[\],auxiliaryApplied=false,committed=false,primaryApplied=false/);
   assert.match(handler, /const rollbackAuxiliary=\(\)=>/);
   assert.match(handler, /if\(!committed\)\{\s*db=previous/);
 });
