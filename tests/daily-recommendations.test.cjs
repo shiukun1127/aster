@@ -282,3 +282,24 @@ test('does not invent a fallback planner or accept an invalid planner result', (
   });
   assert.equal(result.valid, false);
 });
+
+
+test('attaches evidence from the candidate actually selected by planner tie ordering', () => {
+  const reviewTitle = '英語長文：関係詞の演習';
+  const result = buildEvidenceBasedDailyPlan({
+    practiceEvents: [event({ id: 'practice-collision', correctCount: 5 })],
+    reviews: [{ id: 'review-collision', subject: '英語', title: reviewTitle, dueDate: today, completed: false }],
+    today,
+    availableMinutes: 25,
+    planBuilder(candidates) {
+      const selected = candidates.slice().sort((a, b) => b.score - a.score)[0];
+      return {
+        tasks: [{ subject: selected.subject, title: selected.title, minutes: 25, priorityScore: selected.score, reason: selected.reasons.join(' ／ ') }]
+      };
+    }
+  });
+  assert.equal(result.valid, true);
+  assert.equal(result.tasks.length, 1);
+  assert.equal(result.tasks[0].recommendationSource, 'due-review');
+  assert.equal(result.tasks[0].reviewId, 'review-collision');
+});
