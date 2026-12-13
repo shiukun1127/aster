@@ -391,6 +391,10 @@ test('home task and review actions keep hostile persisted IDs inert', async ({ p
   // The review action can be visually hidden by the dashboard layout; invoke its native click
   // while retaining the real delegated click handler and hostile-ID regression coverage.
   await review.evaluate(el => el.click());
-  await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('aster-data-v1')).reviews[0].completed)).toBe(true);
+  await expect.poll(() => page.evaluate(() => {
+    const review = JSON.parse(localStorage.getItem('aster-data-v1')).reviews[0];
+    return { step: review.step, completed: review.completed, historyLength: review.history.length, dueDate: review.dueDate };
+  })).toMatchObject({ step: 1, completed: false, historyLength: 1 });
+  await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('aster-data-v1')).reviews[0].dueDate > new Date().toISOString().slice(0, 10))).toBe(true);
   expect(await page.evaluate(() => window.__asterInjected || null)).toBeNull();
 });
