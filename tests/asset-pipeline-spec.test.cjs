@@ -36,10 +36,23 @@ test('JSON Schema contract is valid JSON and rejects undeclared top-level fields
   assert.equal(schema.$defs.asset.additionalProperties, false);
 });
 
-test('repository asset manifest is valid and deliberately contains no unapproved generation jobs', () => {
+test('repository asset manifest contains ten individually planned transparent chibi assets', () => {
   const manifest = JSON.parse(fs.readFileSync(path.join(root, 'docs/asset-pipeline/asset-specs.json'), 'utf8'));
   assert.deepEqual(validateManifest(manifest), []);
-  assert.equal(manifest.assets.length, 0);
+  assert.equal(manifest.assets.length, 10);
+  const ids = manifest.assets.map(asset => asset.characterId).sort();
+  assert.deepEqual(ids, ['akari', 'haru', 'kael', 'mira', 'nagi', 'noel', 'ren', 'serena', 'theo', 'yuna']);
+  for (const asset of manifest.assets) {
+    assert.equal(asset.kind, 'character_chibi');
+    assert.equal(asset.output.format, 'png');
+    assert.equal(asset.output.width, 1024);
+    assert.equal(asset.output.height, 1024);
+    assert.equal(asset.output.alpha, 'required');
+    assert.equal(asset.artDirection.background, 'transparent');
+    assert.equal(asset.status, 'planned');
+    assert.equal(asset.references.length, 1);
+    assert.match(asset.references[0].source, /^https:\/\/github\.com\/user-attachments\/assets\//);
+    assert.match(asset.output.path, new RegExp('^assets/characters/' + asset.characterId + '/chibi-home\\.png
 });
 
 test('valid individual transparent character asset spec passes', () => {
@@ -83,4 +96,63 @@ test('approved assets require a named human reviewer', () => {
   const asset = baseAsset();
   asset.status = 'approved';
   assert.ok(validateManifest({ schemaVersion: 1, assets: [asset] }).some(x => x.includes('named reviewer')));
+});
+));
+  }
+});
+
+test('valid individual transparent character asset spec passes', () => {
+  assert.deepEqual(validateManifest({ schemaVersion: 1, assets: [baseAsset()] }), []);
+});
+
+test('rejects duplicate IDs and duplicate output destinations', () => {
+  const first = baseAsset();
+  const second = { ...baseAsset() };
+  assert.ok(validateManifest({ schemaVersion: 1, assets: [first, second] }).some(x => x.includes('duplicates')));
+});
+
+test('rejects unsafe paths, format mismatches, and missing identity locks', () => {
+  const asset = baseAsset();
+  asset.output.path = 'assets/../outside.webp';
+  asset.output.format = 'png';
+  asset.identity.preserveFace = false;
+  const errors = validateManifest({ schemaVersion: 1, assets: [asset] });
+  assert.ok(errors.some(x => x.includes('safe repository-relative')));
+  assert.ok(errors.some(x => x.includes('extension must match')));
+  assert.ok(errors.some(x => x.includes('preserveFace')));
+});
+
+test('transparent character cutouts require alpha and separate deliverables', () => {
+  const asset = baseAsset();
+  asset.output.alpha = 'forbidden';
+  const errors = validateManifest({ schemaVersion: 1, assets: [asset] });
+  assert.ok(errors.some(x => x.includes('transparent character art must require alpha')));
+});
+
+test('sprite sheets require regular rectangular cell geometry', () => {
+  const asset = baseAsset();
+  asset.kind = 'sprite_sheet';
+  asset.output = { path: 'assets/ui/icons.webp', format: 'webp', width: 1000, height: 1000, alpha: 'optional' };
+  asset.sheet = { rows: 2, columns: 4, cellWidth: 256, cellHeight: 256, uniformCells: true };
+  const errors = validateManifest({ schemaVersion: 1, assets: [asset] });
+  assert.ok(errors.some(x => x.includes('geometry must exactly match')));
+});
+
+test('approved assets require a named human reviewer', () => {
+  const asset = baseAsset();
+  asset.status = 'approved';
+  assert.ok(validateManifest({ schemaVersion: 1, assets: [asset] }).some(x => x.includes('named reviewer')));
+});
+
+
+test('dedicated chibi assets are accepted only as individual transparent character images', () => {
+  const asset = baseAsset();
+  asset.id = 'kael-home-chibi';
+  asset.characterId = 'kael';
+  asset.kind = 'character_chibi';
+  asset.output = { path: 'assets/characters/kael/chibi-home.png', format: 'png', width: 1024, height: 1024, alpha: 'required' };
+  asset.artDirection.background = 'transparent';
+  assert.deepEqual(validateManifest({ schemaVersion: 1, assets: [asset] }), []);
+  asset.output.alpha = 'forbidden';
+  assert.ok(validateManifest({ schemaVersion: 1, assets: [asset] }).some(x => x.includes('transparent character art must require alpha')));
 });
