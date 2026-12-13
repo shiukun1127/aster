@@ -25,6 +25,13 @@ function event({
   };
 }
 
+test('empty evidence produces no recommendation without inventing tasks', () => {
+  const result = buildPracticeBasedDailyRecommendations([], { today });
+  assert.equal(result.valid, true);
+  assert.deepEqual(result.candidates, []);
+  assert.equal(result.diagnostics.recentSessionCount, 0);
+});
+
 test('creates a unit-specific recommendation from sufficient explicit practice evidence', () => {
   const result = buildPracticeBasedDailyRecommendations([event()], { today });
   assert.equal(result.valid, true);
