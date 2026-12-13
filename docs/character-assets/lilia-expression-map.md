@@ -38,3 +38,13 @@ This file selects existing approved candidates for the first dialogue-expression
 - Store each selected image as an individual local file under `assets/characters/lilia/expressions/` after binary import is available. Preserve the original pixels; do not crop faces or remove backgrounds destructively.
 - Issue #30's scene model must own optional `expressionId`; do not add expression state to save data or companion profile records.
 - Do not wire the mapping until the scene renderer and fallback contract are implemented and tested.
+
+
+## Architecture gate (2026-12-13)
+
+- Do not wire this map into the legacy monolithic `index.html` or merge the older PR #29/#31 stack independently.
+- PR #11 is the active modularization/stability baseline. Its story and companion modules must be the integration target after that baseline is settled.
+- PR #29/#31 remain useful renderer/scene-adapter specifications, but their current branch ancestry is stale relative to the modular direction and needs a deliberate port/rebase before any integration.
+- The canonical scene contract remains Issue #30: optional `speakerId`, `expressionId`, and `backgroundId`; shared cross-system identity/asset rules are coordinated by Issue #90. Do not invent a parallel expression engine or a second character identity.
+- This document owns only Lilia's source-candidate-to-semantic-ID mapping. The scene model owns the optional `expressionId`; the asset manifest owns file path, dimensions, alpha, provenance, and fallback; the renderer owns visual presentation.
+- Next implementation checkpoint: after the PR #11 baseline is stable, port the legacy-safe scene adapter behavior into the modular story engine, then add portrait/expression resolution with a neutral/no-image fallback and tests. Only then import the selected binary images locally.
