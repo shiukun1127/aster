@@ -125,3 +125,21 @@ test('region selectors require stable slug IDs and valid region context',()=>{
   assert.equal(controller.setLocation('amber-coast','Harbor'),false);
   assert.equal(controller.snapshot().currentContext,'home');
 });
+
+test('region-scoped audio never plays before a region is selected',async()=>{
+  const regional={...track,audioId:'amber-coast-theme',contexts:['region'],regionIds:['amber-coast']};
+  const {controller,players}=setup({tracks:[regional]});
+  controller.unlock();
+  await controller.setContext('region');
+  assert.equal(await controller.playContext('region','bgm'),false);
+  assert.equal(players.length,0);
+});
+test('audio manifest schema declares constrained region and location selectors',()=>{
+  const schema=JSON.parse(fs.readFileSync(new URL('../schemas/audio-manifest.schema.json',require('node:url').pathToFileURL(__filename)),'utf8'));
+  const properties=schema.$defs.track.properties;
+  assert.equal(properties.regionIds.type,'array');
+  assert.equal(properties.regionIds.uniqueItems,true);
+  assert.equal(properties.locationIds.type,'array');
+  assert.equal(properties.locationIds.uniqueItems,true);
+  assert.ok(schema.$defs.track.allOf.some(rule=>rule.if&&rule.if.required&&rule.if.required.includes('locationIds')&&rule.then.required.includes('regionIds')));
+});
