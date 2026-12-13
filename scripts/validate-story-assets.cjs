@@ -25,7 +25,18 @@ function readImageMetadata(filePath, mime) {
     const height = bytes.readUInt32BE(20);
     const colorType = bytes[25];
     if (![0, 2, 3, 4, 6].includes(colorType)) throw new Error('Unsupported PNG color type');
-    return { width, height, alpha: colorType === 4 || colorType === 6 };
+    let hasTransparency = colorType === 4 || colorType === 6;
+    let offset = 8;
+    while (offset + 12 <= bytes.length) {
+      const length = bytes.readUInt32BE(offset);
+      const chunkType = bytes.toString('ascii', offset + 4, offset + 8);
+      const chunkEnd = offset + 12 + length;
+      if (chunkEnd > bytes.length) break;
+      if (chunkType === 'tRNS') hasTransparency = true;
+      if (chunkType === 'IDAT' || chunkType === 'IEND') break;
+      offset = chunkEnd;
+    }
+    return { width, height, alpha: hasTransparency };
   }
 
   if (mime === 'image/webp') {
@@ -99,7 +110,13 @@ function validateStoryAssetManifest(manifest, assetRoot) {
           issue(where, 'ready asset file does not exist: ' + entry.src);
         } else {
           try {
-            const actual = readImageMetadata(resolved, entry.mime);
+            const realRoot = fs.realpathSync(root);
+            const realFile = fs.realpathSync(resolved);
+            if (realFile !== realRoot && !realFile.startsWith(realRoot + path.sep)) {
+              issue(where, 'ready asset resolves outside the asset root through a symlink');
+              return;
+            }
+            const actual = readImageMetadata(realFile, entry.mime);
             if (actual.width !== entry.width) issue(where, 'width does not match image file (' + actual.width + ')');
             if (actual.height !== entry.height) issue(where, 'height does not match image file (' + actual.height + ')');
             if (actual.alpha !== entry.alpha) issue(where, 'alpha does not match image file (' + actual.alpha + ')');
