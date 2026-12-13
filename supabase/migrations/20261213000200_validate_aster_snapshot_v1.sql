@@ -77,7 +77,7 @@ declare
     'companionTalks','companionEpisodeIndex','favoriteCompanion','homeDialogueIndex'
   ];
 begin
-  if p_payload is null or pg_catalog.jsonb_typeof(p_payload) <> 'object' then
+  if p_payload is null or pg_catalog.jsonb_typeof(p_payload) IS DISTINCT FROM 'object' then
     raise exception 'snapshot must be a JSON object' using errcode = '22023';
   end if;
 
@@ -88,13 +88,13 @@ begin
   end loop;
 
   foreach v_key in array array['records','reports','bosses'] loop
-    if pg_catalog.jsonb_typeof(p_payload -> v_key) <> 'array' then
+    if pg_catalog.jsonb_typeof(p_payload -> v_key) IS DISTINCT FROM 'array' then
       raise exception '% must be an array', v_key using errcode = '22023';
     end if;
   end loop;
 
   foreach v_key in array array['studyTasks','mistakes','curricula','reviews','inventory','partyMembers','storyRead'] loop
-    if p_payload ? v_key and pg_catalog.jsonb_typeof(p_payload -> v_key) <> 'array' then
+    if p_payload ? v_key and pg_catalog.jsonb_typeof(p_payload -> v_key) IS DISTINCT FROM 'array' then
       raise exception '% must be an array', v_key using errcode = '22023';
     end if;
   end loop;
@@ -103,7 +103,7 @@ begin
     'claimed','equipped','mockTargets','companionBondScenes',
     'companionTalks','companionEpisodeIndex'
   ] loop
-    if p_payload ? v_key and pg_catalog.jsonb_typeof(p_payload -> v_key) <> 'object' then
+    if p_payload ? v_key and pg_catalog.jsonb_typeof(p_payload -> v_key) IS DISTINCT FROM 'object' then
       raise exception '% must be an object', v_key using errcode = '22023';
     end if;
   end loop;
@@ -117,8 +117,8 @@ begin
   -- Study records: unique identity, real calendar date, known subject and bounded time.
   v_ids := array[]::text[];
   for v_item in select value from pg_catalog.jsonb_array_elements(p_payload->'records') loop
-    if pg_catalog.jsonb_typeof(v_item) <> 'object'
-       or pg_catalog.jsonb_typeof(v_item->'id') <> 'string'
+    if pg_catalog.jsonb_typeof(v_item) IS DISTINCT FROM 'object'
+       or pg_catalog.jsonb_typeof(v_item->'id') IS DISTINCT FROM 'string'
        or pg_catalog.btrim(v_item->>'id') = ''
        or pg_catalog.length(v_item->>'id') > 128 then
       raise exception 'invalid record identity' using errcode = '22023';
@@ -128,7 +128,7 @@ begin
     v_ids := pg_catalog.array_append(v_ids, v_id);
     if not public.aster_snapshot_valid_date(v_item->>'date')
        or not ((v_item->>'subject') = any(v_allowed_subjects))
-       or pg_catalog.jsonb_typeof(v_item->'content') <> 'string'
+       or pg_catalog.jsonb_typeof(v_item->'content') IS DISTINCT FROM 'string'
        or pg_catalog.btrim(v_item->>'content') = ''
        or pg_catalog.length(v_item->>'content') > 100
        or not public.aster_snapshot_number_in_range(v_item->'minutes',1,1440,true) then
@@ -137,15 +137,15 @@ begin
     if v_item ? 'difficulty' and v_item->>'difficulty' not in ('easy','normal','hard') then
       raise exception 'invalid record difficulty' using errcode = '22023';
     end if;
-    if v_item ? 'memo' and pg_catalog.jsonb_typeof(v_item->'memo') <> 'string' then
+    if v_item ? 'memo' and pg_catalog.jsonb_typeof(v_item->'memo') IS DISTINCT FROM 'string' then
       raise exception 'invalid record memo' using errcode = '22023';
     end if;
     if v_item ? 'companions' then
-      if pg_catalog.jsonb_typeof(v_item->'companions') <> 'array' then
+      if pg_catalog.jsonb_typeof(v_item->'companions') IS DISTINCT FROM 'array' then
         raise exception 'record companions must be an array' using errcode = '22023';
       end if;
       for v_child in select value from pg_catalog.jsonb_array_elements(v_item->'companions') loop
-        if pg_catalog.jsonb_typeof(v_child) <> 'string'
+        if pg_catalog.jsonb_typeof(v_child) IS DISTINCT FROM 'string'
            or not ((v_child #>> '{}') = any(v_allowed_party)) then
           raise exception 'invalid record companion reference' using errcode = '22023';
         end if;
@@ -156,38 +156,35 @@ begin
   -- Daily reports.
   v_ids := array[]::text[];
   for v_item in select value from pg_catalog.jsonb_array_elements(p_payload->'reports') loop
-    if pg_catalog.jsonb_typeof(v_item) <> 'object'
+    if pg_catalog.jsonb_typeof(v_item) IS DISTINCT FROM 'object'
        or not public.aster_snapshot_valid_date(v_item->>'date')
        or not public.aster_snapshot_number_in_range(v_item->'focus',1,5,true)
        or not public.aster_snapshot_number_in_range(v_item->'motivation',1,5,true)
-       or not public.aster_snapshot_number_in_range(v_item->'sleep',0,24,false)
-       or pg_catalog.jsonb_typeof(v_item->'condition') <> 'string'
+       or (v_item ? 'sleep' and pg_catalog.btrim(coalesce(v_item->>'sleep','')) <> '' and not public.aster_snapshot_number_in_range(v_item->'sleep',0,24,false))
+       or pg_catalog.jsonb_typeof(v_item->'condition') IS DISTINCT FROM 'string'
        or pg_catalog.length(v_item->>'condition') > 40
-       or pg_catalog.jsonb_typeof(v_item->'review') <> 'string'
+       or pg_catalog.jsonb_typeof(v_item->'review') IS DISTINCT FROM 'string'
        or pg_catalog.length(v_item->>'review') > 2000
-       or pg_catalog.jsonb_typeof(v_item->'tomorrow') <> 'string'
+       or pg_catalog.jsonb_typeof(v_item->'tomorrow') IS DISTINCT FROM 'string'
        or pg_catalog.length(v_item->>'tomorrow') > 2000 then
       raise exception 'invalid daily report' using errcode = '22023';
     end if;
-    if v_item ? 'sleep' and pg_catalog.btrim(v_item->>'sleep') = '' then
-      raise exception 'invalid report sleep value' using errcode = '22023';
-    end if;
-  end loop;
+      end loop;
 
   -- Mock results / boss records.
   v_ids := array[]::text[];
   for v_item in select value from pg_catalog.jsonb_array_elements(p_payload->'bosses') loop
-    if pg_catalog.jsonb_typeof(v_item) <> 'object'
-       or pg_catalog.jsonb_typeof(v_item->'id') <> 'string'
+    if pg_catalog.jsonb_typeof(v_item) IS DISTINCT FROM 'object'
+       or pg_catalog.jsonb_typeof(v_item->'id') IS DISTINCT FROM 'string'
        or pg_catalog.btrim(v_item->>'id') = ''
        or not public.aster_snapshot_valid_date(v_item->>'date')
-       or pg_catalog.jsonb_typeof(v_item->'name') <> 'string'
+       or pg_catalog.jsonb_typeof(v_item->'name') IS DISTINCT FROM 'string'
        or pg_catalog.btrim(v_item->>'name') = ''
        or pg_catalog.length(v_item->>'name') > 100
        or not public.aster_snapshot_number_in_range(v_item->'score',0,1000000,false)
        or not public.aster_snapshot_number_in_range(v_item->'full',1,1000000,false)
        or (v_item->>'score')::numeric > (v_item->>'full')::numeric
-       or pg_catalog.jsonb_typeof(v_item->'subjectScores') <> 'object' then
+       or pg_catalog.jsonb_typeof(v_item->'subjectScores') IS DISTINCT FROM 'object' then
       raise exception 'invalid mock result' using errcode = '22023';
     end if;
     v_id := v_item->>'id';
@@ -199,7 +196,7 @@ begin
         raise exception 'invalid mock subject score' using errcode = '22023';
       end if;
     end loop;
-    if v_item ? 'memo' and (pg_catalog.jsonb_typeof(v_item->'memo') <> 'string' or pg_catalog.length(v_item->>'memo') > 2000) then
+    if v_item ? 'memo' and (pg_catalog.jsonb_typeof(v_item->'memo') IS DISTINCT FROM 'string' or pg_catalog.length(v_item->>'memo') > 2000) then
       raise exception 'invalid mock memo' using errcode = '22023';
     end if;
   end loop;
@@ -208,16 +205,16 @@ begin
   if p_payload ? 'studyTasks' then
     v_ids := array[]::text[];
     for v_item in select value from pg_catalog.jsonb_array_elements(p_payload->'studyTasks') loop
-      if pg_catalog.jsonb_typeof(v_item) <> 'object'
-         or pg_catalog.jsonb_typeof(v_item->'id') <> 'string'
+      if pg_catalog.jsonb_typeof(v_item) IS DISTINCT FROM 'object'
+         or pg_catalog.jsonb_typeof(v_item->'id') IS DISTINCT FROM 'string'
          or pg_catalog.btrim(v_item->>'id') = ''
          or not public.aster_snapshot_valid_date(v_item->>'date')
          or not ((v_item->>'subject') = any(v_allowed_subjects))
-         or pg_catalog.jsonb_typeof(v_item->'title') <> 'string'
+         or pg_catalog.jsonb_typeof(v_item->'title') IS DISTINCT FROM 'string'
          or pg_catalog.btrim(v_item->>'title') = ''
          or pg_catalog.length(v_item->>'title') > 200
          or not public.aster_snapshot_number_in_range(v_item->'minutes',5,600,true)
-         or pg_catalog.jsonb_typeof(v_item->'done') <> 'boolean' then
+         or pg_catalog.jsonb_typeof(v_item->'done') IS DISTINCT FROM 'boolean' then
         raise exception 'invalid study task' using errcode = '22023';
       end if;
       v_id := v_item->>'id';
@@ -230,17 +227,17 @@ begin
   if p_payload ? 'reviews' then
     v_ids := array[]::text[];
     for v_item in select value from pg_catalog.jsonb_array_elements(p_payload->'reviews') loop
-      if pg_catalog.jsonb_typeof(v_item) <> 'object'
-         or pg_catalog.jsonb_typeof(v_item->'id') <> 'string'
+      if pg_catalog.jsonb_typeof(v_item) IS DISTINCT FROM 'object'
+         or pg_catalog.jsonb_typeof(v_item->'id') IS DISTINCT FROM 'string'
          or pg_catalog.btrim(v_item->>'id') = ''
          or not ((v_item->>'subject') = any(v_allowed_subjects))
-         or pg_catalog.jsonb_typeof(v_item->'title') <> 'string'
+         or pg_catalog.jsonb_typeof(v_item->'title') IS DISTINCT FROM 'string'
          or pg_catalog.btrim(v_item->>'title') = ''
          or pg_catalog.length(v_item->>'title') > 100
          or not public.aster_snapshot_valid_date(v_item->>'dueDate')
          or not public.aster_snapshot_number_in_range(v_item->'step',0,4,true)
-         or pg_catalog.jsonb_typeof(v_item->'completed') <> 'boolean'
-         or (v_item ? 'history' and pg_catalog.jsonb_typeof(v_item->'history') <> 'array') then
+         or pg_catalog.jsonb_typeof(v_item->'completed') IS DISTINCT FROM 'boolean'
+         or (v_item ? 'history' and pg_catalog.jsonb_typeof(v_item->'history') IS DISTINCT FROM 'array') then
         raise exception 'invalid review' using errcode = '22023';
       end if;
       v_id := v_item->>'id';
@@ -248,7 +245,7 @@ begin
       v_ids := pg_catalog.array_append(v_ids, v_id);
       if v_item ? 'history' then
         for v_child in select value from pg_catalog.jsonb_array_elements(v_item->'history') loop
-          if pg_catalog.jsonb_typeof(v_child) <> 'object'
+          if pg_catalog.jsonb_typeof(v_child) IS DISTINCT FROM 'object'
              or not public.aster_snapshot_valid_date(v_child->>'date')
              or not public.aster_snapshot_valid_date(v_child->>'dueDate') then
             raise exception 'invalid review history entry' using errcode = '22023';
@@ -262,20 +259,20 @@ begin
   if p_payload ? 'mistakes' then
     v_ids := array[]::text[];
     for v_item in select value from pg_catalog.jsonb_array_elements(p_payload->'mistakes') loop
-      if pg_catalog.jsonb_typeof(v_item) <> 'object'
-         or pg_catalog.jsonb_typeof(v_item->'id') <> 'string'
+      if pg_catalog.jsonb_typeof(v_item) IS DISTINCT FROM 'object'
+         or pg_catalog.jsonb_typeof(v_item->'id') IS DISTINCT FROM 'string'
          or pg_catalog.btrim(v_item->>'id') = ''
          or not ((v_item->>'subject') = any(v_allowed_subjects))
-         or pg_catalog.jsonb_typeof(v_item->'title') <> 'string'
+         or pg_catalog.jsonb_typeof(v_item->'title') IS DISTINCT FROM 'string'
          or pg_catalog.btrim(v_item->>'title') = ''
          or pg_catalog.length(v_item->>'title') > 100
-         or pg_catalog.jsonb_typeof(v_item->'error') <> 'string'
+         or pg_catalog.jsonb_typeof(v_item->'error') IS DISTINCT FROM 'string'
          or pg_catalog.btrim(v_item->>'error') = ''
          or pg_catalog.length(v_item->>'error') > 1000
-         or pg_catalog.jsonb_typeof(v_item->'solution') <> 'string'
+         or pg_catalog.jsonb_typeof(v_item->'solution') IS DISTINCT FROM 'string'
          or pg_catalog.length(v_item->>'solution') > 1500
          or not public.aster_snapshot_valid_date(v_item->>'dueDate')
-         or pg_catalog.jsonb_typeof(v_item->'completed') <> 'boolean' then
+         or pg_catalog.jsonb_typeof(v_item->'completed') IS DISTINCT FROM 'boolean' then
         raise exception 'invalid mistake entry' using errcode = '22023';
       end if;
       v_id := v_item->>'id';
@@ -288,14 +285,14 @@ begin
   if p_payload ? 'curricula' then
     v_ids := array[]::text[];
     for v_item in select value from pg_catalog.jsonb_array_elements(p_payload->'curricula') loop
-      if pg_catalog.jsonb_typeof(v_item) <> 'object'
-         or pg_catalog.jsonb_typeof(v_item->'id') <> 'string'
+      if pg_catalog.jsonb_typeof(v_item) IS DISTINCT FROM 'object'
+         or pg_catalog.jsonb_typeof(v_item->'id') IS DISTINCT FROM 'string'
          or pg_catalog.btrim(v_item->>'id') = ''
          or not ((v_item->>'subject') = any(v_allowed_subjects))
-         or pg_catalog.jsonb_typeof(v_item->'name') <> 'string'
+         or pg_catalog.jsonb_typeof(v_item->'name') IS DISTINCT FROM 'string'
          or pg_catalog.btrim(v_item->>'name') = ''
          or pg_catalog.length(v_item->>'name') > 60
-         or pg_catalog.jsonb_typeof(v_item->'units') <> 'array'
+         or pg_catalog.jsonb_typeof(v_item->'units') IS DISTINCT FROM 'array'
          or pg_catalog.jsonb_array_length(v_item->'units') > 100 then
         raise exception 'invalid curriculum' using errcode = '22023';
       end if;
@@ -304,13 +301,13 @@ begin
       v_ids := pg_catalog.array_append(v_ids, v_id);
       v_ids := array[]::text[];
       for v_child in select value from pg_catalog.jsonb_array_elements(v_item->'units') loop
-        if pg_catalog.jsonb_typeof(v_child) <> 'object'
-           or pg_catalog.jsonb_typeof(v_child->'id') <> 'string'
+        if pg_catalog.jsonb_typeof(v_child) IS DISTINCT FROM 'object'
+           or pg_catalog.jsonb_typeof(v_child->'id') IS DISTINCT FROM 'string'
            or pg_catalog.btrim(v_child->>'id') = ''
-           or pg_catalog.jsonb_typeof(v_child->'name') <> 'string'
+           or pg_catalog.jsonb_typeof(v_child->'name') IS DISTINCT FROM 'string'
            or pg_catalog.btrim(v_child->>'name') = ''
            or pg_catalog.length(v_child->>'name') > 100
-           or pg_catalog.jsonb_typeof(v_child->'done') <> 'boolean' then
+           or pg_catalog.jsonb_typeof(v_child->'done') IS DISTINCT FROM 'boolean' then
           raise exception 'invalid curriculum unit' using errcode = '22023';
         end if;
         v_id := v_child->>'id';
@@ -335,7 +332,7 @@ begin
 
   if p_payload ? 'inventory' then
     for v_item in select value from pg_catalog.jsonb_array_elements(p_payload->'inventory') loop
-      if pg_catalog.jsonb_typeof(v_item) <> 'string'
+      if pg_catalog.jsonb_typeof(v_item) IS DISTINCT FROM 'string'
          or not ((v_item #>> '{}') = any(v_allowed_items)) then
         raise exception 'invalid inventory item' using errcode = '22023';
       end if;
@@ -352,7 +349,7 @@ begin
       raise exception 'party size must be between one and three' using errcode = '22023';
     end if;
     for v_item in select value from pg_catalog.jsonb_array_elements(p_payload->'partyMembers') loop
-      if pg_catalog.jsonb_typeof(v_item) <> 'string'
+      if pg_catalog.jsonb_typeof(v_item) IS DISTINCT FROM 'string'
          or not ((v_item #>> '{}') = any(v_allowed_party)) then
         raise exception 'invalid party member' using errcode = '22023';
       end if;
@@ -390,7 +387,7 @@ begin
   end if;
   if p_payload ? 'storyRead' then
     for v_item in select value from pg_catalog.jsonb_array_elements(p_payload->'storyRead') loop
-      if pg_catalog.jsonb_typeof(v_item) <> 'string' or pg_catalog.length(v_item #>> '{}') > 128 then
+      if pg_catalog.jsonb_typeof(v_item) IS DISTINCT FROM 'string' or pg_catalog.length(v_item #>> '{}') > 128 then
         raise exception 'invalid story progress entry' using errcode = '22023';
       end if;
     end loop;
@@ -402,7 +399,7 @@ begin
           raise exception 'invalid companion progress key' using errcode = '22023';
         end if;
         if v_key='companionBondScenes' then
-          if pg_catalog.jsonb_typeof(p_payload->v_key->v_subject) <> 'array' then
+          if pg_catalog.jsonb_typeof(p_payload->v_key->v_subject) IS DISTINCT FROM 'array' then
             raise exception 'bond scenes must be arrays' using errcode = '22023';
           end if;
           for v_child in select value from pg_catalog.jsonb_array_elements(p_payload->v_key->v_subject) loop
@@ -419,7 +416,7 @@ begin
   end loop;
 
   if p_payload ? 'homeBackground'
-     and (pg_catalog.jsonb_typeof(p_payload->'homeBackground') <> 'string'
+     and (pg_catalog.jsonb_typeof(p_payload->'homeBackground') IS DISTINCT FROM 'string'
           or pg_catalog.length(p_payload->>'homeBackground') > 80) then
     raise exception 'invalid home background preference' using errcode = '22023';
   end if;
@@ -432,14 +429,14 @@ begin
     raise exception 'invalid bonus gem balance' using errcode = '22023';
   end if;
   if p_payload ? 'created'
-     and (pg_catalog.jsonb_typeof(p_payload->'created') <> 'string'
+     and (pg_catalog.jsonb_typeof(p_payload->'created') IS DISTINCT FROM 'string'
           or pg_catalog.length(p_payload->>'created') > 64) then
     raise exception 'invalid snapshot creation metadata' using errcode = '22023';
   end if;
   if p_payload ? 'claimed' then
     for v_key in select pg_catalog.jsonb_object_keys(p_payload->'claimed') loop
       v_item := p_payload->'claimed'->v_key;
-      if pg_catalog.jsonb_typeof(v_item) <> 'object'
+      if pg_catalog.jsonb_typeof(v_item) IS DISTINCT FROM 'object'
          or not public.aster_snapshot_number_in_range(v_item->'exp',0,1000000,true)
          or not public.aster_snapshot_number_in_range(v_item->'coins',0,1000000,true) then
         raise exception 'invalid claimed reward entry' using errcode = '22023';
