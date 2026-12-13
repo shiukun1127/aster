@@ -158,4 +158,106 @@ function buildPracticeBasedDailyRecommendations(events, {
   };
 }
 
-module.exports = { isIsoDate, buildPracticeBasedDailyRecommendations };
+/**
+ * Turn currently due review items into proposals, without treating a
+ * self-reported completion as proof of mastery. The review event/history
+ * remains the source of completion; this helper only reads the active due date.
+ * Existing unfinished tasks with the same subject/title suppress duplicates.
+ */
+function buildDueReviewRecommendations(reviews, {
+  today,
+  existingTasks = [],
+  maxCandidates = 10
+} = {}) {
+  if (!isIsoDate(today)) return { valid: false, reason: 'today must be a valid ISO date' };
+  if (!Array.isArray(reviews)) return { valid: false, reason: 'reviews must be an array' };
+  if (!Array.isArray(existingTasks)) return { valid: false, reason: 'existingTasks must be an array' };
+  if (!Number.isInteger(maxCandidates) || maxCandidates < 1 || maxCandidates > 50) {
+    return { valid: false, reason: 'maxCandidates must be an integer from 1 to 50' };
+  }
+
+  const planned = new Set(existingTasks
+    .filter(task => task && task.done !== true && task.date === today &&
+      typeof task.subject === 'string' && typeof task.title === 'string')
+    .map(task => task.subject + '\\u0000' + task.title.trim()));
+
+  const candidates = [];
+  let invalidReviewCount = 0;
+  let futureReviewCount = 0;
+  let duplicateTaskCount = 0;
+  let completedReviewCount = 0;
+  const seenIds = new Set();
+
+  for (const review of reviews) {
+    if (!review || typeof review !== 'object' || Array.isArray(review) ||
+        typeof review.id !== 'string' || !review.id ||
+        typeof review.subject !== 'string' || !review.subject ||
+        typeof review.title !== 'string' || !review.title.trim() ||
+        !isIsoDate(review.dueDate)) {
+      invalidReviewCount += 1;
+      continue;
+    }
+    if (seenIds.has(review.id)) {
+      invalidReviewCount += 1;
+      continue;
+    }
+    seenIds.add(review.id);
+    if (review.completed === true) {
+      completedReviewCount += 1;
+      continue;
+    }
+    if (review.dueDate > today) {
+      futureReviewCount += 1;
+      continue;
+    }
+
+    const title = review.title.trim();
+    const key = review.subject + '\\u0000' + title;
+    if (planned.has(key)) {
+      duplicateTaskCount += 1;
+      continue;
+    }
+
+    const daysOverdue = Math.max(0, Math.round(
+      (Date.parse(today + 'T00:00:00.000Z') - Date.parse(review.dueDate + 'T00:00:00.000Z')) /
+      86400000
+    ));
+    candidates.push({
+      subject: review.subject,
+      title,
+      score: 1000 + Math.min(daysOverdue, 365),
+      reasons: [
+        daysOverdue > 0
+          ? '復習期限を' + daysOverdue + '日過ぎている'
+          : '今日が復習予定日',
+        '復習項目の予定日に基づく提案。理解度や習熟度を判定したものではない'
+      ],
+      reviewId: review.id,
+      evidence: {
+        type: 'due-review',
+        dueDate: review.dueDate,
+        daysOverdue
+      }
+    });
+  }
+
+  candidates.sort((a, b) =>
+    b.score - a.score ||
+    (a.evidence.dueDate < b.evidence.dueDate ? -1 : a.evidence.dueDate > b.evidence.dueDate ? 1 : 0) ||
+    (a.subject < b.subject ? -1 : a.subject > b.subject ? 1 : 0) ||
+    (a.title < b.title ? -1 : a.title > b.title ? 1 : 0)
+  );
+
+  return {
+    valid: true,
+    candidates: candidates.slice(0, maxCandidates),
+    diagnostics: {
+      invalidReviewCount,
+      futureReviewCount,
+      duplicateTaskCount,
+      completedReviewCount
+    }
+  };
+}
+
+module.exports = { isIsoDate, buildPracticeBasedDailyRecommendations, buildDueReviewRecommendations };
