@@ -34,3 +34,11 @@ test('failed saves roll back both record and task-link mutations', () => {
   assert.match(html, /if\(!save\(\)\)\{db\.records=previousRecords;if\(Array\.isArray\(db\.studyTasks\)\)db\.studyTasks=previousTasks;return\}/);
   assert.match(html, /if\(!save\(\)\)\{db\.records=previous;if\(Array\.isArray\(db\.studyTasks\)\)db\.studyTasks=tasks;return\}/);
 });
+
+test('inline application JavaScript parses without syntax errors', () => {
+  const vm = require('node:vm');
+  const scripts = [...html.matchAll(/<script\\b([^>]*)>([\\s\\S]*?)<\\/script\\s*>/gi)]
+    .filter(([, attrs, body]) => !/\\bsrc\\s*=/.test(attrs) && body.trim());
+  assert.ok(scripts.length > 0, 'expected an inline application script');
+  for (const [, , body] of scripts) new vm.Script(body, { filename: 'index.html:inline-script' });
+});
