@@ -21,7 +21,7 @@ test('valid stored data is merged with defaults for legacy optional fields', () 
   const result = parseStoredState(JSON.stringify({ records: [{ id: 'r1', date: '2026-12-13', subject: '英語', content: '長文読解', minutes: 45 }], reports: [] }), defaults);
   assert.equal(result.recovery, false);
   assert.equal(result.state.goal, 180);
-  assert.deepEqual(JSON.parse(JSON.stringify(result.state.records)), [{ id: 'r1' }]);
+  assert.deepEqual(JSON.parse(JSON.stringify(result.state.records)), [{ id: 'r1', date: '2026-12-13', subject: '英語', content: '長文読解', minutes: 45 }]);
 });
 
 test('malformed JSON is flagged without changing the original raw payload', () => {
