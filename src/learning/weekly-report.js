@@ -38,7 +38,7 @@ function buildWeeklyLearningReport({
     const reviewId = typeof review.id === 'string' && review.id
       ? review.id
       : null;
-    const reviewKey = reviewId || 'legacy-review-' + reviewIndex;
+    const reviewKey = reviewId ? ['id', reviewId] : ['index', reviewIndex];
     const history = Array.isArray(review.history) ? review.history : [];
 
     for (let eventIndex = 0; eventIndex < history.length; eventIndex++) {
