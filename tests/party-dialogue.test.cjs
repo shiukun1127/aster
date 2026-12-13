@@ -1,6 +1,6 @@
 const test=require('node:test');
 const assert=require('node:assert/strict');
-const {selectPartyRelationshipDialogue}=require('../js/party-dialogue.js');
+const {selectPartyRelationshipDialogue,selectPartyRelationshipDialogues}=require('../js/party-dialogue.js');
 
 const edge=(sourceId,targetId)=>({
   id:'relationship:'+sourceId+':'+targetId+':profile',
@@ -18,6 +18,18 @@ test('selects an existing pair line when the party pair has an authored relation
   assert.equal(result.relationshipEdgeId,'relationship:lilia:kael:profile');
 });
 
+test('three-member parties cycle through each supported lead/member exchange in party order',()=>{
+  const result=selectPartyRelationshipDialogues([edge('lilia','kael'),edge('nagi','lilia')],['lilia','nagi','kael'],'lilia',dialogue);
+  assert.deepEqual(result.map(item=>item.otherId),['nagi','kael']);
+  assert.deepEqual(result.map(item=>item.line),[dialogue.lilia.nagi,dialogue.lilia.kael]);
+});
+
+test('does not invent a relationship between the two non-lead party members',()=>{
+  const result=selectPartyRelationshipDialogues([edge('lilia','kael'),edge('lilia','nagi')],['lilia','nagi','kael'],'lilia',dialogue);
+  assert.equal(result.some(item=>item.otherId==='kael'&&item.otherId==='nagi'),false);
+  assert.equal(result.length,2);
+});
+
 test('accepts an explicitly authored edge from the other perspective without making it reciprocal',()=>{
   const graph=[edge('kael','lilia')];
   const result=selectPartyRelationshipDialogue(graph,['lilia','kael'],'lilia',dialogue);
@@ -27,27 +39,27 @@ test('accepts an explicitly authored edge from the other perspective without mak
 });
 
 test('falls back when no authored relationship exists for the selected pair',()=>{
-  assert.equal(selectPartyRelationshipDialogue([],['lilia','kael'],'lilia',dialogue),null);
+  assert.deepEqual(selectPartyRelationshipDialogues([],['lilia','kael'],'lilia',dialogue),[]);
 });
 
 test('ignores party members outside the current party',()=>{
-  assert.equal(selectPartyRelationshipDialogue([edge('lilia','kael')],['lilia','nagi'],'lilia',dialogue),null);
+  assert.deepEqual(selectPartyRelationshipDialogues([edge('lilia','kael')],['lilia','nagi'],'lilia',dialogue),[]);
 });
 
 test('requires at least two valid party members and a present lead',()=>{
-  assert.equal(selectPartyRelationshipDialogue([edge('lilia','kael')],['lilia'],'lilia',dialogue),null);
-  assert.equal(selectPartyRelationshipDialogue([edge('lilia','kael')],['kael','nagi'],'lilia',dialogue),null);
+  assert.deepEqual(selectPartyRelationshipDialogues([edge('lilia','kael')],['lilia'],'lilia',dialogue),[]);
+  assert.deepEqual(selectPartyRelationshipDialogues([edge('lilia','kael')],['kael','nagi'],'lilia',dialogue),[]);
 });
 
 test('rejects unverified edges and malformed inputs',()=>{
-  assert.equal(selectPartyRelationshipDialogue([{...edge('lilia','kael'),canonStatus:'INFERRED'}],['lilia','kael'],'lilia',dialogue),null);
-  assert.equal(selectPartyRelationshipDialogue(null,['lilia','kael'],'lilia',dialogue),null);
-  assert.equal(selectPartyRelationshipDialogue([],null,'lilia',dialogue),null);
+  assert.deepEqual(selectPartyRelationshipDialogues([{...edge('lilia','kael'),canonStatus:'INFERRED'}],['lilia','kael'],'lilia',dialogue),[]);
+  assert.deepEqual(selectPartyRelationshipDialogues(null,['lilia','kael'],'lilia',dialogue),[]);
+  assert.deepEqual(selectPartyRelationshipDialogues([],null,'lilia',dialogue),[]);
 });
 
 test('does not mutate party ids or graph state',()=>{
-  const ids=['lilia','kael'],graph=[edge('lilia','kael')];
+  const ids=['lilia','kael','nagi'],graph=[edge('lilia','kael'),edge('lilia','nagi')];
   const before=JSON.stringify({ids,graph});
-  selectPartyRelationshipDialogue(graph,ids,'lilia',dialogue);
+  selectPartyRelationshipDialogues(graph,ids,'lilia',dialogue);
   assert.equal(JSON.stringify({ids,graph}),before);
 });
