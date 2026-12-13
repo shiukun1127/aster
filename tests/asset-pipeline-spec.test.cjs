@@ -36,12 +36,12 @@ test('JSON Schema contract is valid JSON and rejects undeclared top-level fields
   assert.equal(schema.$defs.asset.additionalProperties, false);
 });
 
-test('repository asset manifest contains ten individually planned transparent chibi assets', () => {
+test('repository asset manifest contains eleven individually planned transparent chibi assets', () => {
   const manifest = JSON.parse(fs.readFileSync(path.join(root, 'docs/asset-pipeline/asset-specs.json'), 'utf8'));
   assert.deepEqual(validateManifest(manifest), []);
-  assert.equal(manifest.assets.length, 10);
+  assert.equal(manifest.assets.length, 11);
   const ids = manifest.assets.map(asset => asset.characterId).sort();
-  assert.deepEqual(ids, ['akari', 'haru', 'kael', 'mira', 'nagi', 'noel', 'ren', 'serena', 'theo', 'yuna']);
+  assert.deepEqual(ids, ['akari', 'haru', 'itsuki', 'kael', 'mira', 'nagi', 'noel', 'ren', 'serena', 'theo', 'yuna']);
   for (const asset of manifest.assets) {
     assert.equal(asset.kind, 'character_chibi');
     assert.equal(asset.output.format, 'png');
