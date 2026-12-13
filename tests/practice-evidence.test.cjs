@@ -99,6 +99,7 @@ test('unit summaries aggregate only explicit breakdowns with sample size and lat
       ...base,
       id: 'practice-2',
       date: '2026-12-14',
+      occurredAt: '2026-12-14T09:15:30.000Z',
       questionCount: 5,
       correctCount: 4,
       retryCount: 1,
