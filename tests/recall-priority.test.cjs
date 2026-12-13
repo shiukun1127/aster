@@ -9,9 +9,11 @@ const insightSource = fs.readFileSync(path.join(root, 'js/learning-insights.js')
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const start = html.indexOf('function buildLearningPriorities(');
 const end = html.indexOf('function createDailyPlanFromIntelligence(', start);
-assert.ok(start >= 0 && end > start, 'learning-priority function should be present');
-const context = {};
-vm.runInNewContext(insightSource + '\n' + html.slice(start, end) + '\nglobalThis.priorityApi={buildLearningPriorities};', context);
+const unitStart = html.indexOf('function buildUnitLearningTrends(');
+const unitEnd = html.indexOf('function renderGrowthCharts(', unitStart);
+assert.ok(start >= 0 && end > start && unitStart >= 0 && unitEnd > unitStart, 'learning-priority helpers should be present');
+const context = { iso(date) { return [date.getFullYear(), String(date.getMonth()+1).padStart(2,'0'), String(date.getDate()).padStart(2,'0')].join('-'); } };
+vm.runInNewContext(insightSource + '\n' + html.slice(unitStart, unitEnd) + '\n' + html.slice(start, end) + '\nglobalThis.priorityApi={buildLearningPriorities};', context);
 const build = context.priorityApi.buildLearningPriorities;
 const today = '2026-12-13';
 const subjects = ['英語', '数学'];
