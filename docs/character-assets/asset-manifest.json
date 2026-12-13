@@ -328,6 +328,32 @@
             "character-detail",
             "home-main"
           ]
+        },
+        {
+          "assetId": "character.serena.chibi.uploaded_v1",
+          "kind": "chibi",
+          "sourceAttachment": "2a481014-6fbd-49f6-a450-f0981f07e82e",
+          "sourceUrl": null,
+          "sourceDimensions": [
+            1024,
+            1024
+          ],
+          "mimeType": "image/png",
+          "alphaMode": "rgba-alpha-channel-verified",
+          "plannedPath": "assets/characters/serena/chibi-uploaded-v1.png",
+          "localizationStatus": "source-attached-not-localized",
+          "approvalStatus": "on-hold-edge-margin-review-required",
+          "intendedUses": [
+            "home-sub",
+            "party-card",
+            "reward"
+          ],
+          "visualAssessment": {
+            "reviewedAt": "2026-12-13",
+            "alphaChannel": "RGBA; alpha range 0–255; all four corners alpha 0.",
+            "edgeReview": "Alpha bounding box (2,0,877,1007) touches top edge and leaves only 2 px at left; safe-margin gate failed.",
+            "uiFitStatus": "not-eligible-for-ui-review-until-safe-margins"
+          }
         }
       ]
     },
@@ -356,6 +382,32 @@
             "character-detail",
             "home-main"
           ]
+        },
+        {
+          "assetId": "character.ren.chibi.uploaded_v1",
+          "kind": "chibi",
+          "sourceAttachment": "b1a44ab8-4780-4f30-8cd8-d96f4754e0e1",
+          "sourceUrl": null,
+          "sourceDimensions": [
+            1254,
+            1254
+          ],
+          "mimeType": "image/png",
+          "alphaMode": "rgba-alpha-channel-verified",
+          "plannedPath": "assets/characters/ren/chibi-uploaded-v1.png",
+          "localizationStatus": "source-attached-not-localized",
+          "approvalStatus": "on-hold-edge-margin-review-required",
+          "intendedUses": [
+            "home-sub",
+            "party-card",
+            "reward"
+          ],
+          "visualAssessment": {
+            "reviewedAt": "2026-12-13",
+            "alphaChannel": "RGBA; all four corners alpha 0, but non-zero alpha reaches canvas edge.",
+            "edgeReview": "Fails safe-margin gate; keep on hold and request a re-export with transparent padding.",
+            "uiFitStatus": "not-eligible-for-ui-review-until-safe-margins"
+          }
         }
       ]
     },
