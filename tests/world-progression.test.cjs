@@ -56,7 +56,7 @@ test('malformed and invalid practice data cannot inflate world progress',()=>{
 test('world progression remains derived and introduces no persisted quest or currency state',()=>{
  const html=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
  const sw=fs.readFileSync(path.join(__dirname,'..','sw.js'),'utf8');
- assert.match(html,/<script src="\\.\\/js\\/world-progression\\.js"><\\/script>/);
- assert.match(html,/buildWorldProgress\\(db\\)/);
- assert.match(sw,/\\.\\/js\\/world-progression\\.js/);
+ assert.ok(html.includes('<script src="./js/world-progression.js"></script>'));
+ assert.ok(html.includes('buildWorldProgress(db)'));
+ assert.ok(sw.includes("'./js/world-progression.js'"));
 });
