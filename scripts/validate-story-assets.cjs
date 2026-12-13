@@ -154,18 +154,18 @@ function main(argv) {
   try {
     manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
   } catch (error) {
-    process.stderr.write('Story asset manifest: ' + error.message + '\\n');
+    process.stderr.write('Story asset manifest: ' + error.message + '\n');
     process.exitCode = 1;
     return;
   }
 
   const result = validateStoryAssetManifest(manifest, assetRoot);
   if (!result.valid) {
-    process.stderr.write(result.errors.map(error => '- ' + error).join('\\n') + '\\n');
+    process.stderr.write(result.errors.map(error => '- ' + error).join('\n') + '\n');
     process.exitCode = 1;
     return;
   }
-  process.stdout.write('Story asset manifest is valid.\\n');
+  process.stdout.write('Story asset manifest is valid.\n');
 }
 
 module.exports = { validateStoryAssetManifest, readImageMetadata };
