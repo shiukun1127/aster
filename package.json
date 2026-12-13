@@ -4,7 +4,8 @@
   "version": "1.0.0",
   "description": "ASTER study RPG",
   "scripts": {
-    "test": "node --test"
+    "test": "node --test",
+    "validate:story-assets": "node scripts/validate-story-assets.cjs assets/story-assets.json assets"
   },
   "engines": {
     "node": ">=22"
