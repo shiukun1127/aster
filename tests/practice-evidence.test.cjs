@@ -49,6 +49,14 @@ test('rejects invalid dates, missing identity, malformed references and duplicat
   assert.equal(validatePracticeEvent({ ...base, curriculumRefs: [refA, refA] }).valid, false);
 });
 
+test('an unlinked practice session remains valid and does not fabricate unit attribution', () => {
+  const result = summarizePracticeEvidence([{ ...base, curriculumRefs: [] }]);
+  assert.equal(result.valid, true);
+  assert.equal(result.units.length, 0);
+  assert.equal(result.sessionSummary.sessionCount, 1);
+  assert.equal(result.sessionSummary.questionCount, 10);
+});
+
 test('a multi-unit session without explicit breakdown is valid but contributes no unit accuracy', () => {
   const result = summarizePracticeEvidence([{ ...base, curriculumRefs: [refA, refB] }]);
   assert.equal(result.valid, true);
