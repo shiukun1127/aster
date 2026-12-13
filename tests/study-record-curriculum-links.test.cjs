@@ -111,3 +111,17 @@ test('curriculum references survive the existing JSON backup serialization shape
   const restored = JSON.parse(JSON.stringify({ records: [record] }));
   assert.deepEqual(restored.records[0].curriculumRefs, record.curriculumRefs);
 });
+
+test('references do not depend on curriculum or unit array positions', () => {
+  const before = [{ id: 'book-a', name: 'Book A', units: [
+    { id: 'unit-1', name: 'First' }, { id: 'unit-2', name: 'Second' }
+  ] }];
+  const refs = normalizeCurriculumRefs([
+    { curriculumId: 'book-a', unitId: 'unit-2', curriculumName: 'Book A', unitName: 'Second' }
+  ], before);
+  const after = [{ id: 'book-a', name: 'Book A', units: [
+    { id: 'unit-2', name: 'Second' }, { id: 'unit-1', name: 'First' }
+  ] }];
+  assert.equal(resolveCurriculumRef(refs[0], after).unitId, 'unit-2');
+  assert.equal(resolveCurriculumRef(refs[0], after).unitName, 'Second');
+});
