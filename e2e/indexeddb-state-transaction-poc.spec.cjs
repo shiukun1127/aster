@@ -461,6 +461,43 @@ test('versioned request fingerprint binds schema, namespace, revision, format, a
   expect(() => requestFingerprint({ ...base, candidate: new Date() })).toThrow();
 });
 
+test('completed pending stage remains recoverable after page interruption', async ({ page, context }) => {
+  const originServer = await startOriginServer();
+  let recoveryPage;
+  try {
+    await page.goto(originServer.url);
+    await openConnection(page);
+    await seedState(page);
+    await armRevisionCommit(
+      page,
+      0,
+      'durable-stage-candidate',
+      'durable-stage-operation',
+      'durable-stage-fingerprint'
+    );
+    // The pending-stage transaction completed before armRevisionCommit returned.
+    // Do not release the canonical commit barrier; close the page as if interrupted.
+    await page.close();
+
+    recoveryPage = await context.newPage();
+    await recoveryPage.goto(originServer.url);
+    await openConnection(recoveryPage);
+    const pending = await readStore(recoveryPage, RECOVERY_STORE);
+    expect(pending).toEqual([{
+      identityNamespace: IDENTITY_NAMESPACE,
+      mutationId: 'durable-stage-operation',
+      fingerprint: 'durable-stage-fingerprint',
+      expectedRevision: 0,
+      candidate: 'durable-stage-candidate',
+      status: 'pending'
+    }]);
+  } finally {
+    await closeConnection(recoveryPage);
+    if (recoveryPage) await recoveryPage.close();
+    await originServer.close();
+  }
+});
+
 test('an observed abort during pending-stage write leaves only a memory draft', async ({ page }) => {
   const originServer = await startOriginServer();
   const draft = {
