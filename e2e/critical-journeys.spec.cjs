@@ -24,12 +24,12 @@ test('fresh launch renders the home screen and primary navigation', async ({ pag
   await page.goto('/');
   await expect(page.locator('#home')).toHaveClass(/active/);
   await expect(page.locator('.brand').first()).toHaveText('ASTER');
-  await expect(page.locator('.aster-v4-bottom button[aria-label="記録"]')).toBeVisible();
+  await expect(page.locator('.aster-v4-bottom button[aria-label="記録"]:visible')).toBeVisible();
   await expect(page.locator('#recordForm')).toHaveCount(1);
 
   // The record page initializes the review scheduler during startup. Exercise
   // its filter handlers so initialization regressions are caught in Chromium.
-  await page.locator('.aster-v4-bottom button[aria-label="記録"]').click();
+  await page.locator('.aster-v4-bottom button[aria-label="記録"]:visible').click();
   await expect(page.locator('#reviewPlanner')).toBeVisible();
   await expect(page.locator('[data-review-filter="due"]')).toHaveClass(/active/);
   await page.locator('[data-review-filter="all"]').click();
@@ -42,7 +42,7 @@ test('fresh launch renders the home screen and primary navigation', async ({ pag
 
 test('a study record survives a real browser reload', async ({ page }) => {
   await page.goto('/');
-  await page.locator('.aster-v4-bottom button[aria-label="記録"]').click();
+  await page.locator('.aster-v4-bottom button[aria-label="記録"]:visible').click();
   await expect(page.locator('#record')).toHaveClass(/active/);
 
   await page.locator('#rDate').fill('2026-12-13');
@@ -59,7 +59,7 @@ test('a study record survives a real browser reload', async ({ page }) => {
   expect(savedBeforeReload.records[0].minutes).toBe(45);
 
   await page.reload();
-  await page.locator('.aster-v4-bottom button[aria-label="記録"]').click();
+  await page.locator('.aster-v4-bottom button[aria-label="記録"]:visible').click();
   await expect(page.locator('#recordList')).toContainText('E2E persistence check');
   const savedAfterReload = await page.evaluate(() => JSON.parse(localStorage.getItem('aster-data-v1') || '{}'));
   expect(savedAfterReload.records).toHaveLength(1);
@@ -68,7 +68,7 @@ test('a study record survives a real browser reload', async ({ page }) => {
 
 test('a saved record can be edited and deleted', async ({ page }) => {
   await page.goto('/');
-  await page.locator('.aster-v4-bottom button[aria-label="記録"]').click();
+  await page.locator('.aster-v4-bottom button[aria-label="記録"]:visible').click();
   await page.locator('#rDate').fill('2026-12-13');
   await page.locator('#rSubject').selectOption({ label: '数学' });
   await page.locator('#rContent').fill('Initial browser record');
@@ -132,7 +132,7 @@ test('hostile backup identifiers stay inert when rendered into record actions', 
 
 test('a failed localStorage write rolls back a new study record in the live browser', async ({ page }) => {
   await page.goto('/');
-  await page.locator('.aster-v4-bottom button[aria-label="記録"]').click();
+  await page.locator('.aster-v4-bottom button[aria-label="記録"]:visible').click();
   await page.locator('#rDate').fill('2026-12-13');
   await page.locator('#rSubject').selectOption({ label: '数学' });
   await page.locator('#rContent').fill('Quota failure must not commit');
@@ -163,7 +163,7 @@ test('a stale second tab cannot overwrite data saved by the first tab', async ({
   await second.route('https://**/*', route => route.abort());
   await second.goto('/');
 
-  await page.locator('.aster-v4-bottom button[aria-label="記録"]').click();
+  await page.locator('.aster-v4-bottom button[aria-label="記録"]:visible').click();
   await page.locator('#rDate').fill('2026-12-13');
   await page.locator('#rSubject').selectOption({ label: '英語' });
   await page.locator('#rContent').fill('First tab committed');
@@ -172,7 +172,7 @@ test('a stale second tab cannot overwrite data saved by the first tab', async ({
   await expect(page.locator('#recordList')).toContainText('First tab committed');
 
   await expect(second.locator('#storageSafetyNotice')).toBeVisible();
-  await second.locator('.aster-v4-bottom button[aria-label="記録"]').click();
+  await second.locator('.aster-v4-bottom button[aria-label="記録"]:visible').click();
   await second.locator('#rDate').fill('2026-12-13');
   await second.locator('#rSubject').selectOption({ label: '数学' });
   await second.locator('#rContent').fill('Stale tab must not overwrite');
@@ -183,7 +183,7 @@ test('a stale second tab cannot overwrite data saved by the first tab', async ({
   expect(stored.records).toHaveLength(1);
   expect(stored.records[0].content).toBe('First tab committed');
   await page.reload();
-  await page.locator('.aster-v4-bottom button[aria-label="記録"]').click();
+  await page.locator('.aster-v4-bottom button[aria-label="記録"]:visible').click();
   await expect(page.locator('#recordList')).toContainText('First tab committed');
   await expect(page.locator('#recordList')).not.toContainText('Stale tab must not overwrite');
   await second.close();
@@ -191,7 +191,7 @@ test('a stale second tab cannot overwrite data saved by the first tab', async ({
 
 test('an invalid JSON backup leaves the existing browser data untouched', async ({ page }) => {
   await page.goto('/');
-  await page.locator('.aster-v4-bottom button[aria-label="記録"]').click();
+  await page.locator('.aster-v4-bottom button[aria-label="記録"]:visible').click();
   await page.locator('#rDate').fill('2026-12-13');
   await page.locator('#rSubject').selectOption({ label: '英語' });
   await page.locator('#rContent').fill('Keep this existing record');
@@ -217,7 +217,7 @@ test('an invalid JSON backup leaves the existing browser data untouched', async 
 
 test('JSON backup downloads a verified file that contains the saved record', async ({ page }) => {
   await page.goto('/');
-  await page.locator('.aster-v4-bottom button[aria-label="記録"]').click();
+  await page.locator('.aster-v4-bottom button[aria-label="記録"]:visible').click();
   await page.locator('#rDate').fill('2026-12-13');
   await page.locator('#rSubject').selectOption({ label: '日本史' });
   await page.locator('#rContent').fill('Verified JSON export');
@@ -321,7 +321,7 @@ test('a failed IndexedDB photo import transaction preserves the existing archive
 
 test('a valid JSON backup round-trips through export and restore without losing records', async ({ page }) => {
   await page.goto('/');
-  await page.locator('.aster-v4-bottom button[aria-label="記録"]').click();
+  await page.locator('.aster-v4-bottom button[aria-label="記録"]:visible').click();
   await page.locator('#rDate').fill('2026-12-13');
   await page.locator('#rSubject').selectOption({ label: '英語' });
   await page.locator('#rContent').fill('JSON round-trip verification');
