@@ -1,6 +1,6 @@
 -- Full snapshot contract tests. Synthetic Auth users only; local disposable DB only.
 begin;
-select plan(16);
+select plan(15);
 
 insert into auth.users (
   id, aud, role, email, encrypted_password, email_confirmed_at,
