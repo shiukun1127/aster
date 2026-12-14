@@ -73,3 +73,25 @@ test('reduced-motion preferences are respected', () => {
   has(/@media\(prefers-reduced-motion:reduce\)/,
     'reduced-motion media query exists');
 });
+
+test('claiming a quest opens an accessible reward celebration after saving', () => {
+  has(/id="questRewardModal" role="presentation"/, 'quest reward backdrop exists');
+  has(/role="dialog" aria-modal="true" aria-labelledby="questRewardTitle"/,
+    'reward celebration exposes accessible dialog semantics');
+  has(/id="questRewardExp"/, 'reward shows experience gained');
+  has(/id="questRewardCoins"/, 'reward shows coins gained');
+  has(/function showQuestReward\(exp,coins\)/, 'reward presenter exists');
+  has(/function questClaim\(key,q\)[\s\S]*?if\(!save\(\)\)\{db=JSON\.parse\(previous\);return\}render\(\);showQuestReward\(q\.exp,q\.coins\)/,
+    'celebration only opens after the existing save succeeds');
+  has(/function closeQuestReward\(event\)/, 'reward dialog can be dismissed');
+  has(/event\.key==='Escape'.*closeQuestReward\(\)/, 'reward dialog supports Escape dismissal');
+});
+
+test('quest reward celebration respects mobile safe areas and reduced motion', () => {
+  has(/\.quest-reward-backdrop\{align-items:end;padding:0\}/,
+    'reward becomes a bottom sheet on mobile');
+  has(/calc\(20px \+ env\(safe-area-inset-bottom\)\)/,
+    'reward close action clears the iPhone home indicator');
+  has(/@media\(prefers-reduced-motion:reduce\)\{\.quest-reward-backdrop,\.quest-reward-card\{transition:none\}/,
+    'reward animation respects reduced-motion preferences');
+});
