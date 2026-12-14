@@ -175,3 +175,22 @@ test('canonical practice evidence module loads before the inline application scr
   const inlineIndex = html.indexOf(inlineTag, moduleIndex + moduleTag.length);
   assert.ok(moduleIndex >= 0 && inlineIndex > moduleIndex, 'canonical validator script must load before app inline code');
 });
+
+
+test('malformed persisted practiceEvents preserve the original raw payload for recovery', () => {
+  const storedMatch = html.match(/function validateStoredCollections\(data\)\{[\s\S]*?\n\}/);
+  const normalizeMatch = html.match(/function normalizeLegacyStoryRead\(data\)\{[\s\S]*?\n\}/);
+  const parseMatch = html.match(/function parseStoredState\(raw,defaults\)\{[\s\S]*?\n\}/);
+  assert.ok(storedMatch && normalizeMatch && parseMatch, 'stored-state recovery helpers must exist');
+  const context = {
+    ASTER: { learning: { practiceEvidence } },
+    iso: d => [d.getFullYear(), String(d.getMonth()+1).padStart(2,'0'), String(d.getDate()).padStart(2,'0')].join('-'),
+  };
+  vm.runInNewContext([storedMatch[0], normalizeMatch[0], parseMatch[0]].join('\n'), context);
+  const parse = vm.runInNewContext('parseStoredState', context);
+  const raw = JSON.stringify({ records: [], reports: [], bosses: [], practiceEvents: [{ id: 'invalid' }] });
+  const result = parse(raw, { records: [], reports: [], bosses: [] });
+  assert.equal(result.recovery, true);
+  assert.equal(result.raw, raw);
+  assert.equal(result.state.records.length, 0);
+});
