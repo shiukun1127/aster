@@ -55,7 +55,7 @@ test('valid ready PNG and planned WebP entries pass without loading planned file
   const { root, manifest } = setup();
   try {
     const result = validateStoryAssetManifest(manifest, root);
-    assert.equal(result.valid, true, result.errors.join('\n'));
+    assert.equal(result.valid, true, result.errors.join('\\n'));
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }
@@ -153,8 +153,11 @@ test('PNG transparency is detected from tRNS for palette and truecolor images', 
     transparency[8] = 0;
     const image = Buffer.concat([base, transparency]);
     fs.writeFileSync(path.join(root, 'characters/lilia/expressions/neutral.png'), image);
+    // setup() starts with alpha=true; this fixture must declare opaque so
+    // the detected tRNS transparency produces the intended mismatch.
+    manifest.characters.lilia.expressions.neutral.alpha = false;
     const result = validateStoryAssetManifest(manifest, root);
-    assert.match(result.errors.join(' '), /alpha does not match image file \(true\)/);
+    assert.match(result.errors.join(' '), /alpha does not match image file \\(true\\)/);
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }
