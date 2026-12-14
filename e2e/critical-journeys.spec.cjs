@@ -487,3 +487,15 @@ test('Lilia campfire side story plays each branch and remembers the last choice 
   const finalMemory = await page.evaluate(() => JSON.parse(localStorage.getItem('aster-campfire-memory-v1') || 'null'));
   expect(finalMemory.choice).toBe('tea');
 });
+
+test('campfire dialog supports Escape and restores focus to its opener', async ({ page }) => {
+  await page.goto('/');
+  const opener = page.locator('.campfire-teaser button');
+  await opener.click();
+  await expect(page.locator('#campfireModal')).toHaveClass(/show/);
+  await expect(page.locator('#campfireTitle')).toBeFocused();
+
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#campfireModal')).not.toHaveClass(/show/);
+  await expect(opener).toBeFocused();
+});
