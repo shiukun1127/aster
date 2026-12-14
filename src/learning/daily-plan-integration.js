@@ -23,7 +23,9 @@ function buildAsterDailyPlanPreview({
     return { valid: false, previewOnly: true, reason: 'db must be an object' };
   }
 
-  const hasPracticeEventStore = Array.isArray(db.practiceEvents);
+  // Absence is a valid legacy state; a present malformed value must reach
+  // the canonical validator instead of being silently treated as empty.
+  const hasPracticeEventStore = Object.prototype.hasOwnProperty.call(db, 'practiceEvents');
   const result = buildEvidenceBasedDailyPlan({
     practiceEvents: hasPracticeEventStore ? db.practiceEvents : [],
     reviews: Array.isArray(db.reviews) ? db.reviews : [],
