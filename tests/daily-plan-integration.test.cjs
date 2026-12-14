@@ -91,6 +91,25 @@ test('keeps rest-day budget at zero and never adds a task', () => {
   assert.equal(result.previewOnly, true);
 });
 
+test('fails closed when practiceEvents is present but malformed', () => {
+  for (const malformed of [{ invalid: true }, null, 'not-an-array']) {
+    const db = {
+      practiceEvents: malformed,
+      reviews: [], studyTasks: [], mockTargets: {}, bosses: [], records: []
+    };
+    const before = JSON.stringify(db);
+    const result = buildAsterDailyPlanPreview({
+      db, today, availableMinutes: 60, planBuilder: fakePlanBuilder
+    });
+
+    assert.equal(result.valid, false);
+    assert.equal(result.previewOnly, true);
+    assert.equal(result.source, 'practice');
+    assert.match(result.reason, /dense array/);
+    assert.equal(JSON.stringify(db), before, 'invalid evidence must not be mutated or hidden');
+  }
+});
+
 test('rejects missing planner and malformed database input without mutation', () => {
   assert.equal(buildAsterDailyPlanPreview({ db: [], today }).valid, false);
   const result = buildAsterDailyPlanPreview({ db: {}, today, availableMinutes: 60 });
