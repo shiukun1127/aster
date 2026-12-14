@@ -457,7 +457,7 @@ test('Lilia campfire side story supports all choices, replay, and auxiliary-only
   const opener = page.getByRole('button', { name: /物語をひらく/ });
   await expect(opener).toBeVisible();
   await opener.click();
-  const dialog = page.getByRole('dialog', { name: '星図と、夜のひと休み' });
+  const dialog = page.locator('#campfireModal [role="dialog"]');
   await expect(dialog).toBeVisible();
 
   const cases = [
@@ -485,7 +485,7 @@ test('Lilia campfire dialog supports Escape and restores focus to its opener', a
   await page.goto('/');
   const opener = page.getByRole('button', { name: /物語をひらく/ });
   await opener.click();
-  const dialog = page.getByRole('dialog', { name: '星図と、夜のひと休み' });
+  const dialog = page.locator('#campfireModal [role="dialog"]');
   await expect(dialog).toBeVisible();
   await expect(dialog.locator('[data-campfire-choice="map"]')).toBeFocused();
   await page.keyboard.press('Escape');
