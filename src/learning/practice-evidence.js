@@ -16,7 +16,10 @@
   'use strict';
 
   const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
+  // Keep the append-only event log bounded for predictable validation and backup cost.
+  // At capacity, reject new events; never silently prune historical learning evidence.
   const MAX_REFS = 100;
+  const MAX_PRACTICE_EVENTS = 10000;
   const CANONICAL_SUBJECTS = new Set([
     '国語', '数学', '英語', '日本史', '倫理', '理科基礎', '情報'
   ]);
@@ -75,8 +78,17 @@
   }
 
   function isIsoDateTime(value) {
-    if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?(?:Z|[+-]\d{2}:\d{2})$/.test(value)) return false;
-    return isIsoDate(value.slice(0, 10)) && Number.isFinite(Date.parse(value));
+    if (typeof value !== 'string') return false;
+    const match = /^(\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,3})?)(Z|([+-])(\\d{2}):(\\d{2}))$/.exec(value);
+    if (!match || !isIsoDate(value.slice(0, 10))) return false;
+    if (match[2] !== 'Z') {
+      const offsetHours = Number(match[4]);
+      const offsetMinutes = Number(match[5]);
+      // ISO 8601 civil offsets are bounded to 14:00 in either direction.
+      if (offsetHours > 14 || offsetMinutes > 59 ||
+          (offsetHours === 14 && offsetMinutes !== 0)) return false;
+    }
+    return Number.isFinite(Date.parse(value));
   }
 
   function isCount(value, { min = 0, max = Number.MAX_SAFE_INTEGER } = {}) {
@@ -195,6 +207,9 @@
     if (!isDensePlainArray(events)) {
       return { valid: false, reason: 'practiceEvents must be a dense array without extra properties' };
     }
+    if (events.length > MAX_PRACTICE_EVENTS) {
+      return { valid: false, reason: 'practiceEvents exceeds the maximum of 10000 events' };
+    }
     const seen = new Set();
     const values = [];
     for (let index = 0; index < events.length; index++) {
@@ -256,6 +271,7 @@
   }
 
   return {
+    MAX_PRACTICE_EVENTS,
     isIsoDate,
     isIsoDateTime,
     validateCurriculumRefs,
