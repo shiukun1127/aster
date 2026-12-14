@@ -3,6 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
+const practiceEvidence = require('../src/learning/practice-evidence.js');
 
 const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
 const match = html.match(/function commitBackupRestore\(x\)\{[^\n]*\}/);
@@ -86,4 +87,26 @@ test('stored reviews, backup validation, and export share the 0-4 review lifecyc
   assert.throws(() => validateStored(payload(5)), /invalid reviews/);
   assert.throws(() => validateBackup(payload(5)), /invalid reviews/);
   assert.throws(() => serializeBackup(payload(5)), /invalid reviews/);
+});
+
+
+test('backup import validation rejects malformed practiceEvents before live state can change', () => {
+  const storedMatch = html.match(/function validateStoredCollections\(data\)\{[\s\S]*?\n\}/);
+  const backupMatch = html.match(/function validateBackup\(x\)\{[^\n]*\}/);
+  assert.ok(storedMatch && backupMatch, 'stored and backup validators must exist');
+  const original = { records: [{ id: 'keep' }], reports: [], bosses: [], goal: 180 };
+  const context = {
+    ASTER: { learning: { practiceEvidence } },
+    SUBJECTS: [['国語'], ['数学'], ['英語'], ['日本史'], ['倫理'], ['理科基礎'], ['情報']],
+    PARTY: [], SHOP_ITEMS: [], db: original,
+    iso: date => {
+      const d = new Date(date);
+      return [d.getFullYear(), String(d.getMonth()+1).padStart(2,'0'), String(d.getDate()).join('-')].join('-');
+    },
+  };
+  vm.runInNewContext([storedMatch[0], backupMatch[0]].join('\n'), context);
+  const validateBackup = vm.runInNewContext('validateBackup', context);
+  const invalid = { records: [], reports: [], bosses: [], practiceEvents: [{ id: 'broken' }] };
+  assert.throws(() => validateBackup(invalid), /invalid practiceEvents/);
+  assert.deepEqual(context.db, original);
 });
