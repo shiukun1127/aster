@@ -63,6 +63,26 @@ test('companion conversation links to that companion\'s unlocked personal story'
   has(/companion-dialogue-actions/, 'conversation actions are grouped for mobile layout');
 });
 
+test('companion conversation visualizes existing bond progress accessibly', () => {
+  has(/id="companionDialogueBondDetail"/, 'conversation shows minutes remaining or max-level status');
+  has(/id="companionDialogueBondBar"[^>]*role="progressbar"/,
+    'bond progress exposes progressbar semantics');
+  has(/bond\.percent/, 'progress uses the existing companion bond percentage');
+  has(/bond\.level>=10\?'最大絆レベルに到達/, 'maximum bond level has a completed state');
+  has(/prefers-reduced-motion:reduce\)\{\.companion-dialogue-bond-track i\{transition:none\}\}/,
+    'bond progress animation respects reduced-motion preferences');
+});
+
+test('home companion scene reflects the current time-of-day period', () => {
+  has(/id="homeTimeMood"/, 'home dialogue displays a time-of-day indicator');
+  has(/function homeTimeMood\(\)/, 'time-of-day label is derived from local clock');
+  has(/hour>=5&&hour<11/, 'morning period is represented');
+  has(/hour>=11&&hour<16/, 'daytime period is represented');
+  has(/hour>=16&&hour<19/, 'evening period is represented');
+  has(/mood\.setAttribute\('aria-label',time\.text\+'の時間帯'\)/,
+    'time-of-day indicator has a localized accessible label');
+});
+
 test('conversation and story sheets can be dismissed accessibly', () => {
   has(/function closeCompanionDialogue\(event\)/, 'conversation close handler exists');
   has(/event\.key==='Escape'.*closeCompanionDialogue\(\)/, 'conversation supports Escape dismissal');
