@@ -476,3 +476,44 @@ test('saving a study session linked from the daily plan completes that task and 
   await page.evaluate(() => go('quest'));
   await expect(page.locator('#dailyQuests')).toContainText('達成');
 });
+
+
+test('home shows read-only due-review recommendations and adds a chosen item exactly once', async ({ page }) => {
+  await page.addInitScript(() => {
+    const today = new Date().toISOString().slice(0, 10);
+    const state = {
+      records: [], reports: [], studyTasks: [], bosses: [], reviews: [{
+        id: 'home-review-1', subject: '数学', title: '微分の基本問題', dueDate: today,
+        completed: false, step: 0, history: []
+      }]
+    };
+    localStorage.setItem('aster-data-v1', JSON.stringify(state));
+  });
+  await page.goto('/');
+  const before = await page.evaluate(() => JSON.parse(localStorage.getItem('aster-data-v1') || '{}').studyTasks);
+  expect(before).toEqual([]);
+
+  const recommendation = page.locator('#homeCommandRecommendations');
+  await expect(recommendation).toContainText('微分の基本問題');
+  const add = recommendation.getByRole('button', { name: '今日の計画に追加' });
+  await expect(add).toBeVisible();
+
+  const afterViewing = await page.evaluate(() => JSON.parse(localStorage.getItem('aster-data-v1') || '{}').studyTasks);
+  expect(afterViewing).toEqual([]);
+
+  await add.click();
+  await expect(page.locator('#homeCommandTasks')).toContainText('微分の基本問題');
+  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('aster-data-v1') || '{}'));
+  expect(saved.studyTasks).toHaveLength(1);
+  expect(saved.studyTasks[0]).toMatchObject({
+    date: new Date().toISOString().slice(0, 10),
+    subject: '数学',
+    title: '微分の基本問題',
+    minutes: 25,
+    done: false
+  });
+
+  await page.evaluate(() => addHomeLearningRecommendation(0));
+  const afterDuplicateAttempt = await page.evaluate(() => JSON.parse(localStorage.getItem('aster-data-v1') || '{}').studyTasks);
+  expect(afterDuplicateAttempt).toHaveLength(1);
+});
