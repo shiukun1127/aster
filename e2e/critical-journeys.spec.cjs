@@ -72,6 +72,12 @@ test('Lilia first meeting is playable, branches are remembered, and canonical st
   expect(firstMemory.firstChoice).toBe('ask');
   expect(firstMemory.stage).toBe('firstResponse');
 
+  // A mid-story reload must resume from the persisted branch response.
+  await page.reload();
+  await page.locator('#liliaPrologueOpen').click();
+  await expect(page.locator('#liliaPrologueTitle')).toHaveText('リリアの星図');
+  await expect(page.locator('#liliaPrologueText')).toContainText('北の空でいちばん明るい星');
+
   await page.locator('[data-lilia-next="route"]').click();
   await expect(page.locator('#liliaPrologueChoices button')).toHaveCount(2);
   await page.locator('[data-lilia-route="river"]').click();
@@ -93,6 +99,29 @@ test('Lilia first meeting is playable, branches are remembered, and canonical st
   await page.reload();
   await expect(page.locator('#liliaPrologueMemory')).toContainText('川沿いの小道');
   await expect(page.locator('#homeDialogue')).toContainText('川沿いの星');
+});
+
+test('Lilia alternate choices connect to the existing canonical prologue reader', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('#liliaPrologueOpen').click();
+  await page.locator('[data-lilia-first="greet"]').click();
+  await expect(page.locator('#liliaPrologueText')).toContainText('わたしはリリア');
+  await page.locator('[data-lilia-next="route"]').click();
+  await page.locator('[data-lilia-route="lamp"]').click();
+  await expect(page.locator('#liliaPrologueText')).toContainText('カイル');
+  await page.locator('[data-lilia-next="ending"]').click();
+  await page.locator('[data-lilia-full]').click();
+
+  await expect(page.locator('#liliaPrologueModal')).not.toHaveClass(/show/);
+  await expect(page.locator('#storyModal')).toHaveClass(/show/);
+  await expect(page.locator('#storyTitle')).toHaveText('第一章 はじまりの村');
+  await expect(page.locator('#storyText')).toContainText('星色のローブをまとった魔法使い――リリア');
+  const canonical = await page.evaluate(() => JSON.parse(localStorage.getItem('aster-data-v1') || '{}'));
+  expect(canonical.storyRead).toContain('prologue');
+  const memory = await page.evaluate(() => JSON.parse(localStorage.getItem('aster-lilia-prologue-memory-v1')));
+  expect(memory.firstChoice).toBe('greet');
+  expect(memory.routeChoice).toBe('lamp');
+  expect(memory.completedAt).toBeTruthy();
 });
 
 test('Lilia story does not advance when its auxiliary memory cannot be saved', async ({ page }) => {
