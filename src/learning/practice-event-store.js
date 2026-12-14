@@ -1,6 +1,7 @@
 'use strict';
 
 const {
+  MAX_PRACTICE_EVENTS,
   validatePracticeEvent,
   validatePracticeEvents
 } = require('./practice-evidence');
@@ -44,6 +45,12 @@ function appendPracticeEvent(db, event, save) {
   const current = readPracticeEvents(db);
   if (!current.valid) {
     return { saved: false, reason: 'existing-practice-events-invalid', detail: current.reason };
+  }
+
+  // Enforce the shared cap on append as well as collection validation.
+  // Reject before candidate normalization or persistence; never prune history.
+  if (current.value.length >= MAX_PRACTICE_EVENTS) {
+    return { saved: false, reason: 'practice-event-limit-reached' };
   }
 
   const candidate = validatePracticeEvent(event);

@@ -5,7 +5,8 @@ const assert = require('node:assert/strict');
 const {
   validatePracticeEvent,
   validatePracticeEvents,
-  summarizePracticeEvidence
+  summarizePracticeEvidence,
+  MAX_PRACTICE_EVENTS
 } = require('../src/learning/practice-evidence');
 
 const refA = { curriculumId: 'book-a', unitId: 'unit-1', curriculumName: 'Book A', unitName: 'Unit 1' };
@@ -296,4 +297,32 @@ test('validates timezone offsets by their literal date prefix and rejects invali
     ...base,
     occurredAt: '2026-12-13T09:15:30+24:00'
   }).valid, false);
+});
+
+
+test('bounds the append-only practice event collection without truncating history', () => {
+  const atLimit = Array.from({ length: MAX_PRACTICE_EVENTS }, (_, index) => ({
+    ...base,
+    id: 'practice-' + index
+  }));
+  const overLimit = atLimit.concat({ ...base, id: 'practice-over-limit' });
+  assert.equal(validatePracticeEvents(atLimit).valid, true);
+  const rejected = validatePracticeEvents(overLimit);
+  assert.equal(rejected.valid, false);
+  assert.match(rejected.reason, /maximum of 10000/);
+});
+
+test('enforces the documented ISO 8601 timezone offset range of -14:00 through +14:00', () => {
+  for (const offset of ['+14:00', '-14:00', '+13:59', '-13:59', 'Z']) {
+    const occurredAt = offset === 'Z'
+      ? '2026-12-13T09:15:30Z'
+      : '2026-12-13T09:15:30' + offset;
+    assert.equal(validatePracticeEvent({ ...base, occurredAt }).valid, true, offset);
+  }
+  for (const offset of ['+14:01', '-14:01', '+15:00', '-15:00', '+24:00', '+00:60']) {
+    assert.equal(validatePracticeEvent({
+      ...base,
+      occurredAt: '2026-12-13T09:15:30' + offset
+    }).valid, false, offset);
+  }
 });

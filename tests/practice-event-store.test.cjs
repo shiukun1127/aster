@@ -2,6 +2,7 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const { MAX_PRACTICE_EVENTS } = require('../src/learning/practice-evidence');
 const {
   readPracticeEvents,
   appendPracticeEvent
@@ -145,4 +146,30 @@ test('multiple appends remain immutable and survive JSON backup round-trip', () 
   assert.equal(validated.value.length, 2);
   assert.deepEqual(validated.value.map(row => row.id), ['practice-event-1', 'practice-event-2']);
   assert.equal(validated.value[1].occurredAt, '2026-12-14T09:15:30.000Z');
+});
+
+
+test('append rejects at the shared event cap before saving and preserves existing history', () => {
+  const existing = Array.from({ length: MAX_PRACTICE_EVENTS }, (_, index) => ({
+    ...event,
+    id: 'practice-event-cap-' + index
+  }));
+  const db = { practiceEvents: existing };
+  let saves = 0;
+
+  const result = appendPracticeEvent(db, {
+    ...event,
+    id: 'practice-event-over-cap'
+  }, () => { saves++; return true; });
+
+  assert.deepEqual(result, {
+    saved: false,
+    reason: 'practice-event-limit-reached'
+  });
+  assert.equal(saves, 0);
+  assert.equal(db.practiceEvents, existing);
+  assert.equal(db.practiceEvents.length, MAX_PRACTICE_EVENTS);
+  assert.equal(db.practiceEvents[0].id, 'practice-event-cap-0');
+  assert.equal(db.practiceEvents[MAX_PRACTICE_EVENTS - 1].id,
+    'practice-event-cap-' + (MAX_PRACTICE_EVENTS - 1));
 });
