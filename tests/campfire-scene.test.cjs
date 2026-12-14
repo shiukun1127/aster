@@ -48,7 +48,9 @@ test('valid choice writes only the auxiliary key and advances after persistence 
     campfireStep: 'intro',
     Date
   };
-  const source = html.match(/function chooseCampfireScene\\(choice\\)\\{[\\s\\S]*?\\n\\}/);
+  const start = html.indexOf('function chooseCampfireScene(choice){');
+  const end = html.indexOf('\n}', start);
+  const source = start >= 0 && end >= 0 ? html.slice(start, end + 2) : '';
   assert.ok(source, 'choice handler must exist');
   const choose = vm.runInNewContext(source[0] + '; chooseCampfireScene', context);
   choose('tea');
@@ -61,7 +63,9 @@ test('valid choice writes only the auxiliary key and advances after persistence 
 
 test('invalid choices are ignored and failed auxiliary writes do not advance the scene', () => {
   let writes = 0;
-  const source = html.match(/function chooseCampfireScene\\(choice\\)\\{[\\s\\S]*?\\n\\}/);
+  const start = html.indexOf('function chooseCampfireScene(choice){');
+  const end = html.indexOf('\n}', start);
+  const source = start >= 0 && end >= 0 ? html.slice(start, end + 2) : '';
   assert.ok(source, 'choice handler must exist');
   const context = {
     CAMPFIRE_CHOICES: { map: {}, tea: {}, rest: {} },
