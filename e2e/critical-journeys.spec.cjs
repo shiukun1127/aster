@@ -36,6 +36,26 @@ test('fresh launch renders the home screen and primary navigation', async ({ pag
   expect(pageErrors).toEqual([]);
 });
 
+
+test('the approved prologue plays in the app and records the existing chapter read key', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(() => go('map'));
+  const prologue = page.locator('#storyChapters [data-action="openStory"][data-id="prologue"]');
+  await expect(prologue).toBeVisible();
+  await prologue.click();
+
+  await expect(page.locator('#storyModal')).toHaveClass(/show/);
+  await expect(page.locator('#storyTitle')).toHaveText('第一章 はじまりの村');
+  await expect(page.locator('#storyText')).toContainText('星色のローブをまとった魔法使い――リリア');
+  await expect(page.locator('#storyText')).toContainText('王立図書館の司書ミラ');
+  await expect(page.locator('#storyText')).toContainText('星の少ない夜に始まった旅');
+
+  const stored = await page.evaluate(() => JSON.parse(localStorage.getItem('aster-data-v1') || '{}'));
+  expect(stored.storyRead).toContain('prologue');
+  await page.locator('#storyModal .story-book button').click();
+  await expect(page.locator('#storyModal')).not.toHaveClass(/show/);
+});
+
 test('a study record survives a real browser reload', async ({ page }) => {
   await page.goto('/');
   await page.locator('.aster-v4-bottom button[aria-label="記録"]:visible').click();
