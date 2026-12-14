@@ -1,6 +1,15 @@
 'use strict';
 
-const { buildEvidenceBasedDailyPlan } = require('./daily-recommendations');
+(function attachDailyPlanIntegration(root, factory) {
+  const recommendations = root && root.ASTER && root.ASTER.learning && root.ASTER.learning.dailyRecommendations ? root.ASTER.learning.dailyRecommendations : (typeof require === 'function' ? require('./daily-recommendations') : null);
+  const api = factory(recommendations);
+  if (typeof module === 'object' && module && module.exports) module.exports = api;
+  if (root) { const aster = root.ASTER || (root.ASTER = {}); const learning = aster.learning || (aster.learning = {}); learning.dailyPlanIntegration = api; }
+})(typeof globalThis !== 'undefined' ? globalThis : this, function createDailyPlanIntegrationApi(recommendations) {
+  'use strict';
+  if (!recommendations) throw new Error('ASTER daily recommendations dependency is required');
+  const { buildEvidenceBasedDailyPlan } = recommendations;
+
 
 /**
  * Adapt the persisted ASTER database shape to the evidence planner.
@@ -60,4 +69,5 @@ function buildAsterDailyPlanPreview({
   };
 }
 
-module.exports = { buildAsterDailyPlanPreview };
+  return { buildAsterDailyPlanPreview };
+});
