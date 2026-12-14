@@ -1,0 +1,17 @@
+name: ASTER reusable workflow contract
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - ".github/workflows/aster-quality-reusable.yml"
+      - ".github/workflows/aster-quality-reusable-contract.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  reusable-quality:
+    name: Invoke reusable quality workflow
+    uses: ./.github/workflows/aster-quality-reusable.yml
