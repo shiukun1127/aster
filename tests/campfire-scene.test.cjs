@@ -52,7 +52,7 @@ test('valid choice writes only the auxiliary key and advances after persistence 
   const end = html.indexOf('\n}', start);
   const source = start >= 0 && end >= 0 ? html.slice(start, end + 2) : '';
   assert.ok(source, 'choice handler must exist');
-  const choose = vm.runInNewContext(source[0] + '; chooseCampfireScene', context);
+  const choose = vm.runInNewContext(source + '; chooseCampfireScene', context);
   choose('tea');
   assert.equal(context.campfireStep, 'tea');
   assert.equal(writes.length, 1);
@@ -76,7 +76,7 @@ test('invalid choices are ignored and failed auxiliary writes do not advance the
     campfireStep: 'intro',
     Date
   };
-  const choose = vm.runInNewContext(source[0] + '; chooseCampfireScene', context);
+  const choose = vm.runInNewContext(source + '; chooseCampfireScene', context);
   choose('not-a-choice');
   assert.equal(writes, 0);
   choose('rest');
