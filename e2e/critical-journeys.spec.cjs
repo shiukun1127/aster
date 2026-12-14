@@ -453,6 +453,7 @@ test('home task and review actions keep hostile persisted IDs inert', async ({ p
 
 test('saving a study session linked from the daily plan completes that task and updates quest progress', async ({ page }) => {
   await page.goto('/');
+  await page.evaluate(() => go('record'));
   const today = await page.evaluate(() => new Date().toISOString().slice(0, 10));
   await page.locator('#taskDate').fill(today);
   await page.locator('#taskSubject').selectOption({ label: '数学' });
