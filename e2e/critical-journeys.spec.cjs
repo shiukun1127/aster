@@ -449,3 +449,76 @@ test('home task and review actions keep hostile persisted IDs inert', async ({ p
   await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('aster-data-v1')).reviews[0].dueDate > new Date().toISOString().slice(0, 10))).toBe(true);
   expect(await page.evaluate(() => window.__asterInjected || null)).toBeNull();
 });
+
+test('Lilia campfire side story plays each branch and remembers the last choice across reload', async ({ page }) => {
+  await page.goto('/');
+  const teaser = page.locator('.campfire-teaser');
+  const storyOpener = teaser.getByRole('button', { name: '物語をひらく' });
+  await expect(teaser).toContainText('SIDE STORY · NOT CANON');
+  await storyOpener.click();
+
+  const modal = page.locator('#campfireModal');
+  await expect(modal).toHaveClass(/show/);
+  await expect(page.locator('#campfireTitle')).toHaveText('星図と、夜のひと休み');
+  await expect(page.locator('#campfireChoices button')).toHaveCount(3);
+
+  await page.locator('[data-campfire-choice="rest"]').click();
+  await expect(page.locator('#campfireText')).toContainText('明日の私に続きを任せる');
+  const firstMemory = await page.evaluate(() => JSON.parse(localStorage.getItem('aster-campfire-memory-v1') || 'null'));
+  expect(firstMemory.choice).toBe('rest');
+  expect(Number.isFinite(Date.parse(firstMemory.playedAt))).toBe(true);
+  const coreDataAfterFirstChoice = await page.evaluate(() => localStorage.getItem('aster-data-v1'));
+
+  await page.locator('[data-campfire-replay]').click();
+  await page.locator('[data-campfire-choice="map"]').click();
+  await expect(page.locator('#campfireText')).toContainText('誰かと考えると');
+  const secondMemory = await page.evaluate(() => JSON.parse(localStorage.getItem('aster-campfire-memory-v1') || 'null'));
+  expect(secondMemory.choice).toBe('map');
+  expect(await page.evaluate(() => localStorage.getItem('aster-data-v1'))).toBe(coreDataAfterFirstChoice);
+
+  await page.locator('.campfire-actions button').click();
+  await expect(modal).not.toHaveClass(/show/);
+  await expect(storyOpener).toBeFocused();
+  await page.reload();
+  await expect(page.locator('#campfireMemory')).toContainText('前回の選択：星図を一緒に眺める');
+
+  await page.locator('.campfire-teaser').getByRole('button', { name: '物語をひらく' }).click();
+  await expect(page.locator('#campfireChoices button')).toHaveCount(3);
+  await page.locator('[data-campfire-choice="tea"]').click();
+  await expect(page.locator('#campfireText')).toContainText('蜂蜜の香り');
+  const finalMemory = await page.evaluate(() => JSON.parse(localStorage.getItem('aster-campfire-memory-v1') || 'null'));
+  expect(finalMemory.choice).toBe('tea');
+});
+
+test('campfire dialog supports Escape and restores focus to its opener', async ({ page }) => {
+  await page.goto('/');
+  const opener = page.locator('.campfire-teaser button');
+  await opener.click();
+  await expect(page.locator('#campfireModal')).toHaveClass(/show/);
+  await expect(page.locator('#campfireTitle')).toBeFocused();
+  await page.keyboard.press('Shift+Tab');
+  await expect(page.locator('.campfire-actions button')).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(page.locator('[data-campfire-choice="map"]')).toBeFocused();
+
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#campfireModal')).not.toHaveClass(/show/);
+  await expect(opener).toBeFocused();
+});
+
+test('campfire remains on the choice screen when auxiliary memory cannot be saved', async ({ page }) => {
+  await page.addInitScript(() => {
+    const originalSetItem = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (key, value) {
+      if (key === 'aster-campfire-memory-v1') throw new Error('simulated storage failure');
+      return originalSetItem.call(this, key, value);
+    };
+  });
+  await page.goto('/');
+  await page.locator('.campfire-teaser button').click();
+  await page.locator('[data-campfire-choice="tea"]').click();
+
+  await expect(page.locator('#campfireChoices button')).toHaveCount(3);
+  await expect(page.locator('#campfireText')).toContainText('今夜は少しだけ寄り道しない？');
+  expect(await page.evaluate(() => localStorage.getItem('aster-campfire-memory-v1'))).toBeNull();
+});
