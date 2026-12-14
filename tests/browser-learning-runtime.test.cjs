@@ -50,6 +50,10 @@ test('browser runtime appends canonical practice evidence and previews without m
   const appended = learning.practiceEventStore.appendPracticeEvent(db, event, () => true);
   assert.equal(appended.saved, true);
   assert.equal(db.practiceEvents.length, 1);
+  assert.deepEqual(JSON.parse(JSON.stringify(db.practiceEvents[0].curriculumRefs)), event.curriculumRefs);
+  assert.deepEqual(JSON.parse(JSON.stringify(db.practiceEvents[0].unitBreakdown)), event.unitBreakdown);
+  assert.equal(Object.isFrozen(db.practiceEvents), true, 'the append-only collection must be immutable');
+  assert.equal(Object.isFrozen(db.practiceEvents[0].unitBreakdown[0]), true, 'nested unit evidence must be immutable');
 
   const beforePreview = JSON.stringify(db);
   const result = learning.dailyPlanIntegration.buildAsterDailyPlanPreview({
