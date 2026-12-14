@@ -101,7 +101,7 @@ test('backup import validation rejects malformed practiceEvents before live stat
     PARTY: [], SHOP_ITEMS: [], db: original,
     iso: date => {
       const d = new Date(date);
-      return [d.getFullYear(), String(d.getMonth()+1).padStart(2,'0'), String(d.getDate()).padStart(2,'0')].join('-')].join('-');
+      return [d.getFullYear(), String(d.getMonth()+1).padStart(2,'0'), String(d.getDate()).padStart(2,'0')].join('-');
     },
   };
   vm.runInNewContext([storedMatch[0], backupMatch[0]].join('\n'), context);
