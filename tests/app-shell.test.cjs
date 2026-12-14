@@ -315,3 +315,12 @@ test('approved companion art maps only inspected source assets and preserves saf
   assert.ok(html.includes("characterArt(ch,'home')"));
   assert.ok(!html.includes("ch.id==='lilia'?characterArt(ch,'card'):portraitSvg(ch)"));
 });
+
+test('home party mini rail uses the existing character-art fallback', () => {
+  const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  assert.match(html, /function characterMiniArt\(ch\)/);
+  assert.match(html, /return characterArt\(ch,'home'\)/);
+  assert.match(html, /class="home-party-mini-member"/);
+  assert.match(html, /characterMiniArt\(ch\)/);
+  assert.doesNotMatch(html, /github\.com\/user-attachments\/assets\/a92bced6-f84c-42d4-a381-3c3151af444e/);
+});
