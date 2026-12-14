@@ -59,7 +59,9 @@ function buildLearningEvidenceSnapshot(records, reviews, curricula, bosses, toda
       if (seen.has(key)) continue;
       seen.add(key);
       if (ref.curriculumId !== course.id) continue;
-      if (typeof source.subject !== 'string' || !source.subject ||\n          typeof course.subject !== 'string' || !course.subject ||\n          source.subject !== course.subject) {
+      if (typeof source.subject !== 'string' || !source.subject ||
+          typeof course.subject !== 'string' || !course.subject ||
+          source.subject !== course.subject) {
         warn(type, sourceId, ref.curriculumId, ref.unitId, source.subject, course.subject);
         continue;
       }
