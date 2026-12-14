@@ -79,7 +79,7 @@
 
   function isIsoDateTime(value) {
     if (typeof value !== 'string') return false;
-    const match = /^(\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,3})?)(Z|([+-])(\\d{2}):(\\d{2}))$/.exec(value);
+    const match = /^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?)(Z|([+-])(\d{2}):(\d{2}))$/.exec(value);
     if (!match || !isIsoDate(value.slice(0, 10))) return false;
     if (match[2] !== 'Z') {
       const offsetHours = Number(match[4]);
