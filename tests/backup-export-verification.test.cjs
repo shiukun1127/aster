@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
-const practiceEvidence = require('../src/learning/practice-evidence.js');
+const practiceEvidenceSource = fs.readFileSync(path.join(__dirname, '..', 'src/learning/practice-evidence.js'), 'utf8');
 
 const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
 const serializeMatch = html.match(/function serializeBackup\(data\)\{[^\n]*\}/);
@@ -91,6 +91,9 @@ test('JSON backup export preserves canonical practiceEvents and rejects invalid 
       return [d.getFullYear(), String(d.getMonth()+1).padStart(2,'0'), String(d.getDate()).padStart(2,'0')].join('-');
     },
   };
+  // Evaluate the canonical module in the same realm as JSON.parse inside serializeBackup.
+  // Cross-realm plain objects are intentionally rejected by the validator.
+  vm.runInNewContext(practiceEvidenceSource, context);
   vm.runInNewContext([storedMatch[0], backupMatch[0], serializeMatch[0]].join('\n'), context);
   const serialize = vm.runInNewContext('serializeBackup', context);
   const event = {
