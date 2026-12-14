@@ -517,3 +517,29 @@ test('home shows read-only due-review recommendations and adds a chosen item exa
   const afterDuplicateAttempt = await page.evaluate(() => JSON.parse(localStorage.getItem('aster-data-v1') || '{}').studyTasks);
   expect(afterDuplicateAttempt).toHaveLength(1);
 });
+
+
+test('a failed save while adding a home recommendation leaves the existing plan untouched', async ({ page }) => {
+  await page.addInitScript(() => {
+    const today = new Date().toISOString().slice(0, 10);
+    localStorage.setItem('aster-data-v1', JSON.stringify({
+      records: [], reports: [], studyTasks: [{ id: 'keep-task', date: today, subject: '英語', title: '既存の予定', minutes: 20, done: false }],
+      bosses: [], reviews: [{ id: 'review-failure', subject: '数学', title: '復習の保存失敗確認', dueDate: today, completed: false, step: 0, history: [] }]
+    }));
+  });
+  await page.goto('/');
+  const add = page.locator('#homeCommandRecommendations').getByRole('button', { name: '今日の計画に追加' });
+  await expect(add).toBeVisible();
+  await page.evaluate(() => {
+    const original = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (key, value) {
+      if (key === 'aster-data-v1') throw new DOMException('quota exceeded', 'QuotaExceededError');
+      return original.call(this, key, value);
+    };
+  });
+  await add.click();
+  const stored = await page.evaluate(() => JSON.parse(localStorage.getItem('aster-data-v1') || '{}'));
+  expect(stored.studyTasks).toHaveLength(1);
+  expect(stored.studyTasks[0].id).toBe('keep-task');
+  await expect(page.locator('#homeCommandTasks')).toContainText('既存の予定');
+});
