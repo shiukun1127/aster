@@ -83,7 +83,7 @@ test('JSON backup export preserves canonical practiceEvents and rejects invalid 
   const serializeMatch = html.match(/function serializeBackup\(data\)\{[^\n]*\}/);
   assert.ok(storedMatch && backupMatch && serializeMatch, 'stored, backup, and export validators must exist');
   const context = {
-    ASTER: { learning: { practiceEvidence } },
+    ASTER: { learning: {} },
     SUBJECTS: [['国語'], ['数学'], ['英語'], ['日本史'], ['倫理'], ['理科基礎'], ['情報']],
     PARTY: [], SHOP_ITEMS: [],
     iso: date => {
@@ -92,7 +92,7 @@ test('JSON backup export preserves canonical practiceEvents and rejects invalid 
     },
   };
   // Evaluate the canonical module in the same realm as JSON.parse inside serializeBackup.
-  // Cross-realm plain objects are intentionally rejected by the validator.
+  // The canonical UMD module is evaluated in this VM realm; the exported payload originates in the host realm.
   vm.runInNewContext(practiceEvidenceSource, context);
   vm.runInNewContext([storedMatch[0], backupMatch[0], serializeMatch[0]].join('\n'), context);
   const serialize = vm.runInNewContext('serializeBackup', context);
