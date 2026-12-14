@@ -240,5 +240,5 @@ test('actual backup import handler rolls back live state when persistence fails'
   assert.equal(renderCalls, 0, 'failed persistence must not render imported state');
   assert.deepEqual(JSON.parse(JSON.stringify(context.db)), original, 'failed persistence restores the original live database');
   assert.equal(rawStorage.value, originalSnapshot, 'failed persistence leaves the existing raw storage snapshot unchanged');
-  assert.ok(toasts.some(message => message.includes('復元できなかった') || message.includes('保存')));
+  assert.equal(toasts.length, 0, 'the handler returns after failed commit without reporting a successful restore');
 });
