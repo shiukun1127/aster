@@ -6,6 +6,7 @@ on:
     paths:
       - ".github/workflows/aster-quality-reusable.yml"
       - ".github/workflows/aster-quality-reusable-contract.yml"
+  workflow_dispatch:
 
 permissions:
   contents: read
