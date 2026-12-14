@@ -100,6 +100,12 @@ test('JSON backup export preserves canonical practiceEvents and rejects invalid 
   const payload = { records: [], reports: [], bosses: [], practiceEvents: [event] };
   const result = serialize(payload);
   assert.deepEqual(JSON.parse(result.json).practiceEvents, [event]);
+  const exactCap = Array.from({ length: 10000 }, (_, i) => ({ ...event, id: 'cap-' + i }));
+  const capResult = serialize({ ...payload, practiceEvents: exactCap });
+  const restoredCap = JSON.parse(capResult.json).practiceEvents;
+  assert.equal(restoredCap.length, 10000);
+  assert.deepEqual(restoredCap[0], exactCap[0]);
+  assert.deepEqual(restoredCap[9999], exactCap[9999]);
   assert.throws(() => serialize({ ...payload, practiceEvents: [{ id: 'invalid' }] }), /invalid practiceEvents/);
   assert.throws(() => serialize({ ...payload, practiceEvents: Array.from({ length: 10001 }, (_, i) => ({ ...event, id: 'e-' + i })) }), /invalid practiceEvents/);
 });
