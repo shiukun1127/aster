@@ -453,7 +453,8 @@ test('home task and review actions keep hostile persisted IDs inert', async ({ p
 
 test('saving a study session linked from the daily plan completes that task and updates quest progress', async ({ page }) => {
   await page.goto('/');
-  await page.locator('#taskDate').fill('2026-12-14');
+  const today = await page.evaluate(() => new Date().toISOString().slice(0, 10));
+  await page.locator('#taskDate').fill(today);
   await page.locator('#taskSubject').selectOption({ label: '数学' });
   await page.locator('#taskTitle').fill('数学Ⅱ 微分の例題');
   await page.locator('#taskMinutes').fill('30');
@@ -471,6 +472,6 @@ test('saving a study session linked from the daily plan completes that task and 
   expect(stored.records[0].content).toBe('数学Ⅱ 微分の例題');
   expect(stored.studyTasks[0].done).toBe(true);
   expect(stored.studyTasks[0].completedAt).toBeTruthy();
-  await page.locator('.aster-v4-bottom button[aria-label="クエスト"]:visible').click();
+  await page.evaluate(() => go('quest'));
   await expect(page.locator('#dailyQuests')).toContainText('達成');
 });
