@@ -1,8 +1,6 @@
 const { test, expect } = require('@playwright/test');
 const fs = require('node:fs');
-const path = require('node:path');
 const JSZip = require('jszip');
-const jszipBundle = fs.readFileSync(path.join(path.dirname(require.resolve('jszip')), '../dist/jszip.min.js'), 'utf8');
 
 test.beforeEach(async ({ page }) => {
   // The app's visual assets and optional JSZip CDN are not needed for these
