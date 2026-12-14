@@ -521,6 +521,131 @@ test('a valid JSON backup round-trips through export and restore without losing 
 });
 
 
+test('saving a study session linked from the daily plan completes that task and updates quest progress', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(() => go('record'));
+  const today = await page.evaluate(() => new Date().toISOString().slice(0, 10));
+  await page.locator('#taskDate').fill(today);
+  await page.locator('#taskSubject').selectOption({ label: '数学' });
+  await page.locator('#taskTitle').fill('数学Ⅱ 微分の例題');
+  await page.locator('#taskMinutes').fill('30');
+  await page.locator('#studyTaskForm button[type="submit"]').click();
+  await expect(page.locator('#studyTaskList')).toContainText('数学Ⅱ 微分の例題');
+
+  const taskId = await page.locator('#studyTaskList [data-action="recordStudyTask"]').getAttribute('data-id');
+  await page.locator('#studyTaskList [data-action="recordStudyTask"]').click();
+  await expect(page.locator('#recordStudyTaskId')).toHaveValue(taskId);
+  await page.locator('#rMinutes').fill('25');
+  await page.locator('#saveRecord').click();
+
+  const stored = await page.evaluate(() => JSON.parse(localStorage.getItem('aster-data-v1') || '{}'));
+  expect(stored.records).toHaveLength(1);
+  expect(stored.records[0].content).toBe('数学Ⅱ 微分の例題');
+  expect(stored.studyTasks[0].done).toBe(true);
+  expect(stored.studyTasks[0].completedAt).toBeTruthy();
+  await page.evaluate(() => go('quest'));
+  await expect(page.locator('#dailyQuests')).toContainText('達成');
+});
+
+
+
+test('a failed save for a plan-linked study record preserves both the record list and task state', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(() => {
+    const pad = value => String(value).padStart(2, '0');
+    const now = new Date();
+    const today = [now.getFullYear(), pad(now.getMonth() + 1), pad(now.getDate())].join('-');
+    localStorage.setItem('aster-data-v1', JSON.stringify({
+      records: [], reports: [], bosses: [],
+      studyTasks: [{ id: 'linked-rollback-task', date: today, subject: '数学', title: '保存失敗の確認', minutes: 25, done: false }]
+    }));
+  });
+  await page.reload();
+  await page.evaluate(() => go('record'));
+  await page.locator('#studyTaskList [data-action="recordStudyTask"]').click();
+  await page.evaluate(() => {
+    const original = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (key, value) {
+      if (key === 'aster-data-v1') throw new DOMException('quota exceeded', 'QuotaExceededError');
+      return original.call(this, key, value);
+    };
+  });
+  await page.locator('#saveRecord').click();
+  const state = await page.evaluate(() => JSON.parse(localStorage.getItem('aster-data-v1') || '{}'));
+  expect(state.records).toEqual([]);
+  expect(state.studyTasks[0]).toMatchObject({ id: 'linked-rollback-task', done: false });
+  expect(state.studyTasks[0].completedAt).toBeUndefined();
+});
+
+
+test('home shows read-only due-review recommendations and adds a chosen item exactly once', async ({ page }) => {
+  await page.addInitScript(() => {
+    const today = new Date().toISOString().slice(0, 10);
+    const state = {
+      records: [], reports: [], studyTasks: [], bosses: [], reviews: [{
+        id: 'home-review-1', subject: '数学', title: '微分の基本問題', dueDate: today,
+        completed: false, step: 0, history: []
+      }]
+    };
+    localStorage.setItem('aster-data-v1', JSON.stringify(state));
+  });
+  await page.goto('/');
+  const before = await page.evaluate(() => JSON.parse(localStorage.getItem('aster-data-v1') || '{}').studyTasks);
+  expect(before).toEqual([]);
+
+  const recommendation = page.locator('#homeCommandRecommendations');
+  await expect(recommendation).toContainText('微分の基本問題');
+  const add = recommendation.getByRole('button', { name: '今日の計画に追加' });
+  await expect(add).toBeVisible();
+
+  const afterViewing = await page.evaluate(() => JSON.parse(localStorage.getItem('aster-data-v1') || '{}').studyTasks);
+  expect(afterViewing).toEqual([]);
+
+  await add.click();
+  await expect(page.locator('#homeCommandTasks')).toContainText('微分の基本問題');
+  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('aster-data-v1') || '{}'));
+  expect(saved.studyTasks).toHaveLength(1);
+  expect(saved.studyTasks[0]).toMatchObject({
+    date: new Date().toISOString().slice(0, 10),
+    subject: '数学',
+    title: '微分の基本問題',
+    minutes: 25,
+    done: false
+  });
+
+  await page.evaluate(() => addHomeLearningRecommendation(0));
+  const afterDuplicateAttempt = await page.evaluate(() => JSON.parse(localStorage.getItem('aster-data-v1') || '{}').studyTasks);
+  expect(afterDuplicateAttempt).toHaveLength(1);
+});
+
+
+
+test('a failed save while adding a home recommendation leaves the existing plan untouched', async ({ page }) => {
+  await page.addInitScript(() => {
+    const today = new Date().toISOString().slice(0, 10);
+    localStorage.setItem('aster-data-v1', JSON.stringify({
+      records: [], reports: [], studyTasks: [{ id: 'keep-task', date: today, subject: '英語', title: '既存の予定', minutes: 20, done: false }],
+      bosses: [], reviews: [{ id: 'review-failure', subject: '数学', title: '復習の保存失敗確認', dueDate: today, completed: false, step: 0, history: [] }]
+    }));
+  });
+  await page.goto('/');
+  const add = page.locator('#homeCommandRecommendations').getByRole('button', { name: '今日の計画に追加' });
+  await expect(add).toBeVisible();
+  await page.evaluate(() => {
+    const original = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (key, value) {
+      if (key === 'aster-data-v1') throw new DOMException('quota exceeded', 'QuotaExceededError');
+      return original.call(this, key, value);
+    };
+  });
+  await add.click();
+  const stored = await page.evaluate(() => JSON.parse(localStorage.getItem('aster-data-v1') || '{}'));
+  expect(stored.studyTasks).toHaveLength(1);
+  expect(stored.studyTasks[0].id).toBe('keep-task');
+  await expect(page.locator('#homeCommandTasks')).toContainText('既存の予定');
+});
+
+
 test('home task and review actions keep hostile persisted IDs inert', async ({ page }) => {
   await page.goto('/');
   await page.evaluate(() => {
