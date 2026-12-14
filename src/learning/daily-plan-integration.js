@@ -4,7 +4,7 @@ const dailyPlanRecommendationsApi = typeof module === 'object' && module && modu
   ? require('./daily-recommendations')
   : globalThis.ASTER && globalThis.ASTER.learning && globalThis.ASTER.learning.dailyRecommendations;
 if (!dailyPlanRecommendationsApi) throw new Error('ASTER daily recommendations API is required');
-const { buildEvidenceBasedDailyPlan } = dailyPlanRecommendationsApi;
+const buildIntegratedEvidencePlan = dailyPlanRecommendationsApi.buildEvidenceBasedDailyPlan;
 
 /**
  * Adapt the persisted ASTER database shape to the evidence planner.
@@ -30,7 +30,7 @@ function buildAsterDailyPlanPreview({
   // Absence is a valid legacy state; a present malformed value must reach
   // the canonical validator instead of being silently treated as empty.
   const hasPracticeEventStore = Object.prototype.hasOwnProperty.call(db, 'practiceEvents');
-  const result = buildEvidenceBasedDailyPlan({
+  const result = buildIntegratedEvidencePlan({
     practiceEvents: hasPracticeEventStore ? db.practiceEvents : [],
     reviews: Array.isArray(db.reviews) ? db.reviews : [],
     existingTasks: Array.isArray(db.studyTasks) ? db.studyTasks : [],
