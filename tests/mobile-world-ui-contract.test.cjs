@@ -53,7 +53,7 @@ test('talking to a companion opens the illustrated conversation sheet', () => {
 
 test('conversation and story sheets can be dismissed accessibly', () => {
   has(/function closeCompanionDialogue\(event\)/, 'conversation close handler exists');
-  has(/companionDialogueModal[\s\S]{0,220}Escape/, 'conversation supports Escape dismissal');
+  has(/event\\.key==='Escape'\\)\\{event\\.preventDefault\\(\\);closeCompanionDialogue\\(\\)\\}/, 'conversation supports Escape dismissal');
   has(/aria-modal="true" aria-labelledby="companionDialogueName"/,
     'conversation declares modal semantics');
   has(/aria-modal="true" aria-labelledby="campfireTitle"/,
