@@ -316,7 +316,7 @@ test('approved companion art maps only inspected source assets and preserves saf
   assert.ok(!html.includes("ch.id==='lilia'?characterArt(ch,'card'):portraitSvg(ch)"));
 });
 
-test('home party mini rail uses the existing offline-safe character art fallback', () => {
+test('home party mini rail uses the existing character-art fallback', () => {
   const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
   assert.match(html, /function characterMiniArt\(ch\)/);
   assert.match(html, /return characterArt\(ch,'home'\)/);
