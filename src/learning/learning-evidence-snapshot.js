@@ -79,7 +79,8 @@ function buildLearningEvidenceSnapshot(records, reviews, curricula, bosses, toda
       for (const ref of refs) {
         const key = tupleKey(ref.curriculumId, ref.unitId);
         const rows = validRecordRefs.get(key) || [];
-        if (!rows.includes(record)) rows.push(record);
+        const identity = record.id ? tupleKey('id', String(record.id)) : record;
+        if (!rows.some(row => (row.id ? tupleKey('id', String(row.id)) : row) === identity)) rows.push(record);
         validRecordRefs.set(key, rows);
       }
     }
