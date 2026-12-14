@@ -153,6 +153,8 @@ test('PNG transparency is detected from tRNS for palette and truecolor images', 
     transparency[8] = 0;
     const image = Buffer.concat([base, transparency]);
     fs.writeFileSync(path.join(root, 'characters/lilia/expressions/neutral.png'), image);
+    // setup() starts with alpha=true; declare opaque so detected tRNS transparency mismatches.
+    manifest.characters.lilia.expressions.neutral.alpha = false;
     const result = validateStoryAssetManifest(manifest, root);
     assert.match(result.errors.join(' '), /alpha does not match image file \(true\)/);
   } finally {
