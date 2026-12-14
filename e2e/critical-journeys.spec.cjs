@@ -505,3 +505,20 @@ test('campfire dialog supports Escape and restores focus to its opener', async (
   await expect(page.locator('#campfireModal')).not.toHaveClass(/show/);
   await expect(opener).toBeFocused();
 });
+
+test('campfire remains on the choice screen when auxiliary memory cannot be saved', async ({ page }) => {
+  await page.addInitScript(() => {
+    const originalSetItem = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (key, value) {
+      if (key === 'aster-campfire-memory-v1') throw new Error('simulated storage failure');
+      return originalSetItem.call(this, key, value);
+    };
+  });
+  await page.goto('/');
+  await page.locator('.campfire-teaser button').click();
+  await page.locator('[data-campfire-choice="tea"]').click();
+
+  await expect(page.locator('#campfireChoices button')).toHaveCount(3);
+  await expect(page.locator('#campfireText')).toContainText('今夜は少しだけ寄り道しない？');
+  expect(await page.evaluate(() => localStorage.getItem('aster-campfire-memory-v1'))).toBeNull();
+});
