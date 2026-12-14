@@ -449,3 +449,46 @@ test('home task and review actions keep hostile persisted IDs inert', async ({ p
   await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('aster-data-v1')).reviews[0].dueDate > new Date().toISOString().slice(0, 10))).toBe(true);
   expect(await page.evaluate(() => window.__asterInjected || null)).toBeNull();
 });
+
+
+test('Lilia campfire side story supports all choices, replay, and auxiliary-only memory across reload', async ({ page }) => {
+  await page.goto('/');
+  const mainBefore = await page.evaluate(() => localStorage.getItem('aster-data-v1'));
+  const opener = page.getByRole('button', { name: /物語をひらく/ });
+  await expect(opener).toBeVisible();
+  await opener.click();
+  const dialog = page.getByRole('dialog', { name: '星図と、夜のひと休み' });
+  await expect(dialog).toBeVisible();
+
+  const cases = [
+    ['map', '星図を一緒に眺める'],
+    ['tea', '温かいミルクティーを用意する'],
+    ['rest', '今日は休んで、明日考えよう']
+  ];
+  for (let i = 0; i < cases.length; i += 1) {
+    const [id, label] = cases[i];
+    await dialog.locator('[data-campfire-choice="' + id + '"]').click();
+    await expect(page.locator('#campfireTitle')).toHaveText(label);
+    await expect(dialog.getByRole('button', { name: /別の選択を試す/ })).toBeVisible();
+    const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('aster-campfire-memory-v1')));
+    expect(saved.choice).toBe(id);
+    if (i < cases.length - 1) await dialog.getByRole('button', { name: /別の選択を試す/ }).click();
+  }
+  expect(await page.evaluate(() => localStorage.getItem('aster-data-v1'))).toBe(mainBefore);
+  await dialog.getByRole('button', { name: '閉じる' }).click();
+  await expect(dialog).toBeHidden();
+  await page.reload();
+  await expect(page.locator('#campfireMemory')).toContainText('前回の選択：今日は休んで、明日考えよう');
+});
+
+test('Lilia campfire dialog supports Escape and restores focus to its opener', async ({ page }) => {
+  await page.goto('/');
+  const opener = page.getByRole('button', { name: /物語をひらく/ });
+  await opener.click();
+  const dialog = page.getByRole('dialog', { name: '星図と、夜のひと休み' });
+  await expect(dialog).toBeVisible();
+  await expect(dialog.locator('[data-campfire-choice="map"]')).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+  await expect(opener).toBeFocused();
+});
