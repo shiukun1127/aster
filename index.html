@@ -916,6 +916,27 @@ body:has(#home.active) .top,body:has(#home.active) .footer,body:has(#home.active
   .page,.profile-backdrop,.story-backdrop,.aster-image-nav button{animation:none!important;transition:none!important;scroll-behavior:auto!important}
 }
 
+
+.companion-dialogue-backdrop{position:fixed;inset:0;z-index:10030;display:flex;align-items:center;justify-content:center;padding:18px;background:#050914dc;backdrop-filter:blur(10px);opacity:0;pointer-events:none;transition:opacity .2s}
+.companion-dialogue-backdrop.show{opacity:1;pointer-events:auto}
+.companion-dialogue-sheet{position:relative;width:min(100%,500px);max-height:88dvh;overflow:auto;padding:22px;border:1px solid #c4a46b;border-radius:24px;background:radial-gradient(ellipse at 50% 0%,#45516b,#222c40 58%,#111a2d);box-shadow:0 25px 80px #000b;color:#fff0d2;text-align:center;overscroll-behavior:contain}
+.companion-dialogue-close{position:absolute;right:12px;top:12px;z-index:3;width:40px;height:40px;border:1px solid #ffffff45;border-radius:50%;background:#101a2acc;color:#f7e8c8;font-size:25px}
+.companion-dialogue-portrait{height:190px;display:grid;place-items:center;margin:-4px 0 4px;overflow:hidden;background:radial-gradient(circle at 50% 32%,var(--portrait),transparent 72%)}
+.companion-dialogue-portrait img,.companion-dialogue-portrait svg{height:100%;width:100%;max-width:230px;object-fit:contain;filter:drop-shadow(0 8px 12px #0007)}
+.companion-dialogue-meta{display:flex;justify-content:center;align-items:center;gap:10px;color:#d9c28f;font-size:10px;letter-spacing:.12em}
+.companion-dialogue-meta b{padding:4px 8px;border:1px solid #b89c6b66;border-radius:20px;background:#101a2d;color:#f1d9a5;font-size:9px}
+.companion-dialogue-sheet h2{margin:7px 0 0;font:700 27px Georgia,serif;color:#fff0d2}
+.companion-dialogue-divider{margin:12px 0;color:#d9b976;letter-spacing:.2em}
+.companion-dialogue-sheet p{min-height:72px;margin:0;padding:15px 13px;border:1px solid #ffffff18;border-radius:15px;background:#0b1425a8;color:#e8e5e2;font:14px/2 Georgia,"Noto Serif JP",serif;text-align:left;white-space:pre-line}
+.companion-dialogue-next{width:100%;min-height:48px;margin-top:15px;border:1px solid #c8a96c;border-radius:13px;background:linear-gradient(110deg,#665035,#40364c);color:#fff0d2;font-weight:700}
+@media(max-width:700px){
+ .companion-dialogue-backdrop{align-items:flex-end;padding:0}
+ .companion-dialogue-sheet{width:100%;max-height:90dvh;padding:22px 18px calc(18px + env(safe-area-inset-bottom));border-radius:25px 25px 0 0}
+ .companion-dialogue-portrait{height:clamp(155px,27dvh,210px)}
+ .companion-dialogue-sheet p{font-size:14px;line-height:2.05}
+}
+@media(prefers-reduced-motion:reduce){.companion-dialogue-backdrop{transition:none}}
+
 </style></head>
 <body><main class="shell">
 <header class="top"><div><div class="brand">ASTER</div><div class="eyebrow">受験の旅路 / 2027</div></div><button class="iconbtn" onclick="go('settings')" aria-label="設定">⚙</button></header>
@@ -1108,6 +1129,17 @@ body:has(#home.active) .top,body:has(#home.active) .footer,body:has(#home.active
 <button type="button" data-page="shop" onclick="go('shop')" aria-label="ショップ" title="ショップ"><img src="https://github.com/user-attachments/assets/49be5dae-78f6-416c-9cb8-e2e7e161f546" alt="ショップ"></button>
 </nav><div id="asterMenu" class="aster-menu" onclick="if(event.target===this)toggleMenu(false)"><div class="aster-menu-panel"><div class="aster-menu-head"><b>ASTER MENU</b><button onclick="toggleMenu(false)">✕</button></div><div class="aster-menu-grid"><button onclick="menuGo('home')"><img src="https://github.com/user-attachments/assets/0ef81d59-2460-4082-ba68-df8792d1dd44" alt=""><span>ホーム</span></button><button onclick="menuGo('record')"><img src="https://github.com/user-attachments/assets/ef30d208-eac0-4b94-9e9b-5d32650752fb" alt=""><span>勉強記録</span></button><button onclick="menuGo('quest')"><img src="https://github.com/user-attachments/assets/1d8a79f4-2c7b-458a-a467-2cbb9d6a5cdc" alt=""><span>クエスト</span></button><button onclick="menuGo('status')"><img src="https://github.com/user-attachments/assets/f4e81afd-dcdc-4ad2-b100-9dc56dcc6ba1" alt=""><span>ステータス</span></button><button onclick="menuGo('calendar')"><img src="https://github.com/user-attachments/assets/c50c799e-ecbd-4751-9a70-f0a9b34a676b" alt=""><span>カレンダー</span></button><button onclick="menuGo('party')"><img src="https://github.com/user-attachments/assets/5cdbb148-ef4a-4585-95e9-4bb73cfe2f9d" alt=""><span>仲間</span></button><button onclick="menuGo('map')"><img src="https://github.com/user-attachments/assets/63d08815-49a2-4378-95fa-3a66e49da4a7" alt=""><span>冒険マップ</span></button><button onclick="menuGo('shop')"><img src="https://github.com/user-attachments/assets/49be5dae-78f6-416c-9cb8-e2e7e161f546" alt=""><span>ショップ</span></button><button onclick="menuGo('settings')"><img src="https://github.com/user-attachments/assets/1c74a354-4949-4fc8-b0c8-7edaa277de02" alt=""><span>設定</span></button></div></div></div><div class="orientation-lock" id="orientationLock"><div class="rotate-symbol">▱<span>↻</span></div><b>ASTERは横画面で冒険しよう</b><p>端末を横向きにすると、星の世界が広がるよ。</p></div>
 <aside id="storageSafetyNotice" role="alert" style="display:none;position:fixed;z-index:99999;left:12px;right:12px;top:12px;max-width:560px;margin:auto;padding:16px;border:1px solid #e7b76c;border-radius:14px;background:#201b2b;color:#fff;box-shadow:0 12px 40px #0008"><b style="display:block;margin-bottom:8px">ASTER データ保護</b><p id="storageSafetyMessage" style="margin:0 0 12px;font-size:13px;line-height:1.6"></p><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" onclick="downloadPreservedStorageData()">元データを保存</button><button type="button" onclick="location.reload()">最新データを読み込む</button></div></aside><div class="toast" id="toast"></div><div class="tutorial-backdrop" id="tutorialModal"><article class="tutorial-card"><div class="tutorial-top"><span>✦ ASTER FIELD GUIDE</span><span id="tutorialCount">01 / 05</span></div><h2 id="tutorialTitle">ようこそ、冒険者！</h2><p id="tutorialText"></p><div class="tutorial-step" id="tutorialHint"></div><div class="tutorial-actions"><button class="skip" onclick="closeTutorial(true)">あとで</button><button id="tutorialPrev" onclick="moveTutorial(-1)">戻る</button><button id="tutorialNext" onclick="moveTutorial(1)">次へ →</button></div></article></div><div class="profile-backdrop" id="profileModal" onclick="closeProfile(event)"><article class="profile-sheet"><button class="profile-close" onclick="closeProfile()" aria-label="閉じる"><img src="https://github.com/user-attachments/assets/03bffd9e-3622-4eed-b1ea-5963df23b2e9" alt="閉じる"></button><div class="profile-portrait" id="profilePortrait"><span class="profile-art-kicker">✦ ASTER CHARACTER ARCHIVE ✦</span></div><div class="profile-identity"><small id="profileRole"></small><h2 id="profileName"></h2><b id="profileJob"></b></div><blockquote id="profileQuote"></blockquote><div class="profile-detail-grid" id="profileDetails"></div><button class="secondary" id="profileStoryButton" onclick="openCompanionStory(&quot;lilia&quot;)">個別ストーリーを読む ✦</button><button class="primary" id="profileAction">この仲間をお気に入りにする</button></article></div><div class="story-backdrop" id="storyModal" onclick="closeStory(event)"><article class="story-book"><div class="eyebrow" id="storyEyebrow">ASTER CHRONICLE</div><h2 id="storyTitle">星を辿る旅</h2><div class="story-divider">✦　✧　✦</div><p id="storyText"></p><button onclick="closeStory()">本を閉じる</button></article></div><div id="campfireModal" class="campfire-backdrop" role="presentation" onclick="closeCampfireScene(event)"><article class="campfire-card" role="dialog" aria-modal="true" aria-labelledby="campfireTitle" aria-describedby="campfireText" onclick="event.stopPropagation()"><div class="eyebrow">ASTER · SIDE STORY</div><h2 id="campfireTitle">星図と、夜のひと休み</h2><p id="campfireText"></p><div id="campfireChoices" class="campfire-choices"></div><div class="campfire-actions"><button type="button" class="secondary" onclick="closeCampfireScene()">閉じる</button></div></article></div>
+<div id="companionDialogueModal" class="companion-dialogue-backdrop" onclick="closeCompanionDialogue(event)">
+  <article class="companion-dialogue-sheet" role="dialog" aria-modal="true" aria-labelledby="companionDialogueName" aria-describedby="companionDialogueText" onclick="event.stopPropagation()">
+    <button type="button" class="companion-dialogue-close" onclick="closeCompanionDialogue()" aria-label="会話を閉じる">×</button>
+    <div class="companion-dialogue-portrait" id="companionDialoguePortrait"></div>
+    <div class="companion-dialogue-meta"><span id="companionDialogueRole"></span><b id="companionDialogueBond"></b></div>
+    <h2 id="companionDialogueName"></h2>
+    <div class="companion-dialogue-divider">✦　✧　✦</div>
+    <p id="companionDialogueText"></p>
+    <button type="button" class="companion-dialogue-next" onclick="closeCompanionDialogue()">会話を終える</button>
+  </article>
+</div>
 <div class="levelup-backdrop" id="levelupModal" onclick="closeLevelUp(event)"><div class="levelup-card"><div class="levelup-spark">✦</div><div class="eyebrow">LEVEL UP</div><h2>LEVEL <span id="levelupNumber">02</span></h2><p>新しい力が目覚めた！<br>ここまでの積み重ねが、君を強くした。</p><button onclick="closeLevelUp()">冒険を続ける</button></div></div>
 <script src="./vendor/jszip-3.10.1.min.js"></script>
 <script src="./src/learning/practice-evidence.js"></script>
@@ -1522,7 +1554,30 @@ noel:{2:'北の空は今日も澄んでいるよ。遠くばかり見ず、足�
 itsuki:{2:'今日の問いをひとつ、手元に残しておこう。答えが出なくても、問いは思考の入口になる。',4:'歴史を学ぶ君を見て、人の選択が時代をつくるように、日々の選択も自分の道をつくるのだと改めて思った。',6:'用語を覚えたら、その背景を一つたどってみよう。知識の背後には、必ず人と時代の営みがある。',8:'すぐに答えを決めない勇気も、学問には必要だ。君はその大切さを実践している。',10:'いつか君が自分の答えにたどり着いたとき、その道筋も聞かせてほしい。結論だけでなく、問い続けた時間こそ興味深いから。'},
 akari:{2:'ここまで来たね！小さな一歩だって、ちゃんと冒険の足跡だよ！',4:'私、強くまっすぐ進むことだけが大事だと思ってた。でも仲間と歩くと、立ち止まる勇気も必要なんだね。',6:'星竜が君の記録を見てうなずいてたよ。……たぶん！今日も自分のペースでいこう！',8:'大きな壁の前でも、君は工夫して道を探してきた。私もその勇気を忘れないよ！',10:'北の星に着いたら、次は君が見つけた景色を教えて！君の冒険は、ここで終わりじゃないからね！'}
 };
-function talkCompanion(id){let ch=PARTY.find(x=>x.id===id);if(!ch||total()<ch.unlock)return;let bond=companionBond(id),levels=[2,4,6,8,10],previousScenes=db.companionBondScenes,previousTalks=db.companionTalks,next=levels.find(v=>bond.level>=v&&!(previousScenes?.[id]||[]).includes(v));let line;if(next){line=(BOND_SCENES[id]||{})[next]||ch.lines[(next/2-1)%ch.lines.length];db.companionBondScenes={...(previousScenes||{}),[id]:[...(previousScenes?.[id]||[]),next]}}else{let n=(previousTalks||{})[id]||0;line=ch.lines[n%ch.lines.length];db.companionTalks={...(previousTalks||{}),[id]:n+1}}if(!save()){if(next){if(previousScenes===undefined)delete db.companionBondScenes;else db.companionBondScenes=previousScenes}else{if(previousTalks===undefined)delete db.companionTalks;else db.companionTalks=previousTalks}return}toast(ch.name+'「'+line+'」')}
+function showCompanionDialogue(ch,line,bond){
+  const modal=document.getElementById('companionDialogueModal');if(!modal)return toast(ch.name+'「'+line+'」');
+  const portrait=document.getElementById('companionDialoguePortrait');
+  portrait.innerHTML=characterArt(ch,'profile');portrait.style.setProperty('--portrait',ch.cloth);
+  document.getElementById('companionDialogueRole').textContent=ch.role;
+  document.getElementById('companionDialogueBond').textContent='BOND Lv.'+bond.level;
+  document.getElementById('companionDialogueName').textContent=ch.name;
+  document.getElementById('companionDialogueText').textContent=line;
+  if(!modal.classList.contains('show'))companionDialogueReturnFocus=document.activeElement;
+  modal.classList.add('show');
+  const close=modal.querySelector('.companion-dialogue-close');if(close)close.focus();
+}
+let companionDialogueReturnFocus=null;
+function closeCompanionDialogue(event){
+  if(event&&event.target!==event.currentTarget)return;
+  const modal=document.getElementById('companionDialogueModal');if(!modal)return;
+  modal.classList.remove('show');
+  if(companionDialogueReturnFocus&&typeof companionDialogueReturnFocus.focus==='function'&&companionDialogueReturnFocus.isConnected)companionDialogueReturnFocus.focus();
+}
+document.addEventListener('keydown',event=>{
+  const modal=document.getElementById('companionDialogueModal');
+  if(modal&&modal.classList.contains('show')&&event.key==='Escape'){event.preventDefault();closeCompanionDialogue()}
+});
+function talkCompanion(id){let ch=PARTY.find(x=>x.id===id);if(!ch||total()<ch.unlock)return;let bond=companionBond(id),levels=[2,4,6,8,10],previousScenes=db.companionBondScenes,previousTalks=db.companionTalks,next=levels.find(v=>bond.level>=v&&!(previousScenes?.[id]||[]).includes(v));let line;if(next){line=(BOND_SCENES[id]||{})[next]||ch.lines[(next/2-1)%ch.lines.length];db.companionBondScenes={...(previousScenes||{}),[id]:[...(previousScenes?.[id]||[]),next]}}else{let n=(previousTalks||{})[id]||0;line=ch.lines[n%ch.lines.length];db.companionTalks={...(previousTalks||{}),[id]:n+1}}if(!save()){if(next){if(previousScenes===undefined)delete db.companionBondScenes;else db.companionBondScenes=previousScenes}else{if(previousTalks===undefined)delete db.companionTalks;else db.companionTalks=previousTalks}return}showCompanionDialogue(ch,line,bond)}
 
 function characterArt(ch,kind='full'){return ch.id==='lilia'?'<img class="character-art-image lilia-art-'+kind+'" src="./assets/lilia.webp" alt="リリア｜星を信じる見習い魔法使い" loading="eager" onerror="this.onerror=null;this.outerHTML=portraitSvg(PARTY.find(x=>x.id===\'lilia\'))">':portraitSvg(ch)}
 function renderHomeParty(){let el=document.getElementById('homePartyScene');if(!el)return;let ids=partyMembers(),lead=PARTY.find(x=>x.id===(db.favoriteCompanion||ids[0]))||PARTY.find(x=>x.id===ids[0])||PARTY[0],others=ids.filter(id=>id!==lead.id).map(id=>PARTY.find(x=>x.id===id)).filter(Boolean);let slots=[others[0]||null,lead,others[1]||null];el.innerHTML=slots.map((ch,i)=>{if(!ch)return '<button class="home-hero-character side empty" onclick="go(\'party\')" aria-label="仲間を編成する"><span class="hero-empty-mark">＋</span><span class="hero-empty-label">仲間を選ぶ</span></button>';let main=i===1;return '<button class="home-hero-character '+(main?'leader':'side side-'+i)+'" data-action="openCompanionProfile" data-id="'+esc(ch.id)+'"><span class="hero-character-art">'+characterArt(ch)+'</span><span class="hero-character-name">'+ch.name+(main?' <small>MAIN</small>':'')+'</span></button>'}).join('');let mini=document.getElementById('homePartyMini');if(mini)mini.innerHTML=ids.slice(0,3).map(id=>{let ch=PARTY.find(x=>x.id===id);return ch?'<button type="button" data-action="openCompanionProfile" data-id="'+esc(ch.id)+'" aria-label="'+ch.name+'">'+characterArt(ch)+'</button>':''}).join('');let speaker=document.getElementById('homeSpeaker');if(speaker)speaker.textContent=lead.name;let d=document.getElementById('homeDialogue');if(d){let lines=homeDialogueLines(lead);let n=(db.homeDialogueIndex||0)%lines.length;d.textContent='「'+lines[n]+'」'}let slotsLegacy=document.querySelector('.aster-v4-party-slots');if(slotsLegacy){slotsLegacy.innerHTML=Array.from({length:3},(_,i)=>{let id=ids[i],ch=PARTY.find(x=>x.id===id);if(!ch)return '<button type="button" class="aster-v9-party-slot empty" onclick="go(\'party\')" aria-label="仲間を編成する">＋<small>ADD</small></button>';return '<button type="button" class="aster-v9-party-slot" data-action="openCompanionProfile" data-id="'+esc(ch.id)+'" aria-label="'+ch.name+'">'+characterArt(ch)+'<small>'+ch.name+'</small></button>'}).join('')}let leaderTag=document.querySelector('.aster-v4-party>b');if(leaderTag)leaderTag.textContent='✦ パーティー '+ids.length+'/3 ✦';}
