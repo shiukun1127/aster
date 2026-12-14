@@ -46,3 +46,8 @@ test('the chosen route is reflected in Home dialogue and the existing canonical 
   assert.match(html, /openStory\('prologue'\)/);
   assert.match(worker, /const CACHE='aster-shell-v79'/);
 });
+
+test('the visible Home dialogue exposes a working companion-talk control and updates its active copy', () => {
+  assert.match(html, /class="aster-v4-talk" onclick="homePartyTalk\(\)" aria-label="仲間の会話を聞く"/);
+  assert.match(html, /function homePartyTalk\(\)[\s\S]{0,1200}activeDialogue\.textContent='「'\+line\+'」'/);
+});
