@@ -1,6 +1,15 @@
 'use strict';
 
-const { summarizePracticeEvidence, validatePracticeEvents } = require('./practice-evidence');
+(function attachDailyRecommendations(root, factory) {
+  const evidence = root && root.ASTER && root.ASTER.learning && root.ASTER.learning.practiceEvidence ? root.ASTER.learning.practiceEvidence : (typeof require === 'function' ? require('./practice-evidence') : null);
+  const api = factory(evidence);
+  if (typeof module === 'object' && module && module.exports) module.exports = api;
+  if (root) { const aster = root.ASTER || (root.ASTER = {}); const learning = aster.learning || (aster.learning = {}); learning.dailyRecommendations = api; }
+})(typeof globalThis !== 'undefined' ? globalThis : this, function createDailyRecommendationsApi(practiceEvidence) {
+  'use strict';
+  if (!practiceEvidence) throw new Error('ASTER practice evidence dependency is required');
+  const { summarizePracticeEvidence, validatePracticeEvents } = practiceEvidence;
+
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -472,11 +481,5 @@ function buildEvidenceBasedDailyPlan({
   };
 }
 
-module.exports = {
-  isIsoDate,
-  buildSubjectGoalSignals,
-  summarizeRecentWorkload,
-  buildPracticeBasedDailyRecommendations,
-  buildDueReviewRecommendations,
-  buildEvidenceBasedDailyPlan
-};
+  return { isIsoDate, buildSubjectGoalSignals, summarizeRecentWorkload, buildPracticeBasedDailyRecommendations, buildDueReviewRecommendations, buildEvidenceBasedDailyPlan };
+});
