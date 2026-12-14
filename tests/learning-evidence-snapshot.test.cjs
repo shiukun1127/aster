@@ -263,3 +263,34 @@ test('duplicate record IDs cannot inflate unit or subject totals', () => {
   assert.equal(english.recordCount, 1);
   assert.equal(english.studyMinutes, 30);
 });
+
+
+test('future-dated mock results are excluded from the latest snapshot', () => {
+  const result = snapshot({
+    bosses: [
+      { id: 'past-mock', name: '過去模試', date: '2026-12-08', subjectScores: { 英語: 76 } },
+      { id: 'future-mock', name: '未来模試', date: '2026-12-14', subjectScores: { 英語: 99 } }
+    ],
+    today: '2026-12-13'
+  });
+  assert.deepEqual(
+    JSON.parse(JSON.stringify(result.subjects.find(row => row.subject === '英語').latestMock)),
+    { date: '2026-12-08', name: '過去模試', score: 76 }
+  );
+});
+
+test('missing, null, and empty mock scores are not interpreted as zero', () => {
+  for (const score of [null, undefined, '']) {
+    const result = snapshot({
+      bosses: [{ id: 'invalid-score', date: '2026-12-12', subjectScores: { 英語: score } }]
+    });
+    assert.equal(result.subjects.find(row => row.subject === '英語').latestMock, null);
+  }
+});
+
+test('invalid report day is rejected instead of falling back to the machine clock', () => {
+  assert.throws(
+    () => snapshot({ today: '2026-02-30' }),
+    { name: 'TypeError', message: 'today must be a valid ISO date' }
+  );
+});
