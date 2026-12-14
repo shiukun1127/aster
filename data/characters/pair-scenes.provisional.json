@@ -1,0 +1,343 @@
+{
+  "schemaVersion": 1,
+  "status": "PROVISIONAL",
+  "runtime_eligible": false,
+  "scenes": [
+    {
+      "id": "character-pair.01",
+      "status": "PROVISIONAL",
+      "runtime_eligible": false,
+      "participants": [
+        "lilia",
+        "kael"
+      ],
+      "existingLinkOnly": true,
+      "context": "field-observation",
+      "situation": "Lilia wants to document an unusual observation before conditions change; Kael wants to establish whether observing is safe and authorized.",
+      "tension": "Lilia may hear caution as dismissal; Kael may hear urgency as disregard for risk.",
+      "repairAttempt": "Lilia separates direct observation from interpretation. Kael names the specific risk rather than rejecting the question.",
+      "possibleOutcome": "They may postpone the observation while preserving the note and reason.",
+      "relationshipDimensionCandidate": "respect",
+      "unresolvedBoundary": "No decision about the observation's ultimate meaning.",
+      "playerRole": [
+        "observe",
+        "ask",
+        "compare",
+        "help_within_competence",
+        "leave"
+      ],
+      "relationshipChangeDefault": "none",
+      "knowledgeRule": "Each participant may use only personal experience or explicitly shared information.",
+      "offscreenFallback": "May be deferred or summarized as an unobserved ordinary activity; no penalty or missed reward.",
+      "canonStatus": "writing_seed_only"
+    },
+    {
+      "id": "character-pair.02",
+      "status": "PROVISIONAL",
+      "runtime_eligible": false,
+      "participants": [
+        "lilia",
+        "theo"
+      ],
+      "existingLinkOnly": true,
+      "context": "chart-instrument-review",
+      "situation": "A chart annotation and an instrument reading appear inconsistent.",
+      "tension": "Lilia suspects the instrument misses context; Theo suspects the chart's assumptions need checking.",
+      "repairAttempt": "They compare source conditions and write down what each method can establish.",
+      "possibleOutcome": "The mismatch remains unresolved pending independent evidence.",
+      "relationshipDimensionCandidate": "professional_reliance",
+      "unresolvedBoundary": "Do not connect the unknown mineral to unrelated crystals.",
+      "playerRole": [
+        "observe",
+        "ask",
+        "compare",
+        "help_within_competence",
+        "leave"
+      ],
+      "relationshipChangeDefault": "none",
+      "knowledgeRule": "Each participant may use only personal experience or explicitly shared information.",
+      "offscreenFallback": "May be deferred or summarized as an unobserved ordinary activity; no penalty or missed reward.",
+      "canonStatus": "writing_seed_only"
+    },
+    {
+      "id": "character-pair.03",
+      "status": "PROVISIONAL",
+      "runtime_eligible": false,
+      "participants": [
+        "lilia",
+        "mira"
+      ],
+      "existingLinkOnly": true,
+      "context": "catalogue-context",
+      "situation": "A record can be organized by visual feature or by provenance and use context.",
+      "tension": "Lilia worries a clean catalogue hides how an observation was made; Mira worries unstructured records become hard to find.",
+      "repairAttempt": "They test two descriptions and retain cross-references instead of forcing one method.",
+      "possibleOutcome": "They keep both indexing approaches provisional.",
+      "relationshipDimensionCandidate": "respect",
+      "unresolvedBoundary": "No universal best cataloguing system.",
+      "playerRole": [
+        "observe",
+        "ask",
+        "compare",
+        "help_within_competence",
+        "leave"
+      ],
+      "relationshipChangeDefault": "none",
+      "knowledgeRule": "Each participant may use only personal experience or explicitly shared information.",
+      "offscreenFallback": "May be deferred or summarized as an unobserved ordinary activity; no penalty or missed reward.",
+      "canonStatus": "writing_seed_only"
+    },
+    {
+      "id": "character-pair.04",
+      "status": "PROVISIONAL",
+      "runtime_eligible": false,
+      "participants": [
+        "kael",
+        "ren"
+      ],
+      "existingLinkOnly": true,
+      "context": "field-report-context",
+      "situation": "A field report omits context that could change how a decision is interpreted.",
+      "tension": "Kael wants an accountable record; Ren wants direct observation distinguished from inference.",
+      "repairAttempt": "They mark which details each person knows and which need a source.",
+      "possibleOutcome": "The report is qualified, not declared complete.",
+      "relationshipDimensionCandidate": "disagreement",
+      "unresolvedBoundary": "Do not infer hostility or resolve Ren's former-partner history.",
+      "playerRole": [
+        "observe",
+        "ask",
+        "compare",
+        "help_within_competence",
+        "leave"
+      ],
+      "relationshipChangeDefault": "none",
+      "knowledgeRule": "Each participant may use only personal experience or explicitly shared information.",
+      "offscreenFallback": "May be deferred or summarized as an unobserved ordinary activity; no penalty or missed reward.",
+      "canonStatus": "writing_seed_only"
+    },
+    {
+      "id": "character-pair.05",
+      "status": "PROVISIONAL",
+      "runtime_eligible": false,
+      "participants": [
+        "kael",
+        "serena"
+      ],
+      "existingLinkOnly": true,
+      "context": "care-and-duty",
+      "situation": "Kael continues reviewing a duty after others consider the immediate task complete.",
+      "tension": "Serena sees the cost of never resting; Kael worries stepping away leaves responsibility unclear.",
+      "repairAttempt": "Serena offers a bounded practical option; Kael decides what he can delegate.",
+      "possibleOutcome": "He may accept one handoff without discussing private feelings.",
+      "relationshipDimensionCandidate": "care",
+      "unresolvedBoundary": "No diagnosis or forced emotional disclosure.",
+      "playerRole": [
+        "observe",
+        "ask",
+        "compare",
+        "help_within_competence",
+        "leave"
+      ],
+      "relationshipChangeDefault": "none",
+      "knowledgeRule": "Each participant may use only personal experience or explicitly shared information.",
+      "offscreenFallback": "May be deferred or summarized as an unobserved ordinary activity; no penalty or missed reward.",
+      "canonStatus": "writing_seed_only"
+    },
+    {
+      "id": "character-pair.06",
+      "status": "PROVISIONAL",
+      "runtime_eligible": false,
+      "participants": [
+        "nagi",
+        "noel"
+      ],
+      "existingLinkOnly": true,
+      "context": "route-knowledge",
+      "situation": "A familiar path is discussed after reports from different sources disagree.",
+      "tension": "Nagi is interested in possibilities; Noel wants to label evidence and avoid unsafe certainty.",
+      "repairAttempt": "They separate local observation, old note, and speculation.",
+      "possibleOutcome": "The route remains partly unknown; both keep their own questions.",
+      "relationshipDimensionCandidate": "respect",
+      "unresolvedBoundary": "No definitive route, distance, or destination.",
+      "playerRole": [
+        "observe",
+        "ask",
+        "compare",
+        "help_within_competence",
+        "leave"
+      ],
+      "relationshipChangeDefault": "none",
+      "knowledgeRule": "Each participant may use only personal experience or explicitly shared information.",
+      "offscreenFallback": "May be deferred or summarized as an unobserved ordinary activity; no penalty or missed reward.",
+      "canonStatus": "writing_seed_only"
+    },
+    {
+      "id": "character-pair.07",
+      "status": "PROVISIONAL",
+      "runtime_eligible": false,
+      "participants": [
+        "nagi",
+        "akari"
+      ],
+      "existingLinkOnly": true,
+      "context": "wind-observation",
+      "situation": "They compare how wind behaves in forest and maritime settings.",
+      "tension": "Nagi notices changes around terrain; Akari avoids generalizing from one dragon's response.",
+      "repairAttempt": "They trade observations and ask what conditions differ.",
+      "possibleOutcome": "They leave the explanation open.",
+      "relationshipDimensionCandidate": "familiarity",
+      "unresolvedBoundary": "No invented dragon biology or global weather rule.",
+      "playerRole": [
+        "observe",
+        "ask",
+        "compare",
+        "help_within_competence",
+        "leave"
+      ],
+      "relationshipChangeDefault": "none",
+      "knowledgeRule": "Each participant may use only personal experience or explicitly shared information.",
+      "offscreenFallback": "May be deferred or summarized as an unobserved ordinary activity; no penalty or missed reward.",
+      "canonStatus": "writing_seed_only"
+    },
+    {
+      "id": "character-pair.08",
+      "status": "PROVISIONAL",
+      "runtime_eligible": false,
+      "participants": [
+        "theo",
+        "serena"
+      ],
+      "existingLinkOnly": true,
+      "context": "practical-use-review",
+      "situation": "Theo asks whether a practical device is ready for everyday use.",
+      "tension": "Theo focuses on function; Serena asks who may be affected and what happens when it fails.",
+      "repairAttempt": "They define a small safe test and identify who should not rely on it yet.",
+      "possibleOutcome": "The device remains under review.",
+      "relationshipDimensionCandidate": "professional_reliance",
+      "unresolvedBoundary": "No unsafe experiment or magical universal solution.",
+      "playerRole": [
+        "observe",
+        "ask",
+        "compare",
+        "help_within_competence",
+        "leave"
+      ],
+      "relationshipChangeDefault": "none",
+      "knowledgeRule": "Each participant may use only personal experience or explicitly shared information.",
+      "offscreenFallback": "May be deferred or summarized as an unobserved ordinary activity; no penalty or missed reward.",
+      "canonStatus": "writing_seed_only"
+    },
+    {
+      "id": "character-pair.09",
+      "status": "PROVISIONAL",
+      "runtime_eligible": false,
+      "participants": [
+        "haru",
+        "ren"
+      ],
+      "existingLinkOnly": true,
+      "context": "music-and-memory",
+      "situation": "A familiar musical phrase prompts different reactions.",
+      "tension": "Haru wants to share a variation; Ren may prefer not to explain what it brings to mind.",
+      "repairAttempt": "Haru offers the phrase without demanding a response; Ren may listen, comment on craft, or decline.",
+      "possibleOutcome": "The scene can end with no disclosure and no relationship change.",
+      "relationshipDimensionCandidate": "care",
+      "unresolvedBoundary": "Do not reveal Ren's private interpretation or former-partner motives.",
+      "playerRole": [
+        "observe",
+        "ask",
+        "compare",
+        "help_within_competence",
+        "leave"
+      ],
+      "relationshipChangeDefault": "none",
+      "knowledgeRule": "Each participant may use only personal experience or explicitly shared information.",
+      "offscreenFallback": "May be deferred or summarized as an unobserved ordinary activity; no penalty or missed reward.",
+      "canonStatus": "writing_seed_only"
+    },
+    {
+      "id": "character-pair.10",
+      "status": "PROVISIONAL",
+      "runtime_eligible": false,
+      "participants": [
+        "yuna",
+        "kael"
+      ],
+      "existingLinkOnly": true,
+      "context": "training-method",
+      "situation": "They discuss a training exercise and what it is meant to measure.",
+      "tension": "Yuna values clear standards; Kael asks whether the exercise reflects real responsibility and context.",
+      "repairAttempt": "They distinguish measurable performance from judgment under changing conditions.",
+      "possibleOutcome": "They may keep two evaluation notes rather than rank one approach.",
+      "relationshipDimensionCandidate": "disagreement",
+      "unresolvedBoundary": "No invented institutional doctrine or winner.",
+      "playerRole": [
+        "observe",
+        "ask",
+        "compare",
+        "help_within_competence",
+        "leave"
+      ],
+      "relationshipChangeDefault": "none",
+      "knowledgeRule": "Each participant may use only personal experience or explicitly shared information.",
+      "offscreenFallback": "May be deferred or summarized as an unobserved ordinary activity; no penalty or missed reward.",
+      "canonStatus": "writing_seed_only"
+    },
+    {
+      "id": "character-pair.11",
+      "status": "PROVISIONAL",
+      "runtime_eligible": false,
+      "participants": [
+        "mira",
+        "itsuki"
+      ],
+      "existingLinkOnly": true,
+      "context": "conflicting-records",
+      "situation": "Two records differ in date, handwriting, or stated purpose.",
+      "tension": "Mira wants the catalogue usable; Itsuki wants original source and transcription kept distinct.",
+      "repairAttempt": "They preserve both versions, identify provenance gaps, and correct only what is justified.",
+      "possibleOutcome": "The record remains disputed pending better evidence.",
+      "relationshipDimensionCandidate": "professional_reliance",
+      "unresolvedBoundary": "Do not conflate the Royal Library and Royal Record Institute.",
+      "playerRole": [
+        "observe",
+        "ask",
+        "compare",
+        "help_within_competence",
+        "leave"
+      ],
+      "relationshipChangeDefault": "none",
+      "knowledgeRule": "Each participant may use only personal experience or explicitly shared information.",
+      "offscreenFallback": "May be deferred or summarized as an unobserved ordinary activity; no penalty or missed reward.",
+      "canonStatus": "writing_seed_only"
+    },
+    {
+      "id": "character-pair.12",
+      "status": "PROVISIONAL",
+      "runtime_eligible": false,
+      "participants": [
+        "akari",
+        "kael"
+      ],
+      "existingLinkOnly": true,
+      "context": "dragon-welfare-and-public-duty",
+      "situation": "A practical decision affects dragon welfare and public responsibility.",
+      "tension": "Akari centers the individual dragon's observed response; Kael considers public safety and accountable procedure.",
+      "repairAttempt": "They identify what was observed, who is qualified to assess it, and what needs review.",
+      "possibleOutcome": "They agree on a bounded next step without speaking for every dragon.",
+      "relationshipDimensionCandidate": "disagreement",
+      "unresolvedBoundary": "No universal dragon policy or invented biological facts.",
+      "playerRole": [
+        "observe",
+        "ask",
+        "compare",
+        "help_within_competence",
+        "leave"
+      ],
+      "relationshipChangeDefault": "none",
+      "knowledgeRule": "Each participant may use only personal experience or explicitly shared information.",
+      "offscreenFallback": "May be deferred or summarized as an unobserved ordinary activity; no penalty or missed reward.",
+      "canonStatus": "writing_seed_only"
+    }
+  ]
+}

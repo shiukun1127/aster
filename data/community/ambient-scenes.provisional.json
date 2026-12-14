@@ -1,0 +1,83 @@
+{
+  "schemaVersion": 1,
+  "status": "PROVISIONAL",
+  "runtime_eligible": false,
+  "scenes": [
+    {
+      "id": "ambient.lumina.record-review",
+      "status": "PROVISIONAL",
+      "runtime_eligible": false,
+      "region": "lumina",
+      "participants": [
+        "lumina.record-keeper",
+        "lumina.repair-practitioner"
+      ],
+      "sceneType": "record_review",
+      "concern": "They compare two descriptions of a tool but cannot establish which label is older.",
+      "knowledgeBoundaries": [
+        "The record keeper knows only the entry they handled.",
+        "The repair practitioner knows only the tool they inspected."
+      ],
+      "playerRole": "optional_observer",
+      "stateEffect": "none_on_render",
+      "privacy": "group"
+    },
+    {
+      "id": "ambient.lumina.performance-planning",
+      "status": "PROVISIONAL",
+      "runtime_eligible": false,
+      "region": "lumina",
+      "participants": [
+        "lumina.community-performer",
+        "lumina.gathering-organizer"
+      ],
+      "sceneType": "public_preparation",
+      "concern": "They discuss whether an informal performance suits a gathering.",
+      "knowledgeBoundaries": [
+        "The performer speaks from personal practice and preference.",
+        "The organizer speaks from confirmed arrangements, not private attendee reasons."
+      ],
+      "playerRole": "optional_participant",
+      "stateEffect": "none_on_render",
+      "privacy": "public"
+    },
+    {
+      "id": "ambient.windwait.message-handoff",
+      "status": "PROVISIONAL",
+      "runtime_eligible": false,
+      "region": "windwait",
+      "participants": [
+        "windwait.message-carrier",
+        "windwait.route-note-keeper"
+      ],
+      "sceneType": "work_handoff",
+      "concern": "The carrier confirms custody and handling status without disclosing sealed contents.",
+      "knowledgeBoundaries": [
+        "The carrier knows the custody state only.",
+        "The route-note keeper knows only the route report shared for this handoff."
+      ],
+      "playerRole": "optional_observer",
+      "stateEffect": "none_on_render",
+      "privacy": "group"
+    },
+    {
+      "id": "ambient.windwait.learning-repair",
+      "status": "PROVISIONAL",
+      "runtime_eligible": false,
+      "region": "windwait",
+      "participants": [
+        "windwait.younger-learner",
+        "windwait.repair-practitioner"
+      ],
+      "sceneType": "teaching",
+      "concern": "The learner asks why a temporary fix must be recorded as temporary.",
+      "knowledgeBoundaries": [
+        "The learner knows their own practice level.",
+        "The practitioner speaks from the inspected repair and demonstrated technique."
+      ],
+      "playerRole": "optional_participant",
+      "stateEffect": "none_on_render",
+      "privacy": "group"
+    }
+  ]
+}

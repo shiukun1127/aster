@@ -1,0 +1,124 @@
+{
+  "schemaVersion": 1,
+  "status": "PROVISIONAL",
+  "runtime_eligible": false,
+  "events": [
+    {
+      "id": "event.sample.practice-progress",
+      "status": "PROVISIONAL",
+      "runtime_eligible": false,
+      "beat": 1,
+      "scope": "personal",
+      "eventType": "practice_progress",
+      "participants": [
+        "theo"
+      ],
+      "preconditions": [
+        "An authored practice scene is completed."
+      ],
+      "effects": [
+        "Append a modest progress note; do not infer invention success."
+      ],
+      "source": "Design sample only; no canon scene.",
+      "visibility": "private",
+      "idempotencyKey": "sample.practice.theo.001"
+    },
+    {
+      "id": "event.sample.record-review",
+      "status": "PROVISIONAL",
+      "runtime_eligible": false,
+      "beat": 2,
+      "scope": "institutional",
+      "eventType": "record_review",
+      "participants": [
+        "itsuki",
+        "mira"
+      ],
+      "preconditions": [
+        "Both characters are present in an approved shared research context."
+      ],
+      "effects": [
+        "Record distinct interpretations and unresolved provenance."
+      ],
+      "source": "Design sample based on existing profile relationship.",
+      "visibility": "participants",
+      "idempotencyKey": "sample.records.review.001"
+    },
+    {
+      "id": "event.sample.duty-handoff",
+      "status": "PROVISIONAL",
+      "runtime_eligible": false,
+      "beat": 3,
+      "scope": "community",
+      "eventType": "duty_handoff",
+      "participants": [
+        "noel"
+      ],
+      "preconditions": [
+        "A community role can be covered by another resident; no named resident is created."
+      ],
+      "effects": [
+        "Mark the task delegated; do not invent the delegate's identity."
+      ],
+      "source": "Design sample based on Windwait role-first community blueprint.",
+      "visibility": "defined_group",
+      "idempotencyKey": "sample.windwait.handoff.001"
+    },
+    {
+      "id": "event.sample.message-created",
+      "status": "PROVISIONAL",
+      "runtime_eligible": false,
+      "beat": 4,
+      "scope": "personal",
+      "eventType": "message_created",
+      "participants": [],
+      "preconditions": [
+        "A sender explicitly authors and entrusts a message."
+      ],
+      "effects": [
+        "Create a private packet in sender custody only."
+      ],
+      "source": "Design sample; sender and recipient remain unspecified.",
+      "visibility": "private",
+      "idempotencyKey": "sample.message.created.001"
+    },
+    {
+      "id": "event.sample.goal-reconsideration",
+      "status": "PROVISIONAL",
+      "runtime_eligible": false,
+      "beat": 5,
+      "scope": "personal",
+      "eventType": "goal_reconsideration",
+      "participants": [
+        "lilia"
+      ],
+      "preconditions": [
+        "Lilia reviews evidence she personally observed or was authorized to access."
+      ],
+      "effects": [
+        "Append a provisional change in interpretation; preserve prior belief and unresolved questions."
+      ],
+      "source": "Design sample based on existing Lilia motivation.",
+      "visibility": "private",
+      "idempotencyKey": "sample.lilia.goal.review.001"
+    },
+    {
+      "id": "event.sample.public-notice",
+      "status": "PROVISIONAL",
+      "runtime_eligible": false,
+      "beat": 6,
+      "scope": "community",
+      "eventType": "public_notice",
+      "participants": [],
+      "preconditions": [
+        "An authorized publisher approves a notice for a defined audience."
+      ],
+      "effects": [
+        "Expose only the approved public text to that audience."
+      ],
+      "source": "Generic system sample; no institution or settlement is asserted.",
+      "visibility": "public",
+      "idempotencyKey": "sample.notice.public.001"
+    }
+  ]
+}

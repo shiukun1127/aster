@@ -1,0 +1,91 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aster.invalid/schemas/world-event.schema.json",
+  "title": "ASTER Provisional World Event",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "status",
+    "runtime_eligible",
+    "beat",
+    "scope",
+    "eventType",
+    "participants",
+    "preconditions",
+    "effects",
+    "source",
+    "visibility",
+    "idempotencyKey"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9.-]+$"
+    },
+    "status": {
+      "const": "PROVISIONAL"
+    },
+    "runtime_eligible": {
+      "const": false
+    },
+    "beat": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "scope": {
+      "enum": [
+        "personal",
+        "relationship",
+        "community",
+        "institutional",
+        "regional"
+      ]
+    },
+    "eventType": {
+      "enum": [
+        "practice_progress",
+        "record_review",
+        "duty_handoff",
+        "message_created",
+        "message_received",
+        "public_notice",
+        "relationship_observation",
+        "goal_reconsideration"
+      ]
+    },
+    "participants": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string"
+      }
+    },
+    "preconditions": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "effects": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "source": {
+      "type": "string"
+    },
+    "visibility": {
+      "enum": [
+        "private",
+        "participants",
+        "defined_group",
+        "public"
+      ]
+    },
+    "idempotencyKey": {
+      "type": "string"
+    }
+  }
+}

@@ -1,0 +1,108 @@
+{
+  "schemaVersion": 1,
+  "status": "PROVISIONAL",
+  "runtime_eligible": false,
+  "cycles": [
+    {
+      "id": "work.lumina.record-and-repair",
+      "status": "PROVISIONAL",
+      "runtime_eligible": false,
+      "region": "lumina",
+      "function": "Align a repair description with the record of work actually completed.",
+      "participants": [
+        "lumina.record-keeper",
+        "lumina.repair-practitioner"
+      ],
+      "dependencyTypes": [
+        "local_skill",
+        "record_or_notice",
+        "voluntary_labor",
+        "repair_or_reuse"
+      ],
+      "steps": [
+        "A tool or item is reported for inspection.",
+        "The repair practitioner assesses only the item personally inspected.",
+        "The record keeper compares the description with the repair note.",
+        "If evidence is incomplete, the record remains qualified or unresolved."
+      ],
+      "playerRequired": false,
+      "failurePolicy": "defer_with_record"
+    },
+    {
+      "id": "work.lumina.gathering-preparation",
+      "status": "PROVISIONAL",
+      "runtime_eligible": false,
+      "region": "lumina",
+      "function": "Coordinate a voluntary public gathering without assuming every participant is available.",
+      "participants": [
+        "lumina.community-performer",
+        "lumina.gathering-organizer",
+        "lumina.food-stall-regular"
+      ],
+      "dependencyTypes": [
+        "voluntary_labor",
+        "material_availability",
+        "record_or_notice"
+      ],
+      "steps": [
+        "An organizer checks which arrangements are confirmed.",
+        "A performer chooses whether and what they wish to contribute.",
+        "A food provider shares only confirmed availability.",
+        "The gathering plan is revised if a contribution is unavailable."
+      ],
+      "playerRequired": false,
+      "failurePolicy": "revise_plan"
+    },
+    {
+      "id": "work.windwait.route-note-review",
+      "status": "PROVISIONAL",
+      "runtime_eligible": false,
+      "region": "windwait",
+      "function": "Keep route information attributed and visibly uncertain when reports differ.",
+      "participants": [
+        "windwait.route-note-keeper",
+        "windwait.alternate-guide"
+      ],
+      "dependencyTypes": [
+        "local_skill",
+        "record_or_notice",
+        "voluntary_labor"
+      ],
+      "steps": [
+        "A report is received with its source and evidence class.",
+        "The note keeper compares it with existing notes.",
+        "The guide contributes only personally bounded experience.",
+        "Unresolved differences remain attributed and are not generalized."
+      ],
+      "playerRequired": false,
+      "failurePolicy": "remain_unresolved"
+    },
+    {
+      "id": "work.windwait.shelter-maintenance",
+      "status": "PROVISIONAL",
+      "runtime_eligible": false,
+      "region": "windwait",
+      "function": "Coordinate a bounded maintenance task using available skills and materials.",
+      "participants": [
+        "windwait.shelter-steward",
+        "windwait.repair-practitioner",
+        "windwait.provision-provider"
+      ],
+      "dependencyTypes": [
+        "local_skill",
+        "material_availability",
+        "voluntary_labor",
+        "repair_or_reuse",
+        "external_supply_unknown"
+      ],
+      "steps": [
+        "A maintenance need is recorded from direct observation.",
+        "The repair practitioner assesses what can be done with known materials.",
+        "The steward coordinates willing help and keeps household resources private.",
+        "Incomplete work is recorded honestly and may be deferred."
+      ],
+      "playerRequired": false,
+      "failurePolicy": "defer_with_record"
+    }
+  ]
+}

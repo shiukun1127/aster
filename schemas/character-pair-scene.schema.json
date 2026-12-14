@@ -1,0 +1,85 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aster.invalid/schemas/character-pair-scene.schema.json",
+  "title": "ASTER Provisional Character Pair Scene",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "status",
+    "runtime_eligible",
+    "participants",
+    "existingLinkOnly",
+    "context",
+    "situation",
+    "tension",
+    "repairAttempt",
+    "possibleOutcome",
+    "relationshipDimensionCandidate",
+    "unresolvedBoundary",
+    "playerRole",
+    "relationshipChangeDefault",
+    "knowledgeRule",
+    "offscreenFallback",
+    "canonStatus"
+  ],
+  "properties": {
+    "id": {
+      "type": "string"
+    },
+    "status": {
+      "const": "PROVISIONAL"
+    },
+    "runtime_eligible": {
+      "const": false
+    },
+    "participants": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "uniqueItems": true
+    },
+    "existingLinkOnly": {
+      "const": true
+    },
+    "context": {
+      "type": "string"
+    },
+    "situation": {
+      "type": "string"
+    },
+    "tension": {
+      "type": "string"
+    },
+    "repairAttempt": {
+      "type": "string"
+    },
+    "possibleOutcome": {
+      "type": "string"
+    },
+    "relationshipDimensionCandidate": {
+      "type": "string"
+    },
+    "unresolvedBoundary": {
+      "type": "string"
+    },
+    "playerRole": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "relationshipChangeDefault": {
+      "const": "none"
+    },
+    "knowledgeRule": {
+      "type": "string"
+    },
+    "offscreenFallback": {
+      "type": "string"
+    },
+    "canonStatus": {
+      "const": "writing_seed_only"
+    }
+  }
+}

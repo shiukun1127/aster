@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "status": "PROVISIONAL",
+  "runtime_eligible": false,
+  "regions": [
+    {
+      "regionId": "lumina",
+      "status": "PROVISIONAL",
+      "roles": [
+        {"id":"lumina.role.cargo-coordination","label":"Cargo coordination","responsibilities":["Coordinate reported loading tasks and handoffs"],"knowledgeBoundary":["Knows assigned work and details reported to the role; does not know every destination"],"backup":"Shared or delegated coordination; exact arrangement unknown","status":"PROVISIONAL"},
+        {"id":"lumina.role.recordkeeping","label":"Harbor recordkeeping","responsibilities":["Preserve arrival and departure notes","Record discrepancies with source attribution"],"knowledgeBoundary":["Distinguishes witnessed facts from claims; cannot certify unseen events"],"backup":"Records may be held by more than one party; arrangement unknown","status":"PROVISIONAL"},
+        {"id":"lumina.role.vessel-crew","label":"Vessel crews","responsibilities":["Operate vessels","Communicate practical loading, repair, and provisioning needs"],"knowledgeBoundary":["Knows own vessel and recent journeys"],"backup":"Crew responsibilities are shared within a vessel; details unknown","status":"PROVISIONAL"},
+        {"id":"lumina.role.repair-craft","label":"Repair craft","responsibilities":["Assess ordinary equipment","Repair only within available skill and materials"],"knowledgeBoundary":["Can explain repair limits; does not know every craft or material"],"backup":"Referral or delayed work when local capability is insufficient","status":"PROVISIONAL"},
+        {"id":"lumina.role.food-exchange","label":"Food exchange","responsibilities":["Make food available to residents and visitors","Communicate local availability"],"knowledgeBoundary":["Knows own stock and direct suppliers, not the whole regional economy"],"backup":"Multiple vendors or household exchange may exist; unconfirmed","status":"PROVISIONAL"},
+        {"id":"lumina.role.performers","label":"Community performers","responsibilities":["Practice and perform music","Share and adapt repertoire"],"knowledgeBoundary":["Knows own versions, teachers, and witnessed performances"],"backup":"More than one performer can sustain local music activity","status":"PROVISIONAL"},
+        {"id":"lumina.role.music-coordination","label":"Music coordination","responsibilities":["Coordinate performers and shared-space use"],"knowledgeBoundary":["Knows participating performers and local arrangements personally witnessed"],"backup":"Coordination may be shared or informal; unconfirmed","status":"PROVISIONAL"}
+      ],
+      "relationships": [
+        {"id":"lumina.tie.cargo-record","fromRole":"lumina.role.cargo-coordination","toRole":"lumina.role.recordkeeping","type":"coordinates","dynamic":"Work depends on accurate handoff notes; incomplete reports can create disagreement","status":"PROVISIONAL"},
+        {"id":"lumina.tie.crew-cargo","fromRole":"lumina.role.vessel-crew","toRole":"lumina.role.cargo-coordination","type":"informs","dynamic":"Crews communicate needs and observations within their own experience","status":"PROVISIONAL"},
+        {"id":"lumina.tie.repair-crew","fromRole":"lumina.role.repair-craft","toRole":"lumina.role.vessel-crew","type":"maintains","dynamic":"Repair work is limited by materials, time, and local skill","status":"PROVISIONAL"},
+        {"id":"lumina.tie.food-household","fromRole":"lumina.role.food-exchange","toRole":"lumina.role.vessel-crew","type":"supplies","dynamic":"Food availability may connect local exchange and visiting crews; scale and regularity unknown","status":"PROVISIONAL"},
+        {"id":"lumina.tie.performer-coordination","fromRole":"lumina.role.performers","toRole":"lumina.role.music-coordination","type":"coordinates","dynamic":"Performers share public music activity without requiring one central performer","status":"PROVISIONAL"}
+      ],
+      "events": [
+        {"id":"lumina.event.cargo-note-review","kind":"information_conflict","trigger":"Two attributed reports contain a discrepancy in an ordinary cargo note","roles":["lumina.role.cargo-coordination","lumina.role.recordkeeping","lumina.role.vessel-crew"],"playerVerbs":["read","compare","talk"],"outcome":"Journal preserves the distinct claims and what remains unverified","fallback":"Residents continue with the best-supported record while leaving the discrepancy open","status":"PROVISIONAL"},
+        {"id":"lumina.event.repair-assessment","kind":"work_cycle","trigger":"Ordinary equipment is reported as needing assessment","roles":["lumina.role.repair-craft","lumina.role.vessel-crew"],"playerVerbs":["observe","talk","read"],"outcome":"Assessment is recorded separately from any eventual repair","fallback":"Work remains queued or is referred elsewhere without a timed penalty","status":"PROVISIONAL"},
+        {"id":"lumina.event.melody-variation","kind":"community_exchange","trigger":"A public performance presents a variation of a familiar melody","roles":["lumina.role.performers","lumina.role.music-coordination"],"playerVerbs":["observe","talk","compare"],"outcome":"Journal records the version and its source without declaring one version definitive","fallback":"The performance can be encountered later; no missable reward","status":"PROVISIONAL"}
+      ],
+      "unknowns": ["Formal status and ownership of harbor records","Which repairs are locally possible","Local versus imported food sources","How public performances are organized","Whether any role is paid, seasonal, household-based, or voluntary"]
+    },
+    {
+      "regionId": "windwait",
+      "status": "PROVISIONAL",
+      "roles": [
+        {"id":"windwait.role.route-observation","label":"Route observation","responsibilities":["Record direct route observations","Preserve observation age and source"],"knowledgeBoundary":["Knows only the portions and conditions personally observed or explicitly reported"],"backup":"Observations can be contributed by multiple travelers","status":"PROVISIONAL"},
+        {"id":"windwait.role.guidance","label":"Local guidance","responsibilities":["Explain route choices and uncertainty","Help travelers interpret reports"],"knowledgeBoundary":["Does not know every route or future conditions"],"backup":"Other guides may cover some duties with different experience","status":"PROVISIONAL"},
+        {"id":"windwait.role.postal-carriage","label":"Postal carriage","responsibilities":["Carry messages","Report custody handoffs and delays"],"knowledgeBoundary":["Knows messages handled and handoffs made; not sealed contents"],"backup":"Relay or alternate carrier arrangements are possible but unspecified","status":"PROVISIONAL"},
+        {"id":"windwait.role.relay-coordination","label":"Relay coordination","responsibilities":["Track message receipt, transfer, and delay"],"knowledgeBoundary":["Knows public custody status, not private message contents"],"backup":"Shared recordkeeping or another relay contact; unconfirmed","status":"PROVISIONAL"},
+        {"id":"windwait.role.shelter-care","label":"Shelter care","responsibilities":["Inspect shared shelter condition","Record maintenance needs and public supply status"],"knowledgeBoundary":["Knows only inspected shelters and recorded supplies"],"backup":"Shared stewardship; ownership and exact coverage unknown","status":"PROVISIONAL"},
+        {"id":"windwait.role.repair-craft","label":"Repair craft","responsibilities":["Maintain ordinary travel equipment and tools"],"knowledgeBoundary":["Knows repair scope and material limits"],"backup":"Work can be deferred or referred; exact alternatives unknown","status":"PROVISIONAL"},
+        {"id":"windwait.role.food-fuel","label":"Food and fuel provision","responsibilities":["Prepare, store, exchange, or distribute essentials"],"knowledgeBoundary":["Knows local stocks and direct suppliers"],"backup":"Household sharing may provide partial support; unconfirmed","status":"PROVISIONAL"},
+        {"id":"windwait.role.practical-learning","label":"Practical learning","responsibilities":["Pass on map-reading and local skills","Teach observation versus inference"],"knowledgeBoundary":["Teaches methods from experience, not omniscient geography"],"backup":"Knowledge may be shared by multiple residents; unconfirmed","status":"PROVISIONAL"}
+      ],
+      "relationships": [
+        {"id":"windwait.tie.observer-guide","fromRole":"windwait.role.route-observation","toRole":"windwait.role.guidance","type":"informs","dynamic":"Guidance depends on attributed reports while preserving age, scope, and uncertainty","status":"PROVISIONAL"},
+        {"id":"windwait.tie.carrier-relay","fromRole":"windwait.role.postal-carriage","toRole":"windwait.role.relay-coordination","type":"coordinates","dynamic":"Trust depends on clear custody handoffs, not access to private correspondence","status":"PROVISIONAL"},
+        {"id":"windwait.tie.shelter-repair","fromRole":"windwait.role.shelter-care","toRole":"windwait.role.repair-craft","type":"maintains","dynamic":"Stewardship and repair skills overlap but may use different readiness standards","status":"PROVISIONAL"},
+        {"id":"windwait.tie.food-household","fromRole":"windwait.role.food-fuel","toRole":"windwait.role.shelter-care","type":"supplies","dynamic":"Public supplies depend on local provision and storage limits","status":"PROVISIONAL"},
+        {"id":"windwait.tie.mentor-learner","fromRole":"windwait.role.practical-learning","toRole":"windwait.role.route-observation","type":"teaches","dynamic":"Methods for recording uncertainty can be taught without revealing new geography","status":"PROVISIONAL"}
+      ],
+      "events": [
+        {"id":"windwait.event.route-report-comparison","kind":"information_conflict","trigger":"Two reports describe a route condition differently","roles":["windwait.role.route-observation","windwait.role.guidance"],"playerVerbs":["read","compare","talk"],"outcome":"Journal preserves source, age, scope, and unresolved disagreement","fallback":"Residents retain uncertainty and use established local judgement","status":"PROVISIONAL"},
+        {"id":"windwait.event.message-handoff-ledger","kind":"work_cycle","trigger":"A routine message awaits a documented custody handoff","roles":["windwait.role.postal-carriage","windwait.role.relay-coordination"],"playerVerbs":["observe","read"],"outcome":"Public status records received, transferred, or delayed without exposing contents","fallback":"The message remains delayed or follows an authored alternate handoff","status":"PROVISIONAL"},
+        {"id":"windwait.event.shared-shelter-inspection","kind":"work_cycle","trigger":"A fictional story-state calls for an ordinary shelter inspection","roles":["windwait.role.shelter-care","windwait.role.repair-craft","windwait.role.food-fuel"],"playerVerbs":["observe","read","help"],"outcome":"Public maintenance note records checked, follow-up needed, or unknown","fallback":"Residents complete or defer work according to capacity; player absence causes no penalty","status":"PROVISIONAL"}
+      ],
+      "unknowns": ["Whether guidance is formal or informal","Shelter ownership and maintenance responsibility","Local and imported food/fuel sources","Public versus private message categories","Which observations should remain private","How residents cover duties during absences"]
+    }
+  ]
+}

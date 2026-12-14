@@ -1,0 +1,561 @@
+{
+  "schemaVersion": 1,
+  "status": "PROVISIONAL",
+  "runtime_eligible": false,
+  "characters": [
+    {
+      "characterId": "lilia",
+      "status": "PROVISIONAL",
+      "establishedAnchor": "Starseer Tower; apprentice associated with its archive and observation platform.",
+      "establishedMotivation": "Wants her discoveries to be recognized and hopes maps can help separated people find their way home.",
+      "independentLifePillars": [
+        "Apprentice learning and observation practice",
+        "Careful comparison of charts, annotations, and records",
+        "Personal need to distinguish a genuine discovery from an attractive interpretation"
+      ],
+      "ongoingLoops": [
+        {
+          "id": "lilia.loop.chart-comparison",
+          "situation": "Two chart copies or annotations appear to disagree.",
+          "possibleChange": "She records the discrepancy and seeks a second reading; the conflict may remain open.",
+          "playerRole": "Observe sources, compare claims, or leave the research to continue.",
+          "status": "PROVISIONAL"
+        },
+        {
+          "id": "lilia.loop.observation-method",
+          "situation": "An observation is uncertain or initially misread.",
+          "possibleChange": "Her method or confidence changes after checking notes against later evidence.",
+          "playerRole": "Discuss method and evidence, not simply praise or correct her.",
+          "status": "PROVISIONAL"
+        }
+      ],
+      "knowledgeBoundaries": [
+        "Knows only charts she has accessed and observations she has made or been told about.",
+        "The white-painted chart area, the profile's missing page, and other star/route maps are not presumed to be the same artifact."
+      ],
+      "rhythmModel": [
+        "Learning and observation alternate with archive work; no fixed daily hours are established.",
+        "A difficult reading may occupy several visits; missed scenes do not expire."
+      ],
+      "openQuestions": [
+        "Who teaches and evaluates apprentices?",
+        "Who can access the Tower's chart archive, and how are copies attributed?"
+      ]
+    },
+    {
+      "characterId": "kael",
+      "status": "PROVISIONAL",
+      "establishedAnchor": "Royal Capital; White Eagle Guard and its gate, field, and command context.",
+      "establishedMotivation": "Wants a protective institution capable of sound judgment; carries regret about an earlier delayed rescue.",
+      "independentLifePillars": [
+        "Guard duties and responsibility to colleagues and civilians",
+        "Review of orders, field decisions, and the limits of command",
+        "Personal practice of sharing responsibility rather than carrying every burden"
+      ],
+      "ongoingLoops": [
+        {
+          "id": "kael.loop.field-review",
+          "situation": "A field decision or written order is reviewed from more than one perspective.",
+          "possibleChange": "The institution records lessons or disagreement without automatically resolving its policy.",
+          "playerRole": "Hear the distinction between an order, a report, and a later interpretation.",
+          "status": "PROVISIONAL"
+        },
+        {
+          "id": "kael.loop.shared-duty",
+          "situation": "A duty requires coordination rather than one person taking everything on.",
+          "possibleChange": "A colleague assumes a defined part of the work; Kael practices delegation.",
+          "playerRole": "Witness or support a bounded cooperative task.",
+          "status": "PROVISIONAL"
+        }
+      ],
+      "knowledgeBoundaries": [
+        "Knows his own orders, duties, and witnessed field events; does not know every commander's intent.",
+        "The profile's earlier evacuation failure and the later broken-cart rescue remain separate events unless a future story connects them."
+      ],
+      "rhythmModel": [
+        "Duty, preparation, review, and recovery alternate; no exact shifts or rank structure beyond source are fixed.",
+        "Field obligations may make him unavailable, with a credible colleague or notice rather than a duplicate appearance."
+      ],
+      "openQuestions": [
+        "What are the Guard's actual command and accountability procedures?",
+        "How are gate duties, road operations, and civilian protection coordinated?"
+      ]
+    },
+    {
+      "characterId": "nagi",
+      "status": "PROVISIONAL",
+      "establishedAnchor": "Forest community and canopy settlement; an episode shows a hill overlooking three river branches and an old signpost.",
+      "establishedMotivation": "Values freedom and exploration while carrying uncertainty about her older sister's departure.",
+      "independentLifePillars": [
+        "Forest paths, local knowledge, and relationships within the settlement",
+        "Personal exploration and curiosity beyond familiar routes",
+        "Preserving her sister's route marker and the possibility of return"
+      ],
+      "ongoingLoops": [
+        {
+          "id": "nagi.loop.path-knowledge",
+          "situation": "Residents hold different observations about a path or old marker.",
+          "possibleChange": "A route note gains a source and uncertainty label; the path's history remains open.",
+          "playerRole": "Compare observations without turning them into a definitive map.",
+          "status": "PROVISIONAL"
+        },
+        {
+          "id": "nagi.loop.sister-marker",
+          "situation": "The old wooden marker prompts a memory or a new question.",
+          "possibleChange": "Nagi's interpretation may become more nuanced without resolving her sister's fate.",
+          "playerRole": "Listen, ask, or leave the memory private.",
+          "status": "PROVISIONAL"
+        }
+      ],
+      "knowledgeBoundaries": [
+        "Knows her own forest routes and what she has personally observed or learned.",
+        "Her sister's fate remains unresolved; no death, abduction, or hostile group is implied."
+      ],
+      "rhythmModel": [
+        "Movement between familiar community responsibilities and exploratory outings; exact routes and frequency remain undefined.",
+        "An exploration can continue off-screen as a remembered intention, not a simulated coordinate change."
+      ],
+      "openQuestions": [
+        "Who shares path maintenance and local knowledge?",
+        "What did her sister actually know or intend before leaving?"
+      ]
+    },
+    {
+      "characterId": "theo",
+      "status": "PROVISIONAL",
+      "establishedAnchor": "Workshop in Gearwheel Alley near the Royal Capital; master/apprentice history and experimental records.",
+      "establishedMotivation": "Wants inventions to help ordinary people and believes he damaged his master's device.",
+      "independentLifePillars": [
+        "Workshop practice, repair, and customer needs",
+        "Safe experimentation and interpretation of recorded results",
+        "Learning to distinguish an unexpected result from a successful invention"
+      ],
+      "ongoingLoops": [
+        {
+          "id": "theo.loop.workshop-queue",
+          "situation": "A repair or commission competes with an experiment for time and materials.",
+          "possibleChange": "Theo prioritizes, postpones, or refers work while documenting the reason.",
+          "playerRole": "Understand the tradeoff or help with a safe, bounded task.",
+          "status": "PROVISIONAL"
+        },
+        {
+          "id": "theo.loop.experiment-review",
+          "situation": "An old notebook or device result needs independent review.",
+          "possibleChange": "A hypothesis is revised or remains provisional after evidence is compared.",
+          "playerRole": "Read records and compare interpretations; never supply an unsupported universal solution.",
+          "status": "PROVISIONAL"
+        }
+      ],
+      "knowledgeBoundaries": [
+        "Knows his workshop records and experiments he conducted or was told about.",
+        "The unknown mineral's properties and relation to other crystals remain unestablished; it is not a universal explanation."
+      ],
+      "rhythmModel": [
+        "Workshop duties, maintenance, study, and rest alternate; no exact customer roster or operating hours are established.",
+        "A delayed repair may remain honestly delayed rather than resolve instantly when the player arrives."
+      ],
+      "openQuestions": [
+        "Who supplies materials and who can perform specialist repairs?",
+        "What safety practices and review standards did his master teach?"
+      ]
+    },
+    {
+      "characterId": "serena",
+      "status": "PROVISIONAL",
+      "establishedAnchor": "Moon Temple and White Bell Corridor; the temple receives travelers and offers listening and hospitality.",
+      "establishedMotivation": "Wants to support tired people while learning to ask for care and rest herself.",
+      "independentLifePillars": [
+        "Hospitality and listening as shared community work",
+        "Herbal learning and practical care within known limits",
+        "Developing her personal idea of a place where people can rest without pressure"
+      ],
+      "ongoingLoops": [
+        {
+          "id": "serena.loop.hospitality",
+          "situation": "A traveler needs a quiet welcome, practical directions, or someone to listen.",
+          "possibleChange": "A shared hospitality routine adapts; Serena does not have to carry every task.",
+          "playerRole": "Observe, talk, or contribute to a small optional task.",
+          "status": "PROVISIONAL"
+        },
+        {
+          "id": "serena.loop.rest-place",
+          "situation": "Serena considers what a future rest place would need.",
+          "possibleChange": "Her idea gains practical questions about staffing, privacy, and sustainable care.",
+          "playerRole": "Discuss possibilities without treating the envisioned place as already built.",
+          "status": "PROVISIONAL"
+        }
+      ],
+      "knowledgeBoundaries": [
+        "Knows temple practices and people she has personally welcomed or heard from.",
+        "The Moon Temple is not assumed to control all medicine, healing, or religious life."
+      ],
+      "rhythmModel": [
+        "Hospitality, garden or learning tasks, personal reflection, and rest should alternate.",
+        "When Serena is listening to someone else, another resident may share ordinary duties; no fixed rota is canon."
+      ],
+      "openQuestions": [
+        "Who shares hospitality and care work at the temple?",
+        "What herbal knowledge is taught, and where are its limits?"
+      ]
+    },
+    {
+      "characterId": "ren",
+      "status": "PROVISIONAL",
+      "establishedAnchor": "Shadow City, Black Bell Street; story also shows an old post town whose identity is not confirmed as Shadow City.",
+      "establishedMotivation": "Carries an unresolved separation from a former partner after a failed mission and recognizes he judged without hearing the other person's reasons.",
+      "independentLifePillars": [
+        "Ordinary work and neighborhood life beyond assignments",
+        "Personal standards for observation, trust, and shared responsibility",
+        "An unresolved past relationship that belongs to both people, not only to Ren"
+      ],
+      "ongoingLoops": [
+        {
+          "id": "ren.loop.former-partner-record",
+          "situation": "A record or recollection related to the former partner is encountered.",
+          "possibleChange": "Ren may distinguish what he knows from what he assumed; reconciliation is not guaranteed.",
+          "playerRole": "Listen to his account without demanding disclosure or deciding the absent person's motives.",
+          "status": "PROVISIONAL"
+        },
+        {
+          "id": "ren.loop.shared-watch",
+          "situation": "A task can be shared instead of handled alone.",
+          "possibleChange": "Ren accepts or negotiates help while preserving his independence.",
+          "playerRole": "Participate as a reliable companion, not a rescuer.",
+          "status": "PROVISIONAL"
+        }
+      ],
+      "knowledgeBoundaries": [
+        "Knows his own experience and the former partner's statements he actually heard; cannot narrate the partner's private motives.",
+        "The old post town is not identified as Shadow City; Black Bell Street is not assumed to be criminal or bell-themed."
+      ],
+      "rhythmModel": [
+        "Work, neighborhood obligations, travel, and private time vary by story context; no permanent night-watch schedule is established.",
+        "An unresolved conversation can remain unresolved across visits without forced escalation."
+      ],
+      "openQuestions": [
+        "What is Ren's ordinary work and local social world?",
+        "Who is the former partner independently, and what did each person understand about the failed mission?"
+      ]
+    },
+    {
+      "characterId": "mira",
+      "status": "PROVISIONAL",
+      "establishedAnchor": "Royal Library; compiles companions' discoveries, but her home field is not specified.",
+      "establishedMotivation": "Wants knowledge to remain collaborative, traceable, and open to future contributors.",
+      "independentLifePillars": [
+        "Cataloguing, manuscript comparison, and reader access",
+        "Independent research into recurring symbols and marginalia",
+        "Maintaining a record that preserves uncertainty and welcomes later evidence"
+      ],
+      "ongoingLoops": [
+        {
+          "id": "mira.loop.catalog-review",
+          "situation": "A manuscript's marks or provenance are incomplete.",
+          "possibleChange": "Catalog notes are revised with attribution and confidence rather than silently overwritten.",
+          "playerRole": "Compare sources or contribute a clearly attributed observation.",
+          "status": "PROVISIONAL"
+        },
+        {
+          "id": "mira.loop.access-decision",
+          "situation": "A reader requests access to a source with handling or access constraints.",
+          "possibleChange": "Mira weighs preservation, access, and the reader's research purpose.",
+          "playerRole": "Understand the decision; do not assume every archive opens immediately.",
+          "status": "PROVISIONAL"
+        }
+      ],
+      "knowledgeBoundaries": [
+        "Knows sources she has read, catalogued, or been shown; cannot infer the author of an annotation without evidence.",
+        "Royal Library and Royal Record Institute remain separate institutions; Lilia's star chart and Mira's route map are not presumed identical."
+      ],
+      "rhythmModel": [
+        "Reading, cataloguing, consultation, and independent research alternate; no opening hours or rank are established.",
+        "Research can continue through attributed notes while Mira is away."
+      ],
+      "openQuestions": [
+        "Who maintains the Library catalogue and restricted collections?",
+        "How does Mira balance public access with preservation?"
+      ]
+    },
+    {
+      "characterId": "haru",
+      "status": "PROVISIONAL",
+      "establishedAnchor": "Lumina, a working port with cargo handling, sailors, and public music; Haru grew up with festival and departure songs.",
+      "establishedMotivation": "Wants to express his own feelings through music, not only encourage other people.",
+      "independentLifePillars": [
+        "Music learned through communal and working-port traditions",
+        "Relationships with performers, workers, sailors, and listeners that are not all intimate",
+        "Finding time and courage to develop original work"
+      ],
+      "ongoingLoops": [
+        {
+          "id": "haru.loop.shared-repertoire",
+          "situation": "A familiar port or festival melody appears in a different version.",
+          "possibleChange": "Haru learns another interpretation without declaring one version definitive.",
+          "playerRole": "Listen, compare, or discuss what a song means to different people.",
+          "status": "PROVISIONAL"
+        },
+        {
+          "id": "haru.loop.original-song",
+          "situation": "Haru works on an unfinished personal composition.",
+          "possibleChange": "A phrase changes through practice, hesitation, or a later performance.",
+          "playerRole": "Offer attention or conversation without forcing a performance or bond reward.",
+          "status": "PROVISIONAL"
+        }
+      ],
+      "knowledgeBoundaries": [
+        "Knows songs and performances he has heard or learned; a sailor's account is limited to that person's journey.",
+        "His exact occupation, income, family, and permanent venue are not established."
+      ],
+      "rhythmModel": [
+        "Port activity, music practice, public gatherings, and private composition compete for attention.",
+        "Music culture continues when Haru is absent; no fixed performance schedule is established."
+      ],
+      "openQuestions": [
+        "Who taught Haru the songs of festivals and departures?",
+        "How does he support himself when not performing, if that is part of his life?"
+      ]
+    },
+    {
+      "characterId": "yuna",
+      "status": "PROVISIONAL",
+      "establishedAnchor": "Crystal Palace and White Ring Guard; trained under her mother and selected as bearer of the Crystal Sword.",
+      "establishedMotivation": "Wants to know whether her achievement reflects her own merit rather than her mother's reputation or luck.",
+      "independentLifePillars": [
+        "Guard responsibilities and the institution's expectations",
+        "Skill development beyond constant competition or training",
+        "Thinking about accessible instruction and a possible open training school"
+      ],
+      "ongoingLoops": [
+        {
+          "id": "yuna.loop.selection-review",
+          "situation": "A past selection decision is discussed from the perspectives of candidates, judges, and institution.",
+          "possibleChange": "Yuna's understanding of merit becomes more nuanced; no hidden verdict is invented.",
+          "playerRole": "Hear evidence and differing accounts rather than declare the process fair or corrupt.",
+          "status": "PROVISIONAL"
+        },
+        {
+          "id": "yuna.loop.training-access",
+          "situation": "Yuna considers who can access practical training and what resources are required.",
+          "possibleChange": "The idea of an open school gains governance and access questions.",
+          "playerRole": "Discuss a proposal; do not treat a school as already founded.",
+          "status": "PROVISIONAL"
+        }
+      ],
+      "knowledgeBoundaries": [
+        "Knows her training, selection experience, and relationships she has directly encountered.",
+        "The Crystal Sword's repairable component is not indestructible or omnipotent; the Crystal Order's political mandate remains to be defined."
+      ],
+      "rhythmModel": [
+        "Duty, skill practice, equipment care, collaboration, and recovery alternate.",
+        "A cooperative session is not automatically a contest or a permanent daily training routine."
+      ],
+      "openQuestions": [
+        "Who selects the Crystal Sword bearer, and how are conflicts of interest handled?",
+        "What authority does the White Ring Guard serve, and what is its public role?"
+      ]
+    },
+    {
+      "characterId": "noel",
+      "status": "PROVISIONAL",
+      "establishedAnchor": "Windwait Village in the northern frontier; learned map reading from grandmother and guides travelers and postal teams.",
+      "establishedMotivation": "Wants to see the sea but feels responsible for people and route knowledge at home.",
+      "independentLifePillars": [
+        "Guidance and postal support shared with other residents",
+        "Preserving route observations with source, age, and uncertainty",
+        "Personal curiosity about the southern coast and a future journey"
+      ],
+      "ongoingLoops": [
+        {
+          "id": "noel.loop.route-correction",
+          "situation": "A traveler contributes a new or conflicting route observation.",
+          "possibleChange": "A route note is updated with attribution while the older report remains in the record.",
+          "playerRole": "Compare reports or help record what was actually observed.",
+          "status": "PROVISIONAL"
+        },
+        {
+          "id": "noel.loop.delegation",
+          "situation": "Another guide or carrier can cover a familiar responsibility.",
+          "possibleChange": "Noel delegates a bounded task and gains room for personal interests.",
+          "playerRole": "Witness community resilience; do not make Noel indispensable.",
+          "status": "PROVISIONAL"
+        }
+      ],
+      "knowledgeBoundaries": [
+        "Knows the northern frontier map and routes from direct experience and explicit reports.",
+        "The blank southern map edge records her limited personal experience, not a globally uncharted region."
+      ],
+      "rhythmModel": [
+        "Route information, correspondence, shelter-related work, community duties, and personal planning alternate.",
+        "Absence can be covered by another resident; no fixed route timetable or exact distance is assumed."
+      ],
+      "openQuestions": [
+        "Who taught Noel's grandmother, and which parts of her method are personal?",
+        "Who can cover guidance and postal work when Noel travels?"
+      ]
+    },
+    {
+      "characterId": "itsuki",
+      "status": "PROVISIONAL",
+      "establishedAnchor": "Royal Record Institute; researcher who studies inscriptions and records, including a trade-route inscription.",
+      "establishedMotivation": "Wants to interpret evidence responsibly after once misreading an inscription by clinging to his interpretation.",
+      "independentLifePillars": [
+        "Source comparison, transcription, and provenance review",
+        "Field research and collaboration with local witnesses",
+        "Public correction and transparent handling of competing interpretations"
+      ],
+      "ongoingLoops": [
+        {
+          "id": "itsuki.loop.transcription-review",
+          "situation": "Two records describe the same event differently.",
+          "possibleChange": "A new transcription or provenance note narrows the disagreement without erasing either document.",
+          "playerRole": "Compare handwriting, dates, purpose, and origin; do not assume one document is automatically true.",
+          "status": "PROVISIONAL"
+        },
+        {
+          "id": "itsuki.loop.public-correction",
+          "situation": "New evidence challenges an earlier interpretation.",
+          "possibleChange": "Itsuki records a correction and explains what remains uncertain.",
+          "playerRole": "Witness responsible revision rather than demand infallibility.",
+          "status": "PROVISIONAL"
+        }
+      ],
+      "knowledgeBoundaries": [
+        "Knows documents and inscriptions he has examined or been told about, with access limits.",
+        "Royal Record Institute is distinct from the Royal Library; its authority and access rules are not assumed."
+      ],
+      "rhythmModel": [
+        "Transcription, consultation, fieldwork, and review alternate; exact institutional hours and staffing are unknown.",
+        "A disputed source can remain under review across visits without producing a forced answer."
+      ],
+      "openQuestions": [
+        "What standards govern transcription and public corrections?",
+        "How does the Institute work with local witnesses and independent scholars?"
+      ]
+    },
+    {
+      "characterId": "akari",
+      "status": "PROVISIONAL",
+      "establishedAnchor": "Windview Dragon Ranch on a volcanic island; rescued young star dragon Lux and wants humans and dragons to live freely.",
+      "establishedMotivation": "Wants a future in which dragons and people can coexist without coercion.",
+      "independentLifePillars": [
+        "Shared animal care and welfare responsibilities",
+        "Island community, craft, and practical resupply relationships",
+        "Advocacy for dragon autonomy and safe coexistence"
+      ],
+      "ongoingLoops": [
+        {
+          "id": "akari.loop.care-coordination",
+          "situation": "A care task or habitat need must be coordinated among people with different skills.",
+          "possibleChange": "Responsibility is shared or adjusted; Lux is not treated as a quest item or property.",
+          "playerRole": "Observe, learn, or help only within an approved safe interaction.",
+          "status": "PROVISIONAL"
+        },
+        {
+          "id": "akari.loop.sanctuary-policy",
+          "situation": "Residents or visitors disagree about how to balance safety, access, and dragon freedom.",
+          "possibleChange": "A policy question is recorded with multiple perspectives; no simple universal solution is assumed.",
+          "playerRole": "Hear stakeholders and evidence without deciding on behalf of all dragons.",
+          "status": "PROVISIONAL"
+        }
+      ],
+      "knowledgeBoundaries": [
+        "Knows Lux and ranch matters through direct experience; does not speak for all dragons or the whole island.",
+        "Ranch staffing, sanctuary law, island resupply, and star-dragon biology remain undefined."
+      ],
+      "rhythmModel": [
+        "Care work, observation, maintenance, and community coordination alternate; no exact husbandry routine is established.",
+        "No one person is the sole caretaker; missed scenes do not imply neglect or harm."
+      ],
+      "openQuestions": [
+        "Who else shares ranch and habitat care?",
+        "What consent, welfare, and sanctuary principles govern human-dragon contact?"
+      ]
+    }
+  ],
+  "existingRelationships": [
+    {
+      "id": "lilia-kael",
+      "from": "lilia",
+      "to": "kael",
+      "establishedDynamic": "He restrains her recklessness while believing in her discoveries.",
+      "status": "ESTABLISHED_PROFILE_LINK"
+    },
+    {
+      "id": "lilia-theo",
+      "from": "lilia",
+      "to": "theo",
+      "establishedDynamic": "Research rivals and collaborators.",
+      "status": "ESTABLISHED_PROFILE_LINK"
+    },
+    {
+      "id": "lilia-mira",
+      "from": "lilia",
+      "to": "mira",
+      "establishedDynamic": "Knowledge organization with slight competitiveness.",
+      "status": "ESTABLISHED_PROFILE_LINK"
+    },
+    {
+      "id": "kael-ren",
+      "from": "kael",
+      "to": "ren",
+      "establishedDynamic": "Disagreement about discipline and independent judgment.",
+      "status": "ESTABLISHED_PROFILE_LINK"
+    },
+    {
+      "id": "kael-serena",
+      "from": "kael",
+      "to": "serena",
+      "establishedDynamic": "She notices his unresolved regret and reminds him to rest.",
+      "status": "ESTABLISHED_PROFILE_LINK"
+    },
+    {
+      "id": "nagi-noel",
+      "from": "nagi",
+      "to": "noel",
+      "establishedDynamic": "Free exploration contrasted with cautious route guidance.",
+      "status": "ESTABLISHED_PROFILE_LINK"
+    },
+    {
+      "id": "nagi-akari",
+      "from": "nagi",
+      "to": "akari",
+      "establishedDynamic": "Shared interest in wind and travel.",
+      "status": "ESTABLISHED_PROFILE_LINK"
+    },
+    {
+      "id": "theo-serena",
+      "from": "theo",
+      "to": "serena",
+      "establishedDynamic": "She checks the safety of his inventions.",
+      "status": "ESTABLISHED_PROFILE_LINK"
+    },
+    {
+      "id": "haru-ren",
+      "from": "haru",
+      "to": "ren",
+      "establishedDynamic": "Haru talks freely; Ren listens quietly.",
+      "status": "ESTABLISHED_PROFILE_LINK"
+    },
+    {
+      "id": "yuna-kael",
+      "from": "yuna",
+      "to": "kael",
+      "establishedDynamic": "Respect and friendly rivalry as swordspeople.",
+      "status": "ESTABLISHED_PROFILE_LINK"
+    },
+    {
+      "id": "mira-itsuki",
+      "from": "mira",
+      "to": "itsuki",
+      "establishedDynamic": "Disagreement about handling sources with mutual respect.",
+      "status": "ESTABLISHED_PROFILE_LINK"
+    },
+    {
+      "id": "akari-kael",
+      "from": "akari",
+      "to": "kael",
+      "establishedDynamic": "Kael teaches safety discipline around dragons.",
+      "status": "ESTABLISHED_PROFILE_LINK"
+    }
+  ]
+}

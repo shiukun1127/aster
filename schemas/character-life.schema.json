@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aster.invalid/schemas/character-life.schema.json",
+  "title": "ASTER Provisional Character Life Dossiers",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "status", "runtime_eligible", "characters", "existingRelationships"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "status": { "const": "PROVISIONAL" },
+    "runtime_eligible": { "const": false },
+    "characters": {
+      "type": "array",
+      "minItems": 12,
+      "maxItems": 12,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["characterId", "status", "establishedAnchor", "establishedMotivation", "independentLifePillars", "ongoingLoops", "knowledgeBoundaries", "rhythmModel", "openQuestions"],
+        "properties": {
+          "characterId": { "enum": ["lilia","kael","nagi","theo","serena","ren","mira","haru","yuna","noel","itsuki","akari"] },
+          "status": { "const": "PROVISIONAL" },
+          "establishedAnchor": { "type": "string", "minLength": 1 },
+          "establishedMotivation": { "type": "string", "minLength": 1 },
+          "independentLifePillars": { "type": "array", "minItems": 2, "items": { "type": "string" } },
+          "ongoingLoops": { "type": "array", "minItems": 2, "items": { "type": "object", "additionalProperties": false, "required": ["id","situation","possibleChange","playerRole","status"], "properties": { "id": { "type": "string", "pattern": "^[a-z0-9.-]+$" }, "situation": { "type": "string" }, "possibleChange": { "type": "string" }, "playerRole": { "type": "string" }, "status": { "const": "PROVISIONAL" } } } },
+          "knowledgeBoundaries": { "type": "array", "minItems": 2, "items": { "type": "string" } },
+          "rhythmModel": { "type": "array", "minItems": 2, "items": { "type": "string" } },
+          "openQuestions": { "type": "array", "minItems": 2, "items": { "type": "string" } }
+        }
+      }
+    },
+    "existingRelationships": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id","from","to","establishedDynamic","status"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z0-9.-]+$" },
+          "from": { "type": "string" },
+          "to": { "type": "string" },
+          "establishedDynamic": { "type": "string" },
+          "status": { "const": "ESTABLISHED_PROFILE_LINK" }
+        }
+      }
+    }
+  }
+}

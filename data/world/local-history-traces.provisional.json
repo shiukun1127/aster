@@ -1,0 +1,97 @@
+{
+  "schemaVersion": 1,
+  "status": "PROVISIONAL",
+  "runtime_eligible": false,
+  "traces": [
+    {
+      "id": "trace.sample.record-review",
+      "status": "PROVISIONAL",
+      "runtime_eligible": false,
+      "originatingEventId": "event.sample.record-review",
+      "region": "lumina",
+      "traceType": "written_record",
+      "source": "A record comparison by the record keeper; exact item details intentionally omitted.",
+      "creationBasis": "direct_observation",
+      "custody": [
+        "lumina.record-keeper"
+      ],
+      "visibility": "participants",
+      "confidence": "medium",
+      "traceStatus": "qualified",
+      "supports": [],
+      "conflicts": []
+    },
+    {
+      "id": "trace.sample.duty-handoff",
+      "status": "PROVISIONAL",
+      "runtime_eligible": false,
+      "originatingEventId": "event.sample.duty-handoff",
+      "region": "windwait",
+      "traceType": "written_record",
+      "source": "A bounded handoff note recording responsibility transfer, not private contents.",
+      "creationBasis": "authorized_record",
+      "custody": [
+        "windwait.shelter-steward"
+      ],
+      "visibility": "defined_group",
+      "confidence": "high",
+      "traceStatus": "current",
+      "supports": [],
+      "conflicts": []
+    },
+    {
+      "id": "trace.sample.private-message",
+      "status": "PROVISIONAL",
+      "runtime_eligible": false,
+      "originatingEventId": "event.sample.message-created",
+      "region": "windwait",
+      "traceType": "carried_message",
+      "source": "A private message record with no message body included in this sample.",
+      "creationBasis": "authorized_record",
+      "custody": [
+        "windwait.message-carrier"
+      ],
+      "visibility": "private",
+      "confidence": "high",
+      "traceStatus": "unconfirmed",
+      "supports": [],
+      "conflicts": []
+    },
+    {
+      "id": "trace.sample.public-notice",
+      "status": "PROVISIONAL",
+      "runtime_eligible": false,
+      "originatingEventId": "event.sample.public-notice",
+      "region": "lumina",
+      "traceType": "public_notice",
+      "source": "A public notice whose content is intentionally not invented here.",
+      "creationBasis": "authorized_record",
+      "custody": [
+        "lumina.gathering-organizer"
+      ],
+      "visibility": "public",
+      "confidence": "high",
+      "traceStatus": "current",
+      "supports": [],
+      "conflicts": []
+    },
+    {
+      "id": "trace.sample.unresolved-report",
+      "status": "PROVISIONAL",
+      "runtime_eligible": false,
+      "originatingEventId": "event.sample.duty-handoff",
+      "region": "windwait",
+      "traceType": "unresolved_report",
+      "source": "A report whose scope or accuracy remains unconfirmed.",
+      "creationBasis": "second_hand_report",
+      "custody": [
+        "windwait.route-note-keeper"
+      ],
+      "visibility": "defined_group",
+      "confidence": "low",
+      "traceStatus": "unconfirmed",
+      "supports": [],
+      "conflicts": []
+    }
+  ]
+}

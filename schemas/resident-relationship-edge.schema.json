@@ -1,0 +1,72 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aster.invalid/schemas/resident-relationship-edge.schema.json",
+  "title": "ASTER Provisional Resident Relationship Edge",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "status",
+    "runtime_eligible",
+    "region",
+    "from",
+    "to",
+    "kind",
+    "sharedBasis",
+    "productiveTension",
+    "dimensions",
+    "reciprocal"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9.-]+$"
+    },
+    "status": {
+      "const": "PROVISIONAL"
+    },
+    "runtime_eligible": {
+      "const": false
+    },
+    "region": {
+      "enum": [
+        "lumina",
+        "windwait"
+      ]
+    },
+    "from": {
+      "type": "string"
+    },
+    "to": {
+      "type": "string"
+    },
+    "kind": {
+      "type": "string"
+    },
+    "sharedBasis": {
+      "type": "string"
+    },
+    "productiveTension": {
+      "type": "string"
+    },
+    "dimensions": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "familiarity",
+          "professional_reliance",
+          "respect",
+          "disagreement",
+          "obligation",
+          "care",
+          "trust"
+        ]
+      }
+    },
+    "reciprocal": {
+      "const": true
+    }
+  }
+}

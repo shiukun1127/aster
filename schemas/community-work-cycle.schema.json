@@ -1,0 +1,82 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aster.invalid/schemas/community-work-cycle.schema.json",
+  "title": "ASTER Provisional Community Work Cycle",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "status",
+    "runtime_eligible",
+    "region",
+    "function",
+    "participants",
+    "dependencyTypes",
+    "steps",
+    "playerRequired",
+    "failurePolicy"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9.-]+$"
+    },
+    "status": {
+      "const": "PROVISIONAL"
+    },
+    "runtime_eligible": {
+      "const": false
+    },
+    "region": {
+      "enum": [
+        "lumina",
+        "windwait"
+      ]
+    },
+    "function": {
+      "type": "string"
+    },
+    "participants": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string"
+      }
+    },
+    "dependencyTypes": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "local_skill",
+          "material_availability",
+          "record_or_notice",
+          "handoff",
+          "external_supply_unknown",
+          "voluntary_labor",
+          "repair_or_reuse"
+        ]
+      }
+    },
+    "steps": {
+      "type": "array",
+      "minItems": 3,
+      "items": {
+        "type": "string"
+      }
+    },
+    "playerRequired": {
+      "const": false
+    },
+    "failurePolicy": {
+      "enum": [
+        "defer_with_record",
+        "delegate_if_willing",
+        "remain_unresolved",
+        "revise_plan"
+      ]
+    }
+  }
+}
