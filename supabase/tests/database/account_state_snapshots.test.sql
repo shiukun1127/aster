@@ -5,7 +5,7 @@
 -- These tests use synthetic auth.users only. Never run against production data.
 
 begin;
-select plan(22);
+select plan(29);
 
 insert into auth.users (
   id, aud, role, email, encrypted_password, email_confirmed_at,
@@ -32,14 +32,14 @@ select set_config(
 );
 select is(
   (select status from public.commit_user_snapshot(
-    null, 1, '{"marker":"account-a"}'::jsonb,
+    null, 1, '{"records":[],"reports":[],"bosses":[],"extensions":{"marker":"account-a"}}'::jsonb,
     'a0000000-0000-4000-8000-000000000001'
   )),
   'committed',
   'account A can create its own snapshot'
 );
 select is(
-  (select payload ->> 'marker'
+  (select payload -> 'extensions' ->> 'marker'
      from public.user_state_snapshots),
   'account-a',
   'account A reads its own snapshot'
@@ -58,14 +58,14 @@ select set_config(
 );
 select is(
   (select status from public.commit_user_snapshot(
-    null, 1, '{"marker":"account-b"}'::jsonb,
+    null, 1, '{"records":[],"reports":[],"bosses":[],"extensions":{"marker":"account-b"}}'::jsonb,
     'b0000000-0000-4000-8000-000000000002'
   )),
   'committed',
   'account B can create its own snapshot'
 );
 select is(
-  (select payload ->> 'marker'
+  (select payload -> 'extensions' ->> 'marker'
      from public.user_state_snapshots),
   'account-b',
   'account B reads only its own snapshot'
@@ -84,7 +84,7 @@ select set_config(
 );
 select is(
   (select status from public.commit_user_snapshot(
-    null, 1, '{"marker":"account-a"}'::jsonb,
+    null, 1, '{"records":[],"reports":[],"bosses":[],"extensions":{"marker":"account-a"}}'::jsonb,
     'a0000000-0000-4000-8000-000000000001'
   )),
   'duplicate',
@@ -92,7 +92,7 @@ select is(
 );
 select is(
   (select status from public.commit_user_snapshot(
-    1, 1, '{"marker":"account-a-updated"}'::jsonb,
+    1, 1, '{"records":[],"reports":[],"bosses":[],"extensions":{"marker":"account-a-updated"}}'::jsonb,
     'a0000000-0000-4000-8000-000000000008'
   )),
   'committed',
@@ -105,14 +105,14 @@ select is(
 );
 select is(
   (select status from public.commit_user_snapshot(
-    1, 1, '{"marker":"stale-write"}'::jsonb,
+    1, 1, '{"records":[],"reports":[],"bosses":[],"extensions":{"marker":"stale-write"}}'::jsonb,
     'a0000000-0000-4000-8000-000000000003'
   )),
   'conflict',
   'a stale expected revision is rejected after a newer commit'
 );
 select is(
-  (select payload ->> 'marker' from public.user_state_snapshots),
+  (select payload -> 'extensions' ->> 'marker' from public.user_state_snapshots),
   'account-a-updated',
   'a stale write cannot overwrite the latest payload'
 );
@@ -130,7 +130,7 @@ select throws_ok(
 );
 select throws_ok(
   $$ update public.user_state_snapshots
-        set payload = '{"marker":"bypass"}'::jsonb $$,
+        set payload = '{"records":[],"reports":[],"bosses":[],"extensions":{"marker":"bypass"}}'::jsonb $$,
   '42501',
   'permission denied for table user_state_snapshots',
   'authenticated clients cannot update snapshots directly'
@@ -150,7 +150,7 @@ select throws_ok(
 
 select throws_ok(
   $$ select * from public.commit_user_snapshot(
-       null, 1, '{"marker":"different-request"}'::jsonb,
+       null, 1, '{"records":[],"reports":[],"bosses":[],"extensions":{"marker":"different-request"}}'::jsonb,
        'a0000000-0000-4000-8000-000000000001'
      ) $$,
   '22023',
@@ -162,7 +162,7 @@ select throws_ok(
 select set_config('request.jwt.claim.sub', '', true);
 select throws_ok(
   $$ select * from public.commit_user_snapshot(
-       null, 1, '{"marker":"unauthenticated"}'::jsonb,
+       null, 1, '{"records":[],"reports":[],"bosses":[],"extensions":{"marker":"unauthenticated"}}'::jsonb,
        'a0000000-0000-4000-8000-000000000007'
      ) $$,
   '28000',
@@ -198,7 +198,7 @@ select set_config(
 );
 select throws_ok(
   $$ select * from public.commit_user_snapshot(
-       null, 2, '{"marker":"bad-version"}'::jsonb,
+       null, 2, '{"records":[],"reports":[],"bosses":[],"extensions":{"marker":"bad-version"}}'::jsonb,
        'b0000000-0000-4000-8000-000000000004'
      ) $$,
   '22023',
@@ -224,5 +224,63 @@ select throws_ok(
   'payloads larger than 1 MiB are rejected'
 );
 
-select * from finish();
+
+-- Nested schema validation and atomic rejection.
+select throws_ok(
+  $ select * from public.commit_user_snapshot(
+       1, 1,
+       '{"records":[{"id":"bad-subject","date":"2026-12-13","subject":"地学","content":"x","minutes":10}],"reports":[],"bosses":[]}'::jsonb,
+       'b0000000-0000-4000-8000-000000000010'
+     ) $,
+  '22023',
+  'invalid study record',
+  'unknown study subjects are rejected by the server'
+);
+select throws_ok(
+  $ select * from public.commit_user_snapshot(
+       1, 1,
+       '{"records":[],"reports":[{"date":"2026-12-13","focus":"6"}],"bosses":[]}'::jsonb,
+       'b0000000-0000-4000-8000-000000000011'
+     ) $,
+  '22023',
+  'invalid report rating: focus',
+  'report ratings outside the supported range are rejected'
+);
+select throws_ok(
+  $ select * from public.commit_user_snapshot(
+       1, 1,
+       '{"records":[{"id":"same","date":"2026-12-13","subject":"数学","content":"a","minutes":10},{"id":"same","date":"2026-12-13","subject":"数学","content":"b","minutes":10}],"reports":[],"bosses":[]}'::jsonb,
+       'b0000000-0000-4000-8000-000000000012'
+     ) $,
+  '22023',
+  'invalid study record',
+  'duplicate study record identities are rejected'
+);
+select throws_ok(
+  $ select * from public.commit_user_snapshot(
+       1, 1,
+       '{"records":[],"reports":[],"bosses":[],"inventory":["star_pin"],"equipped":{"cloak":"star_pin"}}'::jsonb,
+       'b0000000-0000-4000-8000-000000000013'
+     ) $,
+  '22023',
+  'invalid equipped item reference',
+  'equipment must reference an owned item in its matching slot'
+);
+select throws_ok(
+  $ select * from public.commit_user_snapshot(
+       1, 1,
+       '{"records":[],"reports":[],"bosses":[],"futureUnknownField":true}'::jsonb,
+       'b0000000-0000-4000-8000-000000000014'
+     ) $,
+  '22023',
+  'unknown snapshot field: futureUnknownField',
+  'unknown top-level fields are rejected under the v1 policy'
+);
+select is(
+  (select revision from public.user_state_snapshots),
+  1::bigint,
+  'rejected nested payloads leave the previous snapshot revision unchanged'
+);
+
+select is(\n  (select payload -> 'extensions' ->> 'marker' from public.user_state_snapshots),\n  'account-b',\n  'rejected nested payloads leave the previous snapshot payload unchanged'\n);\n\nselect * from finish();
 rollback;

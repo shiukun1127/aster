@@ -46,7 +46,7 @@ function psql(sql) {
 
 async function authenticatedCommit(owner, expectedRevision, marker, operationId) {
   const expected = expectedRevision === null ? "NULL" : String(expectedRevision);
-  const payload = JSON.stringify({ marker });
+  const payload = JSON.stringify({ records: [], reports: [], bosses: [], extensions: { marker } });
   const sql = `
     begin;
     set local role authenticated;
@@ -101,7 +101,7 @@ async function main() {
     ], 1);
 
     const firstState = await psql(`
-      select revision::text || '|' || (payload->>'marker')
+      select revision::text || '|' || (payload->'extensions'->>'marker')
         from public.user_state_snapshots where owner_id = '${ownerA}';
     `);
     assert.equal(firstState[0], `1|${firstWinner.marker}`, "first-write winner payload is stored intact");
