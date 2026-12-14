@@ -1,10 +1,10 @@
 'use strict';
 
-const dailyRecommendationsApi = typeof module === 'object' && module && module.exports
+const dailyPlanRecommendationsApi = typeof module === 'object' && module && module.exports
   ? require('./daily-recommendations')
   : globalThis.ASTER && globalThis.ASTER.learning && globalThis.ASTER.learning.dailyRecommendations;
-if (!dailyRecommendationsApi) throw new Error('ASTER daily recommendations API is required');
-const { buildEvidenceBasedDailyPlan } = dailyRecommendationsApi;
+if (!dailyPlanRecommendationsApi) throw new Error('ASTER daily recommendations API is required');
+const { buildEvidenceBasedDailyPlan } = dailyPlanRecommendationsApi;
 
 /**
  * Adapt the persisted ASTER database shape to the evidence planner.
