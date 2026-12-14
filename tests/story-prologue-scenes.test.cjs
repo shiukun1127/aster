@@ -5,13 +5,16 @@ const assert = require('node:assert/strict');
 const storyScenes = require('../js/story-scenes.js');
 const prologue = require('../js/prologue-scenes.js');
 
-test('prologue keeps the stable episode contract', () => {
+test('prologue keeps the stable episode contract and complete legacy fallback', () => {
   assert.equal(prologue.id, 'prologue');
   assert.equal(prologue.title, '第一章 はじまりの村');
   assert.equal(prologue.unlock, 0);
   assert.equal(prologue.eyebrow, 'PROLOGUE');
   assert.equal(typeof prologue.text, 'string');
-  assert.ok(prologue.text.length > 1000);\n  assert.ok(prologue.text.includes('星の少ない夜、地図にも載らない小さな村'));\n  assert.ok(prologue.text.includes('一羽のフクロウが、古い地図筒をくわえて降りてくる'));
+  assert.ok(prologue.text.length > 1000);
+  assert.ok(prologue.text.includes('星の少ない夜、地図にも載らない小さな村'));
+  assert.ok(prologue.text.includes('一羽のフクロウが、古い地図筒をくわえて降りてくる'));
+  assert.ok(prologue.text.includes('星の少ない夜に始まった旅は、まだ名前のない景色へと続いていく。'));
 });
 
 test('prologue library dialogue is a short, ordered, linear scene sequence', () => {
