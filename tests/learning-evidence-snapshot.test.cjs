@@ -233,3 +233,33 @@ test('missing subject on legacy review events fails closed with an integrity war
   assert.equal(result.units.find(row => row.unitId === 'unit-1').reviewCount, 0);
   assert.equal(result.integrityWarningCount, 1);
 });
+
+test('missing subject on a legacy record fails closed with an integrity warning', () => {
+  const result = snapshot({
+    records: [{
+      id: 'legacy-record',
+      date: '2026-12-12',
+      minutes: 30,
+      curriculumRefs: [{ curriculumId: 'book-a', unitId: 'unit-1' }]
+    }]
+  });
+  const unit = result.units.find(row => row.unitId === 'unit-1');
+  assert.equal(unit.recordCount, 0);
+  assert.equal(unit.studyMinutes, 0);
+  assert.equal(result.integrityWarningCount, 1);
+});
+
+test('duplicate record IDs cannot inflate unit or subject totals', () => {
+  const result = snapshot({
+    records: [
+      { id: 'same-record', date: '2026-12-12', subject: '英語', minutes: 30, curriculumRefs: [{ curriculumId: 'book-a', unitId: 'unit-1' }] },
+      { id: 'same-record', date: '2026-12-12', subject: '英語', minutes: 30, curriculumRefs: [{ curriculumId: 'book-a', unitId: 'unit-1' }] }
+    ]
+  });
+  const unit = result.units.find(row => row.unitId === 'unit-1');
+  const english = result.subjects.find(row => row.subject === '英語');
+  assert.equal(unit.recordCount, 1);
+  assert.equal(unit.studyMinutes, 30);
+  assert.equal(english.recordCount, 1);
+  assert.equal(english.studyMinutes, 30);
+});
