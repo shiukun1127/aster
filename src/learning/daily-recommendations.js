@@ -1,6 +1,10 @@
 'use strict';
 
-const { summarizePracticeEvidence, validatePracticeEvents } = require('./practice-evidence');
+const practiceEvidenceApi = typeof module === 'object' && module && module.exports
+  ? require('./practice-evidence')
+  : globalThis.ASTER && globalThis.ASTER.learning && globalThis.ASTER.learning.practiceEvidence;
+if (!practiceEvidenceApi) throw new Error('ASTER practice evidence API is required');
+const { summarizePracticeEvidence, validatePracticeEvents } = practiceEvidenceApi;
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -472,7 +476,7 @@ function buildEvidenceBasedDailyPlan({
   };
 }
 
-module.exports = {
+const dailyRecommendationsApi = {
   isIsoDate,
   buildSubjectGoalSignals,
   summarizeRecentWorkload,
@@ -480,3 +484,9 @@ module.exports = {
   buildDueReviewRecommendations,
   buildEvidenceBasedDailyPlan
 };
+if (typeof module === 'object' && module && module.exports) module.exports = dailyRecommendationsApi;
+if (typeof globalThis !== 'undefined') {
+  const aster = globalThis.ASTER || (globalThis.ASTER = {});
+  const learning = aster.learning || (aster.learning = {});
+  learning.dailyRecommendations = dailyRecommendationsApi;
+}
