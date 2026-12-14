@@ -11,7 +11,7 @@ test('prologue keeps the stable episode contract', () => {
   assert.equal(prologue.unlock, 0);
   assert.equal(prologue.eyebrow, 'PROLOGUE');
   assert.equal(typeof prologue.text, 'string');
-  assert.ok(prologue.text.length > 0);
+  assert.ok(prologue.text.length > 1000);\n  assert.ok(prologue.text.includes('星の少ない夜、地図にも載らない小さな村'));\n  assert.ok(prologue.text.includes('一羽のフクロウが、古い地図筒をくわえて降りてくる'));
 });
 
 test('prologue library dialogue is a short, ordered, linear scene sequence', () => {
