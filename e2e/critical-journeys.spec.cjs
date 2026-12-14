@@ -494,6 +494,10 @@ test('campfire dialog supports Escape and restores focus to its opener', async (
   await opener.click();
   await expect(page.locator('#campfireModal')).toHaveClass(/show/);
   await expect(page.locator('#campfireTitle')).toBeFocused();
+  await page.keyboard.press('Shift+Tab');
+  await expect(page.locator('.campfire-actions button')).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(page.locator('[data-campfire-choice="map"]')).toBeFocused();
 
   await page.keyboard.press('Escape');
   await expect(page.locator('#campfireModal')).not.toHaveClass(/show/);
