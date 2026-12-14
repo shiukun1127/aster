@@ -46,5 +46,5 @@ test('the chosen route is reflected in Home dialogue and the existing canonical 
   assert.ok(homeStart >= 0 && homeEnd > homeStart);
   assert.match(html.slice(homeStart, homeEnd), /readLiliaPrologueMemory\(\)/);
   assert.match(html, /openStory\('prologue'\)/);
-  assert.match(html, /aster-shell-v79/ === null ? /never/ : /aster-shell-v79/);
+  assert.match(worker, /const CACHE='aster-shell-v79'/);
 });
