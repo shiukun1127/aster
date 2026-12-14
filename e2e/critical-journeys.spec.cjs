@@ -93,12 +93,12 @@ test('Lilia first meeting is playable, branches are remembered, and canonical st
   await page.locator('[data-lilia-finish]').click();
   await expect(modal).not.toHaveClass(/show/);
   await expect(page.locator('#liliaPrologueMemory')).toContainText('川沿いの小道');
-  await expect(page.locator('#homeDialogue')).toContainText('川沿いの星');
+  await expect(page.locator('#asterHomeDialogue')).toContainText('川沿いの星');
   expect(await page.evaluate(() => localStorage.getItem('aster-data-v1'))).toBe(coreBefore);
 
   await page.reload();
   await expect(page.locator('#liliaPrologueMemory')).toContainText('川沿いの小道');
-  await expect(page.locator('#homeDialogue')).toContainText('川沿いの星');
+  await expect(page.locator('#asterHomeDialogue')).toContainText('川沿いの星');
 });
 
 test('Lilia alternate choices connect to the existing canonical prologue reader', async ({ page }) => {
