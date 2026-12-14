@@ -263,3 +263,36 @@ test('duplicate record IDs cannot inflate unit or subject totals', () => {
   assert.equal(english.recordCount, 1);
   assert.equal(english.studyMinutes, 30);
 });
+
+
+test('future mock results are excluded from the latest subject snapshot', () => {
+  const result = snapshot({
+    bosses: [
+      { id: 'past-mock', name: '12月模試', date: '2026-12-08', subjectScores: { 英語: 76 } },
+      { id: 'future-mock', name: '未来模試', date: '2026-12-14', subjectScores: { 英語: 99 } }
+    ]
+  });
+  assert.deepEqual(
+    JSON.parse(JSON.stringify(result.subjects.find(row => row.subject === '英語').latestMock)),
+    { date: '2026-12-08', name: '12月模試', score: 76 }
+  );
+});
+
+test('null, undefined and empty-string mock scores remain missing evidence', () => {
+  const result = snapshot({
+    bosses: [
+      { id: 'null-score', date: '2026-12-12', subjectScores: { 英語: null } },
+      { id: 'empty-score', date: '2026-12-11', subjectScores: { 英語: '' } },
+      { id: 'undefined-score', date: '2026-12-10', subjectScores: { 英語: undefined } }
+    ]
+  });
+  assert.equal(result.subjects.find(row => row.subject === '英語').latestMock, null);
+});
+
+test('invalid report dates return an explicit error instead of using the current clock', () => {
+  const result = buildLearningEvidenceSnapshot([], [], curricula, [], 'not-a-date');
+  assert.deepEqual(result, {
+    valid: false,
+    reason: 'today must be a valid ISO date'
+  });
+});
