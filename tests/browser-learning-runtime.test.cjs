@@ -36,7 +36,8 @@ test('browser-loaded learning modules append evidence and expose a read-only rec
     correctCount: 4,
     retryCount: 2,
     hintCount: 1,
-    curriculumRefs: []
+    curriculumRefs: [{ curriculumId: 'math-core', unitId: 'derivatives', curriculumName: '数学Ⅱ', unitName: '微分法' }],
+    unitBreakdown: [{ curriculumId: 'math-core', unitId: 'derivatives', questionCount: 10, correctCount: 4 }]
   };
   const db = {
     records: [{ id: 'record-1', date: '2026-12-14', subject: '数学', minutes: 30, content: '微分' }],
@@ -70,5 +71,6 @@ test('browser-loaded learning modules append evidence and expose a read-only rec
   assert.equal(preview.valid, true);
   assert.equal(preview.previewOnly, true);
   assert.equal(preview.diagnostics.dataAvailability.practiceEvents, true);
+  assert.ok(preview.tasks.some(task => task.recommendationSource === 'practice'), 'unit-linked practice evidence should reach the preview');
   assert.equal(JSON.stringify(db), beforePreview, 'preview must not create or overwrite tasks');
 });
