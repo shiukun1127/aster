@@ -3,6 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
+const practiceEvidence = require('../src/learning/practice-evidence.js');
 
 const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
 const serializeMatch = html.match(/function serializeBackup\(data\)\{[^\n]*\}/);
@@ -73,4 +74,38 @@ test('invalid backup data is not downloaded and the user gets an error status', 
 test('backup UI explains that contents are validated and saved file must be checked', () => {
   assert.match(html, /backupExportStatus/);
   assert.match(html, /ダウンロード後は保存先にファイルがあることも確認してね/);
+});
+
+
+test('JSON backup export preserves canonical practiceEvents and rejects invalid collections', () => {
+  const storedMatch = html.match(/function validateStoredCollections\(data\)\{[\s\S]*?\n\}/);
+  const backupMatch = html.match(/function validateBackup\(x\)\{[^\n]*\}/);
+  const serializeMatch = html.match(/function serializeBackup\(data\)\{[^\n]*\}/);
+  assert.ok(storedMatch && backupMatch && serializeMatch, 'stored, backup, and export validators must exist');
+  const context = {
+    ASTER: { learning: { practiceEvidence } },
+    SUBJECTS: [['国語'], ['数学'], ['英語'], ['日本史'], ['倫理'], ['理科基礎'], ['情報']],
+    PARTY: [], SHOP_ITEMS: [],
+    iso: date => {
+      const d = new Date(date);
+      return [d.getFullYear(), String(d.getMonth()+1).padStart(2,'0'), String(d.getDate()).padStart(2,'0')].join('-');
+    },
+  };
+  vm.runInNewContext([storedMatch[0], backupMatch[0], serializeMatch[0]].join('\n'), context);
+  const serialize = vm.runInNewContext('serializeBackup', context);
+  const event = {
+    id: 'practice-export-1', date: '2026-12-14', occurredAt: '2026-12-14T10:00:00.000Z',
+    subject: '英語', questionCount: 1, correctCount: 1, retryCount: 0, hintCount: 0, curriculumRefs: [],
+  };
+  const payload = { records: [], reports: [], bosses: [], practiceEvents: [event] };
+  const result = serialize(payload);
+  assert.deepEqual(JSON.parse(result.json).practiceEvents, [event]);
+  const exactCap = Array.from({ length: 10000 }, (_, i) => ({ ...event, id: 'cap-' + i }));
+  const capResult = serialize({ ...payload, practiceEvents: exactCap });
+  const restoredCap = JSON.parse(capResult.json).practiceEvents;
+  assert.equal(restoredCap.length, 10000);
+  assert.deepEqual(restoredCap[0], exactCap[0]);
+  assert.deepEqual(restoredCap[9999], exactCap[9999]);
+  assert.throws(() => serialize({ ...payload, practiceEvents: [{ id: 'invalid' }] }), /invalid practiceEvents/);
+  assert.throws(() => serialize({ ...payload, practiceEvents: Array.from({ length: 10001 }, (_, i) => ({ ...event, id: 'e-' + i })) }), /invalid practiceEvents/);
 });
