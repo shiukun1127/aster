@@ -29,6 +29,7 @@ test('browser runtime appends canonical practice evidence and previews without m
   const today = '2026-12-14';
   const db = {
     records: [{ id: 'record-1', date: today, subject: '数学', minutes: 30, content: '数学Ⅱ' }],
+    curricula: [{ id: 'math-core', subject: '数学', name: '数学Ⅱ', units: [{ id: 'derivatives', name: '微分法', done: false }] }],
     studyTasks: [],
     reviews: [{ id: 'review-1', subject: '日本史', title: '江戸幕府', dueDate: today, completed: false }],
     bosses: [],
@@ -43,7 +44,8 @@ test('browser runtime appends canonical practice evidence and previews without m
     correctCount: 6,
     retryCount: 2,
     hintCount: 1,
-    curriculumRefs: []
+    curriculumRefs: [{ curriculumId: 'math-core', unitId: 'derivatives', curriculumName: '数学Ⅱ', unitName: '微分法' }],
+    unitBreakdown: [{ curriculumId: 'math-core', unitId: 'derivatives', questionCount: 10, correctCount: 6 }]
   };
   const appended = learning.practiceEventStore.appendPracticeEvent(db, event, () => true);
   assert.equal(appended.saved, true);
@@ -69,6 +71,7 @@ test('browser runtime appends canonical practice evidence and previews without m
   assert.equal(result.previewOnly, true);
   assert.equal(result.diagnostics.dataAvailability.practiceEvents, true);
   assert.equal(result.diagnostics.practice.recentSessionCount, 1);
+  assert.equal(result.diagnostics.practice.unitCount, 1);
   assert.equal(JSON.stringify(db), beforePreview, 'preview must not create or overwrite tasks');
 });
 
