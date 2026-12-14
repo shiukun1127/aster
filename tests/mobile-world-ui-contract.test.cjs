@@ -153,3 +153,16 @@ test('story reader supports keyboard navigation and mobile reading layout', () =
   has(/@media\(prefers-reduced-motion:reduce\)\{\.story-reading-progress i\{transition:none\}\}/,
     'reading progress respects reduced-motion settings');
 });
+
+
+test('companion profile visualizes bond progress and links directly to conversation', () => {
+  has(/id="profileBondBar"[^>]*role="progressbar"/, 'profile bond meter exposes progressbar semantics');
+  has(/id="profileBondLevel"/, 'profile shows the current bond level');
+  has(/bond.percent/, 'profile meter uses the existing bond percentage');
+  has(/bond.level>=10\?'最大絆レベルに到達/, 'profile shows the max-level state');
+  has(/id="profileTalkButton"/, 'profile includes a direct conversation action');
+  has(/function talkCompanionFromProfile\(id\)[\s\S]*?closeProfile\(\);talkCompanion\(id\)/,
+    'profile conversation action closes the sheet and reuses the existing talk flow');
+  has(/@media\(prefers-reduced-motion:reduce\)\{\.profile-bond-track i\{transition:none\}\}/,
+    'profile bond animation respects reduced-motion preferences');
+});
