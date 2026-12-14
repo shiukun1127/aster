@@ -41,10 +41,8 @@ test('interactive story progress uses its own auxiliary key and never writes the
 });
 
 test('the chosen route is reflected in Home dialogue and the existing canonical prologue reader is reused', () => {
-  const homeStart = html.indexOf('function renderHomeParty(){');
-  const homeEnd = html.indexOf('function homeDialogueLines(', homeStart);
-  assert.ok(homeStart >= 0 && homeEnd > homeStart);
-  assert.match(html.slice(homeStart, homeEnd), /readLiliaPrologueMemory\(\)/);
+  assert.match(html, /id="asterHomeDialogue"/);
+  assert.match(html, /function updateAsterHome\(\)[\s\S]{0,1800}readLiliaPrologueMemory\(\)/);
   assert.match(html, /openStory\('prologue'\)/);
   assert.match(worker, /const CACHE='aster-shell-v79'/);
 });
