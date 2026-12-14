@@ -19,7 +19,8 @@ function positiveMinutes(value) {
 }
 
 function buildLearningEvidenceSnapshot(records, reviews, curricula, bosses, today) {
-  const reportDay = isIsoDay(today) ? today : new Date().toISOString().slice(0, 10);
+  if (!isIsoDay(today)) throw new TypeError('today must be a valid ISO date');
+  const reportDay = today;
   const reportDate = new Date(reportDay + 'T12:00:00.000Z');
   const ageDays = date => {
     if (!isIsoDay(date)) return null;
@@ -205,8 +206,12 @@ function buildLearningEvidenceSnapshot(records, reviews, curricula, bosses, toda
       }
     }
     const latestMock = mockRows
-      .filter(mock => mock && mock.subjectScores &&
-        Number.isFinite(Number(mock.subjectScores[subject])) && isIsoDay(mock.date))
+      .filter(mock => {
+        if (!mock || !mock.subjectScores || !isIsoDay(mock.date) || mock.date > reportDay) return false;
+        const score = mock.subjectScores[subject];
+        if (typeof score === 'number') return Number.isFinite(score);
+        return typeof score === 'string' && score.trim() !== '' && Number.isFinite(Number(score));
+      })
       .sort((a, b) => b.date.localeCompare(a.date))[0] || null;
 
     return {
