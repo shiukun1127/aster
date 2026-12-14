@@ -69,9 +69,11 @@ test('rejects malformed review input and never mutates source arrays', () => {
   assert.equal(buildDueReviewRecommendations({}, { today }).valid, false);
 });
 
-test('candidate attribution uses collision-safe subject/title tuples', () => {
-  const review = { id: 'review-key', subject: 'A', title: 'B|Cの演習', dueDate: today, completed: false };
-  const practice = event({ id: 'practice-key', subject: 'A|B', curriculumName: '', unitName: 'C' });
+test('candidate attribution preserves canonical subjects and separator-bearing titles', () => {
+  // ASTER subjects are a closed canonical set; separators may appear in titles,
+  // but non-canonical subjects must never be accepted as evidence.
+  const review = { id: 'review-key', subject: '英語', title: 'B|Cの演習', dueDate: today, completed: false };
+  const practice = event({ id: 'practice-key', subject: '数学', curriculumName: '', unitName: 'C' });
   const result = buildEvidenceBasedDailyPlan({
     practiceEvents: [practice],
     reviews: [review],
@@ -498,12 +500,12 @@ test('unit recommendation label lookup keeps separator-containing IDs distinct',
     {
       id: 'pair-a', date: today, occurredAt: today + 'T09:15:30.000Z', subject: '英語', questionCount: 10, correctCount: 5,
       retryCount: 0, hintCount: 0, curriculumRefs: [refs[0]],
-      unitBreakdown: [{ ...refs[0], questionCount: 10, correctCount: 5 }]
+      unitBreakdown: [{ curriculumId: refs[0].curriculumId, unitId: refs[0].unitId, questionCount: 10, correctCount: 5 }]
     },
     {
       id: 'pair-b', date: today, occurredAt: today + 'T09:15:30.000Z', subject: '英語', questionCount: 10, correctCount: 4,
       retryCount: 0, hintCount: 0, curriculumRefs: [refs[1]],
-      unitBreakdown: [{ ...refs[1], questionCount: 10, correctCount: 4 }]
+      unitBreakdown: [{ curriculumId: refs[1].curriculumId, unitId: refs[1].unitId, questionCount: 10, correctCount: 4 }]
     }
   ], { today, minQuestions: 1 });
   assert.equal(result.valid, true);
