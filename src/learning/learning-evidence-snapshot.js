@@ -59,7 +59,7 @@ function buildLearningEvidenceSnapshot(records, reviews, curricula, bosses, toda
       if (seen.has(key)) continue;
       seen.add(key);
       if (ref.curriculumId !== course.id) continue;
-      if (source.subject !== course.subject) {
+      if (typeof source.subject !== 'string' || !source.subject ||\n          typeof course.subject !== 'string' || !course.subject ||\n          source.subject !== course.subject) {
         warn(type, sourceId, ref.curriculumId, ref.unitId, source.subject, course.subject);
         continue;
       }
@@ -178,7 +178,7 @@ function buildLearningEvidenceSnapshot(records, reviews, curricula, bosses, toda
       Array.isArray(record.curriculumRefs) &&
       record.curriculumRefs.some(ref => ref && subjectUnitIds.has(tupleKey(ref.curriculumId, ref.unitId)))
     );
-    const uniqueRecords = [...new Set(subjectRecords)];
+    const uniqueRecordKeys = new Set();\n    const uniqueRecords = subjectRecords.filter((record, index) => {\n      const key = record.id ? tupleKey('id', String(record.id)) : record;\n      if (uniqueRecordKeys.has(key)) return false;\n      uniqueRecordKeys.add(key);\n      return true;\n    });
     const subjectEventKeys = new Set();
     for (const review of sourceReviews) {
       for (const event of Array.isArray(review && review.history) ? review.history : []) {
