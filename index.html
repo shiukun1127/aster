@@ -818,6 +818,111 @@ body:has(#home.active) .top,body:has(#home.active) .footer,body:has(#home.active
   .home-mobile-actions button{transition:none!important}
 }
 
+
+
+/* AI② Mobile World UI — shared touch, navigation, and scene surfaces */
+@media screen and (max-width:700px){
+  html{scroll-padding-top:12px}
+  body{overflow-x:hidden;padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+  body:has(.page.active:not(#home)) .shell{width:100%;max-width:680px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 14px) 14px calc(92px + env(safe-area-inset-bottom))}
+  .page.active:not(#home){min-height:calc(100dvh - 92px);padding-bottom:18px;scroll-margin-top:12px}
+  .page-heading{padding:8px 3px 17px}
+  .page-heading h2{font-size:clamp(25px,7vw,31px);line-height:1.25}
+  .page-heading p{font-size:12px;line-height:1.75}
+  .section{gap:10px;margin:18px 2px 11px}
+  .section h2{font-size:15px;line-height:1.45}
+  .panel{padding:14px;border-radius:17px}
+  .page button,.page a{touch-action:manipulation}
+  .page button{min-height:42px}
+  .page input,.page select,.page textarea{font-size:16px}
+  .row{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+  .aster-image-nav{display:flex!important;left:0;right:0;bottom:0;width:100%;height:calc(66px + env(safe-area-inset-bottom));justify-content:space-around;gap:2px;padding:3px 7px calc(4px + env(safe-area-inset-bottom));}
+  .nav.aster-image-nav button{flex:1 1 0;width:0;max-width:none;min-width:0;height:58px;padding:0 1px 2px;background-size:384px 256px;}
+  .nav.aster-image-nav button img{display:none!important}
+  .nav.aster-image-nav button:after{content:attr(aria-label);position:absolute;bottom:1px;left:0;right:0;text-align:center;font-size:9px;line-height:1;color:#f4e7c8;text-shadow:0 1px 5px #050817;white-space:nowrap}
+  body:has(#home.active) .aster-image-nav{display:none!important}
+  .party-lead{align-items:flex-start;padding:15px;border-radius:18px}
+  .party-lead>span{font-size:32px;line-height:1}
+  .party-lead b{font-size:14px}
+  .party-lead small{font-size:11px;line-height:1.6}
+  .party-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .party-card{border-radius:17px}
+  .party-portrait{height:clamp(185px,54vw,245px)}
+  .party-portrait:before{width:72%;height:auto;aspect-ratio:1;top:12px}
+  .party-portrait svg{max-width:100%;height:100%;object-fit:contain}
+  .party-info{padding:10px}
+  .party-info .role{font-size:8px}
+  .party-info b{font-size:17px}
+  .party-info p{font-size:11px;line-height:1.65;min-height:0}
+  .party-info button{min-height:42px;font-size:11px}
+  .party-roster{gap:6px}
+  .party-roster-chip{font-size:10px;padding:7px 9px}
+  .story-archive-heading{margin-top:30px}
+  .story-archive{gap:10px}
+  .archive-character{padding:12px}
+  .archive-episode{font-size:11px;gap:7px}
+  .archive-episode button{min-height:38px}
+  .profile-backdrop{align-items:flex-end;padding:0}
+  .profile-sheet{width:100%;max-height:94dvh;padding:0 16px calc(18px + env(safe-area-inset-bottom));border-radius:24px 24px 0 0;overscroll-behavior:contain}
+  .profile-portrait{height:clamp(205px,38dvh,290px);margin:0 -16px}
+  .profile-identity h2{font-size:29px}
+  .profile-detail-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+  .profile-detail{padding:10px}
+  .profile-detail p{font-size:11px;line-height:1.7}
+  .profile-sheet button{min-height:46px}
+  .event-banner{padding:16px;border-radius:18px;margin:11px 0}
+  .event-title{font-size:22px;line-height:1.35}
+  .event-banner p{font-size:12px;line-height:1.7}
+  .event-reward{font-size:10px;line-height:1.6}
+  .event-banner button{width:100%;min-height:44px;margin-top:5px}
+  #quest>.section{padding:7px 4px 13px;border-bottom:1px solid #ffffff18}
+  #quest>.section h2{font:700 25px Georgia,serif;color:#f1dfb8}
+  #quest>.panel{margin-top:12px!important}
+  #quest .list{gap:10px}
+  #quest .item{padding:14px;border-radius:15px}
+  .study-timer-panel,.review-planner-panel,.learning-balance-panel,.subject-insight-panel,.curriculum-panel,.study-planner-panel{margin:10px 0 13px}
+  .timer-clock{font-size:clamp(34px,10vw,48px);letter-spacing:.02em}
+  .timer-controls{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .timer-controls button{width:100%;min-height:46px;margin:0}
+  .timer-controls #timerFinish{grid-column:1/-1}
+  .review-heading,.planner-heading,.curriculum-heading,.insight-heading{align-items:flex-start;gap:9px}
+  .review-method{padding:12px;border-radius:13px}
+  .review-form,.task-form,.curriculum-form{gap:7px}
+  .review-form .row,.task-form .row,.curriculum-form .row{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .review-form button,.task-form button,.curriculum-form button{width:100%;min-height:46px}
+  .story-backdrop{align-items:flex-end;padding:0}
+  .story-book{width:100%;max-height:91dvh;padding:24px 20px calc(20px + env(safe-area-inset-bottom));border-radius:24px 24px 0 0;overscroll-behavior:contain}
+  .story-book h2{font-size:26px;line-height:1.35}
+  .story-book p{font-size:15px;line-height:2}
+  .story-book button{min-height:46px;min-width:160px}
+  .campfire-backdrop{align-items:flex-end;padding:0}
+  .campfire-card{width:100%;max-height:92dvh;padding:25px 20px calc(20px + env(safe-area-inset-bottom));border-radius:25px 25px 0 0;overscroll-behavior:contain}
+  .campfire-card h2{font-size:clamp(24px,7vw,30px);line-height:1.4}
+  .campfire-card p{font-size:14px;line-height:2}
+  .campfire-choices button{min-height:50px;padding:13px 14px;font-size:13px;line-height:1.6}
+  .campfire-actions button{min-height:46px}
+  .toast{bottom:calc(82px + env(safe-area-inset-bottom))}
+}
+@media screen and (max-width:380px){
+  .party-grid{gap:8px}
+  .party-portrait{height:190px}
+  .party-info{padding:9px}
+  .party-info b{font-size:15px}
+  .party-info p{font-size:10px}
+  .aster-image-nav{gap:0;padding-left:4px;padding-right:4px}
+  .nav.aster-image-nav button{background-size:340px 227px}
+  .nav.aster-image-nav button:nth-child(1){background-position:-6px -1px}
+  .nav.aster-image-nav button:nth-child(2){background-position:-51px -1px}
+  .nav.aster-image-nav button:nth-child(3){background-position:-97px -1px}
+  .nav.aster-image-nav button:nth-child(4){background-position:-187px -1px}
+  .nav.aster-image-nav button:nth-child(5){background-position:-6px -48px}
+  .nav.aster-image-nav button:nth-child(6){background-position:-232px -1px}
+  .nav.aster-image-nav button:after{font-size:8px}
+}
+@media(prefers-reduced-motion:reduce){
+  .page,.profile-backdrop,.story-backdrop,.aster-image-nav button{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+}
+
 </style></head>
 <body><main class="shell">
 <header class="top"><div><div class="brand">ASTER</div><div class="eyebrow">受験の旅路 / 2027</div></div><button class="iconbtn" onclick="go('settings')" aria-label="設定">⚙</button></header>
