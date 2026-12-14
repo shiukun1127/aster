@@ -62,7 +62,6 @@ test('conversation and story sheets can be dismissed accessibly', () => {
 
 test('quest, study, and story surfaces have compact-screen rules', () => {
   has(/#quest>\.section h2/, 'quest heading has a mobile treatment');
-  has(/\.timer-controls\{display:grid;grid-template-columns:1fr 1fr\}/,
   has(/\.timer-controls\{display:grid;grid-template-columns:1fr 1fr;/, 'timer actions reflow for mobile');
   has(/\.story-book\{width:100%;max-height:91dvh/,
     'story book becomes a mobile bottom sheet');
