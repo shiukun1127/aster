@@ -124,6 +124,24 @@ test('Lilia alternate choices connect to the existing canonical prologue reader'
   expect(memory.completedAt).toBeTruthy();
 });
 
+test('Lilia first-meeting dialog traps focus, closes with Escape, and restores the Home opener', async ({ page }) => {
+  await page.goto('/');
+  const opener = page.locator('#liliaPrologueOpen');
+  await opener.click();
+  const modal = page.locator('#liliaPrologueModal');
+  await expect(modal).toHaveClass(/show/);
+  await expect(page.locator('#liliaPrologueTitle')).toBeFocused();
+
+  await page.keyboard.press('Shift+Tab');
+  await expect(page.locator('[data-lilia-first="greet"]')).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(page.locator('.lilia-prologue-close')).toBeFocused();
+
+  await page.keyboard.press('Escape');
+  await expect(modal).not.toHaveClass(/show/);
+  await expect(opener).toBeFocused();
+});
+
 test('Lilia story does not advance when its auxiliary memory cannot be saved', async ({ page }) => {
   await page.addInitScript(() => {
     const originalSetItem = Storage.prototype.setItem;
