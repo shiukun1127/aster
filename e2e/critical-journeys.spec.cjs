@@ -595,6 +595,7 @@ test('practice result capture stores validated unit evidence and refreshes Home 
     }));
   });
   await page.goto('/');
+  await page.evaluate(() => go('quest'));
   await page.locator('#practiceUnitRef').selectOption('math-book|diff-unit');
   await expect(page.locator('#practiceSubject')).toHaveValue('数学');
   await page.locator('#practiceQuestionCount').fill('10');
@@ -626,6 +627,7 @@ test('home shows read-only due-review recommendations and adds a chosen item exa
     localStorage.setItem('aster-data-v1', JSON.stringify(state));
   });
   await page.goto('/');
+  await page.evaluate(() => go('home'));
   const before = await page.evaluate(() => JSON.parse(localStorage.getItem('aster-data-v1') || '{}').studyTasks);
   expect(before).toEqual([]);
 
@@ -665,6 +667,7 @@ test('a failed save while adding a home recommendation leaves the existing plan 
     }));
   });
   await page.goto('/');
+  await page.evaluate(() => go('home'));
   const add = page.locator('#homeCommandRecommendations').getByRole('button', { name: '今日の計画に追加' });
   await expect(add).toBeVisible();
   await page.evaluate(() => {
