@@ -51,6 +51,18 @@ test('talking to a companion opens the illustrated conversation sheet', () => {
   has(/id="companionDialogueBond"/, 'conversation includes bond level');
 });
 
+test('companion conversation links to that companion\'s unlocked personal story', () => {
+  has(/id="companionDialogueStory"/, 'conversation includes a personal-story action');
+  has(/let activeDialogueCompanionId=null/, 'dialogue retains the active companion identifier');
+  has(/function openCompanionStoryFromDialogue\(\)[\s\S]*?openCompanionStory\(id\)/,
+    'story action routes to the active companion existing story handler');
+  has(/const unlockedEpisodes=episodes\.filter\(ep=>total\(\)>=ep\.unlock\)\.length/,
+    'story action reflects only episodes already unlocked by existing study-time rules');
+  has(/if\(storyButton\)\{[\s\S]*?storyButton\.disabled=unlockedEpisodes===0/,
+    'unavailable personal stories remain disabled');
+  has(/companion-dialogue-actions/, 'conversation actions are grouped for mobile layout');
+});
+
 test('conversation and story sheets can be dismissed accessibly', () => {
   has(/function closeCompanionDialogue\(event\)/, 'conversation close handler exists');
   has(/event\.key==='Escape'.*closeCompanionDialogue\(\)/, 'conversation supports Escape dismissal');
