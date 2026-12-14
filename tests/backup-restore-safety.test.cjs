@@ -202,10 +202,10 @@ test('actual backup import handler commits and persists an exact-cap practiceEve
 
 
 test('actual backup import handler rolls back live state when persistence fails', async () => {
-  const storedMatch = html.match(/function validateStoredCollections\\(data\\)\\{[\\s\\S]*?\\n\\}/);
-  const backupMatch = html.match(/function validateBackup\\(x\\)\\{[^\\n]*\\}/);
-  const commitMatch = html.match(/function commitBackupRestore\\(x\\)\\{[^\\n]*\\}/);
-  const handlerMatch = html.match(/document\\.getElementById\\('importFile'\\)\\.addEventListener\\('change',async e=>\\{[^\\n]*\\}\\);/);
+  const storedMatch = html.match(/function validateStoredCollections\(data\)\{[\s\S]*?\n\}/);
+  const backupMatch = html.match(/function validateBackup\(x\)\{[^\n]*\}/);
+  const commitMatch = html.match(/function commitBackupRestore\(x\)\{[^\n]*\}/);
+  const handlerMatch = html.match(/document\.getElementById\('importFile'\)\.addEventListener\('change',async e=>\{[^\n]*\}\);/);
   assert.ok(storedMatch && backupMatch && commitMatch && handlerMatch, 'real stored, backup, commit, and import handler source must exist');
   const original = { records: [{ id: 'keep' }], reports: [], bosses: [], goal: 180 };
   const originalSnapshot = JSON.stringify(original);
@@ -229,7 +229,7 @@ test('actual backup import handler rolls back live state when persistence fails'
     toast(message) { toasts.push(message); },
     document: { getElementById() { return { addEventListener(_type, callback) { handler = callback; } }; } },
   };
-  vm.runInNewContext([storedMatch[0], backupMatch[0], commitMatch[0], handlerMatch[0]].join('\\n'), context);
+  vm.runInNewContext([storedMatch[0], backupMatch[0], commitMatch[0], handlerMatch[0]].join('\n'), context);
   const event = {
     date: '2026-12-14', occurredAt: '2026-12-14T10:00:00.000Z', subject: '英語',
     questionCount: 1, correctCount: 1, retryCount: 0, hintCount: 0, curriculumRefs: [],
