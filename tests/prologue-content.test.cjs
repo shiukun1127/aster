@@ -8,16 +8,19 @@ const chaptersMatch = html.match(/const STORY_CHAPTERS=\[([\s\S]*?)\n\];/);
 assert.ok(chaptersMatch, 'story chapter registry must exist');
 
 test('approved prologue replaces only the existing chapter body and keeps its contract', () => {
-  const source = chaptersMatch[1];
-  const prologueMatch = source.match(/\{id:'prologue',icon:'🏡',name:'第一章 はじまりの村',unlock:0,requirement:'旅の始まり',eyebrow:'PROLOGUE',text:("(?:\\\\.|[^"\\\\])*")\},\n\{id:'forest'/);
-  assert.ok(prologueMatch, 'the existing prologue ID, title, unlock, requirement, and next chapter must remain stable');
-  const body = JSON.parse(prologueMatch[1]);
+  const prologueStart = html.indexOf("{id:'prologue'");
+  const forestStart = html.indexOf("},\\n{id:'forest'", prologueStart);
+  assert.ok(prologueStart >= 0 && forestStart > prologueStart, 'prologue must remain directly before the forest chapter');
+  const record = html.slice(prologueStart, forestStart + 1);
+  assert.match(record, /^\\{id:'prologue',icon:'🏡',name:'第一章 はじまりの村',unlock:0,requirement:'旅の始まり',eyebrow:'PROLOGUE',text:/);
+  const textStart = record.indexOf('text:') + 'text:'.length;
+  const textLiteral = record.slice(textStart, record.lastIndexOf('}')).trim();
+  const body = JSON.parse(textLiteral);
   assert.match(body, /星色のローブをまとった魔法使い――リリア/);
   assert.match(body, /王立図書館の司書ミラ/);
   assert.match(body, /君が見つけたもの、仲間が教えてくれたこと/);
   assert.match(body, /星の少ない夜に始まった旅/);
 });
-
 test('story playback continues to render approved chapter text as text, not HTML', () => {
   const openStory = html.match(/function openStory\(id\)\{[^\n]*\}/);
   assert.ok(openStory, 'existing story playback entry point must remain');
