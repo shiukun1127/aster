@@ -56,6 +56,18 @@ test('the approved prologue plays in the app and records the existing chapter re
   await expect(page.locator('#storyModal')).not.toHaveClass(/show/);
 });
 
+test('the active Home dialogue button advances the selected companion conversation', async ({ page }) => {
+  await page.goto('/');
+  const speaker = page.locator('.aster-v4-dialogue > b');
+  const dialogue = page.locator('#asterHomeDialogue');
+  await expect(speaker).toHaveText('リリア');
+  const before = await dialogue.textContent();
+  await page.getByRole('button', { name: '仲間の会話を聞く' }).click();
+  await expect(speaker).toHaveText('リリア');
+  await expect(dialogue).not.toHaveText(before);
+  await expect(dialogue).toContainText('「');
+});
+
 test('Lilia first meeting is playable, branches are remembered, and canonical study data stays isolated', async ({ page }) => {
   await page.goto('/');
   const coreBefore = await page.evaluate(() => localStorage.getItem('aster-data-v1'));
