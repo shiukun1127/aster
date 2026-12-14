@@ -122,7 +122,11 @@ test('rejects malformed event input before returning a transform', () => {
 });
 
 test('rejects non-JSON persisted state instead of silently dropping values', () => {
-  const state = { records: [undefined], practiceEvents: [] };
+  const state = {
+    records: [undefined],
+    practiceEvents: [],
+    curricula: [{ id: 'math-book', subject: '数学', units: [{ id: 'functions' }] }]
+  };
   const built = createPracticeEventAppendTransform({ ...event, id: 'new-event' });
 
   assert.throws(
