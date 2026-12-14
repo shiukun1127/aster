@@ -241,7 +241,9 @@ test('actual backup import handler rolls back live state when persistence fails'
   const backup = { records: [], reports: [], bosses: [], practiceEvents: [{ ...event, id: 'save-failure-event' }] };
   await handler({ target: { files: [{ size: 1000, async text() { return JSON.stringify(backup); } }] } });
   assert.equal(renderCalls, 0, 'failed persistence must not render imported state');
-  assert.deepEqual(JSON.parse(JSON.stringify(context.db)), original, 'failed persistence restores the original live database');
+  assert.strictEqual(context.db, original, 'failed persistence restores the original live database reference');
+  assert.deepEqual(JSON.parse(JSON.stringify(context.db)), original, 'failed persistence restores the original live database contents');
   assert.equal(rawStorage.value, originalSnapshot, 'real save() leaves the existing raw storage snapshot unchanged when setItem throws');
   assert.ok(toasts.some(message => message.includes('保存できなかった')), 'the real save() failure is reported');
+  assert.equal(toasts.some(message => message.includes('安全に復元')), false, 'failed persistence must not report a successful restore');
 });
