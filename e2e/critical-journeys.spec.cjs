@@ -453,8 +453,9 @@ test('home task and review actions keep hostile persisted IDs inert', async ({ p
 test('Lilia campfire side story plays each branch and remembers the last choice across reload', async ({ page }) => {
   await page.goto('/');
   const teaser = page.locator('.campfire-teaser');
+  const storyOpener = teaser.getByRole('button', { name: '物語をひらく' });
   await expect(teaser).toContainText('SIDE STORY · NOT CANON');
-  await teaser.getByRole('button', { name: '物語をひらく' }).click();
+  await storyOpener.click();
 
   const modal = page.locator('#campfireModal');
   await expect(modal).toHaveClass(/show/);
@@ -477,6 +478,7 @@ test('Lilia campfire side story plays each branch and remembers the last choice 
 
   await page.locator('.campfire-actions button').click();
   await expect(modal).not.toHaveClass(/show/);
+  await expect(storyOpener).toBeFocused();
   await page.reload();
   await expect(page.locator('#campfireMemory')).toContainText('前回の選択：星図を一緒に眺める');
 
