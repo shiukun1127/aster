@@ -1,6 +1,10 @@
 'use strict';
 
-const { buildEvidenceBasedDailyPlan } = require('./daily-recommendations');
+const dailyRecommendationsApi = typeof module === 'object' && module && module.exports
+  ? require('./daily-recommendations')
+  : globalThis.ASTER && globalThis.ASTER.learning && globalThis.ASTER.learning.dailyRecommendations;
+if (!dailyRecommendationsApi) throw new Error('ASTER daily recommendations API is required');
+const { buildEvidenceBasedDailyPlan } = dailyRecommendationsApi;
 
 /**
  * Adapt the persisted ASTER database shape to the evidence planner.
@@ -60,4 +64,10 @@ function buildAsterDailyPlanPreview({
   };
 }
 
-module.exports = { buildAsterDailyPlanPreview };
+const dailyPlanIntegrationApi = { buildAsterDailyPlanPreview };
+if (typeof module === 'object' && module && module.exports) module.exports = dailyPlanIntegrationApi;
+if (typeof globalThis !== 'undefined') {
+  const aster = globalThis.ASTER || (globalThis.ASTER = {});
+  const learning = aster.learning || (aster.learning = {});
+  learning.dailyPlanIntegration = dailyPlanIntegrationApi;
+}
