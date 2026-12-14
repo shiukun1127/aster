@@ -157,7 +157,7 @@ test('PNG transparency is detected from tRNS for palette and truecolor images', 
     // the detected tRNS transparency produces the intended mismatch.
     manifest.characters.lilia.expressions.neutral.alpha = false;
     const result = validateStoryAssetManifest(manifest, root);
-    assert.match(result.errors.join(' '), /alpha does not match image file \\(true\\)/);
+    assert.match(result.errors.join(' '), /alpha does not match image file \(true\)/);
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }
