@@ -37,7 +37,7 @@
   function isPlainRecord(value, allowedKeys) {
     if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
     const prototype = Object.getPrototypeOf(value);
-    if (prototype !== Object.prototype && prototype !== null) return false;
+    if (prototype !== null && Object.getPrototypeOf(prototype) !== null) return false;
 
     for (const key of Reflect.ownKeys(value)) {
       if (typeof key !== 'string' || !allowedKeys.has(key)) return false;
