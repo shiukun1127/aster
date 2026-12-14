@@ -56,15 +56,15 @@ test('browser-loaded learning modules append evidence and expose a read-only rec
     db,
     today: '2026-12-14',
     availableMinutes: 60,
-    planBuilder: (candidates, existingTasks, availableMinutes) => ({
-      tasks: candidates.slice(0, 2).map(candidate => ({
+    planBuilder: (candidates, existingTasks, availableMinutes) => {
+      const tasks = candidates.slice(0, 2).map(candidate => ({
         subject: candidate.subject,
         title: candidate.title,
         minutes: Math.min(25, availableMinutes)
-      })),
-      plannedMinutes: Math.min(candidates.length * 25, availableMinutes),
-      remainingMinutes: Math.max(0, availableMinutes - candidates.length * 25)
-    })
+      }));
+      const plannedMinutes = tasks.reduce((sum, task) => sum + task.minutes, 0);
+      return { tasks, plannedMinutes, remainingMinutes: Math.max(0, availableMinutes - plannedMinutes) };
+    }
   });
 
   assert.equal(preview.valid, true);
