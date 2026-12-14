@@ -106,6 +106,12 @@ test('backup import validation rejects malformed practiceEvents before live stat
   };
   vm.runInNewContext([storedMatch[0], backupMatch[0]].join('\n'), context);
   const validateBackup = vm.runInNewContext('validateBackup', context);
+  const event = {
+    date: '2026-12-14', occurredAt: '2026-12-14T10:00:00.000Z', subject: '英語',
+    questionCount: 1, correctCount: 1, retryCount: 0, hintCount: 0, curriculumRefs: [],
+  };
+  const exactCap = Array.from({ length: 10000 }, (_, i) => ({ ...event, id: 'import-cap-' + i }));
+  assert.doesNotThrow(() => validateBackup({ records: [], reports: [], bosses: [], practiceEvents: exactCap }));
   const invalid = { records: [], reports: [], bosses: [], practiceEvents: [{ id: 'broken' }] };
   assert.throws(() => validateBackup(invalid), /invalid practiceEvents/);
   assert.deepEqual(context.db, original);
