@@ -582,6 +582,38 @@ test('a failed save for a plan-linked study record preserves both the record lis
 });
 
 
+test('practice result capture stores validated unit evidence and refreshes Home recommendations', async ({ page }) => {
+  await page.addInitScript(() => {
+    const today = new Date().toISOString().slice(0, 10);
+    localStorage.setItem('aster-data-v1', JSON.stringify({
+      records: [], reports: [], bosses: [], studyTasks: [], reviews: [],
+      practiceEvents: [],
+      curricula: [{
+        id: 'math-book', subject: '数学', name: '青チャート 数学II',
+        units: [{ id: 'diff-unit', name: '微分', done: false }]
+      }]
+    }));
+  });
+  await page.goto('/');
+  await page.locator('#practiceUnitRef').selectOption('math-book|diff-unit');
+  await expect(page.locator('#practiceSubject')).toHaveValue('数学');
+  await page.locator('#practiceQuestionCount').fill('10');
+  await page.locator('#practiceCorrectCount').fill('2');
+  await page.locator('#practiceRetryCount').fill('1');
+  await page.locator('#practiceHintCount').fill('0');
+  await page.locator('#practiceEvidenceForm').getByRole('button', { name: '演習結果を保存' }).click();
+
+  const stored = await page.evaluate(() => JSON.parse(localStorage.getItem('aster-data-v1') || '{}'));
+  expect(stored.practiceEvents).toHaveLength(1);
+  expect(stored.practiceEvents[0]).toMatchObject({
+    subject: '数学', questionCount: 10, correctCount: 2, retryCount: 1,
+    curriculumRefs: [{ curriculumId: 'math-book', unitId: 'diff-unit', curriculumName: '青チャート 数学II', unitName: '微分' }],
+    unitBreakdown: [{ curriculumId: 'math-book', unitId: 'diff-unit', questionCount: 10, correctCount: 2 }]
+  });
+  await expect(page.locator('#practiceEvidenceList')).toContainText('2/10問');
+  await expect(page.locator('#homeCommandRecommendations')).toContainText('微分');
+});
+
 test('home shows read-only due-review recommendations and adds a chosen item exactly once', async ({ page }) => {
   await page.addInitScript(() => {
     const today = new Date().toISOString().slice(0, 10);
