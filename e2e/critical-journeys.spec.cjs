@@ -56,6 +56,61 @@ test('the approved prologue plays in the app and records the existing chapter re
   await expect(page.locator('#storyModal')).not.toHaveClass(/show/);
 });
 
+test('Lilia first meeting is playable, branches are remembered, and canonical study data stays isolated', async ({ page }) => {
+  await page.goto('/');
+  const coreBefore = await page.evaluate(() => localStorage.getItem('aster-data-v1'));
+  await expect(page.locator('#liliaPrologueOpen')).toBeVisible();
+  await page.locator('#liliaPrologueOpen').click();
+
+  const modal = page.locator('#liliaPrologueModal');
+  await expect(modal).toHaveClass(/show/);
+  await expect(page.locator('#liliaPrologueTitle')).toHaveText('星図の空白と、最初の出会い');
+  await expect(page.locator('#liliaPrologueChoices button')).toHaveCount(2);
+  await page.locator('[data-lilia-first="ask"]').click();
+  await expect(page.locator('#liliaPrologueText')).toContainText('北の空でいちばん明るい星');
+  const firstMemory = await page.evaluate(() => JSON.parse(localStorage.getItem('aster-lilia-prologue-memory-v1')));
+  expect(firstMemory.firstChoice).toBe('ask');
+  expect(firstMemory.stage).toBe('firstResponse');
+
+  await page.locator('[data-lilia-next="route"]').click();
+  await expect(page.locator('#liliaPrologueChoices button')).toHaveCount(2);
+  await page.locator('[data-lilia-route="river"]').click();
+  await expect(page.locator('#liliaPrologueText')).toContainText('ナギ');
+  const routeMemory = await page.evaluate(() => JSON.parse(localStorage.getItem('aster-lilia-prologue-memory-v1')));
+  expect(routeMemory.routeChoice).toBe('river');
+  expect(routeMemory.stage).toBe('routeResponse');
+
+  await page.locator('[data-lilia-next="ending"]').click();
+  await expect(page.locator('#liliaPrologueTitle')).toHaveText('旅のはじまり');
+  const completed = await page.evaluate(() => JSON.parse(localStorage.getItem('aster-lilia-prologue-memory-v1')));
+  expect(completed.completedAt).toBeTruthy();
+  await page.locator('[data-lilia-finish]').click();
+  await expect(modal).not.toHaveClass(/show/);
+  await expect(page.locator('#liliaPrologueMemory')).toContainText('川沿いの小道');
+  await expect(page.locator('#homeDialogue')).toContainText('川沿いの星');
+  expect(await page.evaluate(() => localStorage.getItem('aster-data-v1'))).toBe(coreBefore);
+
+  await page.reload();
+  await expect(page.locator('#liliaPrologueMemory')).toContainText('川沿いの小道');
+  await expect(page.locator('#homeDialogue')).toContainText('川沿いの星');
+});
+
+test('Lilia story does not advance when its auxiliary memory cannot be saved', async ({ page }) => {
+  await page.addInitScript(() => {
+    const originalSetItem = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (key, value) {
+      if (key === 'aster-lilia-prologue-memory-v1') throw new Error('simulated auxiliary storage failure');
+      return originalSetItem.call(this, key, value);
+    };
+  });
+  await page.goto('/');
+  await page.locator('#liliaPrologueOpen').click();
+  await page.locator('[data-lilia-first="greet"]').click();
+  await expect(page.locator('#liliaPrologueChoices button')).toHaveCount(2);
+  await expect(page.locator('#liliaPrologueText')).toContainText('北の空にあるはずの星');
+  expect(await page.evaluate(() => localStorage.getItem('aster-lilia-prologue-memory-v1'))).toBeNull();
+});
+
 test('a study record survives a real browser reload', async ({ page }) => {
   await page.goto('/');
   await page.locator('.aster-v4-bottom button[aria-label="記録"]:visible').click();
