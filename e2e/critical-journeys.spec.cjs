@@ -584,7 +584,8 @@ test('a failed save for a plan-linked study record preserves both the record lis
 
 test('practice result capture stores validated unit evidence and refreshes Home recommendations', async ({ page }) => {
   await page.addInitScript(() => {
-    const today = new Date().toISOString().slice(0, 10);
+    const now = new Date();
+    const today = [now.getFullYear(), String(now.getMonth() + 1).padStart(2, '0'), String(now.getDate()).padStart(2, '0')].join('-');
     localStorage.setItem('aster-data-v1', JSON.stringify({
       records: [], reports: [], bosses: [], studyTasks: [], reviews: [],
       practiceEvents: [],
@@ -617,7 +618,8 @@ test('practice result capture stores validated unit evidence and refreshes Home 
 
 test('home shows read-only due-review recommendations and adds a chosen item exactly once', async ({ page }) => {
   await page.addInitScript(() => {
-    const today = new Date().toISOString().slice(0, 10);
+    const now = new Date();
+    const today = [now.getFullYear(), String(now.getMonth() + 1).padStart(2, '0'), String(now.getDate()).padStart(2, '0')].join('-');
     const state = {
       records: [], reports: [], studyTasks: [], bosses: [], reviews: [{
         id: 'home-review-1', subject: '数学', title: '微分の基本問題', dueDate: today,
@@ -660,7 +662,8 @@ test('home shows read-only due-review recommendations and adds a chosen item exa
 
 test('a failed save while adding a home recommendation leaves the existing plan untouched', async ({ page }) => {
   await page.addInitScript(() => {
-    const today = new Date().toISOString().slice(0, 10);
+    const now = new Date();
+    const today = [now.getFullYear(), String(now.getMonth() + 1).padStart(2, '0'), String(now.getDate()).padStart(2, '0')].join('-');
     localStorage.setItem('aster-data-v1', JSON.stringify({
       records: [], reports: [], studyTasks: [{ id: 'keep-task', date: today, subject: '英語', title: '既存の予定', minutes: 20, done: false }],
       bosses: [], reviews: [{ id: 'review-failure', subject: '数学', title: '復習の保存失敗確認', dueDate: today, completed: false, step: 0, history: [] }]
