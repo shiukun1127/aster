@@ -294,3 +294,19 @@ test('invalid report day is rejected instead of falling back to the machine cloc
     { name: 'TypeError', message: 'today must be a valid ISO date' }
   );
 });
+
+
+test('whitespace-only mock scores are rejected while numeric strings remain compatible', () => {
+  const invalid = snapshot({
+    bosses: [{ id: 'blank-score', date: '2026-12-12', subjectScores: { 英語: '   ' } }]
+  });
+  assert.equal(invalid.subjects.find(row => row.subject === '英語').latestMock, null);
+
+  const valid = snapshot({
+    bosses: [{ id: 'numeric-string', date: '2026-12-12', subjectScores: { 英語: '76' } }]
+  });
+  assert.deepEqual(
+    JSON.parse(JSON.stringify(valid.subjects.find(row => row.subject === '英語').latestMock)),
+    { date: '2026-12-12', name: '', score: 76 }
+  );
+});
