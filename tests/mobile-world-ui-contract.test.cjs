@@ -166,3 +166,23 @@ test('companion profile visualizes bond progress and links directly to conversat
   has(/@media\(prefers-reduced-motion:reduce\)\{\.profile-bond-track i\{transition:none\}\}/,
     'profile bond animation respects reduced-motion preferences');
 });
+
+
+test('companion profile reflects and edits the current party composition', () => {
+  has(/id="profilePartyStatus" aria-live="polite"/, 'profile announces current party status');
+  has(/id="profilePartyButton"/, 'profile includes a party composition action');
+  has(/let members=partyMembers\(\),joined=members\.includes\(id\),leader=/,
+    'profile status derives from existing party membership and leader state');
+  has(/partyButton\.onclick=\(\)=>\{togglePartyMember\(id\);openCompanionProfile\(id\)\}/,
+    'party action reuses existing membership mutation and refreshes the profile');
+  has(/joined&&members\.length===1/, 'the last party member cannot be removed');
+  has(/!joined&&members\.length>=3/, 'party action respects the three-member limit');
+});
+
+test('home party characters display their existing bond level', () => {
+  has(/let bond=companionBond\(ch\.id\);return '<button class="home-hero-character/,
+    'home character cards derive their bond from existing records');
+  has(/class="home-hero-bond">✧ Lv\.'\+bond\.level/,
+    'home character cards show the bond level');
+  has(/プロフィールを開く/, 'home character buttons describe their accessible action');
+});
