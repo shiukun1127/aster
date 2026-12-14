@@ -30,10 +30,10 @@ test('interactive story progress uses its own auxiliary key and never writes the
   const routeStart = html.indexOf('function chooseLiliaRoute(id){', firstStart);
   const advanceStart = html.indexOf('function advanceLiliaPrologue(stage){');
   const startStart = html.indexOf('function startLiliaPrologue(){', advanceStart);
-  assert.ok(firstStart >= 0 && routeStart > firstStart && advanceStart > routeStart && startStart > advanceStart);
+  assert.ok(firstStart >= 0 && routeStart > firstStart && advanceStart >= 0 && startStart > routeStart);
   const firstChoice = html.slice(firstStart, routeStart);
-  const routeChoice = html.slice(routeStart, advanceStart);
-  const advance = html.slice(advanceStart, startStart);
+  const routeChoice = html.slice(routeStart, startStart);
+  const advance = html.slice(advanceStart, firstStart);
   for (const handler of [firstChoice, routeChoice, advance]) {
     assert.match(handler, /saveLiliaPrologueMemory\(next\)/);
     assert.doesNotMatch(handler, /\bsave\s*\(/);
