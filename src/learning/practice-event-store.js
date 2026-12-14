@@ -1,10 +1,15 @@
 'use strict';
 
-const {
-  MAX_PRACTICE_EVENTS,
-  validatePracticeEvent,
-  validatePracticeEvents
-} = require('./practice-evidence');
+(function attachPracticeEventStore(root, factory) {
+  const evidence = root && root.ASTER && root.ASTER.learning && root.ASTER.learning.practiceEvidence ? root.ASTER.learning.practiceEvidence : (typeof require === 'function' ? require('./practice-evidence') : null);
+  const api = factory(evidence);
+  if (typeof module === 'object' && module && module.exports) module.exports = api;
+  if (root) { const aster = root.ASTER || (root.ASTER = {}); const learning = aster.learning || (aster.learning = {}); learning.practiceEventStore = api; }
+})(typeof globalThis !== 'undefined' ? globalThis : this, function createPracticeEventStoreApi(practiceEvidence) {
+  'use strict';
+  if (!practiceEvidence) throw new Error('ASTER practice evidence dependency is required');
+  const { MAX_PRACTICE_EVENTS, validatePracticeEvent, validatePracticeEvents } = practiceEvidence;
+
 
 function hasOwn(object, key) {
   return Object.prototype.hasOwnProperty.call(object, key);
@@ -88,7 +93,5 @@ function appendPracticeEvent(db, event, save) {
   return { saved: true, eventId: candidate.value.id };
 }
 
-module.exports = {
-  readPracticeEvents,
-  appendPracticeEvent
-};
+  return { readPracticeEvents, appendPracticeEvent };
+});
