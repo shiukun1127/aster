@@ -449,3 +449,28 @@ test('home task and review actions keep hostile persisted IDs inert', async ({ p
   await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('aster-data-v1')).reviews[0].dueDate > new Date().toISOString().slice(0, 10))).toBe(true);
   expect(await page.evaluate(() => window.__asterInjected || null)).toBeNull();
 });
+
+
+test('saving a study session linked from the daily plan completes that task and updates quest progress', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('#taskDate').fill('2026-12-14');
+  await page.locator('#taskSubject').selectOption({ label: '数学' });
+  await page.locator('#taskTitle').fill('数学Ⅱ 微分の例題');
+  await page.locator('#taskMinutes').fill('30');
+  await page.locator('#studyTaskForm button[type="submit"]').click();
+  await expect(page.locator('#studyTaskList')).toContainText('数学Ⅱ 微分の例題');
+
+  const taskId = await page.locator('#studyTaskList [data-action="recordStudyTask"]').getAttribute('data-id');
+  await page.locator('#studyTaskList [data-action="recordStudyTask"]').click();
+  await expect(page.locator('#recordStudyTaskId')).toHaveValue(taskId);
+  await page.locator('#rMinutes').fill('25');
+  await page.locator('#saveRecord').click();
+
+  const stored = await page.evaluate(() => JSON.parse(localStorage.getItem('aster-data-v1') || '{}'));
+  expect(stored.records).toHaveLength(1);
+  expect(stored.records[0].content).toBe('数学Ⅱ 微分の例題');
+  expect(stored.studyTasks[0].done).toBe(true);
+  expect(stored.studyTasks[0].completedAt).toBeTruthy();
+  await page.locator('.aster-v4-bottom button[aria-label="クエスト"]:visible').click();
+  await expect(page.locator('#dailyQuests')).toContainText('達成');
+});
