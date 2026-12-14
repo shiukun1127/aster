@@ -94,3 +94,9 @@ test('browser runtime restores the previous event collection when persistence fa
   assert.equal(result.saved, false);
   assert.equal(Object.prototype.hasOwnProperty.call(db, 'practiceEvents'), false);
 });
+
+test('practice capture rejects future dates at the app boundary', () => {
+  const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+  assert.ok(html.includes("document.getElementById('practiceDate').max=iso(new Date())"));
+  assert.ok(html.includes('const today=iso(new Date());if(!date||date>today||'));
+});
