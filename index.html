@@ -953,6 +953,10 @@ body:has(#home.active) .top,body:has(#home.active) .footer,body:has(#home.active
 .companion-dialogue-sheet h2{margin:7px 0 0;font:700 27px Georgia,serif;color:#fff0d2}
 .companion-dialogue-divider{margin:12px 0;color:#d9b976;letter-spacing:.2em}
 .companion-dialogue-sheet p{min-height:72px;margin:0;padding:15px 13px;border:1px solid #ffffff18;border-radius:15px;background:#0b1425a8;color:#e8e5e2;font:14px/2 Georgia,"Noto Serif JP",serif;text-align:left;white-space:pre-line}
+.companion-dialogue-actions{display:grid;gap:8px;margin-top:15px}
+.companion-dialogue-story{width:100%;min-height:46px;border:1px solid #7f91a7;border-radius:13px;background:linear-gradient(110deg,#283b50,#34334a);color:#e6eaf1;font-weight:700}
+.companion-dialogue-actions .companion-dialogue-next{margin-top:0}
+@media(max-width:700px){.companion-dialogue-actions{padding-bottom:env(safe-area-inset-bottom)}}
 .companion-dialogue-next{width:100%;min-height:48px;margin-top:15px;border:1px solid #c8a96c;border-radius:13px;background:linear-gradient(110deg,#665035,#40364c);color:#fff0d2;font-weight:700}
 @media(max-width:700px){
  .companion-dialogue-backdrop{align-items:flex-end;padding:0}
@@ -1169,7 +1173,10 @@ body:has(#home.active) .top,body:has(#home.active) .footer,body:has(#home.active
     <h2 id="companionDialogueName"></h2>
     <div class="companion-dialogue-divider">✦　✧　✦</div>
     <p id="companionDialogueText"></p>
-    <button type="button" class="companion-dialogue-next" onclick="closeCompanionDialogue()">会話を終える</button>
+    <div class="companion-dialogue-actions">
+      <button type="button" class="companion-dialogue-story" id="companionDialogueStory" onclick="openCompanionStoryFromDialogue()">この仲間の物語を読む ✦</button>
+      <button type="button" class="companion-dialogue-next" onclick="closeCompanionDialogue()">会話を終える</button>
+    </div>
   </article>
 </div>
 <div class="levelup-backdrop" id="levelupModal" onclick="closeLevelUp(event)"><div class="levelup-card"><div class="levelup-spark">✦</div><div class="eyebrow">LEVEL UP</div><h2>LEVEL <span id="levelupNumber">02</span></h2><p>新しい力が目覚めた！<br>ここまでの積み重ねが、君を強くした。</p><button onclick="closeLevelUp()">冒険を続ける</button></div></div>
@@ -1659,8 +1666,17 @@ noel:{2:'北の空は今日も澄んでいるよ。遠くばかり見ず、足�
 itsuki:{2:'今日の問いをひとつ、手元に残しておこう。答えが出なくても、問いは思考の入口になる。',4:'歴史を学ぶ君を見て、人の選択が時代をつくるように、日々の選択も自分の道をつくるのだと改めて思った。',6:'用語を覚えたら、その背景を一つたどってみよう。知識の背後には、必ず人と時代の営みがある。',8:'すぐに答えを決めない勇気も、学問には必要だ。君はその大切さを実践している。',10:'いつか君が自分の答えにたどり着いたとき、その道筋も聞かせてほしい。結論だけでなく、問い続けた時間こそ興味深いから。'},
 akari:{2:'ここまで来たね！小さな一歩だって、ちゃんと冒険の足跡だよ！',4:'私、強くまっすぐ進むことだけが大事だと思ってた。でも仲間と歩くと、立ち止まる勇気も必要なんだね。',6:'星竜が君の記録を見てうなずいてたよ。……たぶん！今日も自分のペースでいこう！',8:'大きな壁の前でも、君は工夫して道を探してきた。私もその勇気を忘れないよ！',10:'北の星に着いたら、次は君が見つけた景色を教えて！君の冒険は、ここで終わりじゃないからね！'}
 };
+let activeDialogueCompanionId=null;
 function showCompanionDialogue(ch,line,bond){
   const modal=document.getElementById('companionDialogueModal');if(!modal)return toast(ch.name+'「'+line+'」');
+  activeDialogueCompanionId=ch.id;
+  const storyButton=document.getElementById('companionDialogueStory');
+  const episodes=COMPANION_EPISODES[ch.id]||[];
+  const unlockedEpisodes=episodes.filter(ep=>total()>=ep.unlock).length;
+  if(storyButton){
+    storyButton.disabled=unlockedEpisodes===0;
+    storyButton.textContent=unlockedEpisodes?('個別ストーリーを読む · '+unlockedEpisodes+'話解放'):'個別ストーリー準備中';
+  }
   const portrait=document.getElementById('companionDialoguePortrait');
   portrait.innerHTML=characterArt(ch,'profile');portrait.style.setProperty('--portrait',ch.cloth);
   document.getElementById('companionDialogueRole').textContent=ch.role;
@@ -1672,6 +1688,14 @@ function showCompanionDialogue(ch,line,bond){
   const close=modal.querySelector('.companion-dialogue-close');if(close)close.focus();
 }
 let companionDialogueReturnFocus=null;
+function openCompanionStoryFromDialogue(){
+  const id=activeDialogueCompanionId;
+  if(!id)return;
+  const episodes=(COMPANION_EPISODES[id]||[]).filter(ep=>total()>=ep.unlock);
+  if(!episodes.length){toast('この子の物語は準備中だよ');return}
+  closeCompanionDialogue();
+  openCompanionStory(id);
+}
 function closeCompanionDialogue(event){
   if(event&&event.target!==event.currentTarget)return;
   const modal=document.getElementById('companionDialogueModal');if(!modal)return;
