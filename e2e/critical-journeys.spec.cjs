@@ -8,9 +8,6 @@ test.beforeEach(async ({ page }) => {
   // The app's visual assets and optional JSZip CDN are not needed for these
   // local-first journeys; keep the browser test deterministic and offline.
   await page.route('https://**/*', route => route.abort());
-  await page.route('https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js', route =>
-    route.fulfill({ contentType: 'application/javascript', body: jszipBundle })
-  );
   await page.addInitScript(() => {
     localStorage.setItem('aster-tutorial-complete', '1');
     localStorage.setItem('aster-tutorial-seen', '1');
@@ -23,6 +20,7 @@ test('fresh launch renders the home screen and primary navigation', async ({ pag
 
   await page.goto('/');
   await expect(page.locator('#home')).toHaveClass(/active/);
+  await expect.poll(() => page.evaluate(() => typeof window.JSZip)).toBe('function');
   await expect(page.locator('.brand').first()).toHaveText('ASTER');
   await expect(page.locator('.aster-v4-bottom button[aria-label="記録"]:visible')).toBeVisible();
   await expect(page.locator('#recordForm')).toHaveCount(1);
@@ -271,6 +269,41 @@ test('a real photo ZIP imports into IndexedDB and exports with verified contents
   expect(exportedNames).toEqual(['trip/one.jpg']);
   expect(await exportedZip.file('trip/one.jpg').async('nodebuffer')).toEqual(imageBytes);
   await expect(page.locator('#photoImportStatus')).toContainText('ZIP検証済み');
+});
+
+
+test('offline reload keeps local JSZip available and photo ZIP import/export functional', async ({ page, context }) => {
+  await page.goto('/');
+  await page.evaluate(async () => {
+    await navigator.serviceWorker.ready;
+  });
+  await page.reload();
+  await expect.poll(() => page.evaluate(() => Boolean(navigator.serviceWorker.controller))).toBe(true);
+
+  await context.setOffline(true);
+  await page.reload();
+  await expect(page.locator('#home')).toHaveClass(/active/);
+  await expect.poll(() => page.evaluate(() => typeof window.JSZip)).toBe('function');
+
+  await page.evaluate(() => go('settings'));
+  const imageBytes = Buffer.from('ASTER offline photo archive verification');
+  const sourceZip = new JSZip();
+  sourceZip.file('offline/one.jpg', imageBytes);
+  await page.locator('#photoZip').setInputFiles({
+    name: 'aster-offline-photos.zip',
+    mimeType: 'application/zip',
+    buffer: await sourceZip.generateAsync({ type: 'nodebuffer' })
+  });
+  await page.locator('#importPhotos').click();
+  await expect(page.locator('#photoImportStatus')).toContainText('1枚を追加したよ。合計 1枚');
+
+  const downloadPromise = page.waitForEvent('download');
+  await page.locator('#exportPhotos').click();
+  const download = await downloadPromise;
+  const bytes = await fs.promises.readFile(await download.path());
+  const exported = await JSZip.loadAsync(bytes, { checkCRC32: true });
+  expect(Object.values(exported.files).filter(file => !file.dir).map(file => file.name)).toEqual(['offline/one.jpg']);
+  expect(await exported.file('offline/one.jpg').async('nodebuffer')).toEqual(imageBytes);
 });
 
 test('a failed IndexedDB photo import transaction preserves the existing archive', async ({ page }) => {
