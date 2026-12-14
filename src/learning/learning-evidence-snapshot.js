@@ -180,7 +180,13 @@ function buildLearningEvidenceSnapshot(records, reviews, curricula, bosses, toda
       Array.isArray(record.curriculumRefs) &&
       record.curriculumRefs.some(ref => ref && subjectUnitIds.has(tupleKey(ref.curriculumId, ref.unitId)))
     );
-    const uniqueRecordKeys = new Set();\n    const uniqueRecords = subjectRecords.filter((record, index) => {\n      const key = record.id ? tupleKey('id', String(record.id)) : record;\n      if (uniqueRecordKeys.has(key)) return false;\n      uniqueRecordKeys.add(key);\n      return true;\n    });
+    const uniqueRecordKeys = new Set();
+    const uniqueRecords = subjectRecords.filter((record, index) => {
+      const key = record.id ? tupleKey('id', String(record.id)) : record;
+      if (uniqueRecordKeys.has(key)) return false;
+      uniqueRecordKeys.add(key);
+      return true;
+    });
     const subjectEventKeys = new Set();
     for (const review of sourceReviews) {
       for (const event of Array.isArray(review && review.history) ? review.history : []) {
