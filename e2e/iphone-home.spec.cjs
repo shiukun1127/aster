@@ -66,3 +66,23 @@ test('compact iPhone portrait keeps shortcuts and bottom navigation tappable', a
   }));
   expect(dimensions.content).toBeLessThanOrEqual(dimensions.viewport + 1);
 });
+
+test('landscape layout preserves the illustrated 16:9 home stage without clipping', async ({ page }) => {
+  await page.setViewportSize({ width: 844, height: 390 });
+  await page.goto('/');
+
+  await expect(page.locator('#home')).toHaveClass(/active/);
+  const stage = page.locator('.aster-home-v4');
+  await expect(stage).toBeVisible();
+  await expect(page.locator('.aster-v8-hero')).toBeVisible();
+  await expect(page.locator('.aster-v4-bottom')).toBeVisible();
+
+  const bounds = await stage.boundingBox();
+  expect(bounds).not.toBeNull();
+  expect(bounds.x).toBeGreaterThanOrEqual(0);
+  expect(bounds.y).toBeGreaterThanOrEqual(0);
+  expect(bounds.x + bounds.width).toBeLessThanOrEqual(845);
+  expect(bounds.y + bounds.height).toBeLessThanOrEqual(391);
+  expect(bounds.width / bounds.height).toBeGreaterThan(1.70);
+  expect(bounds.width / bounds.height).toBeLessThan(1.82);
+});
