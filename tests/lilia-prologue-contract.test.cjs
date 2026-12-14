@@ -44,7 +44,7 @@ test('the chosen route is reflected in Home dialogue and the existing canonical 
   assert.match(html, /id="asterHomeDialogue"/);
   assert.match(html, /function updateAsterHome\(\)[\s\S]{0,1800}readLiliaPrologueMemory\(\)/);
   assert.match(html, /openStory\('prologue'\)/);
-  assert.match(worker, /const CACHE='aster-shell-v82'/);
+  assert.match(worker, /const CACHE='aster-shell-v83'/);
 });
 
 test('the visible Home dialogue exposes a working companion-talk control and updates its active copy', () => {
