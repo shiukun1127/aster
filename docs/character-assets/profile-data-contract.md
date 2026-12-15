@@ -106,3 +106,18 @@ Regression fixtures must cover:
 - Record creation/edit association around line 1140.
 - `validateBackup` around line 1178.
 - Product requirements: Issue #32, revised landscape-first profile UX section.
+
+## 9. Character-art registry dependency — do not create a parallel manifest
+
+A separate audit of the currently open asset work found:
+- PR #156 (`creative/character-asset-manifest-v1`) is open, Draft, and targets main. It adds `docs/character-assets/asset-manifest.json`, `usage-matrix.md`, and the documentation index.
+- PR #182 (`docs/character-asset-audit-corrections-20261213`) is open, Draft, and stacked on PR #156. It corrects the same canonical manifest and usage matrix.
+- Both are unmerged. Their manifest status is inventory-only: source attachment references and planned paths are not local runtime files, approved hero assets, or proof of offline readiness.
+
+Profile integration must consume the eventual canonical `asset-manifest.json` identity/key and ownership contract after PR #156/#182 are reconciled. Do not add another asset manifest or treat `plannedPath` as an existing file. In particular, current main only returns `assets/lilia.webp` as character-specific art from `characterArt()`; the other 11 currently fall back to generated `portraitSvg()`. The profile hero cannot claim full official art coverage until the actual local binary, alpha/opaque handling, correct character binding, renderer use, and offline path are verified.
+
+Ownership boundaries remain:
+- Character data: `PARTY` / `COMPANION_PROFILES`.
+- Artwork identity/provenance: canonical manifest in PR #156, corrected by PR #182.
+- Profile layout and behavior: Issue #32 / PR #240 design branch.
+- Local asset resolution and offline caching: Issue #34 and the Service Worker owner.
