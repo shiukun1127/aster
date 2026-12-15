@@ -661,8 +661,49 @@ test('practice result capture stores validated unit evidence and refreshes Home 
     unitBreakdown: [{ curriculumId: 'math-book', unitId: 'diff-unit', questionCount: 10, correctCount: 2 }]
   });
   await expect(page.locator('#practiceEvidenceList')).toContainText('2/10問');
-  await expect(page.locator('#homeCommandRecommendations')).toContainText('微分');
+  await page.evaluate(() => go('home'));
+  await expect(page.locator('#homeV4Recommendations')).toBeVisible();
+  await expect(page.locator('#homeV4Recommendations')).toContainText('微分');
 });
+
+test('a failed practice-evidence save leaves the evidence log and active Home recommendation unchanged', async ({ page }) => {
+  await page.addInitScript(() => {
+    const now = new Date();
+    const today = [now.getFullYear(), String(now.getMonth() + 1).padStart(2, '0'), String(now.getDate()).padStart(2, '0')].join('-');
+    localStorage.setItem('aster-data-v1', JSON.stringify({
+      records: [], reports: [], bosses: [], studyTasks: [], reviews: [],
+      practiceEvents: [],
+      curricula: [{
+        id: 'math-book', subject: '数学', name: '青チャート 数学II',
+        units: [{ id: 'diff-unit', name: '微分' }]
+      }]
+    }));
+  });
+  await page.goto('/');
+  await page.evaluate(() => go('record'));
+  await page.locator('#practiceUnitRef').selectOption('math-book|diff-unit');
+  await page.locator('#practiceQuestionCount').fill('10');
+  await page.locator('#practiceCorrectCount').fill('2');
+  await page.locator('#practiceRetryCount').fill('1');
+  await page.locator('#practiceHintCount').fill('0');
+  await page.evaluate(() => {
+    const original = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (key, value) {
+      if (key === 'aster-data-v1') throw new DOMException('quota exceeded', 'QuotaExceededError');
+      return original.call(this, key, value);
+    };
+  });
+  await page.locator('#practiceEvidenceForm').getByRole('button', { name: '演習結果を保存' }).click();
+
+  const stored = await page.evaluate(() => JSON.parse(localStorage.getItem('aster-data-v1') || '{}'));
+  expect(stored.practiceEvents).toEqual([]);
+  await expect(page.locator('#practiceSessionCount')).toHaveText('0件');
+  await page.evaluate(() => go('home'));
+  await expect(page.locator('#homeV4Recommendations')).toBeVisible();
+  await expect(page.locator('#homeV4Recommendations')).toContainText('演習や復習を記録すると');
+  await expect(page.locator('#homeV4Recommendations')).not.toContainText('微分');
+});
+
 
 test('home shows read-only due-review recommendations and adds a chosen item exactly once', async ({ page }) => {
   await page.addInitScript(() => {
