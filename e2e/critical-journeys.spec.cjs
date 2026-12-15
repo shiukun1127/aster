@@ -635,7 +635,7 @@ test('home shows read-only due-review recommendations and adds a chosen item exa
 
   const recommendation = page.locator('#homeCommandRecommendations');
   await expect(recommendation).toContainText('微分の基本問題');
-  const add = recommendation.getByRole('button', { name: '今日の計画に追加' });
+  const add = recommendation.locator('button[data-action="addHomeRecommendation"]');
   await expect(add).toBeVisible();
 
   const afterViewing = await page.evaluate(() => JSON.parse(localStorage.getItem('aster-data-v1') || '{}').studyTasks);
@@ -671,7 +671,7 @@ test('a failed save while adding a home recommendation leaves the existing plan 
   });
   await page.goto('/');
   await page.evaluate(() => go('home'));
-  const add = page.locator('#homeCommandRecommendations').getByRole('button', { name: '今日の計画に追加' });
+  const add = page.locator('#homeCommandRecommendations button[data-action="addHomeRecommendation"]');
   await expect(add).toBeVisible();
   await page.evaluate(() => {
     const original = Storage.prototype.setItem;
