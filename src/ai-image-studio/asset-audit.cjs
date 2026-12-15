@@ -35,18 +35,23 @@ function auditAssetInventory({ manifest, files, runtimeReferences } = {}) {
     if (!isObject(character) || !Array.isArray(character.assets)) continue;
     for (const asset of character.assets) {
       if (isObject(asset) && typeof asset.assetId === 'string') {
-        records.push({ ...asset, characterId: character.characterId });
+        records.push({ ...asset, characterId: character.characterId, manifestRecord: true });
       }
     }
   }
 
+  const currentMainAssets = Array.isArray(manifest.currentMainAssets) ? manifest.currentMainAssets
+    .filter(asset => isObject(asset) && typeof asset.assetId === 'string' && safeRelativePath(asset.path))
+    .map(asset => ({ ...asset, plannedPath: asset.path, localizationStatus: asset.existsOnMain ? 'localized' : 'pending', manifestRecord: false })) : [];
+  const allEntries = [...records, ...currentMainAssets];
+
   const ids = new Map();
-  for (const asset of records) {
+  for (const asset of allEntries) {
     ids.set(asset.assetId, (ids.get(asset.assetId) || 0) + 1);
   }
 
   const fileSet = new Set(files);
-  const manifestPaths = new Set(records.filter(asset => safeRelativePath(asset.plannedPath)).map(asset => asset.plannedPath));
+  const manifestPaths = new Set(allEntries.filter(asset => safeRelativePath(asset.plannedPath)).map(asset => asset.plannedPath));
   const localizedMissingFiles = records
     .filter(asset => asset.localizationStatus === 'localized' && safeRelativePath(asset.plannedPath) && !fileSet.has(asset.plannedPath))
     .map(asset => ({ assetId: asset.assetId, characterId: asset.characterId, path: asset.plannedPath }));
