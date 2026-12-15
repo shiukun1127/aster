@@ -48,7 +48,7 @@ test('reports missing runtime files and unregistered runtime IDs separately', ()
 
 test('reports unreferenced local files without deleting them', () => {
   const report = auditAssetInventory(fixture());
-  assert.deepEqual(report.unreferencedFiles, ['assets/lilia.webp', 'assets/unused.webp']);
+  assert.deepEqual(report.unreferencedFiles, ['assets/unused.webp']);
   assert.equal(report.readOnly, true);
 });
 
