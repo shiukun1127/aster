@@ -703,6 +703,65 @@ test('weekly learning report counts review completions by history date, not only
 });
 
 
+test('completing a legacy review without history records it and refreshes Home and weekly report', async ({ page }) => {
+  const today = await page.evaluate(() => {
+    const d = new Date();
+    return [d.getFullYear(), String(d.getMonth() + 1).padStart(2, '0'), String(d.getDate()).padStart(2, '0')].join('-');
+  });
+  await page.addInitScript((date) => {
+    localStorage.setItem('aster-data-v1', JSON.stringify({
+      records: [], reports: [], bosses: [], studyTasks: [],
+      reviews: [{
+        id: 'legacy-review', subject: '数学', title: '履歴未設定の復習',
+        dueDate: date, step: 0, completed: false
+      }]
+    }));
+  }, today);
+  await page.goto('/');
+  await expect(page.locator('#homeV4Recommendations')).toContainText('履歴未設定の復習');
+  await page.evaluate(() => go('record'));
+  await page.locator('[data-action="completeReview"][data-id="legacy-review"]').click();
+
+  const stored = await page.evaluate(() => JSON.parse(localStorage.getItem('aster-data-v1') || '{}'));
+  expect(stored.reviews[0].history).toHaveLength(1);
+  expect(stored.reviews[0].history[0]).toMatchObject({ date: today, dueDate: today });
+  expect(stored.reviews[0]).toMatchObject({ step: 1, completed: false });
+  await expect(page.locator('#homeV4Recommendations')).not.toContainText('履歴未設定の復習');
+
+  await page.evaluate(() => go('report'));
+  await expect(page.locator('#weeklyReport')).toContainText('復習実施 1回');
+});
+
+test('a failed review completion save restores a legacy review without adding history', async ({ page }) => {
+  await page.addInitScript(() => {
+    const d = new Date();
+    const today = [d.getFullYear(), String(d.getMonth() + 1).padStart(2, '0'), String(d.getDate()).padStart(2, '0')].join('-');
+    localStorage.setItem('aster-data-v1', JSON.stringify({
+      records: [], reports: [], bosses: [], studyTasks: [],
+      reviews: [{
+        id: 'legacy-review-rollback', subject: '英語', title: '保存失敗する復習',
+        dueDate: today, step: 0, completed: false
+      }]
+    }));
+  });
+  await page.goto('/');
+  await page.evaluate(() => go('record'));
+  await page.evaluate(() => {
+    const original = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (key, value) {
+      if (key === 'aster-data-v1') throw new DOMException('quota exceeded', 'QuotaExceededError');
+      return original.call(this, key, value);
+    };
+  });
+  await page.locator('[data-action="completeReview"][data-id="legacy-review-rollback"]').click();
+
+  const stored = await page.evaluate(() => JSON.parse(localStorage.getItem('aster-data-v1') || '{}'));
+  expect(stored.reviews[0]).toMatchObject({ step: 0, completed: false });
+  expect(stored.reviews[0].history).toBeUndefined();
+  await expect(page.locator('#reviewPlanner')).toContainText('保存失敗する復習');
+});
+
+
 test('a failed practice-evidence save leaves the evidence log and active Home recommendation unchanged', async ({ page }) => {
   await page.addInitScript(() => {
     const now = new Date();
