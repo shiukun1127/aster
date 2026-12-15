@@ -73,3 +73,12 @@ test('reduced-motion preferences are respected', () => {
   has(/@media\(prefers-reduced-motion:reduce\)/,
     'reduced-motion media query exists');
 });
+
+test('mobile companion portraits preserve the complete character composition', () => {
+  has(/\.party-portrait \.character-art-image,[\s\S]*?\.profile-portrait \.character-art-image\{[\s\S]*?object-fit:contain/,
+    'party and profile character artwork use contain instead of cropping the full-body image');
+  has(/\.profile-portrait \.character-art-image\{[\s\S]*?max-width:280px/,
+    'profile portrait remains bounded within the sheet');
+  has(/@media\(max-width:380px\)[\s\S]*?\.party-portrait \.character-art-image\{[\s\S]*?padding:6px 4px 0/,
+    'narrow iPhone layouts retain portrait breathing room');
+});
