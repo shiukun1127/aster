@@ -642,3 +642,31 @@ test('suppresses a recently planned unit until newer explicit practice evidence 
   assert.equal(refreshed.tasks.length, 1);
   assert.equal(refreshed.tasks[0].recommendationSource, 'practice');
 });
+
+
+test('keeps the unit trend explanation visible when subject mock-goal context is applied', () => {
+  const result = buildEvidenceBasedDailyPlan({
+    practiceEvents: [
+      event({ id: 'trend-old', date: '2026-12-03', correctCount: 2 }),
+      event({ id: 'trend-new', date: today, correctCount: 5 })
+    ],
+    reviews: [],
+    today,
+    availableMinutes: 25,
+    mockTargets: { 英語: 80 },
+    mockResults: [{ date: today, subjectScores: { 英語: 60 } }],
+    planBuilder: candidates => ({
+      tasks: candidates.map(candidate => ({
+        subject: candidate.subject, title: candidate.title, minutes: 25
+      }))
+    })
+  });
+  assert.equal(result.valid, true);
+  assert.equal(result.tasks.length, 1);
+  const task = result.tasks[0];
+  assert.equal(task.evidence.subjectGoal.gapPoints, 20);
+  assert.ok(task.reasons.some(reason => /改善/.test(reason)));
+  assert.ok(task.reasons.some(reason => /目標まで20pt/.test(reason)));
+  assert.ok(task.reasons.some(reason => /最終記録/.test(reason)));
+  assert.equal(task.reasons[0].includes('正答率'), true);
+});
