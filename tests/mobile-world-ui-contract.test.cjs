@@ -179,6 +179,13 @@ test('companion profile reflects and edits the current party composition', () =>
   has(/!joined&&members\.length>=3/, 'party action respects the three-member limit');
 });
 
+test('companion profile can assign an existing party member as leader', () => {
+  has(/id="profileLeaderButton"/, 'profile includes a leader assignment action');
+  has(/leaderButton\.disabled=locked\|\|!joined\|\|leader/, 'leader action is disabled for locked, unjoined, or current leader companions');
+  has(/leaderButton\.onclick=\(\)=>\{chooseCompanion\(id\);openCompanionProfile\(id\)\}/, 'leader action reuses existing persistence and refreshes profile state');
+  has(/leaderButton\.textContent=leader\?'★ リーダーに設定中':'リーダーにする ★'/, 'profile identifies the active leader');
+});
+
 test('home party characters display their existing bond level', () => {
   has(/let bond=companionBond\(ch\.id\);return '<button class="home-hero-character/,
     'home character cards derive their bond from existing records');
