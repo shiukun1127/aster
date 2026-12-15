@@ -780,6 +780,7 @@ test('home task and review actions keep hostile persisted IDs inert', async ({ p
 
 
 test('portrait home fills iPhone viewport, keeps controls separated, and opens the canonical Lilia prologue', async ({ page }) => {
+  // Exercise the 67% recommendation placement at tall portrait sizes and the compact overrides below 740px.
   for (const viewport of [{ width: 390, height: 844 }, { width: 375, height: 667 }]) {
     await page.setViewportSize(viewport);
     await page.goto('/');
