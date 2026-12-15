@@ -437,7 +437,7 @@ function buildEvidenceBasedDailyPlan({
     return {
       ...candidate,
       score: Math.min(1000, Math.round(candidate.score + gapBonus)),
-      reasons: [...candidate.reasons.slice(0, 1), '最新模試は目標まで' + goal.gapPoints + 'pt（科目単位の参考情報）'],
+      reasons: [candidate.reasons[0], '最新模試は目標まで' + goal.gapPoints + 'pt（科目単位の参考情報）', ...candidate.reasons.slice(1)],
       evidence: { ...candidate.evidence, subjectGoal: { ...goal, appliedBonus: gapBonus } }
     };
   }).sort((a, b) => {
@@ -539,6 +539,7 @@ function buildEvidenceBasedDailyPlan({
       ...task,
       recommendationSource: candidate.source,
       evidence: candidate.evidence,
+      ...(Array.isArray(candidate.reasons) ? { reasons: candidate.reasons.slice() } : {}),
       ...(candidate.curriculumRefs ? { curriculumRefs: candidate.curriculumRefs } : {}),
       ...(candidate.reviewId ? { reviewId: candidate.reviewId } : {})
     };
