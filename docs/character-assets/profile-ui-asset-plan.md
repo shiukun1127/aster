@@ -149,3 +149,23 @@ Before production:
 - Reduced-motion and forced-colors modes remain usable.
 
 This is a source-level contract audit only. No browser, screen-reader, physical iPhone Safari, or production runtime verification is claimed.
+
+
+## 2026-12-16 — 12-person fixture and responsive roster corrections
+
+The static DOM fixture has been expanded to show all 12 canonical companions from main's `PARTY` order, with their existing names and role labels. The fixture's visible introductory text now uses Lilia's existing `PARTY.desc`; the previous invented species, bond number/progress, episode title and quote have been removed. Bond and episode rows are explicitly described as existing-data-driven placeholders rather than fabricated values.
+
+### Layout changes
+- Added a compact top bar for Back, archive title, selected index and previous/next affordances.
+- Expanded the roster from five sample entries to all 12 characters. The roster list is independently scrollable; it does not attempt to show twelve large portraits.
+- Kept the hero stage as a placeholder. No character art is falsely represented as approved or available.
+- The 667×375 compact layout now exposes the roster opener at the 700px breakpoint; previously the opener only appeared at 560px and could be absent at the 667px target.
+- Corrected the CSS cascade so the compact roster opener, close control and backdrop defaults are declared before the responsive overrides. The open-state backdrop can therefore display when the drawer is open.
+
+### Semantics and implementation status
+- The four profile controls in this static fixture are ordinary illustrative buttons with one visual active class. They no longer claim `tablist` / `tab` / `tabpanel` semantics before keyboard navigation and panel switching exist.
+- The compact roster script now exposes a dialog role only while the compact drawer is open, with complementary role otherwise; it includes Escape, focus return, Tab cycling and background inertness as fixture behavior.
+- The fixture still does not implement real character selection, favorite/party mutation, tabs, bond, story, or talk. It is not production UI and has not been browser- or iPhone-verified.
+
+### Art production gate remains unchanged
+The source manifest in PR #182 records Kael's official full-body reference as 1024×1536 RGBA with transparency, but this is not a profile-purpose half-body asset. The actual profile hero art remains a separate pilot deliverable. Do not lock final canvas dimensions, crop-safe bounds or visual scale until the Kael hero container is reviewed at the target landscape viewport. No art batch generation is authorized by this fixture update.
