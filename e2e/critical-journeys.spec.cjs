@@ -492,3 +492,57 @@ test('Lilia campfire dialog supports Escape and restores focus to its opener', a
   await expect(dialog).toBeHidden();
   await expect(opener).toBeFocused();
 });
+
+test('companion archive search finds companions by name and role metadata', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(() => go('party'));
+
+  const search = page.getByRole('searchbox', { name: '仲間を検索' });
+  await expect(search).toBeVisible();
+  await expect(page.locator('#companionIndexCount')).toHaveText('12 / 12人');
+
+  await search.fill('カイル');
+  await expect(page.locator('#companionIndexCount')).toHaveText('1 / 12人');
+  await expect(page.locator('#partyGrid .party-card')).toHaveCount(1);
+  await expect(page.locator('#partyGrid .party-card')).toContainText('カイル');
+
+  await search.fill('王立図書館');
+  await expect(page.locator('#companionIndexCount')).toHaveText('1 / 12人');
+  await expect(page.locator('#partyGrid .party-card')).toContainText('ミラ');
+
+  await page.getByRole('button', { name: '検索をクリア' }).click();
+  await expect(search).toHaveValue('');
+  await expect(page.locator('#companionIndexCount')).toHaveText('12 / 12人');
+});
+
+test('companion archive filters and empty-state recovery stay synchronized', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(() => go('party'));
+
+  const filter = name => page.locator('.companion-filters [data-filter="' + name + '"]');
+  await filter('available').click();
+  await expect(filter('available')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#companionIndexCount')).toHaveText('2 / 12人');
+  await expect(page.locator('#partyGrid .party-card')).toHaveCount(2);
+
+  await filter('locked').click();
+  await expect(filter('locked')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#companionIndexCount')).toHaveText('10 / 12人');
+  await expect(page.locator('#partyGrid .party-card')).toHaveCount(10);
+
+  await filter('party').click();
+  await expect(filter('party')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#companionIndexCount')).toHaveText('1 / 12人');
+  await expect(page.locator('#partyGrid .party-card')).toHaveCount(1);
+  await expect(page.locator('#partyGrid .party-card')).toContainText('リリア');
+
+  await page.getByRole('searchbox', { name: '仲間を検索' }).fill('該当する仲間はいない検索語');
+  await expect(page.locator('.companion-index-empty')).toBeVisible();
+  await expect(page.locator('#companionIndexCount')).toHaveText('0 / 12人');
+  await page.getByRole('button', { name: '図鑑をすべて表示' }).click();
+
+  await expect(page.locator('#companionSearch')).toHaveValue('');
+  await expect(filter('all')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#companionIndexCount')).toHaveText('12 / 12人');
+  await expect(page.locator('#partyGrid .party-card')).toHaveCount(12);
+});
