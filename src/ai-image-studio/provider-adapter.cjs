@@ -18,6 +18,20 @@ function deepFreeze(value) {
   return value;
 }
 
+function matchesImageSignature(mimeType, bytes) {
+  if (mimeType === 'image/png') {
+    return bytes.length >= 8 && bytes.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]));
+  }
+  if (mimeType === 'image/jpeg') {
+    return bytes.length >= 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff;
+  }
+  if (mimeType === 'image/webp') {
+    return bytes.length >= 12 && bytes.toString('ascii', 0, 4) === 'RIFF' &&
+      bytes.toString('ascii', 8, 12) === 'WEBP';
+  }
+  return false;
+}
+
 function decodeBase64Image(candidate, maxImageBytes) {
   if (!isPlainObject(candidate)) throw new Error('provider_candidate_must_be_object');
   const keys = Object.keys(candidate);
@@ -30,7 +44,7 @@ function decodeBase64Image(candidate, maxImageBytes) {
     throw new Error('provider_candidate_invalid');
   }
   const bytes = Buffer.from(candidate.base64, 'base64');
-  if (bytes.length === 0 || bytes.length > maxImageBytes || bytes.toString('base64') !== candidate.base64) {
+  if (bytes.length === 0 || bytes.length > maxImageBytes || bytes.toString('base64') !== candidate.base64 || !matchesImageSignature(candidate.mimeType, bytes)) {
     throw new Error('provider_candidate_size_or_encoding_invalid');
   }
   return Object.freeze({ mimeType: candidate.mimeType, base64: candidate.base64, byteLength: bytes.length });
@@ -70,7 +84,7 @@ function createImageProviderAdapter(options = {}) {
         typeof job.externalProcessingConsent.grantedAt !== 'string' ||
         !Number.isFinite(Date.parse(job.externalProcessingConsent.grantedAt)) ||
         typeof job.externalProcessingConsent.providerDisclosure !== 'string' ||
-        job.externalProcessingConsent.providerDisclosure.trim().length < 3) {
+        job.externalProcessingConsent.providerDisclosure.trim().length < 3 ||\n        !job.externalProcessingConsent.providerDisclosure.toLowerCase().includes(providerName.toLowerCase())) {
       throw new Error('external_image_processing_consent_required');
     }
     if (typeof job.prompt !== 'string' || job.prompt.trim().length < 1 || job.prompt.length > 4000) {
