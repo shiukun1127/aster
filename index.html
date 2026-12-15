@@ -771,6 +771,17 @@ body:has(#home.active) .top,body:has(#home.active) .footer,body:has(#home.active
 .aster-v4-dialogue .lilia-prologue-open{position:absolute!important;right:2.5%;bottom:12%;display:block;padding:5px 9px;border:1px solid #b79b68;border-radius:10px;background:linear-gradient(120deg,#5c4934,#80633d);color:#fff0cf;font-size:clamp(7px,1.25cqh,10px);font-weight:800;letter-spacing:.02em;box-shadow:0 2px 8px #080b18aa;z-index:2}
 .aster-v4-dialogue .lilia-prologue-memory{position:absolute;left:3%;right:35%;bottom:4%;display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:#80684a;font-size:clamp(5px,.95cqh,8px);line-height:1.2}
 @media(max-width:700px){.aster-v4-dialogue{width:37%;height:20%}.aster-v4-dialogue .lilia-prologue-open{right:2%;bottom:10%;padding:4px 6px}.aster-v4-dialogue .lilia-prologue-memory{right:36%}}
+
+/* AI2-HOME-FIX-20261215-01: render learning recommendations in the active Home, never the hidden legacy shell. */
+.aster-v4-goal{height:35%}
+.aster-v4-recommendation-heading{margin-top:6px;padding-top:5px;border-top:1px solid #dfc17e66;color:#f6dfaa;font-size:clamp(7px,1.45cqh,11px);letter-spacing:.08em}
+.aster-v4-home-recommendations{display:grid;gap:4px;margin-top:4px;max-height:34%;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.aster-v4-home-recommendations .home-cmd-recommendation{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px;padding:4px 0;border-top:1px solid #ffffff18;color:#fff2d5;font-size:clamp(6px,1.1cqh,9px);line-height:1.25}
+.aster-v4-home-recommendations .home-cmd-recommendation>span{min-width:0;overflow-wrap:anywhere}
+.aster-v4-home-recommendations .home-cmd-recommendation small{display:block;margin-top:2px;color:#d7c9a9;font-size:clamp(5px,.9cqh,7px)}
+.aster-v4-home-recommendations .home-cmd-recommendation button{min-height:24px;padding:3px 5px;border:1px solid #e4c985;border-radius:7px;background:linear-gradient(180deg,#3a4a7c,#1b2850);color:#fff1d4;font-size:clamp(5px,.9cqh,7px);font-weight:700;white-space:nowrap;cursor:pointer}
+.aster-v4-home-recommendations .home-cmd-empty{padding:3px 0;color:#d7c9a9;font-size:clamp(5px,.95cqh,7px);line-height:1.35}
+@media(max-width:700px){.aster-v4-goal{height:36%}.aster-v4-home-recommendations{max-height:35%}.aster-v4-home-recommendations .home-cmd-recommendation{gap:3px}}
 </style></head>
 <body><main class="shell">
 <header class="top"><div><div class="brand">ASTER</div><div class="eyebrow">受験の旅路 / 2027</div></div><button class="iconbtn" onclick="go('settings')" aria-label="設定">⚙</button></header>
@@ -818,6 +829,8 @@ body:has(#home.active) .top,body:has(#home.active) .footer,body:has(#home.active
     <div class="aster-v4-goal-progress"><span>達成率</span><b id="v3Percent">0%</b></div>
     <div class="aster-v4-goal-track"><i id="v3GoalBar"></i></div>
     <small id="v3GoalText">今日の目標 180分</small>
+     <div class="aster-v4-recommendation-heading">✦ 次のおすすめ</div>
+     <div id="homeCommandRecommendations" class="aster-v4-home-recommendations" aria-label="おすすめ学習" aria-live="polite"></div>
   </aside>
   <div class="aster-v4-event" onclick="go('quest')"><small>期間限定イベント</small><b>星灯祭の夜</b><span>特別ストーリー＆限定キャラ登場！</span></div>
   <div class="aster-v4-dialogue">
@@ -872,7 +885,7 @@ body:has(#home.active) .top,body:has(#home.active) .footer,body:has(#home.active
 <div class="home-command-grid">
 <article class="home-command-card"><div class="home-command-card-head"><b>▣ 今日の学習計画</b><button onclick="go('quest')">計画を編集 ↗</button></div><div id="homeCommandTasks"></div></article>
 <article class="home-command-card"><div class="home-command-card-head"><b>↻ 今日の復習</b><button onclick="go('quest')">復習一覧 ↗</button></div><div id="homeCommandReviews"></div></article>
-<article class="home-command-card home-command-focus"><div class="home-command-card-head"><b>✦ 次のおすすめ</b></div><div id="homeCommandNext"></div><div id="homeCommandRecommendations" class="home-command-recommendations" aria-live="polite"></div><button class="primary" type="button" onclick="go('record')">勉強を記録する →</button></article>
+<article class="home-command-card home-command-focus"><div class="home-command-card-head"><b>✦ 次のおすすめ</b></div><div id="homeCommandNext"></div><div id="legacyHomeCommandRecommendations" class="home-command-recommendations" aria-live="polite"></div><button class="primary" type="button" onclick="go('record')">勉強を記録する →</button></article>
 </div></section>
 <div class="home-event" onclick="go('quest')"><div class="event-seal">✦</div><div class="event-copy"><small>今週の特別依頼</small><b id="homeEventName">星屑の探索者</b><span id="homeEventProgress">クエストを確認する →</span></div><div class="event-arrow">›</div></div>
   <div class="home-companion" id="companionLine">✧「今日の一歩も、ちゃんと冒険の記録になるよ。」</div>
