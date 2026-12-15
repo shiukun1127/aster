@@ -10,6 +10,15 @@ on:
       - 'e2e/**'
       - 'playwright.config.cjs'
       - '.github/workflows/aster-browser.yml'
+  push:
+    branches: ["improve/**"]
+    paths:
+      - 'index.html'
+      - 'sw.js'
+      - 'manifest.json'
+      - 'e2e/**'
+      - 'playwright.config.cjs'
+      - '.github/workflows/aster-browser.yml'
   workflow_dispatch:
 
 permissions:
