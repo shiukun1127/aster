@@ -51,7 +51,7 @@ test('sends a bounded server-side image generation request and maps base64 outpu
 });
 
 test('requires explicit server-side opt-in and a secret key', () => {
-  assert.throws(() => createOpenAiImageGenerator({ apiKey: 'server-only-test-secret-key', model: 'gpt-image-2.6-flare' }), /explicit opt-in/);
+  assert.throws(() => createOpenAiImageGenerator({ apiKey: 'server-only-test-secret-key', model: 'gpt-image-2.6-flare' }), /explicit_opt_in/);
   assert.throws(() => createOpenAiImageGenerator({ allowExternalProcessing: true, model: 'gpt-image-2.6-flare' }), /apiKey/);
 });
 
