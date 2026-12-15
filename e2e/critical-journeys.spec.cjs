@@ -679,6 +679,8 @@ test('home shows read-only due-review recommendations and adds a chosen item exa
   expect(before).toEqual([]);
 
   const recommendation = page.locator('#homeCommandRecommendations');
+  await expect(page.locator('.aster-home-v4 #homeCommandRecommendations')).toBeVisible();
+  await expect(recommendation).toHaveCount(1);
   await expect(recommendation).toContainText('微分の基本問題');
   const add = recommendation.locator('button[data-action="addHomeRecommendation"]');
   await expect(add).toBeVisible();
