@@ -10,10 +10,10 @@ Do not generate PNG/JPG button art. Button text, focus, pressed, disabled, pendi
 
 Use these initial component dimensions from Issue #237:
 - Primary: 44px high, min-width 112px, horizontal padding 16px, 18px icon.
-- Secondary: 40px high, min-width 88px, horizontal padding 12px, 18px icon.
-- Compact: 36px high, min-width 72px, horizontal padding 10px, 16px icon.
+- Secondary and compact actions: minimum 44px interactive hit height; compact visual styling may remain restrained, but never shrink the touch target below 44px.
+- Tabs and story-row actions: minimum 44px interactive hit height.
 - Icon-only: 44×44px hit target, 20px glyph.
-- Header action: 36–40px high, 40px min-width, 18px icon.
+- Header action: minimum 44×44px hit target, 18px icon.
 - Maintain 6–8px spacing between adjacent actions.
 - Provide default, pressed, focus-visible, disabled and pending states.
 - Keep favorite separate from party membership. Do not show actions unsupported by the existing app.
