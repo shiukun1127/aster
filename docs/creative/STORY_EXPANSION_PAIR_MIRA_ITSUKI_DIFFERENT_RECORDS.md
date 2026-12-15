@@ -2,7 +2,7 @@
 
 > Status: PROPOSAL / AUTHOR REVIEW REQUIRED  
 > Canon: 未承認の制作案。正史・恒久的な関係性・新しい世界設定として扱わない。  
-> Source episodes: `mira-1`〜`mira-3)、`itsuki-1`〜`itsuki-3`  
+> Source episodes: `mira-1`〜`mira-3`、`itsuki-1`〜`itsuki-3`  
 > Source profiles: `docs/characters/mira.md`、`docs/characters/itsuki.md`  
 > Related: Issue #30（シーン会話）、Issue #52（仲間同士の関係性）、Issue #53（正史管理）、Issue #90（ストーリーID・進行・保存契約）  
 > Scope: 既存の「資料の扱いをめぐる議論」と相互の専門性への敬意を、共同編集の一場面として描く。実装・保存データ変更なし。
