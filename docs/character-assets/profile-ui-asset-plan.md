@@ -169,3 +169,82 @@ The static DOM fixture has been expanded to show all 12 canonical companions fro
 
 ### Art production gate remains unchanged
 The source manifest in PR #182 records Kael's official full-body reference as 1024×1536 RGBA with transparency, but this is not a profile-purpose half-body asset. The actual profile hero art remains a separate pilot deliverable. Do not lock final canvas dimensions, crop-safe bounds or visual scale until the Kael hero container is reviewed at the target landscape viewport. No art batch generation is authorized by this fixture update.
+
+
+## 2026-12-16 — Generated visual sheets mapped to the landscape profile design
+
+The two newly generated ASTER UI sheets are **visual reference sheets**, not production-ready sprite atlases. They expand the design vocabulary but do not replace this branch's HTML/CSS component approach or the canonical layout/data contracts in Issue #32 and Issue #237.
+
+### A. Screen placement map
+
+| Screen zone | Required elements | Source / implementation |
+|---|---|---|
+| Top bar | Back, archive title, 01/12, previous/next | Existing app navigation conventions + CSS buttons + SVG glyphs |
+| Left roster rail | 12 compact portrait rows, selected marker, optional role | Existing PARTY order/data + CSS roster rows; thumbnails only when approved assets exist |
+| Center hero stage | Character-specific half-body art, shared atmospheric backdrop, optional frame/ornament | Approved character PNG as its own layer; backdrop and ornaments separate; no text baked into art |
+| Right identity header | Name, epithet/title, role, short quote/intro, favorite | PARTY + COMPANION_PROFILES; favorite uses the existing single favorite ID |
+| Right tab bar | 人物 / 絆 / 物語 / 記録 | Four real HTML buttons with selected/focus/pressed states; implement full keyboard semantics before assigning tab roles |
+| Right tab body | Biography sections, bond progress, episode list, attributable study records | Existing canonical data/functions only; body scrolls independently |
+| Bottom actions | Talk, add/remove party, party count | Existing handlers after favorite/party separation is corrected; do not expose unsupported actions |
+| Overlays | Roster drawer at narrow landscape widths, loading/error/empty states | HTML/CSS and accessible dialog behavior; never a flattened screenshot |
+
+### B. New visual-sheet component mapping
+
+The generated sheets contain several repeated examples. Treat them as references for color, silhouette and ornament only; crop only individual assets that are genuinely useful, and do not add a second competing component system.
+
+| Visual-sheet element | Intended use | Production treatment |
+|---|---|---|
+| Long navy/gold action button bodies | Primary/secondary action appearance | Rebuild as CSS; keep labels as live text |
+| Circular arrow / heart / party / talk / book icons | Small action glyphs | Prefer the existing app sprite or the branch SVG sprite; compare before adding any new glyph |
+| Four ornate profile tabs | Tab visual direction | CSS tabs with live labels and programmatic selected state |
+| NEW / read / unread / locked badges | Episode/status markers | CSS badge + live text/icon; derive from actual data |
+| R / SR / SSR and level emblems | Existing rank/level display only where the data already exists | Reuse only if that exact field is part of this screen's canonical data; do not introduce new rarity/progression |
+| Bond/EXP/progress gauge examples | Gauge frame and color direction | Fixed frame only if useful; fill width, numeric value and level are rendered dynamically |
+| Story episode rows | Episode list visual direction | HTML/CSS rows driven by COMPANION_EPISODES and db.storyRead |
+| Large rectangular information frames | Hero/info panel ornament | Prefer CSS borders/gradients or SVG nine-slice; avoid rasterizing variable-size panels |
+| Star rings, sparkles, feathers, light streaks | Optional decorative overlays | Separate transparent assets only after alpha inspection; keep decorative layers low-contrast and non-interactive |
+| Background texture samples | Shared atmosphere | Separate backdrop candidate; never use the whole sheet as a screen background |
+
+### C. Dynamic components — do not crop these as finished images
+
+- Bond progress: render the existing companionBond(id) result. The track is static CSS; the fill is a percentage width computed from the returned current/next threshold; show the numeric minutes and level as live text.
+- EXP / generic progress: only show a progress metric if a canonical data source exists for this screen. The generated sheet's sample values are not ASTER data.
+- Bond milestones: render the real milestone sequence and current state from existing bond/story data. Do not assume that Lv.1–Lv.5 is the actual complete level range; the audited bond function currently caps at level 10.
+- Story state: derive locked/unlocked/read/unread from the existing character threshold, episode unlock threshold and db.storyRead[episodeId]. Never encode the state into a static card image.
+- Toggle and checkbox: native buttons/inputs with accessible state, not static sprites.
+- Rank / level / badges: use live text and state classes; only use a fixed emblem as decoration where the underlying canonical data actually exists.
+- Hover is desktop-only enhancement. Touch devices prioritize default, pressed, focus-visible and disabled/pending states.
+
+### D. Asset extraction and acceptance rules
+
+1. Keep each generated sheet as a source reference until individual crops are supplied and reviewed; no generated sheet is yet a repository asset or a canonical manifest entry.
+2. Do not infer transparency from a dark background or checkerboard-like appearance. Inspect the actual file mode and alpha channel; a visual preview alone is not proof of RGBA transparency.
+3. If an extracted crop has a baked background, do not label it transparent. Either use it as a deliberately opaque rectangular texture where appropriate or reject it for layered UI use.
+4. Remove baked-in labels, numbers, sample values and decorative text from any candidate intended for reusable components. Prefer recreating labels in HTML.
+5. Each crop must have a clear purpose, stable filename, dimensions, format, alpha status, source-sheet provenance and intended component recorded before integration.
+6. Do not crop multiple visually similar versions when one CSS component with state classes is sufficient.
+7. Do not import these raster crops into index.html until the user has supplied/approved the individual crops and the canonical asset-manifest owner has reconciled the destination path.
+8. Any decorative PNG must remain optional: failure to load it must not block selection, tabs, party actions, story reading or scrolling.
+
+### E. First implementation design decisions
+
+- Keep the current landscape-first three-zone structure from Issue #32: left roster, center hero stage, right information panel.
+- Keep the roster, hero and information panel as independent layout regions; only the roster and right tab body may scroll.
+- Use one shared dark-indigo surface system with restrained gold emphasis. Reserve bright gold glow for selected/current states; do not make every border glow.
+- Character artwork, shared background, UI frame, decorative effects and all text remain separate layers.
+- Use CSS for button bodies, tab bodies, badges, progress tracks/fills, story rows, switches, checkboxes and responsive layout. Use SVG for scalable icons/ornaments when the existing sprite cannot be reused.
+- Do not add combat stats, equipment, rarity progression, new bond rewards, gift currencies or any feature implied only by the generated art sheet.
+
+### F. Remaining design gates before runtime integration
+
+- [ ] User-provided individual crops are inventoried with exact filenames and alpha status.
+- [ ] Existing main icon sprite is visually compared with the candidate SVG sprite; duplicate icons are removed.
+- [ ] 844×390, 740×360 and 667×375 fixture screenshots are reviewed in a real browser.
+- [ ] 667×375 roster drawer behavior is verified with keyboard/focus and touch.
+- [ ] Four tab panels have a stable content contract and no invented sample values.
+- [ ] Dynamic bond and story states are mapped to canonical data.
+- [ ] Favorite/party separation and story read-state consistency have an approved implementation plan.
+- [ ] The generated background candidate is reviewed in the actual three-zone layout.
+- [ ] Canonical manifest and Service Worker ownership are agreed before any production asset is registered.
+
+Status: design mapping only. No generated crop, runtime integration, manifest update, Service Worker change, save-data change, or main-branch modification is claimed by this section.
