@@ -67,8 +67,8 @@ Required implementation: make both entry points call the same episode-opening fu
 ## 5. Save / backup compatibility boundary
 
 - Primary save is the existing `db` object in localStorage via `load()` / `save()`.
-- `validateBackup()` validates `partyMembers` only as an array of strings; helper normalization later filters invalid IDs, de-duplicates and truncates to 3.
-- It does not currently explicitly validate `favoriteCompanion`, `storyRead`, `companionEpisodeIndex`, `companionBondScenes`, or `companionTalks`.
+- The inspected main `validateBackup()` validates `partyMembers` as an array of strings and validates each record's optional `companions` as known character IDs. It does not itself enforce party uniqueness/size or validate the favorite/story/talk progression maps; `partyMembers()` later filters unknown IDs, de-duplicates, truncates to 3 and enforces at least one member.
+- `db.storyRead` is shape-overloaded in current main: chapter story code uses an array with `.includes(chapterId)`, while companion archive code reads/writes it as an object keyed by episode ID. Do not casually migrate this field. Preserve both existing consumer behaviors or design an explicit backward-compatible split only after tests.
 - Existing records may omit `companions`; do not backfill these to the current party, because that would fabricate historical attribution.
 - No schema version bump, key rename, destructive migration, or new duplicated state is justified for the profile UI.
 
@@ -121,3 +121,9 @@ Ownership boundaries remain:
 - Artwork identity/provenance: canonical manifest in PR #156, corrected by PR #182.
 - Profile layout and behavior: Issue #32 / PR #240 design branch.
 - Local asset resolution and offline caching: Issue #34 and the Service Worker owner.
+
+## 10. Existing CI baseline — regression gate currently blocked
+
+A read-only check of the existing Actions run for main commit `fa52f5c6b1f1af2af0300d6a7ae53b36cc1d99e6` found the `ASTER quality gates` workflow failed. The `npm test` job reports 6 passing and 2 failing test files because both `tests/backup-restore-safety.test.cjs` and `tests/persistence-schema.test.cjs` immediately fail to import missing `../src/learning/practice-evidence.js`.
+
+The persistence test source also expects `validateStoredCollections`, `PERSISTED_STATE_FIELDS`, and `archiveStoryRead` behavior that are not present in the inspected main `index.html` blob (SHA `ff5b05a63aa61c4be1aabe73c36c4fbf65d7cb3a`). Treat this as a separate existing test/source synchronization issue; do not claim profile regression tests pass while this baseline is red. The profile implementation should add narrowly scoped tests once the foundation/test baseline is repaired or isolated. No CI rerun was triggered by this audit.
