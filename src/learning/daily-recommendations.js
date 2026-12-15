@@ -539,6 +539,7 @@ function buildEvidenceBasedDailyPlan({
       ...task,
       recommendationSource: candidate.source,
       evidence: candidate.evidence,
+      ...(Array.isArray(candidate.reasons) ? { reasons: candidate.reasons.slice() } : {}),
       ...(candidate.curriculumRefs ? { curriculumRefs: candidate.curriculumRefs } : {}),
       ...(candidate.reviewId ? { reviewId: candidate.reviewId } : {})
     };
