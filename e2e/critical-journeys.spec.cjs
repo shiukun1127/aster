@@ -630,6 +630,34 @@ test('home shows read-only due-review recommendations and adds a chosen item exa
   });
   await page.goto('/');
   await page.evaluate(() => go('home'));
+  const recommendationDiagnostic = await page.evaluate(() => {
+    const db = JSON.parse(localStorage.getItem('aster-data-v1') || '{}');
+    const api = window.ASTER && window.ASTER.learning && window.ASTER.learning.dailyPlanIntegration;
+    const direct = api && typeof api.buildAsterDailyPlanPreview === 'function'
+      ? api.buildAsterDailyPlanPreview({
+          db,
+          today: [new Date().getFullYear(), String(new Date().getMonth() + 1).padStart(2, '0'), String(new Date().getDate()).padStart(2, '0')].join('-'),
+          availableMinutes: 90,
+          planBuilder: candidates => ({ tasks: candidates.map(candidate => ({ ...candidate, minutes: 25 })) })
+        })
+      : null;
+    return {
+      storedReviews: db.reviews,
+      apiAvailable: Boolean(api),
+      apiKeys: api ? Object.keys(api) : [],
+      directPreview: direct && {
+        valid: direct.valid,
+        reason: direct.reason || null,
+        source: direct.source || null,
+        diagnostics: direct.diagnostics || null,
+        taskCount: Array.isArray(direct.tasks) ? direct.tasks.length : null
+      },
+      homeBuilderTaskCount: typeof window.asterBuildHomeLearningRecommendations === 'function'
+        ? window.asterBuildHomeLearningRecommendations().length
+        : null
+    };
+  });
+  console.info('ASTER_HOME_RECOMMENDATION_DIAGNOSTIC', JSON.stringify(recommendationDiagnostic));
   const before = await page.evaluate(() => JSON.parse(localStorage.getItem('aster-data-v1') || '{}').studyTasks);
   expect(before).toEqual([]);
 
