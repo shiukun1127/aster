@@ -744,3 +744,66 @@ test('companion bond milestone scenes unlock once at levels 2, 4, 6, 8, and 10',
   expect(afterReload.companionBondScenes.lilia).toEqual([2, 4, 6, 8, 10]);
   expect(afterReload.companionTalks.lilia).toBe(6);
 });
+
+test('companion bond recalculates after a study record is edited and deleted', async ({ page }) => {
+  const today = new Date().toISOString().slice(0, 10);
+  await seedCompanionProgress(page, [{
+    id: 'lilia-edit-delete-bond', date: today, subject: '英語', content: 'Bond recalculation lifecycle',
+    minutes: 119, difficulty: 'normal', memo: '', companions: ['lilia']
+  }]);
+
+  await page.goto('/');
+  await page.evaluate(() => go('party'));
+  await page.locator('#partyGrid [data-action="openCompanionProfile"][data-id="lilia"]').click();
+  await expect(page.locator('#profileBondLevel')).toHaveText('絆 Lv.1');
+  await expect(page.locator('#profileBondDetail')).toContainText('合計 119分');
+
+  // Editing the existing record must preserve its companion assignment and
+  // immediately recalculate the bond from 119 to 120 minutes.
+  await page.evaluate(() => go('record'));
+  await page.locator('#recordList [data-action="editRecord"][data-id="lilia-edit-delete-bond"]').click();
+  await expect(page.locator('#editId')).toHaveValue('lilia-edit-delete-bond');
+  await expect(page.locator('#rMinutes')).toHaveValue('119');
+  await page.locator('#rMinutes').fill('120');
+  await page.locator('#saveRecord').click();
+  await expect(page.locator('#recordList')).toContainText('Bond recalculation lifecycle');
+
+  let afterEditUp = await page.evaluate(() => JSON.parse(localStorage.getItem('aster-data-v1') || '{}'));
+  expect(afterEditUp.records).toHaveLength(1);
+  expect(afterEditUp.records[0].minutes).toBe(120);
+  expect(afterEditUp.records[0].companions).toEqual(['lilia']);
+
+  await page.evaluate(() => go('party'));
+  await page.locator('#partyGrid [data-action="openCompanionProfile"][data-id="lilia"]').click();
+  await expect(page.locator('#profileBondLevel')).toHaveText('絆 Lv.2');
+  await expect(page.locator('#profileBondDetail')).toContainText('合計 120分');
+
+  // Moving below the threshold must lower the displayed level again.
+  await page.evaluate(() => go('record'));
+  await page.locator('#recordList [data-action="editRecord"][data-id="lilia-edit-delete-bond"]').click();
+  await page.locator('#rMinutes').fill('119');
+  await page.locator('#saveRecord').click();
+  await page.evaluate(() => go('party'));
+  await page.locator('#partyGrid [data-action="openCompanionProfile"][data-id="lilia"]').click();
+  await expect(page.locator('#profileBondLevel')).toHaveText('絆 Lv.1');
+  await expect(page.locator('#profileBondDetail')).toContainText('合計 119分');
+
+  // Deleting the only assigned record must remove its contribution entirely.
+  await page.evaluate(() => go('record'));
+  page.once('dialog', dialog => dialog.accept());
+  await page.locator('#recordList [data-action="deleteRecord"][data-id="lilia-edit-delete-bond"]').click();
+  await expect(page.locator('#recordList')).toContainText('まだ記録がないよ');
+  const afterDelete = await page.evaluate(() => JSON.parse(localStorage.getItem('aster-data-v1') || '{}'));
+  expect(afterDelete.records).toHaveLength(0);
+
+  await page.evaluate(() => go('party'));
+  await page.locator('#partyGrid [data-action="openCompanionProfile"][data-id="lilia"]').click();
+  await expect(page.locator('#profileBondLevel')).toHaveText('絆 Lv.1');
+  await expect(page.locator('#profileBondDetail')).toContainText('合計 0分');
+
+  await page.reload();
+  await page.evaluate(() => go('party'));
+  await page.locator('#partyGrid [data-action="openCompanionProfile"][data-id="lilia"]').click();
+  await expect(page.locator('#profileBondLevel')).toHaveText('絆 Lv.1');
+  await expect(page.locator('#profileBondDetail')).toContainText('合計 0分');
+});
