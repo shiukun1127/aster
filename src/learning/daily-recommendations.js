@@ -166,16 +166,56 @@ function buildPracticeBasedDailyRecommendations(events, {
       }
 
       const percent = Math.round(unit.accuracy * 100);
+      const trendWindowDays = Math.max(1, Math.floor(lookbackDays / 2));
+      const recentCutoff = shiftIsoDate(today, -(trendWindowDays - 1));
+      let recentQuestions = 0;
+      let recentCorrect = 0;
+      let previousQuestions = 0;
+      let previousCorrect = 0;
+      for (const event of subjectEvents) {
+        if (!Array.isArray(event.unitBreakdown)) continue;
+        const row = event.unitBreakdown.find(item =>
+          item.curriculumId === unit.curriculumId && item.unitId === unit.unitId
+        );
+        if (!row) continue;
+        if (event.date >= recentCutoff && event.date <= today) {
+          recentQuestions += row.questionCount;
+          recentCorrect += row.correctCount;
+        } else if (event.date >= cutoff && event.date < recentCutoff) {
+          previousQuestions += row.questionCount;
+          previousCorrect += row.correctCount;
+        }
+      }
+      const recentAccuracy = recentQuestions > 0 ? recentCorrect / recentQuestions : null;
+      const previousAccuracy = previousQuestions > 0 ? previousCorrect / previousQuestions : null;
+      const improvement = recentAccuracy !== null && previousAccuracy !== null
+        ? recentAccuracy - previousAccuracy
+        : null;
+      // Positive improvement lowers priority; a worsening trend modestly raises it.
+      const trendAdjustment = improvement === null
+        ? 0
+        : Math.max(-150, Math.min(150, Math.round(-improvement * 500)));
+      const priorityScore = Math.max(0, Math.min(1000,
+        Math.round((1 - unit.accuracy) * 1000) + trendAdjustment
+      ));
+      const trendReason = improvement === null
+        ? null
+        : improvement >= 0.05
+          ? '直近' + trendWindowDays + '日で正答率が' + Math.round(improvement * 100) + 'pt改善（優先度を調整）'
+          : improvement <= -0.05
+            ? '直近' + trendWindowDays + '日で正答率が' + Math.round(Math.abs(improvement) * 100) + 'pt低下'
+            : '直近' + trendWindowDays + '日の正答率はおおむね横ばい';
       const courseLabel = typeof ref.curriculumName === 'string' && ref.curriculumName.trim()
         ? ref.curriculumName.trim() + '：'
         : '';
       candidates.push({
         subject,
         title: courseLabel + ref.unitName.trim() + 'の演習',
-        score: Math.round((1 - unit.accuracy) * 1000),
+        score: priorityScore,
         reasons: [
           '直近' + lookbackDays + '日・' + unit.sessionCount + '回の単元別演習で正答率' +
             percent + '%（' + unit.correctCount + '/' + unit.questionCount + '問）',
+          ...(trendReason ? [trendReason] : []),
           '最終記録 ' + unit.latestDate + ' · 明示された単元別結果に基づく提案'
         ],
         curriculumRefs: [{
@@ -192,7 +232,13 @@ function buildPracticeBasedDailyRecommendations(events, {
           sessionCount: unit.sessionCount,
           latestDate: unit.latestDate,
           lookbackDays,
-          threshold: accuracyThreshold
+          threshold: accuracyThreshold,
+          recentAccuracy,
+          recentQuestionCount: recentQuestions,
+          previousAccuracy,
+          previousQuestionCount: previousQuestions,
+          improvement,
+          trendAdjustment
         }
       });
     }
@@ -416,9 +462,48 @@ function buildEvidenceBasedDailyPlan({
     }))
   ];
 
+  // A recently planned unit should not be suggested again on the next launch.
+  // Re-open its recommendation only after a newer explicit practice event exists.
+  const repeatWindowStart = shiftIsoDate(today, -2);
+  const recentlyPlannedPractice = new Set();
+  const scheduledCandidates = candidates.filter(candidate => {
+    if (candidate.source !== 'practice' || !Array.isArray(candidate.curriculumRefs) ||
+        candidate.curriculumRefs.length === 0) return true;
+    const keys = new Set(candidate.curriculumRefs.map(ref =>
+      JSON.stringify([ref.curriculumId, ref.unitId])
+    ));
+    const matchingTasks = existingTasks.filter(task =>
+      task && Array.isArray(task.curriculumRefs) &&
+      task.date >= repeatWindowStart && task.date <= today &&
+      task.curriculumRefs.some(ref => keys.has(JSON.stringify([ref.curriculumId, ref.unitId])))
+    );
+    if (matchingTasks.length === 0) return true;
+    matchingTasks.sort((a, b) =>
+      String(b.completedAt || b.createdAt || b.date).localeCompare(String(a.completedAt || a.createdAt || a.date))
+    );
+    const latestTask = matchingTasks[0];
+    if (latestTask.done !== true) {
+      recentlyPlannedPractice.add([...keys][0]);
+      return false;
+    }
+    const completedAt = Date.parse(latestTask.completedAt || latestTask.createdAt || '');
+    if (!Number.isFinite(completedAt)) {
+      recentlyPlannedPractice.add([...keys][0]);
+      return false;
+    }
+    const hasNewEvidence = (Array.isArray(practiceEvents) ? practiceEvents : []).some(event =>
+      event && Number.isFinite(Date.parse(event.occurredAt)) &&
+      Date.parse(event.occurredAt) > completedAt &&
+      Array.isArray(event.unitBreakdown) &&
+      event.unitBreakdown.some(row => keys.has(JSON.stringify([row.curriculumId, row.unitId])))
+    );
+    if (!hasNewEvidence) recentlyPlannedPractice.add([...keys][0]);
+    return hasNewEvidence;
+  });
+
   let plan;
   try {
-    plan = planBuilder(candidates, existingTasks, availableMinutes, today);
+    plan = planBuilder(scheduledCandidates, existingTasks, availableMinutes, today);
   } catch (error) {
     return { valid: false, reason: 'planBuilder failed' };
   }
@@ -431,7 +516,7 @@ function buildEvidenceBasedDailyPlan({
   // It clamps scores to 0..1000 and uses a stable descending score sort.
   const plannerKey = (subject, title) =>
     JSON.stringify([String(subject || '').trim(), String(title || '').trim().slice(0, 80).toLocaleLowerCase()]);
-  const rankedCandidates = candidates.map((candidate, index) => ({
+  const rankedCandidates = scheduledCandidates.map((candidate, index) => ({
     candidate,
     index,
     score: Number.isFinite(Number(candidate.score))
@@ -468,7 +553,8 @@ function buildEvidenceBasedDailyPlan({
       reviews: dueReviews.diagnostics,
       subjectGoals: goalResult.signals,
       workload,
-      candidateCount: candidates.length,
+      candidateCount: scheduledCandidates.length,
+      recentlyPlannedPracticeCount: recentlyPlannedPractice.size,
       dueReviewCandidateCount: selectedDueReviews.length,
       deferredDueReviewCount: Math.max(0, dueReviews.candidates.length - selectedDueReviews.length),
       plannedCandidateCount: tasks.length
