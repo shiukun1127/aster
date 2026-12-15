@@ -1,0 +1,279 @@
+/* ASTER profile UI component primitives — isolated prototype.
+   Scope all rules under .aster-profile-ui; do not load globally until reviewed.
+   Buttons, labels and stateful content remain real HTML, never raster artwork. */
+.aster-profile-ui {
+  --profile-bg: #070a16;
+  --profile-panel: #10172a;
+  --profile-panel-raised: #151e36;
+  --profile-line: #273456;
+  --profile-blue: #4c8dff;
+  --profile-cyan: #a8d8ff;
+  --profile-violet: #a47cff;
+  --profile-muted: #91a0bf;
+  --profile-text: #f3f6ff;
+  --profile-gold: #f4cf83;
+  color: var(--profile-text);
+  color-scheme: dark;
+  font-family: inherit;
+}
+.aster-profile-ui *,
+.aster-profile-ui *::before,
+.aster-profile-ui *::after { box-sizing: border-box; }
+.aster-profile-ui .profile-panel {
+  min-width: 0;
+  border: 1px solid var(--profile-line);
+  border-radius: 12px;
+  background: linear-gradient(145deg, rgb(21 30 54 / 96%), rgb(16 23 42 / 98%));
+  box-shadow: inset 0 1px rgb(255 255 255 / 3%), 0 8px 24px rgb(0 0 0 / 18%);
+}
+.aster-profile-ui .profile-divider {
+  height: 1px;
+  border: 0;
+  background: linear-gradient(90deg, transparent, var(--profile-line) 12%, var(--profile-line) 88%, transparent);
+}
+.aster-profile-ui .profile-button {
+  display: inline-flex;
+  min-width: 88px;
+  min-height: 40px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 13px;
+  border: 1px solid #526487;
+  border-radius: 9px;
+  background: linear-gradient(180deg, #202d4a, #151f38);
+  color: var(--profile-text);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 650;
+  line-height: 1.2;
+  cursor: pointer;
+  transition: border-color .16s ease, background-color .16s ease, transform .16s ease, filter .16s ease;
+}
+.aster-profile-ui .profile-button--primary {
+  min-width: 112px;
+  min-height: 44px;
+  padding-inline: 16px;
+  border-color: #b99a61;
+  background: linear-gradient(135deg, #675333, #3c3552 72%);
+  color: #fff1ce;
+  box-shadow: inset 0 1px rgb(255 255 255 / 12%), 0 3px 12px rgb(0 0 0 / 20%);
+}
+.aster-profile-ui .profile-button--compact {
+  min-width: 72px;
+  min-height: 36px;
+  padding-inline: 10px;
+  font-size: 12px;
+}
+.aster-profile-ui .profile-button--icon {
+  width: 44px;
+  min-width: 44px;
+  height: 44px;
+  padding: 0;
+}
+.aster-profile-ui .profile-button svg,
+.aster-profile-ui .profile-tab svg {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 auto;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.aster-profile-ui .profile-button:active:not(:disabled) {
+  transform: translateY(1px);
+  filter: brightness(1.15);
+}
+.aster-profile-ui .profile-button:focus-visible,
+.aster-profile-ui .profile-tab:focus-visible,
+.aster-profile-ui .profile-roster-item:focus-visible {
+  outline: 2px solid var(--profile-cyan);
+  outline-offset: 3px;
+}
+.aster-profile-ui .profile-button:disabled,
+.aster-profile-ui .profile-button[aria-disabled="true"] {
+  border-color: #34405a;
+  background: #171e30;
+  color: #78849f;
+  box-shadow: none;
+  cursor: not-allowed;
+  opacity: .72;
+}
+.aster-profile-ui .profile-button[aria-busy="true"] { cursor: progress; }
+.aster-profile-ui .profile-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 5px;
+  padding: 4px;
+  border: 1px solid var(--profile-line);
+  border-radius: 10px;
+  background: rgb(7 10 22 / 72%);
+}
+.aster-profile-ui .profile-tab {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  min-height: 40px;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 6px 7px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--profile-muted);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 650;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.aster-profile-ui .profile-tab[aria-selected="true"] {
+  border-color: #9e8355;
+  background: linear-gradient(180deg, #3b3450, #242b43);
+  color: #fff0c8;
+  box-shadow: inset 0 0 0 1px rgb(244 207 131 / 10%), 0 2px 10px rgb(0 0 0 / 18%);
+}
+.aster-profile-ui .profile-tab[aria-selected="true"]::after {
+  position: absolute;
+  right: 22%;
+  bottom: -5px;
+  left: 22%;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--profile-gold);
+  content: "";
+}
+.aster-profile-ui .profile-roster-item {
+  display: grid;
+  width: 100%;
+  min-width: 0;
+  min-height: 48px;
+  grid-template-columns: 34px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 9px;
+  padding: 5px 9px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--profile-text);
+  text-align: left;
+  cursor: pointer;
+}
+.aster-profile-ui .profile-roster-item[aria-current="true"] {
+  border-color: #a88c5e;
+  background: linear-gradient(100deg, rgb(76 141 255 / 15%), rgb(164 124 255 / 10%));
+  box-shadow: inset 3px 0 var(--profile-gold);
+}
+.aster-profile-ui .profile-roster-thumb {
+  width: 34px;
+  height: 34px;
+  overflow: hidden;
+  border: 1px solid #526487;
+  border-radius: 8px;
+  background: var(--profile-panel-raised);
+  object-fit: cover;
+}
+.aster-profile-ui .profile-roster-name {
+  overflow: hidden;
+  font-size: 12px;
+  font-weight: 650;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.aster-profile-ui .profile-badge {
+  display: inline-flex;
+  min-height: 21px;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 7px;
+  border: 1px solid #526487;
+  border-radius: 99px;
+  background: #17233a;
+  color: var(--profile-cyan);
+  font-size: 10px;
+  font-weight: 650;
+  line-height: 1.2;
+}
+.aster-profile-ui .profile-badge--gold {
+  border-color: #92764b;
+  background: #302a3b;
+  color: var(--profile-gold);
+}
+.aster-profile-ui .profile-progress {
+  width: 100%;
+  height: 7px;
+  overflow: hidden;
+  border: 1px solid #34405a;
+  border-radius: 99px;
+  background: #090f1d;
+}
+.aster-profile-ui .profile-progress > span {
+  display: block;
+  width: var(--progress, 0%);
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--profile-violet), var(--profile-blue), var(--profile-gold));
+  transition: width .24s ease;
+}
+.aster-profile-ui .profile-story-row {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: 28px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 9px;
+  padding: 10px 8px;
+  border-bottom: 1px solid rgb(39 52 86 / 72%);
+}
+.aster-profile-ui .profile-story-row:last-child { border-bottom: 0; }
+.aster-profile-ui .profile-story-row[aria-disabled="true"] { color: #8792aa; }
+.aster-profile-ui .profile-empty {
+  display: grid;
+  min-height: 104px;
+  place-items: center;
+  gap: 7px;
+  padding: 18px;
+  border: 1px dashed #3a4969;
+  border-radius: 10px;
+  background: rgb(7 10 22 / 38%);
+  color: var(--profile-muted);
+  text-align: center;
+  font-size: 12px;
+  line-height: 1.65;
+}
+@media (hover: hover) {
+  .aster-profile-ui .profile-button:hover:not(:disabled),
+  .aster-profile-ui .profile-roster-item:hover {
+    border-color: #8197c0;
+    filter: brightness(1.08);
+  }
+  .aster-profile-ui .profile-tab:hover:not([aria-selected="true"]) {
+    background: rgb(255 255 255 / 4%);
+    color: var(--profile-text);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .aster-profile-ui *,
+  .aster-profile-ui *::before,
+  .aster-profile-ui *::after {
+    scroll-behavior: auto !important;
+    transition-duration: .01ms !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
+@media (forced-colors: active) {
+  .aster-profile-ui .profile-button,
+  .aster-profile-ui .profile-tab,
+  .aster-profile-ui .profile-roster-item,
+  .aster-profile-ui .profile-badge,
+  .aster-profile-ui .profile-panel {
+    border: 1px solid ButtonText;
+  }
+  .aster-profile-ui .profile-tab[aria-selected="true"],
+  .aster-profile-ui .profile-roster-item[aria-current="true"] {
+    outline: 2px solid Highlight;
+  }
+}
