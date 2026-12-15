@@ -130,13 +130,13 @@
   white-space: nowrap;
   cursor: pointer;
 }
-.aster-profile-ui .profile-tab[aria-selected="true"] {
+.aster-profile-ui .profile-tab.is-active {
   border-color: #9e8355;
   background: linear-gradient(180deg, #3b3450, #242b43);
   color: #fff0c8;
   box-shadow: inset 0 0 0 1px rgb(244 207 131 / 10%), 0 2px 10px rgb(0 0 0 / 18%);
 }
-.aster-profile-ui .profile-tab[aria-selected="true"]::after {
+.aster-profile-ui .profile-tab.is-active::after {
   position: absolute;
   right: 22%;
   bottom: -5px;
@@ -250,7 +250,7 @@
     border-color: #8197c0;
     filter: brightness(1.08);
   }
-  .aster-profile-ui .profile-tab:hover:not([aria-selected="true"]) {
+  .aster-profile-ui .profile-tab:hover:not(.is-active) {
     background: rgb(255 255 255 / 4%);
     color: var(--profile-text);
   }
@@ -273,7 +273,7 @@
   .aster-profile-ui .profile-panel {
     border: 1px solid ButtonText;
   }
-  .aster-profile-ui .profile-tab[aria-selected="true"],
+  .aster-profile-ui .profile-tab.is-active,
   .aster-profile-ui .profile-roster-item[aria-current="true"] {
     outline: 2px solid Highlight;
   }
