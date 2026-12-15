@@ -84,7 +84,8 @@ function createImageProviderAdapter(options = {}) {
         typeof job.externalProcessingConsent.grantedAt !== 'string' ||
         !Number.isFinite(Date.parse(job.externalProcessingConsent.grantedAt)) ||
         typeof job.externalProcessingConsent.providerDisclosure !== 'string' ||
-        job.externalProcessingConsent.providerDisclosure.trim().length < 3 ||\n        !job.externalProcessingConsent.providerDisclosure.toLowerCase().includes(providerName.toLowerCase())) {
+        job.externalProcessingConsent.providerDisclosure.trim().length < 3 ||
+        !job.externalProcessingConsent.providerDisclosure.toLowerCase().includes(providerName.toLowerCase())) {
       throw new Error('external_image_processing_consent_required');
     }
     if (typeof job.prompt !== 'string' || job.prompt.trim().length < 1 || job.prompt.length > 4000) {
