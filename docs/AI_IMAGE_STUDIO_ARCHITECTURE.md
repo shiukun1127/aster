@@ -162,14 +162,15 @@ The audit is read-only. It must not automatically delete, rename, overwrite, or 
 
 ## 9. Immediate audit checklist
 
-- [ ] Read latest Issue #80 and its integration plan.
-- [ ] Read latest Issue #82 visual audit and #27 asset inventory.
-- [ ] Inspect PR #156 and #182 heads, diffs, and dependency relationship.
-- [ ] Confirm the exact canonical manifest path/schema and ownership.
-- [ ] Inspect Issue #34 and current Service Worker asset policy.
-- [ ] Inventory current-main `assets/` files and image resolver/call sites.
-- [ ] Inspect current server/deployment options; do not assume a backend exists.
-- [ ] Return a file-level implementation map with exact paths and minimal test plan.
+- [x] Read latest Issue #80 and its integration plan (`docs/AI_FOUNDATION_INTEGRATION_PLAN.md` on the audit branch).
+- [x] Read latest Issue #82 visual audit and #27 asset inventory.
+- [x] Inspect PR #156 and #182 descriptions and dependency relationship: #182 is stacked on #156; #156 is the parent canonical inventory draft.
+- [x] Confirm the canonical manifest candidate path: `docs/character-assets/asset-manifest.json` on PR #156's branch `creative/character-asset-manifest-v1`; its schema is v1 with 12 characters and 21 asset records. This file is not confirmed on current `main` and must not be treated as production-integrated.
+- [x] Confirm the companion docs in that branch: `docs/character-assets/usage-matrix.md` and `rollout-plan.md`.
+- [x] Inspect Issue #34: it owns local asset localization and Service Worker/offline integration; coordinate rather than duplicate.
+- [x] Confirm current-main asset truth from #82/#182: `assets/lilia.webp` and `assets/home-scenes.webp` are the only audited local image binaries; other character paths are planned/source-attached/PR-only.
+- [ ] Inspect current-main image resolver call sites and current server/deployment options at file level before writing runtime code.
+- [ ] Produce the final file-level implementation map and minimal test plan.
 
 ## 10. Honest status
 
