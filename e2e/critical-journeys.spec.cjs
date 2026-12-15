@@ -946,7 +946,8 @@ test('home recommendation carries unit evidence into the plan and cools down aft
     title: '英語長文：関係詞の演習',
     recommendationSource: 'practice',
     curriculumRefs: [{ curriculumId: 'english-book', unitId: 'relative-clause' }],
-    evidence: { type: 'practice-accuracy', questionCount: 10, correctCount: 3 }
+    evidence: { type: 'practice-accuracy', questionCount: 10, correctCount: 3 },
+    recommendationReasons: expect.arrayContaining([expect.stringMatching(/正答率/)])
   });
   await expect(recommendations).toContainText('演習や復習を記録すると');
   await page.reload();
