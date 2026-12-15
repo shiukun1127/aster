@@ -37,6 +37,18 @@ test('fresh launch renders the home screen and primary navigation', async ({ pag
 });
 
 
+test('Home learning recommendations mount in the active v4 goal panel, not the hidden legacy shell', async ({ page }) => {
+  await page.goto('/');
+  const activeTarget = page.locator('#homeCommandRecommendations');
+  await expect(activeTarget).toHaveCount(1);
+  await expect(activeTarget).toBeVisible();
+  await expect(activeTarget.locator('xpath=..')).toHaveClass(/aster-v4-goal/);
+
+  const legacyTarget = page.locator('#legacyHomeCommandRecommendations');
+  await expect(legacyTarget).toHaveCount(1);
+  await expect(legacyTarget).toBeHidden();
+});
+
 test('the approved prologue plays in the app and records the existing chapter read key', async ({ page }) => {
   await page.goto('/');
   await page.evaluate(() => go('map'));
