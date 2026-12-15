@@ -50,6 +50,7 @@ A separate landscape observatory-library backdrop was generated as a visual cand
 - Intended use: one shared low-contrast backdrop layer behind the 3-zone layout.
 - Not yet added to this repository branch, not in the canonical manifest, not cached by the service worker, and not approved for production.
 - Before adoption, preview at 844×390, 740×360 and 667×375. Confirm the left observatory details do not compete with the roster, the center remains sufficiently quiet behind the character, and the right side remains dark enough for text. Use CSS background positioning rather than baking panels into the image.
+- Source-image composition audit (1846×852): the left 23% is the brightest/densest region (mean luminance ~56.6/255), the center 39% is the quietest character stage (~39.2), and the right 38% is very dark (~20.9). This composition supports roster / hero / information zoning only if the UI panels provide their own legible surfaces. For 740×360 and especially 667×375, `background-size: cover` with centered positioning may crop the left armillary detail; test a left-anchored crop before approving. These are image-only measurements, not an actual-screen visual sign-off.
 
 ### 4. CSS-only elements and prototype
 
