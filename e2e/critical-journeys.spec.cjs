@@ -553,6 +553,54 @@ test('saving a study session linked from the daily plan completes that task and 
 
 
 
+test('a plan-linked focus timer restores its task association after a browser reload', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(() => go('record'));
+  const today = await page.evaluate(() => {
+    const d = new Date();
+    return [d.getFullYear(), String(d.getMonth() + 1).padStart(2, '0'), String(d.getDate()).padStart(2, '0')].join('-');
+  });
+  await page.locator('#taskDate').fill(today);
+  await page.locator('#taskSubject').selectOption({ label: '数学' });
+  await page.locator('#taskTitle').fill('タイマー再読込テスト');
+  await page.locator('#taskMinutes').fill('30');
+  await page.locator('#studyTaskForm button[type="submit"]').click();
+
+  const taskId = await page.locator('#studyTaskList [data-action="recordStudyTask"]').getAttribute('data-id');
+  await page.locator('#studyTaskList [data-action="recordStudyTask"]').click();
+  await page.locator('#timerStart').click();
+  await expect(page.locator('#timerState')).toHaveText('計測中');
+
+  // Advance the persisted timestamp deterministically; the browser reload must
+  // restore both the elapsed session and its plan-task association.
+  await page.evaluate(() => {
+    const key = 'aster-focus-timer-v1';
+    const timer = JSON.parse(localStorage.getItem(key));
+    timer.startedAt = Date.now() - 65000;
+    localStorage.setItem(key, JSON.stringify(timer));
+  });
+  await page.reload();
+  await page.evaluate(() => go('record'));
+  await expect(page.locator('#timerState')).toHaveText('一時停止');
+  await expect(page.locator('#timerFinish')).toBeEnabled();
+  await page.locator('#timerFinish').click();
+
+  await expect(page.locator('#recordStudyTaskId')).toHaveValue(taskId);
+  await expect(page.locator('#rContent')).toHaveValue('タイマー再読込テスト');
+  await expect(page.locator('#rSubject')).toHaveValue('数学');
+  await page.locator('#saveRecord').click();
+
+  const stored = await page.evaluate(() => JSON.parse(localStorage.getItem('aster-data-v1') || '{}'));
+  expect(stored.records).toHaveLength(1);
+  expect(stored.records[0].content).toBe('タイマー再読込テスト');
+  expect(stored.records[0].minutes).toBeGreaterThanOrEqual(1);
+  expect(stored.studyTasks[0]).toMatchObject({ id: taskId, done: true });
+  expect(stored.studyTasks[0].completedAt).toBeTruthy();
+  await page.evaluate(() => go('quest'));
+  await expect(page.locator('#dailyQuests')).toContainText('達成');
+});
+
+
 test('a failed save for a plan-linked study record preserves both the record list and task state', async ({ page }) => {
   await page.goto('/');
   await page.evaluate(() => {
