@@ -64,8 +64,8 @@ It defines:
 
 Implementation notes:
 - Existing main already has a single-column Lilia profile modal and several overlapping profile CSS refinements. Do not append new styles to those selectors or treat that modal as the approved three-zone screen.
-- Existing app navigation uses image artwork and existing CSS/icon conventions. Compare those before replacing or duplicating any artwork.
-- The CSS prototype is a visual component vocabulary, not a finished responsive screen. It still requires an actual DOM fixture and viewport review before runtime integration.
+- Main-branch audit (index.html, 2026-12-16): the app already uses an image sprite sheet for header actions (mail, bell, settings, menu) and side-rail icons (scroll, calendar, laurel, compass, cart), plus image assets for bottom navigation and profile close. Do not replace these or add duplicate versions. The current inspected selectors do not establish that profile-specific glyphs (bond/story/favorite/party) already exist, so keep the new SVG sprite as an isolated candidate only; inspect the source sheet visually and verify iOS Safari/PWA external `<use>` before deciding whether to reuse, inline, or remove it.
+- The CSS prototype is a visual component vocabulary, not a finished responsive screen. A separate static DOM fixture now demonstrates the target breakpoints and a demo-only compact roster drawer; it still requires real-browser viewport review before runtime integration.
 - Buttons, tabs, progress bars, labels and panel geometry remain HTML/CSS. Do not rasterize variable-size UI or bake Japanese text into images.
 
 Current main tokens to reuse:
