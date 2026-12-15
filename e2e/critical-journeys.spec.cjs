@@ -901,3 +901,54 @@ test('home task and review actions keep hostile persisted IDs inert', async ({ p
   await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('aster-data-v1')).reviews[0].dueDate > new Date().toISOString().slice(0, 10))).toBe(true);
   expect(await page.evaluate(() => window.__asterInjected || null)).toBeNull();
 });
+
+
+test('home recommendation carries unit evidence into the plan and cools down after adding', async ({ page }) => {
+  await page.addInitScript(() => {
+    const now = new Date();
+    const today = [now.getFullYear(), String(now.getMonth() + 1).padStart(2, '0'), String(now.getDate()).padStart(2, '0')].join('-');
+    localStorage.setItem('aster-data-v1', JSON.stringify({
+      records: [], reports: [], bosses: [], studyTasks: [], reviews: [], mockTargets: {},
+      practiceEvents: [{
+        id: 'home-recommendation-evidence',
+        date: today,
+        occurredAt: today + 'T09:15:30.000Z',
+        subject: '英語',
+        questionCount: 10,
+        correctCount: 3,
+        retryCount: 1,
+        hintCount: 0,
+        curriculumRefs: [{
+          curriculumId: 'english-book',
+          unitId: 'relative-clause',
+          curriculumName: '英語長文',
+          unitName: '関係詞'
+        }],
+        unitBreakdown: [{
+          curriculumId: 'english-book',
+          unitId: 'relative-clause',
+          questionCount: 10,
+          correctCount: 3
+        }]
+      }]
+    }));
+  });
+
+  await page.goto('/');
+  const recommendations = page.locator('#homeV4Recommendations');
+  await expect(recommendations).toContainText('英語長文：関係詞の演習');
+  await recommendations.getByRole('button', { name: '今日の計画に追加' }).click();
+
+  const stored = await page.evaluate(() => JSON.parse(localStorage.getItem('aster-data-v1') || '{}'));
+  expect(stored.studyTasks).toHaveLength(1);
+  expect(stored.studyTasks[0]).toMatchObject({
+    subject: '英語',
+    title: '英語長文：関係詞の演習',
+    recommendationSource: 'practice',
+    curriculumRefs: [{ curriculumId: 'english-book', unitId: 'relative-clause' }],
+    evidence: { type: 'practice-accuracy', questionCount: 10, correctCount: 3 }
+  });
+  await expect(recommendations).toContainText('演習や復習を記録すると');
+  await page.reload();
+  await expect(page.locator('#homeV4Recommendations')).toContainText('演習や復習を記録すると');
+});
