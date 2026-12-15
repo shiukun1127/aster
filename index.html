@@ -771,6 +771,15 @@ body:has(#home.active) .top,body:has(#home.active) .footer,body:has(#home.active
 .aster-v4-dialogue .lilia-prologue-open{position:absolute!important;right:2.5%;bottom:12%;display:block;padding:5px 9px;border:1px solid #b79b68;border-radius:10px;background:linear-gradient(120deg,#5c4934,#80633d);color:#fff0cf;font-size:clamp(7px,1.25cqh,10px);font-weight:800;letter-spacing:.02em;box-shadow:0 2px 8px #080b18aa;z-index:2}
 .aster-v4-dialogue .lilia-prologue-memory{position:absolute;left:3%;right:35%;bottom:4%;display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:#80684a;font-size:clamp(5px,.95cqh,8px);line-height:1.2}
 @media(max-width:700px){.aster-v4-dialogue{width:37%;height:20%}.aster-v4-dialogue .lilia-prologue-open{right:2%;bottom:10%;padding:4px 6px}.aster-v4-dialogue .lilia-prologue-memory{right:36%}}
+
+/* AI③: keep evidence-based recommendations inside the active Home v4 goal panel. */
+.aster-v4-recommendations{margin-top:5%;padding-top:4%;border-top:1px solid #8d7b58;color:#fff2d5;min-height:0;overflow:hidden}
+.aster-v4-recommendations>small{display:block;color:#f4d48b;font:clamp(6px,1.2cqh,9px) Arial,sans-serif;letter-spacing:.08em}
+.aster-v4-recommendation{display:flex;align-items:center;justify-content:space-between;gap:5px;margin-top:3%;font-size:clamp(7px,1.45cqh,11px);line-height:1.35}
+.aster-v4-recommendation>span{min-width:0;overflow-wrap:anywhere}
+.aster-v4-recommendation>span>span{font-size:clamp(6px,1.15cqh,9px);opacity:.82}
+.aster-v4-recommendation button{flex:0 0 auto;border:1px solid #e2c47f;border-radius:7px;padding:4px 7px;background:#e7c77f;color:#1b2340;font-size:clamp(6px,1.15cqh,9px);font-weight:700}
+.aster-v4-recommendation-empty{margin-top:3%;font-size:clamp(6px,1.2cqh,9px);line-height:1.4;opacity:.82}
 </style></head>
 <body><main class="shell">
 <header class="top"><div><div class="brand">ASTER</div><div class="eyebrow">受験の旅路 / 2027</div></div><button class="iconbtn" onclick="go('settings')" aria-label="設定">⚙</button></header>
@@ -818,6 +827,7 @@ body:has(#home.active) .top,body:has(#home.active) .footer,body:has(#home.active
     <div class="aster-v4-goal-progress"><span>達成率</span><b id="v3Percent">0%</b></div>
     <div class="aster-v4-goal-track"><i id="v3GoalBar"></i></div>
     <small id="v3GoalText">今日の目標 180分</small>
+    <div id="homeV4Recommendations" class="aster-v4-recommendations" aria-live="polite"></div>
   </aside>
   <div class="aster-v4-event" onclick="go('quest')"><small>期間限定イベント</small><b>星灯祭の夜</b><span>特別ストーリー＆限定キャラ登場！</span></div>
   <div class="aster-v4-dialogue">
@@ -1449,13 +1459,13 @@ if(taskRoot)taskRoot.innerHTML=tasks.length?tasks.slice(0,4).map(t=>'<label clas
 if(reviewRoot)reviewRoot.innerHTML=reviews.length?reviews.slice(0,3).map(x=>'<div class="home-cmd-row"><span>'+esc(x.title)+'<small>'+esc(x.subject)+' · '+esc(x.dueDate)+'</small></span><button type="button" class="secondary" style="padding:6px 8px;font-size:10px" data-action="completeHomeReview" data-id="'+esc(x.id)+'">完了</button></div>').join('')+(reviews.length>3?'<div class="home-cmd-empty">ほか '+(reviews.length-3)+' 件</div>':''):'<div class="home-cmd-empty">今日までの復習は完了！ ✦</div>';
 if(next){let done=tasks.filter(t=>t.done).length,msg=reviews.length?'まずは期限が来た復習を片づけよう。':mistakes.length?'間違いノートの「'+mistakes[0].title+'」を解き直す日だよ。':tasks.length&&done<tasks.length?'計画の続きから始めよう。次は「'+tasks.find(t=>!t.done).title+'」。':tasks.length?'今日の計画は全部完了！記録を残して、しっかり休もう。':'今日のテーマをひとつ決めて、25分だけ集中してみよう。';next.innerHTML='<p>'+esc(msg)+'</p>'}
 
-const recommendationRoot=document.getElementById('homeCommandRecommendations');
+const recommendationRoot=document.getElementById('homeV4Recommendations');
 if(recommendationRoot){
   const recommendations=asterBuildHomeLearningRecommendations();
-  recommendationRoot.innerHTML=recommendations.length?recommendations.map((item,index)=>{
+  recommendationRoot.innerHTML=recommendations.length?recommendations.slice(0,1).map((item)=>{
     const reason=Array.isArray(item.reasons)&&item.reasons.length?item.reasons[0]:(item.recommendationSource==='due-review'?'期限が来た復習':'最近の演習記録');
-    return '<div class="home-cmd-row home-cmd-recommendation"><span>'+esc(item.title)+'<small>'+esc(item.subject)+' · '+Number(item.minutes||25)+'分 · '+esc(reason)+'</small></span><button type="button" class="secondary" aria-label="今日の計画に追加" data-action="addHomeRecommendation" data-index="'+index+'">今日の計画に追加</button></div>';
-  }).join(''):'<div class="home-cmd-empty">今のところ新しいおすすめはないよ。学習や演習を記録すると、ここに次の一歩が表示されるよ。</div>';
+    return '<small>✦ NEXT RECOMMENDATION</small><div class="aster-v4-recommendation"><span>'+esc(item.title)+'<br><span>'+esc(item.subject)+' · '+Number(item.minutes||25)+'分 · '+esc(reason)+'</span></span><button type="button" aria-label="今日の計画に追加" data-action="addHomeRecommendation" data-index="0">追加</button></div>';
+  }).join(''):'<small>✦ NEXT RECOMMENDATION</small><div class="aster-v4-recommendation-empty">演習や復習を記録すると、次の一歩がここに届くよ。</div>';
 }
 }
 function renderRecentLogs(){let el=document.getElementById('recentLogs');if(!el)return;let rows=db.records.slice().reverse().sort((a,b)=>b.date.localeCompare(a.date)).slice(0,3);el.innerHTML=rows.length?rows.map(r=>'<div class="home-log-row"><time>'+esc(r.date.slice(5).replace('-','/'))+'</time><div><b>'+esc(r.content)+'</b><small>'+esc(r.subject)+' · '+(r.difficulty==='hard'?'むずかしい':r.difficulty==='easy'?'やさしい':'ふつう')+'</small></div><strong>'+r.minutes+'分</strong></div>').join(''):'<div class="empty">まだ勉強ログがないよ。最初の一歩を記録しよう ✦</div>';}
