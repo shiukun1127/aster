@@ -666,6 +666,43 @@ test('practice result capture stores validated unit evidence and refreshes Home 
   await expect(page.locator('#homeV4Recommendations')).toContainText('微分');
 });
 
+test('weekly learning report counts review completions by history date, not only current due date', async ({ page }) => {
+  await page.addInitScript(() => {
+    const dateAt = offset => {
+      const d = new Date();
+      d.setDate(d.getDate() + offset);
+      return [d.getFullYear(), String(d.getMonth() + 1).padStart(2, '0'), String(d.getDate()).padStart(2, '0')].join('-');
+    };
+    const today = dateAt(0);
+    const nextWeek = dateAt(7);
+    const lastWeek = dateAt(-8);
+    localStorage.setItem('aster-data-v1', JSON.stringify({
+      records: [], reports: [], bosses: [], studyTasks: [],
+      reviews: [
+        {
+          id: 'review-completed-this-week', subject: '数学', title: '今週実施した復習',
+          dueDate: nextWeek, step: 1, completed: false,
+          history: [{ date: today, dueDate: today }]
+        },
+        {
+          id: 'review-due-this-week', subject: '英語', title: '今週期限の復習',
+          dueDate: today, step: 0, completed: false, history: []
+        },
+        {
+          id: 'review-completed-last-week', subject: '国語', title: '先週実施した復習',
+          dueDate: nextWeek, step: 1, completed: false,
+          history: [{ date: lastWeek, dueDate: lastWeek }]
+        }
+      ]
+    }));
+  });
+  await page.goto('/');
+  await page.evaluate(() => go('report'));
+  await expect(page.locator('#weeklyReport')).toContainText('復習実施 1回');
+  await expect(page.locator('#weeklyReport')).toContainText('期間内の復習予定 1件');
+});
+
+
 test('a failed practice-evidence save leaves the evidence log and active Home recommendation unchanged', async ({ page }) => {
   await page.addInitScript(() => {
     const now = new Date();
