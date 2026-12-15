@@ -780,7 +780,7 @@ test('Home v4 shows read-only due-review recommendations and adds a chosen item 
   expect(afterDuplicateAttempt).toHaveLength(1);
 });
 
-test('a failed save while adding a home recommendation leaves the existing plan untouched', async ({ page }) => {
+test('a failed save while adding a Home v4 recommendation leaves the existing plan untouched', async ({ page }) => {
   await page.addInitScript(() => {
     const now = new Date();
     const today = [now.getFullYear(), String(now.getMonth() + 1).padStart(2, '0'), String(now.getDate()).padStart(2, '0')].join('-');
@@ -791,7 +791,9 @@ test('a failed save while adding a home recommendation leaves the existing plan 
   });
   await page.goto('/');
   await page.evaluate(() => go('home'));
-  const add = page.locator('#homeCommandRecommendations button[data-action="addHomeRecommendation"]');
+  const recommendation = page.locator('#homeV4Recommendations');
+  await expect(recommendation).toContainText('復習の保存失敗確認');
+  const add = recommendation.getByRole('button', { name: '今日の計画に追加' });
   await expect(add).toBeVisible();
   await page.evaluate(() => {
     const original = Storage.prototype.setItem;
@@ -804,7 +806,7 @@ test('a failed save while adding a home recommendation leaves the existing plan 
   const stored = await page.evaluate(() => JSON.parse(localStorage.getItem('aster-data-v1') || '{}'));
   expect(stored.studyTasks).toHaveLength(1);
   expect(stored.studyTasks[0].id).toBe('keep-task');
-  await expect(page.locator('#homeCommandTasks')).toContainText('既存の予定');
+  await expect(recommendation).toContainText('復習の保存失敗確認');
 });
 
 
