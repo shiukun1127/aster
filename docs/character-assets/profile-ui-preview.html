@@ -163,7 +163,9 @@ body{margin:0;min-height:100vh;display:grid;place-items:center;padding:0;backgro
   const opener = document.querySelector(".mobile-roster-label");
   const closer = document.querySelector(".roster-close");
   const backdrop = document.querySelector(".roster-backdrop");
-  if (!layout || !roster || !opener || !closer || !backdrop) return;
+  const hero = document.querySelector(".hero");
+  const detail = document.querySelector(".detail");
+  if (!layout || !roster || !opener || !closer || !backdrop || !hero || !detail) return;
   const compact = window.matchMedia("(max-width: 700px)");
   const setOpen = (open) => {
     layout.classList.toggle("roster-open", open);
@@ -173,6 +175,10 @@ body{margin:0;min-height:100vh;display:grid;place-items:center;padding:0;backgro
     roster.setAttribute("role", open && compact.matches ? "dialog" : "complementary");
     if (open && compact.matches) roster.setAttribute("aria-modal", "true");
     else roster.removeAttribute("aria-modal");
+    hero.inert = compact.matches && open;
+    detail.inert = compact.matches && open;
+    hero.setAttribute("aria-hidden", String(compact.matches && open));
+    detail.setAttribute("aria-hidden", String(compact.matches && open));
     if (open) roster.querySelector("button:not(.roster-close)")?.focus();
     else if (compact.matches) opener.focus();
   };
@@ -181,6 +187,10 @@ body{margin:0;min-height:100vh;display:grid;place-items:center;padding:0;backgro
       layout.classList.remove("roster-open");
       roster.removeAttribute("aria-hidden");
       roster.inert = false;
+      hero.inert = false;
+      detail.inert = false;
+      hero.removeAttribute("aria-hidden");
+      detail.removeAttribute("aria-hidden");
       opener.setAttribute("aria-expanded", "false");
     } else setOpen(false);
   };
