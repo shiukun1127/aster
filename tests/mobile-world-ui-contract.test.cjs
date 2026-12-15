@@ -216,3 +216,14 @@ test('companion profile presents a numbered archive identity and resilient mobil
   has(/\.profile-sheet button:focus-visible\{outline:2px solid/, 'profile actions have a visible keyboard focus treatment');
   has(/@media\(max-width:380px\)\{\.profile-sheet\{padding-left:13px/, 'profile detail spacing adapts to narrow phones');
 });
+
+test('companion index supports search and roster-aware filters', () => {
+  has(/id="companionSearch" type="search"/, 'companion archive has an accessible search field');
+  has(/function setPartyArchiveFilter\(filter\)/, 'archive filter state is controlled by a dedicated function');
+  has(/\['all','available','locked','party'\]/, 'archive supports all, met, undiscovered, and party filters');
+  has(/profile\.title,profile\.personality/, 'search includes existing profile metadata');
+  has(/button\.setAttribute\('aria-pressed',String\(button\.dataset\.filter===partyArchiveFilter\)\)/, 'active filter state is announced accessibly');
+  has(/id="companionIndexCount" aria-live="polite"/, 'visible result count is announced');
+  has(/companion-index-empty/, 'empty results provide a recovery action');
+  has(/function clearCompanionSearch\(\)/, 'search can be cleared and refocused');
+});
