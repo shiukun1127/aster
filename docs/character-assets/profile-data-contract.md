@@ -127,3 +127,60 @@ Ownership boundaries remain:
 A read-only check of the existing Actions run for main commit `fa52f5c6b1f1af2af0300d6a7ae53b36cc1d99e6` found the `ASTER quality gates` workflow failed. The `npm test` job reports 6 passing and 2 failing test files because both `tests/backup-restore-safety.test.cjs` and `tests/persistence-schema.test.cjs` immediately fail to import missing `../src/learning/practice-evidence.js`.
 
 The persistence test source also expects `validateStoredCollections`, `PERSISTED_STATE_FIELDS`, and `archiveStoryRead` behavior that are not present in the inspected main `index.html` blob (SHA `ff5b05a63aa61c4be1aabe73c36c4fbf65d7cb3a`). Treat this as a separate existing test/source synchronization issue; do not claim profile regression tests pass while this baseline is red. The profile implementation should add narrowly scoped tests once the foundation/test baseline is repaired or isolated. No CI rerun was triggered by this audit.
+
+
+## 11. Integration state-transition matrix — implementation acceptance criteria
+
+The following matrix makes the favorite/party separation testable. It describes the required future behavior, not behavior already implemented on main.
+
+| User action / stored state | Favorite after action | Party after action | Home rendering requirement |
+|---|---|---|---|
+| Set favorite to a valid unlocked character already in party | Selected character | Unchanged | Use that character as preferred leader |
+| Set favorite to a valid unlocked character outside party | Selected character | Unchanged | Render only party members; choose a valid party member as leader |
+| Set favorite while party already has 3 members | Selected character | All 3 remain unchanged | Never evict a party member |
+| Add a non-member while party has fewer than 3 | Unchanged | Add selected character | Render the updated party |
+| Add a non-member while party already has 3 | Unchanged | Unchanged; show existing capacity feedback | No silent replacement |
+| Remove a non-favorite party member while at least 2 members remain | Unchanged | Remove only selected member | Render remaining members |
+| Remove the favorite while at least 2 members remain | Favorite remains selected, even though now outside party | Remove only selected member | Choose a valid party member for visual leader; do not rewrite favorite |
+| Attempt to remove the final party member | Unchanged | Keep at least one member; reject/no-op with feedback | Home always has a valid party member |
+| Load backup with favorite missing | Preserve legacy fallback behavior (Lilia fallback unless a deliberate migration is approved) | Normalize through existing party helper | No new persisted field or destructive rewrite |
+| Load backup with favorite not in party | Preserve favorite ID if valid under current canonical character rules | Normalize party independently | Favorite is not appended to party |
+| Load backup with unknown/locked favorite ID | Do not render an invalid character; use safe display fallback without silently persisting a new favorite unless the save flow explicitly requires it | Normalize party independently | Leader must come from valid party members |
+
+Implementation notes:
+- The favorite picker must not call party add/remove handlers as a side effect.
+- Party controls must not call favorite setters as a side effect.
+- The home leader is a *presentation choice*, not a mutation of `db.favoriteCompanion`. Compute it from the normalized party first, then prefer the favorite only when it is a member.
+- `homePartyTalk()` and dialogue candidate selection must use the same valid home-party snapshot as rendering; do not let the portrait and talk target diverge.
+- Keep the current maximum-three / minimum-one / unique-valid-member invariants and unlock rules from the existing party helper. Do not invent a fourth slot or silently evict members.
+- If capacity feedback already exists, reuse it; do not introduce a new toast vocabulary without checking current UX conventions.
+
+## 12. Story-opening contract — one episode, one read-state transition
+
+The profile and archive must converge on one shared operation with an episode ID as the stable identity. The operation should:
+
+1. Resolve the requested episode from the canonical `COMPANION_EPISODES[characterId]` list; reject an unknown ID.
+2. Re-check the existing character and episode unlock conditions at click time. A disabled UI state alone is not authorization.
+3. Open the existing story reader with that exact episode object and preserve the current reader's text/close/replay behavior.
+4. Set the existing companion-episode read flag `db.storyRead[episode.id] = true` and persist it through the established save path. Do not introduce a second per-profile read map.
+5. Update the visible archive/profile read indicator from the same canonical flag after successful persistence; on save failure, preserve the existing error handling and do not falsely show a durable read state.
+6. Keep chapter-story array consumers of `db.storyRead` intact. This contract applies only to companion episode IDs and does not authorize changing the overloaded field's type.
+
+Required entry-point behavior:
+- Archive episode click -> shared opener(characterId, episodeId).
+- Profile episode click -> shared opener(characterId, episodeId).
+- Replay of a read episode -> shared opener again; reading again must not create duplicate progress.
+- A locked episode -> no reader open, no read flag, no episode-index advance.
+- The profile must display a deterministic episode list; the existing rotating `companionEpisodeIndex` behavior must not decide which story a user accidentally opens.
+
+Avoid making the shared opener depend on a list index: indexes can change if content is reordered, whereas the episode ID is already the persisted read-state key.
+
+## 13. Smallest safe vertical-slice boundary
+
+The first runtime implementation should be deliberately narrow:
+- One character profile with the complete four-tab shell and real canonical data.
+- Favorite picker and party editor exercised together with home rendering/talk.
+- One companion episode opened from both archive and profile, with identical read-state behavior.
+- No new schema, no broad refactor of chapter-story state, no asset-manifest duplication, no bulk character-art rollout.
+- Before coding, confirm the foundation owner has reconciled the existing red CI baseline or provide an isolated test path that does not misrepresent the full suite as green.
+- After coding, run the smallest deterministic tests first, then one integrated regression batch; do not repeatedly trigger full Actions runs while the known missing-module baseline remains unresolved.
