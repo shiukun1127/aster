@@ -912,7 +912,7 @@ test('home recommendation carries unit evidence into the plan and cools down aft
       practiceEvents: [{
         id: 'home-recommendation-evidence',
         date: today,
-        occurredAt: now.toISOString(),
+        occurredAt: today + 'T09:15:30.000Z',
         subject: '英語',
         questionCount: 10,
         correctCount: 3,
