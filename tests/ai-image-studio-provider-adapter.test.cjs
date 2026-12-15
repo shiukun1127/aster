@@ -97,6 +97,28 @@ test('rejects unsupported MIME types and malformed base64', async () => {
   }
 });
 
+test('rejects image bytes whose signature does not match the declared MIME type', async () => {
+  const adapter = createImageProviderAdapter({
+    providerName: 'Example Image Provider',
+    generate: async () => ({ candidates: [{ mimeType: 'image/jpeg', base64: PNG_1PX }] })
+  });
+  await assert.rejects(adapter(validJob()), /size_or_encoding_invalid/);
+});
+
+test('requires the consent disclosure to name the configured provider', async () => {
+  const adapter = createImageProviderAdapter({
+    providerName: 'Example Image Provider',
+    generate: async () => ({ candidates: [{ mimeType: 'image/png', base64: PNG_1PX }] })
+  });
+  await assert.rejects(adapter(validJob({
+    externalProcessingConsent: {
+      granted: true,
+      grantedAt: '2026-12-16T00:01:00.000Z',
+      providerDisclosure: 'Prompt is sent to an unnamed service.'
+    }
+  })), /consent_required/);
+});
+
 test('rejects candidates above the configured byte limit', async () => {
   const adapter = createImageProviderAdapter({
     providerName: 'Example Image Provider',
