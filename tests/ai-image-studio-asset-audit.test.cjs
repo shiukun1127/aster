@@ -8,6 +8,10 @@ function fixture() {
   return {
     manifest: {
       schemaVersion: 1,
+      currentMainAssets: [
+        { assetId: 'character.lilia.legacy_shared_v1', path: 'assets/lilia.webp', existsOnMain: true },
+        { assetId: 'ui.home_scenes.legacy_v1', path: 'assets/home-scenes.webp', existsOnMain: true }
+      ],
       characters: [
         { characterId: 'lilia', assets: [
           { assetId: 'character.lilia.profile.v1', plannedPath: 'assets/characters/lilia/profile.png', localizationStatus: 'localized', approvalStatus: 'approved' },
@@ -18,10 +22,6 @@ function fixture() {
         ] }
       ]
     },
-    currentMainAssets: [
-      { assetId: 'character.lilia.legacy_shared_v1', path: 'assets/lilia.webp', existsOnMain: true },
-      { assetId: 'ui.home_scenes.legacy_v1', path: 'assets/home-scenes.webp', existsOnMain: true }
-    ],
     files: ['assets/characters/lilia/profile.png', 'assets/lilia.webp', 'assets/unused.webp'],
     runtimeReferences: [
       { assetId: 'character.lilia.profile.v1', path: 'assets/characters/lilia/profile.png' },
