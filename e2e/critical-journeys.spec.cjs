@@ -952,3 +952,55 @@ test('home recommendation carries unit evidence into the plan and cools down aft
   await page.reload();
   await expect(page.locator('#homeV4Recommendations')).toContainText('演習や復習を記録すると');
 });
+
+
+test('home recommendation explains an improving unit and the subject mock-goal gap', async ({ page }) => {
+  await page.addInitScript(() => {
+    const formatDate = date => [date.getFullYear(), String(date.getMonth() + 1).padStart(2, '0'), String(date.getDate()).padStart(2, '0')].join('-');
+    const now = new Date();
+    const today = formatDate(now);
+    const oldDate = new Date(now);
+    oldDate.setDate(oldDate.getDate() - 10);
+    const previous = formatDate(oldDate);
+    const makeEvent = (id, date, correctCount) => ({
+      id,
+      date,
+      occurredAt: date + 'T09:15:30.000Z',
+      subject: '英語',
+      questionCount: 10,
+      correctCount,
+      retryCount: 1,
+      hintCount: 0,
+      curriculumRefs: [{
+        curriculumId: 'english-book',
+        unitId: 'relative-clause',
+        curriculumName: '英語長文',
+        unitName: '関係詞'
+      }],
+      unitBreakdown: [{
+        curriculumId: 'english-book',
+        unitId: 'relative-clause',
+        questionCount: 10,
+        correctCount
+      }]
+    });
+    localStorage.setItem('aster-data-v1', JSON.stringify({
+      records: [],
+      reports: [],
+      bosses: [{ date: today, subjectScores: { 英語: 60 } }],
+      studyTasks: [],
+      reviews: [],
+      mockTargets: { 英語: 80 },
+      practiceEvents: [
+        makeEvent('trend-old-home', previous, 2),
+        makeEvent('trend-new-home', today, 5)
+      ]
+    }));
+  });
+
+  await page.goto('/');
+  const recommendations = page.locator('#homeV4Recommendations');
+  await expect(recommendations).toContainText('英語長文：関係詞の演習');
+  await expect(recommendations).toContainText('改善');
+  await expect(recommendations).toContainText('目標まで20pt');
+});
