@@ -98,3 +98,20 @@ Do not add a parallel palette or alter global tokens in this asset-only change.
 ## Current branch boundary
 
 This branch contains the SVG icon sprite, this asset plan, and the isolated CSS component prototype only. The generated WebP preview remains a separate local artifact until visual review and binary transfer are complete. No runtime code, character assets, manifest, service-worker cache, or main branch has been changed.
+
+
+## Static three-zone DOM fixture
+
+`docs/character-assets/profile-ui-preview.html` is a non-runtime visual fixture that loads the namespaced CSS prototype and references the SVG sprite from the repository-relative asset path.
+
+It illustrates:
+- 844×390 three-zone composition: companion roster, central hero stage, right information panel.
+- 4 information tabs, favorite action, character facts, bond progress, story row and footer actions.
+- A compact-width two-column composition with a visible companion-list entry point when the roster rail is hidden.
+
+Important limitations:
+- Character art is represented by a typographic placeholder; it is not an approved character asset.
+- The backdrop is a CSS placeholder; the generated WebP candidate has not yet been added to the repository.
+- The fixture is static. Tabs, buttons, and roster navigation are illustrative controls and do not have application behavior.
+- This is a DOM/layout fixture, not a browser-verified screenshot. Check it in the target browser at 844×390, 740×360, and 667×375 before approving any runtime implementation.
+- The narrow layout currently demonstrates a roster entry point, not a completed accessible drawer. The drawer interaction and focus management must be implemented and tested in the actual screen.
