@@ -777,3 +777,28 @@ test('home task and review actions keep hostile persisted IDs inert', async ({ p
   await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('aster-data-v1')).reviews[0].dueDate > new Date().toISOString().slice(0, 10))).toBe(true);
   expect(await page.evaluate(() => window.__asterInjected || null)).toBeNull();
 });
+
+
+test('portrait home fills iPhone viewport and opens the canonical Lilia prologue', async ({ page }) => {
+  for (const viewport of [{ width: 390, height: 844 }, { width: 375, height: 667 }]) {
+    await page.setViewportSize(viewport);
+    await page.goto('/');
+    await page.evaluate(() => go('home'));
+
+    const home = page.locator('.aster-home-v4');
+    await expect(home).toBeVisible();
+    const bounds = await home.boundingBox();
+    expect(bounds.x).toBeCloseTo(0, 0);
+    expect(bounds.y).toBeCloseTo(0, 0);
+    expect(bounds.width).toBeCloseTo(viewport.width, 0);
+    expect(bounds.height).toBeCloseTo(viewport.height, 0);
+
+    await expect(page.locator('#orientationLock')).toBeHidden();
+    await expect(page.locator('.home-mobile-actions')).toBeVisible();
+    await expect(page.locator('.aster-v4-recommendations')).toBeVisible();
+    await page.getByRole('button', { name: /物語を読む/ }).click();
+    await expect(page.locator('#liliaPrologueModal')).toHaveClass(/show/);
+    await page.keyboard.press('Escape');
+    await expect(page.locator('#liliaPrologueModal')).not.toHaveClass(/show/);
+  }
+});
