@@ -657,6 +657,23 @@ test('home shows read-only due-review recommendations and adds a chosen item exa
         : null
     };
   });
+  const visibilityDiagnostic = await page.locator('#homeCommandRecommendations button[data-action="addHomeRecommendation"]').evaluate(button => {
+    const chain = [];
+    for (let node = button; node && node.nodeType === 1; node = node.parentElement) {
+      const style = getComputedStyle(node);
+      chain.push({
+        tag: node.tagName,
+        id: node.id || null,
+        className: typeof node.className === 'string' ? node.className : null,
+        display: style.display,
+        visibility: style.visibility,
+        opacity: style.opacity,
+        rect: (() => { const r = node.getBoundingClientRect(); return { width: r.width, height: r.height, top: r.top, left: r.left }; })()
+      });
+    }
+    return chain;
+  });
+  console.info('ASTER_HOME_RECOMMENDATION_VISIBILITY', JSON.stringify(visibilityDiagnostic));
   console.info('ASTER_HOME_RECOMMENDATION_DIAGNOSTIC', JSON.stringify(recommendationDiagnostic));
   const before = await page.evaluate(() => JSON.parse(localStorage.getItem('aster-data-v1') || '{}').studyTasks);
   expect(before).toEqual([]);
