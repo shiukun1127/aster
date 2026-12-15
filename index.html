@@ -778,6 +778,7 @@ body:has(#home.active) .top,body:has(#home.active) .footer,body:has(#home.active
 .aster-v4-recommendation{display:flex;align-items:center;justify-content:space-between;gap:5px;margin-top:3%;font-size:clamp(7px,1.45cqh,11px);line-height:1.35}
 .aster-v4-recommendation>span{min-width:0;overflow-wrap:anywhere}
 .aster-v4-recommendation>span>span{font-size:clamp(6px,1.15cqh,9px);opacity:.82}
+.aster-v4-recommendation .aster-v4-recommendation-reasons{display:block;margin-top:2px;font-size:clamp(5px,1.02cqh,8px);line-height:1.35;opacity:.76;overflow-wrap:anywhere}
 .aster-v4-recommendation button{flex:0 0 auto;border:1px solid #e2c47f;border-radius:7px;padding:4px 7px;background:#e7c77f;color:#1b2340;font-size:clamp(6px,1.15cqh,9px);font-weight:700}
 .aster-v4-recommendation-empty{margin-top:3%;font-size:clamp(6px,1.2cqh,9px);line-height:1.4;opacity:.82}
 </style></head>
@@ -1463,8 +1464,8 @@ const recommendationRoot=document.getElementById('homeV4Recommendations');
 if(recommendationRoot){
   const recommendations=asterBuildHomeLearningRecommendations();
   recommendationRoot.innerHTML=recommendations.length?recommendations.slice(0,1).map((item)=>{
-    const reason=Array.isArray(item.reasons)&&item.reasons.length?item.reasons[0]:(item.recommendationSource==='due-review'?'期限が来た復習':'最近の演習記録');
-    return '<small>✦ NEXT RECOMMENDATION</small><div class="aster-v4-recommendation"><span>'+esc(item.title)+'<br><span>'+esc(item.subject)+' · '+Number(item.minutes||25)+'分 · '+esc(reason)+'</span></span><button type="button" aria-label="今日の計画に追加" data-action="addHomeRecommendation" data-index="0">追加</button></div>';
+    const reasons=Array.isArray(item.reasons)&&item.reasons.length?item.reasons.slice(0,3):[item.recommendationSource==='due-review'?'期限が来た復習':'最近の演習記録'];
+    return '<small>✦ NEXT RECOMMENDATION</small><div class="aster-v4-recommendation"><span>'+esc(item.title)+'<br><span>'+esc(item.subject)+' · '+Number(item.minutes||25)+'分</span><small class="aster-v4-recommendation-reasons">理由：'+reasons.map(reason=>esc(reason)).join(' ／ ')+'</small></span><button type="button" aria-label="今日の計画に追加" data-action="addHomeRecommendation" data-index="0">追加</button></div>';
   }).join(''):'<small>✦ NEXT RECOMMENDATION</small><div class="aster-v4-recommendation-empty">演習や復習を記録すると、次の一歩がここに届くよ。</div>';
 }
 }
