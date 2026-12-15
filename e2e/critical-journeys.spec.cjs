@@ -492,3 +492,318 @@ test('Lilia campfire dialog supports Escape and restores focus to its opener', a
   await expect(dialog).toBeHidden();
   await expect(opener).toBeFocused();
 });
+
+test('companion archive search finds companions by name and role metadata', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(() => go('party'));
+
+  const search = page.getByRole('searchbox', { name: '仲間を検索' });
+  await expect(search).toBeVisible();
+  await expect(page.locator('#companionIndexCount')).toHaveText('12 / 12人');
+
+  await search.fill('カイル');
+  await expect(page.locator('#companionIndexCount')).toHaveText('1 / 12人');
+  await expect(page.locator('#partyGrid .party-card')).toHaveCount(1);
+  await expect(page.locator('#partyGrid .party-card')).toContainText('カイル');
+
+  await search.fill('王立図書館');
+  await expect(page.locator('#companionIndexCount')).toHaveText('1 / 12人');
+  await expect(page.locator('#partyGrid .party-card')).toContainText('ミラ');
+
+  await page.getByRole('button', { name: '検索をクリア' }).click();
+  await expect(search).toHaveValue('');
+  await expect(page.locator('#companionIndexCount')).toHaveText('12 / 12人');
+});
+
+test('companion archive filters and empty-state recovery stay synchronized', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(() => go('party'));
+
+  const filter = name => page.locator('.companion-filters [data-filter="' + name + '"]');
+  await filter('available').click();
+  await expect(filter('available')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#companionIndexCount')).toHaveText('2 / 12人');
+  await expect(page.locator('#partyGrid .party-card')).toHaveCount(2);
+
+  await filter('locked').click();
+  await expect(filter('locked')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#companionIndexCount')).toHaveText('10 / 12人');
+  await expect(page.locator('#partyGrid .party-card')).toHaveCount(10);
+
+  await filter('party').click();
+  await expect(filter('party')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#companionIndexCount')).toHaveText('1 / 12人');
+  await expect(page.locator('#partyGrid .party-card')).toHaveCount(1);
+  await expect(page.locator('#partyGrid .party-card')).toContainText('リリア');
+
+  await page.getByRole('searchbox', { name: '仲間を検索' }).fill('該当する仲間はいない検索語');
+  await expect(page.locator('.companion-index-empty')).toBeVisible();
+  await expect(page.locator('#companionIndexCount')).toHaveText('0 / 12人');
+  await page.getByRole('button', { name: '図鑑をすべて表示' }).click();
+
+  await expect(page.locator('#companionSearch')).toHaveValue('');
+  await expect(filter('all')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#companionIndexCount')).toHaveText('12 / 12人');
+  await expect(page.locator('#partyGrid .party-card')).toHaveCount(12);
+});
+
+test('companion profile opens its personal story and persists episode progression', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(() => go('party'));
+
+  await page.locator('#partyGrid [data-action="openCompanionProfile"][data-id="lilia"]').click();
+  await expect(page.locator('#profileModal')).toHaveClass(/show/);
+  await expect(page.locator('#profileName')).toHaveText('リリア');
+
+  const profileStory = page.locator('#profileStoryButton');
+  await expect(profileStory).toBeEnabled();
+  await profileStory.click();
+
+  await expect(page.locator('#storyModal')).toHaveClass(/show/);
+  await expect(page.locator('#storyTitle')).toHaveText('星図の空白');
+  await expect(page.locator('#storyText')).toContainText('星詠みの塔の書庫');
+  await expect(page.locator('#profileModal')).toHaveClass(/show/);
+
+  await page.locator('#storyModal .story-reader-close').click();
+  await expect(page.locator('#storyModal')).not.toHaveClass(/show/);
+
+  const afterProfileRead = await page.evaluate(() => JSON.parse(localStorage.getItem('aster-data-v1') || '{}'));
+  expect(afterProfileRead.companionEpisodeIndex.lilia).toBe(1);
+});
+
+test('companion conversation links into the same personal story without leaving overlapping dialogs', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(() => go('party'));
+
+  await page.locator('#partyGrid [data-action="openCompanionProfile"][data-id="lilia"]').click();
+  await page.locator('#profileTalkButton').click();
+
+  await expect(page.locator('#profileModal')).not.toHaveClass(/show/);
+  await expect(page.locator('#companionDialogueModal')).toHaveClass(/show/);
+  await expect(page.locator('#companionDialogueName')).toHaveText('リリア');
+  await expect(page.locator('#companionDialogueBond')).toHaveText('BOND Lv.1');
+
+  const storyBridge = page.locator('#companionDialogueStory');
+  await expect(storyBridge).toBeEnabled();
+  await storyBridge.click();
+
+  await expect(page.locator('#companionDialogueModal')).not.toHaveClass(/show/);
+  await expect(page.locator('#storyModal')).toHaveClass(/show/);
+  await expect(page.locator('#storyTitle')).toHaveText('星図の空白');
+  await expect(page.locator('#storyText')).toContainText('この空白の向こうに何があるのか');
+
+  const stored = await page.evaluate(() => JSON.parse(localStorage.getItem('aster-data-v1') || '{}'));
+  expect(stored.companionEpisodeIndex.lilia).toBe(1);
+});
+
+
+async function seedCompanionProgress(page, records, episodeIndex = {}) {
+  await page.addInitScript(({ records, episodeIndex }) => {
+    if (localStorage.getItem('__asterCompanionProgressSeeded')) return;
+    const state = JSON.parse(localStorage.getItem('aster-data-v1') || '{}');
+    state.records = records;
+    state.companionEpisodeIndex = episodeIndex;
+    localStorage.setItem('aster-data-v1', JSON.stringify(state));
+    localStorage.setItem('__asterCompanionProgressSeeded', '1');
+  }, { records, episodeIndex });
+}
+
+test('companion episode 2 unlocks exactly at 180 total study minutes', async ({ page }) => {
+  const today = new Date().toISOString().slice(0, 10);
+  await seedCompanionProgress(page, [{
+    id: 'lilia-study-179', date: today, subject: '英語', content: 'Story unlock boundary',
+    minutes: 179, difficulty: 'normal', memo: '', companions: ['lilia']
+  }], { lilia: 1 });
+  await page.goto('/');
+  await page.evaluate(() => go('party'));
+  await page.locator('#partyGrid [data-action="openCompanionProfile"][data-id="lilia"]').click();
+  await page.locator('#profileStoryButton').click();
+  await expect(page.locator('#storyTitle')).toHaveText('星図の空白');
+  await page.locator('#storyModal .story-reader-close').click();
+
+  await page.evaluate(() => {
+    const state = JSON.parse(localStorage.getItem('aster-data-v1'));
+    state.records[0].minutes = 180;
+    state.companionEpisodeIndex = { lilia: 1 };
+    localStorage.setItem('aster-data-v1', JSON.stringify(state));
+  });
+  await page.reload();
+  await page.evaluate(() => go('party'));
+  await page.locator('#partyGrid [data-action="openCompanionProfile"][data-id="lilia"]').click();
+  await page.locator('#profileStoryButton').click();
+  await expect(page.locator('#storyTitle')).toHaveText('失敗した星読み');
+});
+
+test('companion episode 3 unlocks exactly at 600 total study minutes', async ({ page }) => {
+  const today = new Date().toISOString().slice(0, 10);
+  await seedCompanionProgress(page, [{
+    id: 'lilia-study-599', date: today, subject: '日本史', content: 'Final story unlock boundary',
+    minutes: 599, difficulty: 'normal', memo: '', companions: ['lilia']
+  }], { lilia: 2 });
+  await page.goto('/');
+  await page.evaluate(() => go('party'));
+  await page.locator('#partyGrid [data-action="openCompanionProfile"][data-id="lilia"]').click();
+  await page.locator('#profileStoryButton').click();
+  await expect(page.locator('#storyTitle')).toHaveText('失敗した星読み');
+  await page.locator('#storyModal .story-reader-close').click();
+
+  await page.evaluate(() => {
+    const state = JSON.parse(localStorage.getItem('aster-data-v1'));
+    state.records[0].minutes = 600;
+    state.companionEpisodeIndex = { lilia: 2 };
+    localStorage.setItem('aster-data-v1', JSON.stringify(state));
+  });
+  await page.reload();
+  await page.evaluate(() => go('party'));
+  await page.locator('#partyGrid [data-action="openCompanionProfile"][data-id="lilia"]').click();
+  await page.locator('#profileStoryButton').click();
+  await expect(page.locator('#storyTitle')).toHaveText('帰る場所の星座');
+});
+
+test('companion bond progress counts only study records assigned to that companion', async ({ page }) => {
+  const today = new Date().toISOString().slice(0, 10);
+  await seedCompanionProgress(page, [
+    { id: 'lilia-bond', date: today, subject: '英語', content: 'Lilia bond time', minutes: 119, difficulty: 'normal', memo: '', companions: ['lilia'] },
+    { id: 'kael-bond', date: today, subject: '数学', content: 'Kael bond time', minutes: 240, difficulty: 'normal', memo: '', companions: ['kael'] }
+  ]);
+  await page.goto('/');
+  await page.evaluate(() => go('party'));
+  await page.locator('#partyGrid [data-action="openCompanionProfile"][data-id="lilia"]').click();
+  await expect(page.locator('#profileBondLevel')).toHaveText('絆 Lv.1');
+  await expect(page.locator('#profileBondDetail')).toHaveText('次の絆レベルまで 1分 · 合計 119分');
+
+  await page.evaluate(() => {
+    const state = JSON.parse(localStorage.getItem('aster-data-v1'));
+    state.records.find(record => record.id === 'lilia-bond').minutes = 120;
+    localStorage.setItem('aster-data-v1', JSON.stringify(state));
+  });
+  await page.reload();
+  await page.evaluate(() => go('party'));
+  await page.locator('#partyGrid [data-action="openCompanionProfile"][data-id="lilia"]').click();
+  await expect(page.locator('#profileBondLevel')).toHaveText('絆 Lv.2');
+  await expect(page.locator('#profileBondDetail')).toHaveText('次の絆レベルまで 120分 · 合計 120分');
+});
+
+
+test('companion bond milestone scenes unlock once at levels 2, 4, 6, 8, and 10', async ({ page }) => {
+  const today = new Date().toISOString().slice(0, 10);
+  const milestones = [
+    { level: 2, minutes: 120, line: 'ねえ、君と勉強の話をしていると、知らない星を見つけたみたいにわくわくするんだ。今度は私の星図も一緒に読んでね！' },
+    { level: 4, minutes: 360, line: '実はね、星図の読み方に自信がなかったの。でも君が小さな発見を大切にするのを見て、私も自分の目を信じてみようって思えたんだ。' },
+    { level: 6, minutes: 600, line: '君と見つけた知識のかけら、ひとつずつ線でつないでみたよ。ばらばらだった星が、ちゃんと星座になったの！' },
+    { level: 8, minutes: 840, line: 'うまくいかない日も、君は問いを手放さなかったね。私もその姿に何度も勇気をもらったよ。' },
+    { level: 10, minutes: 1080, line: 'いつか完成させる星図の名前、もう決めたんだ。「帰る場所の星図」。君と歩いた道も、そこに描かせてね。' }
+  ];
+
+  await seedCompanionProgress(page, [{
+    id: 'lilia-bond-milestones', date: today, subject: '英語', content: 'Companion bond milestones',
+    minutes: 120, difficulty: 'normal', memo: '', companions: ['lilia']
+  }]);
+  await page.goto('/');
+  await page.evaluate(() => go('party'));
+
+  for (const milestone of milestones) {
+    if (milestone.minutes !== 120) {
+      await page.evaluate(minutes => {
+        const state = JSON.parse(localStorage.getItem('aster-data-v1'));
+        state.records.find(record => record.id === 'lilia-bond-milestones').minutes = minutes;
+        localStorage.setItem('aster-data-v1', JSON.stringify(state));
+      }, milestone.minutes);
+      await page.reload();
+      await page.evaluate(() => go('party'));
+    }
+
+    await page.locator('#partyGrid [data-action="openCompanionProfile"][data-id="lilia"]').click();
+    await page.locator('#profileTalkButton').click();
+    await expect(page.locator('#companionDialogueModal')).toHaveClass(/show/);
+    await expect(page.locator('#companionDialogueBond')).toHaveText('BOND Lv.' + milestone.level);
+    await expect(page.locator('#companionDialogueText')).toHaveText(milestone.line);
+
+    const afterMilestone = await page.evaluate(() => JSON.parse(localStorage.getItem('aster-data-v1') || '{}'));
+    expect(afterMilestone.companionBondScenes.lilia).toContain(milestone.level);
+    expect(afterMilestone.companionBondScenes.lilia.filter(level => level === milestone.level)).toHaveLength(1);
+
+    await page.locator('#companionDialogueModal .companion-dialogue-close').click();
+    await page.locator('#partyGrid [data-action="openCompanionProfile"][data-id="lilia"]').click();
+    await page.locator('#profileTalkButton').click();
+    await expect(page.locator('#companionDialogueModal')).toHaveClass(/show/);
+    await expect(page.locator('#companionDialogueText')).not.toHaveText(milestone.line);
+
+    const afterRepeat = await page.evaluate(() => JSON.parse(localStorage.getItem('aster-data-v1') || '{}'));
+    expect(afterRepeat.companionBondScenes.lilia.filter(level => level === milestone.level)).toHaveLength(1);
+    expect(afterRepeat.companionTalks.lilia).toBe(milestones.indexOf(milestone) + 1);
+    await page.locator('#companionDialogueModal .companion-dialogue-close').click();
+  }
+
+  await page.reload();
+  await page.evaluate(() => go('party'));
+  await page.locator('#partyGrid [data-action="openCompanionProfile"][data-id="lilia"]').click();
+  await page.locator('#profileTalkButton').click();
+  await expect(page.locator('#companionDialogueText')).not.toHaveText(milestones[4].line);
+  const afterReload = await page.evaluate(() => JSON.parse(localStorage.getItem('aster-data-v1') || '{}'));
+  expect(afterReload.companionBondScenes.lilia).toEqual([2, 4, 6, 8, 10]);
+  expect(afterReload.companionTalks.lilia).toBe(6);
+});
+
+test('companion bond recalculates after a study record is edited and deleted', async ({ page }) => {
+  const today = new Date().toISOString().slice(0, 10);
+  await seedCompanionProgress(page, [{
+    id: 'lilia-edit-delete-bond', date: today, subject: '英語', content: 'Bond recalculation lifecycle',
+    minutes: 119, difficulty: 'normal', memo: '', companions: ['lilia']
+  }]);
+
+  await page.goto('/');
+  await page.evaluate(() => go('party'));
+  await page.locator('#partyGrid [data-action="openCompanionProfile"][data-id="lilia"]').click();
+  await expect(page.locator('#profileBondLevel')).toHaveText('絆 Lv.1');
+  await expect(page.locator('#profileBondDetail')).toContainText('合計 119分');
+
+  // Editing the existing record must preserve its companion assignment and
+  // immediately recalculate the bond from 119 to 120 minutes.
+  await page.evaluate(() => go('record'));
+  await page.locator('#recordList [data-action="editRecord"][data-id="lilia-edit-delete-bond"]').click();
+  await expect(page.locator('#editId')).toHaveValue('lilia-edit-delete-bond');
+  await expect(page.locator('#rMinutes')).toHaveValue('119');
+  await page.locator('#rMinutes').fill('120');
+  await page.locator('#saveRecord').click();
+  await expect(page.locator('#recordList')).toContainText('Bond recalculation lifecycle');
+
+  let afterEditUp = await page.evaluate(() => JSON.parse(localStorage.getItem('aster-data-v1') || '{}'));
+  expect(afterEditUp.records).toHaveLength(1);
+  expect(afterEditUp.records[0].minutes).toBe(120);
+  expect(afterEditUp.records[0].companions).toEqual(['lilia']);
+
+  await page.evaluate(() => go('party'));
+  await page.locator('#partyGrid [data-action="openCompanionProfile"][data-id="lilia"]').click();
+  await expect(page.locator('#profileBondLevel')).toHaveText('絆 Lv.2');
+  await expect(page.locator('#profileBondDetail')).toContainText('合計 120分');
+
+  // Moving below the threshold must lower the displayed level again.
+  await page.evaluate(() => go('record'));
+  await page.locator('#recordList [data-action="editRecord"][data-id="lilia-edit-delete-bond"]').click();
+  await page.locator('#rMinutes').fill('119');
+  await page.locator('#saveRecord').click();
+  await page.evaluate(() => go('party'));
+  await page.locator('#partyGrid [data-action="openCompanionProfile"][data-id="lilia"]').click();
+  await expect(page.locator('#profileBondLevel')).toHaveText('絆 Lv.1');
+  await expect(page.locator('#profileBondDetail')).toContainText('合計 119分');
+
+  // Deleting the only assigned record must remove its contribution entirely.
+  await page.evaluate(() => go('record'));
+  page.once('dialog', dialog => dialog.accept());
+  await page.locator('#recordList [data-action="deleteRecord"][data-id="lilia-edit-delete-bond"]').click();
+  await expect(page.locator('#recordList')).toContainText('まだ記録がないよ');
+  const afterDelete = await page.evaluate(() => JSON.parse(localStorage.getItem('aster-data-v1') || '{}'));
+  expect(afterDelete.records).toHaveLength(0);
+
+  await page.evaluate(() => go('party'));
+  await page.locator('#partyGrid [data-action="openCompanionProfile"][data-id="lilia"]').click();
+  await expect(page.locator('#profileBondLevel')).toHaveText('絆 Lv.1');
+  await expect(page.locator('#profileBondDetail')).toContainText('合計 0分');
+
+  await page.reload();
+  await page.evaluate(() => go('party'));
+  await page.locator('#partyGrid [data-action="openCompanionProfile"][data-id="lilia"]').click();
+  await expect(page.locator('#profileBondLevel')).toHaveText('絆 Lv.1');
+  await expect(page.locator('#profileBondDetail')).toContainText('合計 0分');
+});
