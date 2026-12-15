@@ -546,3 +546,52 @@ test('companion archive filters and empty-state recovery stay synchronized', asy
   await expect(page.locator('#companionIndexCount')).toHaveText('12 / 12人');
   await expect(page.locator('#partyGrid .party-card')).toHaveCount(12);
 });
+
+test('companion profile opens its personal story and persists episode progression', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(() => go('party'));
+
+  await page.locator('#partyGrid [data-action="openCompanionProfile"][data-id="lilia"]').click();
+  await expect(page.locator('#profileModal')).toHaveClass(/show/);
+  await expect(page.locator('#profileName')).toHaveText('リリア');
+
+  const profileStory = page.locator('#profileStoryButton');
+  await expect(profileStory).toBeEnabled();
+  await profileStory.click();
+
+  await expect(page.locator('#storyModal')).toHaveClass(/show/);
+  await expect(page.locator('#storyTitle')).toHaveText('星図の空白');
+  await expect(page.locator('#storyText')).toContainText('星詠みの塔の書庫');
+  await expect(page.locator('#profileModal')).toHaveClass(/show/);
+
+  await page.locator('#storyModal .story-reader-close').click();
+  await expect(page.locator('#storyModal')).not.toHaveClass(/show/);
+
+  const afterProfileRead = await page.evaluate(() => JSON.parse(localStorage.getItem('aster-data-v1') || '{}'));
+  expect(afterProfileRead.companionEpisodeIndex.lilia).toBe(1);
+});
+
+test('companion conversation links into the same personal story without leaving overlapping dialogs', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(() => go('party'));
+
+  await page.locator('#partyGrid [data-action="openCompanionProfile"][data-id="lilia"]').click();
+  await page.locator('#profileTalkButton').click();
+
+  await expect(page.locator('#profileModal')).not.toHaveClass(/show/);
+  await expect(page.locator('#companionDialogueModal')).toHaveClass(/show/);
+  await expect(page.locator('#companionDialogueName')).toHaveText('リリア');
+  await expect(page.locator('#companionDialogueBond')).toHaveText('BOND Lv.1');
+
+  const storyBridge = page.locator('#companionDialogueStory');
+  await expect(storyBridge).toBeEnabled();
+  await storyBridge.click();
+
+  await expect(page.locator('#companionDialogueModal')).not.toHaveClass(/show/);
+  await expect(page.locator('#storyModal')).toHaveClass(/show/);
+  await expect(page.locator('#storyTitle')).toHaveText('星図の空白');
+  await expect(page.locator('#storyText')).toContainText('この空白の向こうに何があるのか');
+
+  const stored = await page.evaluate(() => JSON.parse(localStorage.getItem('aster-data-v1') || '{}'));
+  expect(stored.companionEpisodeIndex.lilia).toBe(1);
+});
