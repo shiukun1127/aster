@@ -205,3 +205,14 @@ test('home party characters display their existing bond level', () => {
     'home character cards show the bond level');
   has(/プロフィールを開く/, 'home character buttons describe their accessible action');
 });
+
+test('companion profile presents a numbered archive identity and resilient mobile detail cards', () => {
+  has(/class="profile-archive-label"/, 'profile identifies itself as a character archive');
+  has(/id="profileArchiveIndex" aria-label="図鑑登録番号"/, 'profile exposes a numbered archive record');
+  has(/archiveIndex=PARTY\.findIndex\(x=>x\.id===id\)\+1/, 'archive number derives from the existing roster order');
+  has(/String\(PARTY\.length\)\.padStart\(2,'0'\)/, 'archive count derives from the existing roster size');
+  has(/i<2\?' profile-detail-featured'/, 'introduction and origin receive visual priority without changing character copy');
+  has(/\.profile-detail-featured\{grid-column:1\/-1/, 'featured details span the mobile detail grid');
+  has(/\.profile-sheet button:focus-visible\{outline:2px solid/, 'profile actions have a visible keyboard focus treatment');
+  has(/@media\(max-width:380px\)\{\.profile-sheet\{padding-left:13px/, 'profile detail spacing adapts to narrow phones');
+});
