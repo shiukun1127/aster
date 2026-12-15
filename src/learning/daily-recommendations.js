@@ -462,8 +462,9 @@ function buildEvidenceBasedDailyPlan({
     }))
   ];
 
-  // A recently planned unit should not be suggested again on the next launch.
-  // Re-open its recommendation only after a newer explicit practice event exists.
+  // Unfinished planned units have a three-calendar-day cooldown.
+  // Completed units remain suppressed until newer explicit unit evidence exists,
+  // regardless of how old the completed task is.
   const repeatWindowStart = shiftIsoDate(today, -2);
   const recentlyPlannedPractice = new Set();
   const scheduledCandidates = candidates.filter(candidate => {
@@ -474,31 +475,36 @@ function buildEvidenceBasedDailyPlan({
     ));
     const matchingTasks = existingTasks.filter(task =>
       task && Array.isArray(task.curriculumRefs) &&
-      task.date >= repeatWindowStart && task.date <= today &&
+      task.date <= today &&
       task.curriculumRefs.some(ref => keys.has(JSON.stringify([ref.curriculumId, ref.unitId])))
     );
     if (matchingTasks.length === 0) return true;
-    matchingTasks.sort((a, b) =>
+
+    const completedTasks = matchingTasks.filter(task => task.done === true);
+    completedTasks.sort((a, b) =>
       String(b.completedAt || b.createdAt || b.date).localeCompare(String(a.completedAt || a.createdAt || a.date))
     );
-    const latestTask = matchingTasks[0];
-    if (latestTask.done !== true) {
-      recentlyPlannedPractice.add([...keys][0]);
-      return false;
+    const latestCompleted = completedTasks[0];
+    if (latestCompleted) {
+      const completedAt = Date.parse(latestCompleted.completedAt || latestCompleted.createdAt || '');
+      const hasNewEvidence = Number.isFinite(completedAt) &&
+        (Array.isArray(practiceEvents) ? practiceEvents : []).some(event =>
+          event && Number.isFinite(Date.parse(event.occurredAt)) &&
+          Date.parse(event.occurredAt) > completedAt &&
+          Array.isArray(event.unitBreakdown) &&
+          event.unitBreakdown.some(row => keys.has(JSON.stringify([row.curriculumId, row.unitId])))
+        );
+      if (!hasNewEvidence) {
+        recentlyPlannedPractice.add([...keys][0]);
+        return false;
+      }
     }
-    const completedAt = Date.parse(latestTask.completedAt || latestTask.createdAt || '');
-    if (!Number.isFinite(completedAt)) {
-      recentlyPlannedPractice.add([...keys][0]);
-      return false;
-    }
-    const hasNewEvidence = (Array.isArray(practiceEvents) ? practiceEvents : []).some(event =>
-      event && Number.isFinite(Date.parse(event.occurredAt)) &&
-      Date.parse(event.occurredAt) > completedAt &&
-      Array.isArray(event.unitBreakdown) &&
-      event.unitBreakdown.some(row => keys.has(JSON.stringify([row.curriculumId, row.unitId])))
+
+    const unfinishedInCooldown = matchingTasks.some(task =>
+      task.done !== true && task.date >= repeatWindowStart
     );
-    if (!hasNewEvidence) recentlyPlannedPractice.add([...keys][0]);
-    return hasNewEvidence;
+    if (unfinishedInCooldown) recentlyPlannedPractice.add([...keys][0]);
+    return !unfinishedInCooldown;
   });
 
   let plan;
