@@ -642,3 +642,65 @@ test('suppresses a recently planned unit until newer explicit practice evidence 
   assert.equal(refreshed.tasks.length, 1);
   assert.equal(refreshed.tasks[0].recommendationSource, 'practice');
 });
+
+
+test('keeps completed units suppressed beyond three days until newer explicit evidence, while unfinished tasks use a three-day cooldown', () => {
+  const oldCompletedTask = {
+    id: 'old-completed-unit-task',
+    date: '2026-12-08',
+    subject: '英語',
+    title: '英語長文：関係詞の演習',
+    minutes: 25,
+    done: true,
+    createdAt: '2026-12-08T08:00:00.000Z',
+    completedAt: '2026-12-08T10:00:00.000Z',
+    curriculumRefs: [{ curriculumId: 'book-a', unitId: 'unit-1' }]
+  };
+  const beforeCompletion = event({ id: 'before-old-completion', date: '2026-12-07', correctCount: 3 });
+  const build = (existingTasks, practiceEvents) => buildEvidenceBasedDailyPlan({
+    practiceEvents,
+    reviews: [],
+    existingTasks,
+    today,
+    availableMinutes: 25,
+    planBuilder: candidates => ({
+      tasks: candidates.map(candidate => ({
+        subject: candidate.subject, title: candidate.title, minutes: 25
+      }))
+    })
+  });
+
+  const oldCompletedHeld = build([oldCompletedTask], [beforeCompletion]);
+  assert.equal(oldCompletedHeld.valid, true);
+  assert.deepEqual(oldCompletedHeld.tasks, []);
+  assert.equal(oldCompletedHeld.diagnostics.recentlyPlannedPracticeCount, 1);
+
+  const newerEvidence = event({ id: 'after-old-completion', date: today, correctCount: 3 });
+  const oldCompletedReleased = build([oldCompletedTask], [beforeCompletion, newerEvidence]);
+  assert.equal(oldCompletedReleased.valid, true);
+  assert.equal(oldCompletedReleased.tasks.length, 1);
+  assert.equal(oldCompletedReleased.tasks[0].recommendationSource, 'practice');
+
+  const recentUnfinished = {
+    ...oldCompletedTask,
+    id: 'recent-unfinished',
+    date: '2026-12-12',
+    done: false,
+    completedAt: undefined,
+    createdAt: '2026-12-12T08:00:00.000Z'
+  };
+  const unfinishedHeld = build([recentUnfinished], [newerEvidence]);
+  assert.equal(unfinishedHeld.valid, true);
+  assert.deepEqual(unfinishedHeld.tasks, []);
+
+  const oldUnfinished = {
+    ...recentUnfinished,
+    id: 'old-unfinished',
+    date: '2026-12-09',
+    createdAt: '2026-12-09T08:00:00.000Z'
+  };
+  const unfinishedReleased = build([oldUnfinished], [newerEvidence]);
+  assert.equal(unfinishedReleased.valid, true);
+  assert.equal(unfinishedReleased.tasks.length, 1);
+  assert.equal(unfinishedReleased.tasks[0].recommendationSource, 'practice');
+});
