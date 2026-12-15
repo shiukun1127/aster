@@ -115,4 +115,4 @@ Important limitations:
 - The backdrop is a CSS placeholder; the generated WebP candidate has not yet been added to the repository.
 - Tabs, favorite, party and story actions remain illustrative controls without application behavior. Only the fixture's roster drawer is interactive, solely to demonstrate the compact layout and keyboard behavior.
 - This is a DOM/layout fixture, not a browser-verified screenshot. Check it in the target browser at 844×390, 740×360, and 667×375 before approving any runtime implementation.
-- The narrow layout currently demonstrates a roster entry point, not a completed accessible drawer. The drawer interaction and focus management must be implemented and tested in the actual screen.
+- The fixture includes a demo-only compact roster drawer with Escape dismissal, Tab focus cycling, focus return, and inert background panels. This is not production application behavior; port and validate it separately in the actual interactive screen.
