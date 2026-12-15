@@ -956,3 +956,99 @@ test('home recommendation explains an improving unit and the subject mock-goal g
   await expect(recommendations).toContainText('改善');
   await expect(recommendations).toContainText('目標まで20pt');
 });
+
+
+test('deleting a plan-linked study record reopens its completed plan task', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(() => go('record'));
+  const today = await page.evaluate(() => {
+    const d = new Date();
+    return [d.getFullYear(), String(d.getMonth() + 1).padStart(2, '0'), String(d.getDate()).padStart(2, '0')].join('-');
+  });
+  await page.locator('#taskDate').fill(today);
+  await page.locator('#taskSubject').selectOption({ label: '数学' });
+  await page.locator('#taskTitle').fill('削除連動テスト');
+  await page.locator('#taskMinutes').fill('30');
+  await page.locator('#studyTaskForm button[type="submit"]').click();
+  const taskId = await page.locator('#studyTaskList [data-action="recordStudyTask"]').getAttribute('data-id');
+  await page.locator('#studyTaskList [data-action="recordStudyTask"]').click();
+  await page.locator('#saveRecord').click();
+
+  let state = await page.evaluate(() => JSON.parse(localStorage.getItem('aster-data-v1') || '{}'));
+  expect(state.studyTasks[0]).toMatchObject({ id: taskId, done: true, completedRecordId: state.records[0].id });
+  expect(state.records).toHaveLength(1);
+
+  page.once('dialog', dialog => dialog.accept());
+  await page.locator('#recordList button[data-action="deleteRecord"]').click();
+  state = await page.evaluate(() => JSON.parse(localStorage.getItem('aster-data-v1') || '{}'));
+  expect(state.records).toEqual([]);
+  expect(state.studyTasks[0]).toMatchObject({ id: taskId, done: false });
+  expect(state.studyTasks[0].completedAt).toBeUndefined();
+  expect(state.studyTasks[0].completedRecordId).toBeUndefined();
+});
+
+test('editing a plan-linked record to another date or subject reopens the original task', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(() => go('record'));
+  const dates = await page.evaluate(() => {
+    const today = new Date();
+    const tomorrow = new Date(today);
+    tomorrow.setDate(tomorrow.getDate() + 1);
+    const format = d => [d.getFullYear(), String(d.getMonth() + 1).padStart(2, '0'), String(d.getDate()).padStart(2, '0')].join('-');
+    return { today: format(today), tomorrow: format(tomorrow) };
+  });
+  await page.locator('#taskDate').fill(dates.today);
+  await page.locator('#taskSubject').selectOption({ label: '数学' });
+  await page.locator('#taskTitle').fill('編集連動テスト');
+  await page.locator('#taskMinutes').fill('30');
+  await page.locator('#studyTaskForm button[type="submit"]').click();
+  const taskId = await page.locator('#studyTaskList [data-action="recordStudyTask"]').getAttribute('data-id');
+  await page.locator('#studyTaskList [data-action="recordStudyTask"]').click();
+  await page.locator('#saveRecord').click();
+
+  await page.locator('#recordList button[data-action="editRecord"]').click();
+  await page.locator('#rDate').fill(dates.tomorrow);
+  await page.locator('#rSubject').selectOption({ label: '英語' });
+  await page.locator('#saveRecord').click();
+
+  const state = await page.evaluate(() => JSON.parse(localStorage.getItem('aster-data-v1') || '{}'));
+  expect(state.records[0]).toMatchObject({ date: dates.tomorrow, subject: '英語' });
+  expect(state.studyTasks[0]).toMatchObject({ id: taskId, done: false });
+  expect(state.studyTasks[0].completedAt).toBeUndefined();
+  expect(state.studyTasks[0].completedRecordId).toBeUndefined();
+});
+
+test('a failed linked-record deletion preserves both the record and its completed task association', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(() => go('record'));
+  const today = await page.evaluate(() => {
+    const d = new Date();
+    return [d.getFullYear(), String(d.getMonth() + 1).padStart(2, '0'), String(d.getDate()).padStart(2, '0')].join('-');
+  });
+  await page.locator('#taskDate').fill(today);
+  await page.locator('#taskSubject').selectOption({ label: '数学' });
+  await page.locator('#taskTitle').fill('削除保存失敗テスト');
+  await page.locator('#taskMinutes').fill('30');
+  await page.locator('#studyTaskForm button[type="submit"]').click();
+  await page.locator('#studyTaskList [data-action="recordStudyTask"]').click();
+  await page.locator('#saveRecord').click();
+
+  const before = await page.evaluate(() => JSON.parse(localStorage.getItem('aster-data-v1') || '{}'));
+  expect(before.studyTasks[0].completedRecordId).toBe(before.records[0].id);
+  await page.evaluate(() => {
+    const original = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (key, value) {
+      if (key === 'aster-data-v1') throw new DOMException('quota exceeded', 'QuotaExceededError');
+      return original.call(this, key, value);
+    };
+  });
+  page.once('dialog', dialog => dialog.accept());
+  await page.locator('#recordList button[data-action="deleteRecord"]').click();
+
+  const after = await page.evaluate(() => JSON.parse(localStorage.getItem('aster-data-v1') || '{}'));
+  expect(after.records).toHaveLength(1);
+  expect(after.studyTasks[0]).toMatchObject({
+    done: true,
+    completedRecordId: before.records[0].id
+  });
+});
