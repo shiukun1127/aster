@@ -571,3 +571,74 @@ test('does not interpret null or empty mock scores as zero-percent results', () 
   assert.equal(result.signals.英語.status, 'missing-result');
   assert.equal(result.signals.数学.status, 'missing-result');
 });
+
+
+test('reduces priority for a unit whose recent accuracy has improved', () => {
+  const improved = [
+    event({ id: 'improved-old-1', date: '2026-12-01', correctCount: 2 }),
+    event({ id: 'improved-old-2', date: '2026-12-03', correctCount: 2 }),
+    event({ id: 'improved-new-1', date: '2026-12-10', correctCount: 8 }),
+    event({ id: 'improved-new-2', date: '2026-12-12', correctCount: 8 })
+  ];
+  const stable = [
+    event({ id: 'stable-old', curriculumId: 'book-b', unitId: 'stable', unitName: '安定単元', date: '2026-12-03', correctCount: 4 }),
+    event({ id: 'stable-new', curriculumId: 'book-b', unitId: 'stable', unitName: '安定単元', date: '2026-12-12', correctCount: 4 })
+  ];
+  const result = buildPracticeBasedDailyRecommendations([...improved, ...stable], {
+    today, lookbackDays: 14, minQuestions: 10, accuracyThreshold: 0.7
+  });
+  assert.equal(result.valid, true);
+  const improvedCandidate = result.candidates.find(row => row.curriculumRefs[0].unitId === 'unit-1');
+  const stableCandidate = result.candidates.find(row => row.curriculumRefs[0].unitId === 'stable');
+  assert.ok(improvedCandidate);
+  assert.ok(stableCandidate);
+  assert.equal(improvedCandidate.evidence.improvement, 0.6);
+  assert.ok(improvedCandidate.score < stableCandidate.score);
+  assert.match(improvedCandidate.reasons.join(' '), /改善/);
+});
+
+test('surfaces a newly observed weak unit without requiring a previous recommendation', () => {
+  const result = buildPracticeBasedDailyRecommendations([
+    event({ id: 'new-weak-unit', curriculumId: 'new-book', unitId: 'new-unit', unitName: '新出単元', correctCount: 3 })
+  ], { today, minQuestions: 10, accuracyThreshold: 0.7 });
+  assert.equal(result.valid, true);
+  assert.equal(result.candidates.length, 1);
+  assert.equal(result.candidates[0].curriculumRefs[0].unitId, 'new-unit');
+});
+
+test('suppresses a recently planned unit until newer explicit practice evidence exists', () => {
+  const firstEvent = event({ id: 'cooldown-before', date: '2026-12-12', correctCount: 3 });
+  const recentTask = {
+    id: 'recent-unit-task',
+    date: '2026-12-12',
+    subject: '英語',
+    title: '英語長文：関係詞の演習',
+    minutes: 25,
+    done: true,
+    createdAt: '2026-12-12T08:00:00.000Z',
+    completedAt: '2026-12-12T10:00:00.000Z',
+    curriculumRefs: [{ curriculumId: 'book-a', unitId: 'unit-1' }]
+  };
+  const build = practiceEvents => buildEvidenceBasedDailyPlan({
+    practiceEvents,
+    reviews: [],
+    existingTasks: [recentTask],
+    today,
+    availableMinutes: 25,
+    planBuilder: candidates => ({
+      tasks: candidates.map(candidate => ({
+        subject: candidate.subject, title: candidate.title, minutes: 25
+      }))
+    })
+  });
+  const held = build([firstEvent]);
+  assert.equal(held.valid, true);
+  assert.deepEqual(held.tasks, []);
+  assert.equal(held.diagnostics.recentlyPlannedPracticeCount, 1);
+
+  const newEvent = event({ id: 'cooldown-after', date: today, correctCount: 3 });
+  const refreshed = build([firstEvent, newEvent]);
+  assert.equal(refreshed.valid, true);
+  assert.equal(refreshed.tasks.length, 1);
+  assert.equal(refreshed.tasks[0].recommendationSource, 'practice');
+});
