@@ -131,7 +131,7 @@ The audit is read-only. It must not automatically delete, rename, overwrite, or 
 ### Slice A — read-only foundation
 - Reconcile the canonical manifest location and schema from PR #156/#182.
 - Inventory current main asset files and runtime image call sites.
-- Add provider-independent job/provenance validators and focused Node tests.
+- Add provider-independent job/provenance validators and focused Node tests.\n- Add a consent-gated provider adapter boundary with timeout, candidate-count, MIME/signature, and byte-size checks. The adapter is injected and does not configure a live provider.
 - Add a deterministic read-only asset audit command.
 - Do not touch the app shell, Service Worker, save schema, or external provider.
 
@@ -174,4 +174,4 @@ The audit is read-only. It must not automatically delete, rename, overwrite, or 
 
 ## 10. Honest status
 
-At this stage, this branch contains architecture and implementation contracts only. It does not yet generate images, call an image provider, provide a Studio UI, or autonomously commit assets. Those capabilities require the staged implementation and security gates above.
+The branch now contains architecture, job validation, read-only asset audit, and an injected consent-gated provider adapter contract. It still does not configure a live image provider, expose a Studio UI, persist or write generated files, or autonomously commit assets. Those capabilities require the staged implementation and security gates above.
