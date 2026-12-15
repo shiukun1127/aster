@@ -117,3 +117,35 @@ Important limitations:
 - Tabs, favorite, party and story actions remain illustrative controls without application behavior. Only the fixture's roster drawer is interactive, solely to demonstrate the compact layout and keyboard behavior.
 - This is a DOM/layout fixture, not a browser-verified screenshot. Check it in the target browser at 844×390, 740×360, and 667×375 before approving any runtime implementation.
 - The fixture includes a demo-only compact roster drawer with Escape dismissal, Tab focus cycling, focus return, responsive-mode focus preservation, and inert background panels. This is not production application behavior; port and validate it separately in the actual interactive screen.
+
+
+## 2026-12-16 accessibility contract audit — fixture is not yet a production pattern
+
+A source-level review of `profile-ui-preview.html` found two semantics gaps that must be resolved before copying its interaction markup into the application. The preview remains illustrative; these findings do not invalidate its three-zone layout.
+
+### 1. Compact roster drawer semantics
+
+The fixture sets `aria-modal="true"` on `#companionRoster` while the element is an `aside` without a dialog role. It also visually and keyboard-modally behaves like an overlay drawer. Before production:
+- Either expose it as a true modal dialog (appropriate dialog role/name, modal state, focus containment, Escape dismissal, focus return, background inertness), or remove modal semantics and redesign it as a non-modal disclosure.
+- Keep the opener's `aria-expanded` and `aria-controls` synchronized with the actual visible state.
+- Verify that focus cannot escape to browser/app controls while modal, and that mode changes (compact ↔ wide) never strand focus in a hidden/inert subtree.
+- Ensure the backdrop is not a second accessible close control when the close button already exists; avoid duplicate or confusing announcements.
+
+### 2. Profile tab semantics
+
+The fixture declares `role="tablist"`, four `role="tab"` buttons and one `role="tabpanel"`, but currently has no stable tab/panel ID association, `aria-controls` / `aria-labelledby` pair, roving `tabindex`, arrow-key navigation, or state transition. The controls are intentionally illustrative and do not switch content.
+
+Before production:
+- Implement the complete tab interaction pattern: one selected tab, one associated visible panel, stable IDs, `aria-controls`, `aria-labelledby`, and synchronized `aria-selected`.
+- Use roving tabindex and Left/Right arrow navigation (Home/End if supported by the chosen pattern); Enter/Space behavior must match whether tabs are automatic- or manual-activation.
+- Preserve focus and selected state when switching tabs and when character selection changes.
+- If tabs are not interactive yet, do not expose tablist/tab/tabpanel roles prematurely; render ordinary buttons or static labels until the behavior exists.
+
+### Required verification
+
+- Keyboard-only pass on wide and compact layouts: roster open/close, focus entry/exit, Escape, tab selection, and focus visibility.
+- Screen-reader pass for the roster drawer and all four profile tabs, including selected state and panel association.
+- Responsive transition checks at 844×390, 740×360 and 667×375; no focus target may remain inside a hidden or inert panel.
+- Reduced-motion and forced-colors modes remain usable.
+
+This is a source-level contract audit only. No browser, screen-reader, physical iPhone Safari, or production runtime verification is claimed.
