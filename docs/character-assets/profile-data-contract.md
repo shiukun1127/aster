@@ -1,0 +1,108 @@
+# Profile Screen — Existing Data Contract Audit
+
+Date: 2026-12-16  
+Scope: read-only audit of `main/index.html` and Issue #32. This document defines the integration boundary for the landscape profile UI. It does not change runtime behavior or save data.
+
+## 1. Canonical sources — do not duplicate
+
+| Concern | Existing source | Current behavior |
+|---|---|---|
+| Character identity, unlock threshold, role, job, card copy | `PARTY` | 12 stable IDs; unlock uses cumulative study minutes |
+| Detailed biography | `COMPANION_PROFILES[id]` | Existing fields include title, origin, personality, belief, appearance, strength, flaw, likes/dislikes, age, birthday, race, home, habit, secret, dream, voice/voiceStyle, visual, palette, relationships, growth |
+| Bond calculation | `companionBond(id)` | Sums `db.records[].minutes` where `record.companions` contains the ID; level = min(10, floor(minutes / 120) + 1) |
+| Story episodes | `COMPANION_EPISODES[id]` | Existing episode text and unlock thresholds |
+| Story read state | `db.storyRead[episodeId]` | Archive action writes boolean true and saves |
+| Party membership | `db.partyMembers` | Up to 3 unique valid IDs; helper repairs invalid entries and enforces at least one member |
+| Favorite / current home leader | `db.favoriteCompanion` | Currently coupled to party behavior by `chooseCompanion` and `togglePartyMember`; home rendering assumes favorite is a party member |
+| Talk and bond scene progression | `db.companionBondScenes`, `db.companionTalks` | `talkCompanion(id)` advances bond milestones and fallback lines |
+| Per-character study association | `db.records[].companions` | New records snapshot current party IDs; editing preserves an existing array, but legacy records without the field have no reliable character attribution |
+
+Do not create a second character registry, biography object, story catalog, bond counter, or party store for the profile screen. Render directly from these existing sources.
+
+## 2. Four-tab mapping
+
+### 人物
+Use `PARTY` for name / role / job / short description and `COMPANION_PROFILES[id]` for detailed biography. Show only fields actually present. Recommended hierarchy:
+- Initial view: `title`, `personality`, `belief`, `strength`.
+- Secondary/collapsible details: `origin`, `likes`, `dislikes`, `habit`, `relationships`, `growth`.
+- Sensitive spoiler-like biography fields such as `secret` and long-term `dream` should be deliberately lower in the information hierarchy, not silently removed.
+- Do not render internal art-direction fields (`visual`, `palette`) as ordinary biography unless a dedicated design-details disclosure is explicitly wanted.
+
+### 絆
+Call the existing `companionBond(id)`; do not reimplement its formula or infer extra metrics. Display minutes, level and progress exactly as returned. Level 1 at zero minutes is current behavior. The existing bond thresholds and `BOND_SCENES` / `talkCompanion` remain authoritative.
+
+### 物語
+Use `COMPANION_EPISODES[id]` and each episode's `unlock` value. An episode is available only when both the character and episode thresholds are met. Read state is `db.storyRead[episodeId] === true`. Route reading through one shared story-opening function so profile and archive entry points cannot diverge. Current `openArchiveEpisode` marks read; current `openCompanionStory` advances `companionEpisodeIndex` but does not set `storyRead`. This is a behavior inconsistency to resolve in the implementation plan, not by introducing a second read-state key.
+
+### 記録
+Filter only `db.records` where `Array.isArray(record.companions) && record.companions.includes(id)`. Show real dates, subjects, content and minutes. Do not attribute records without `companions` to any character. A genuine empty state is required. Record creation currently snapshots `partyMembers()`; editing preserves the prior association (and legacy records lacking it remain unattributed).
+
+## 3. State-separation hazards — resolve before coding
+
+### Favorite is not yet independent from party membership
+Issue #32 requires favorite and party membership to be separate. Main currently violates that desired separation:
+- `chooseCompanion(id)` sets `favoriteCompanion` and also adds the character to the party, evicting the first party member when full.
+- `togglePartyMember(id)` removes the current favorite and automatically changes favorite to the first remaining party member.
+- `renderHomeParty()` and `homePartyTalk()` choose the favorite as leader without first confirming that the favorite is in `partyMembers()`. Simply decoupling the write handlers would risk displaying a non-member as an extra party hero.
+- `blank()` defaults `partyMembers: ['lilia']` but has no explicit `favoriteCompanion`; rendering currently falls back to Lilia.
+
+Required implementation decision:
+1. Preserve `favoriteCompanion` as the single favorite ID (no new favorite array).
+2. Preserve `partyMembers` as the party array, with the existing maximum 3 and minimum 1.
+3. Make favorite toggle independent from add/remove party actions.
+4. If the favorite is not in the party, home party composition must choose a valid party member as its visual leader (e.g. first valid member); it must not append the favorite as a fourth member.
+5. Removing a party member must not silently change the favorite. If the user wants a new favorite, they choose it explicitly.
+6. Do not auto-evict a party member when setting a favorite.
+
+This changes interaction semantics but does not require a new persisted field. Test existing backups where `favoriteCompanion` is absent, present but not in `partyMembers`, or references a now-locked/unknown ID.
+
+## 4. Story read-state inconsistency
+
+- Archive route: `openArchiveEpisode(id,index)` sets `db.storyRead[ep.id] = true`, saves and rerenders the archive.
+- Profile route: `openCompanionStory(id)` cycles through unlocked episodes via `db.companionEpisodeIndex[id]`, saves the index, but does not mark the episode as read.
+- The profile story button currently opens a rotating episode rather than a predictable episode list.
+
+Required implementation: make both entry points call the same episode-opening function that marks the selected episode read using the existing `storyRead` map. Keep replay available. Do not change unlock thresholds or episode IDs.
+
+## 5. Save / backup compatibility boundary
+
+- Primary save is the existing `db` object in localStorage via `load()` / `save()`.
+- `validateBackup()` validates `partyMembers` only as an array of strings; helper normalization later filters invalid IDs, de-duplicates and truncates to 3.
+- It does not currently explicitly validate `favoriteCompanion`, `storyRead`, `companionEpisodeIndex`, `companionBondScenes`, or `companionTalks`.
+- Existing records may omit `companions`; do not backfill these to the current party, because that would fabricate historical attribution.
+- No schema version bump, key rename, destructive migration, or new duplicated state is justified for the profile UI.
+
+Regression fixtures must cover:
+1. Legacy backup with no `favoriteCompanion` and no `companions` on old records.
+2. Favorite ID different from every current party member.
+3. Party arrays with duplicates, invalid IDs, zero entries and more than three entries.
+4. Existing story read flags and bond/talk progression.
+5. Records with mixed companion associations and unattributed legacy records.
+6. Export -> import -> render preserves all above.
+
+## 6. Safe implementation sequence
+
+1. Build a pure view-model layer from existing canonical data; do not mutate `db` during rendering.
+2. Wire roster selection and the four tab panels using `PARTY`, `COMPANION_PROFILES`, `companionBond`, `COMPANION_EPISODES`, `db.storyRead`, and filtered records.
+3. Uncouple favorite and party actions, then update all home/party consumers found by the audit.
+4. Unify story episode opening/read-state behavior.
+5. Add focused backup compatibility tests and one integrated UI regression batch.
+6. Only then port the preview drawer and layout into the actual profile experience on the dedicated branch.
+
+## 7. Explicit non-goals
+
+- No runtime code change in this audit.
+- No new bond formula, new currency, inferred learning statistics, fabricated history, or new favorite/party registry.
+- No bulk hero-art production before the Kael pilot is approved in the actual hero container.
+- No changes to main, asset manifest, or Service Worker from this documentation-only step.
+
+## 8. Main-source references inspected
+
+- `index.html`: `blank/load/save` around line 935.
+- `PARTY` and `COMPANION_PROFILES` around lines 1014–1082.
+- `renderStoryArchive/openArchiveEpisode/openCompanionProfile/openCompanionStory` around lines 1083–1087.
+- `partyMembers/companionBond/togglePartyMember/renderParty/chooseCompanion` around lines 1088–1092.
+- `renderHomeParty/homeDialogueLines/homePartyTalk` around lines 1110–1112.
+- Record creation/edit association around line 1140.
+- `validateBackup` around line 1178.
+- Product requirements: Issue #32, revised landscape-first profile UX section.
