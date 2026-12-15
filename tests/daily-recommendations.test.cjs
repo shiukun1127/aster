@@ -592,7 +592,7 @@ test('reduces priority for a unit whose recent accuracy has improved', () => {
   const stableCandidate = result.candidates.find(row => row.curriculumRefs[0].unitId === 'stable');
   assert.ok(improvedCandidate);
   assert.ok(stableCandidate);
-  assert.equal(improvedCandidate.evidence.improvement, 0.6);
+  assert.ok(Math.abs(improvedCandidate.evidence.improvement - 0.6) < 1e-9);
   assert.ok(improvedCandidate.score < stableCandidate.score);
   assert.match(improvedCandidate.reasons.join(' '), /改善/);
 });
