@@ -179,6 +179,18 @@ test('companion profile reflects and edits the current party composition', () =>
   has(/!joined&&members\.length>=3/, 'party action respects the three-member limit');
 });
 
+test('companion profile behaves as an accessible keyboard modal', () => {
+  has(/class="profile-sheet" role="dialog" aria-modal="true" aria-labelledby="profileName" aria-describedby="profileQuote"/,
+    'profile sheet declares an accessible modal dialog');
+  has(/if\(!profileModal\.classList\.contains\('show'\)\)profileReturnFocus=document\.activeElement/,
+    'profile remembers its opener without overwriting it during refresh');
+  has(/if\(profileClose\)profileClose\.focus\(\)/, 'opening profile moves focus into the dialog');
+  has(/event\.key==='Escape'\)\{event\.preventDefault\(\);closeProfile\(\)/, 'Escape closes the profile');
+  has(/document\.activeElement===first\|\|!modal\.contains\(document\.activeElement\)/, 'Shift+Tab keeps focus inside the profile');
+  has(/document\.activeElement===last\|\|!modal\.contains\(document\.activeElement\)/, 'Tab keeps focus inside the profile');
+  has(/profileReturnFocus\.focus\(\)/, 'closing the profile restores focus to its opener');
+});
+
 test('companion profile can assign an existing party member as leader', () => {
   has(/id="profileLeaderButton"/, 'profile includes a leader assignment action');
   has(/leaderButton\.disabled=locked\|\|!joined\|\|leader/, 'leader action is disabled for locked, unjoined, or current leader companions');
