@@ -596,7 +596,7 @@ test('practice result capture stores validated unit evidence and refreshes Home 
     }));
   });
   await page.goto('/');
-  await page.evaluate(() => go('quest'));
+  await page.evaluate(() => go('record'));
   await page.locator('#practiceUnitRef').selectOption('math-book|diff-unit');
   await expect(page.locator('#practiceSubject')).toHaveValue('数学');
   await page.locator('#practiceQuestionCount').fill('10');
@@ -646,7 +646,7 @@ test('home shows read-only due-review recommendations and adds a chosen item exa
   const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('aster-data-v1') || '{}'));
   expect(saved.studyTasks).toHaveLength(1);
   expect(saved.studyTasks[0]).toMatchObject({
-    date: new Date().toISOString().slice(0, 10),
+    date: await page.evaluate(() => { const d = new Date(); return [d.getFullYear(), String(d.getMonth() + 1).padStart(2, '0'), String(d.getDate()).padStart(2, '0')].join('-'); }),
     subject: '数学',
     title: '微分の基本問題',
     minutes: 25,
