@@ -683,3 +683,64 @@ test('companion bond progress counts only study records assigned to that compani
   await expect(page.locator('#profileBondLevel')).toHaveText('絆 Lv.2');
   await expect(page.locator('#profileBondDetail')).toHaveText('次の絆レベルまで 120分 · 合計 120分');
 });
+
+
+test('companion bond milestone scenes unlock once at levels 2, 4, 6, 8, and 10', async ({ page }) => {
+  const today = new Date().toISOString().slice(0, 10);
+  const milestones = [
+    { level: 2, minutes: 120, line: 'ねえ、君と勉強の話をしていると、知らない星を見つけたみたいにわくわくするんだ。今度は私の星図も一緒に読んでね！' },
+    { level: 4, minutes: 360, line: '実はね、星図の読み方に自信がなかったの。でも君が小さな発見を大切にするのを見て、私も自分の目を信じてみようって思えたんだ。' },
+    { level: 6, minutes: 600, line: '君と見つけた知識のかけら、ひとつずつ線でつないでみたよ。ばらばらだった星が、ちゃんと星座になったの！' },
+    { level: 8, minutes: 840, line: 'うまくいかない日も、君は問いを手放さなかったね。私もその姿に何度も勇気をもらったよ。' },
+    { level: 10, minutes: 1080, line: 'いつか完成させる星図の名前、もう決めたんだ。「帰る場所の星図」。君と歩いた道も、そこに描かせてね。' }
+  ];
+
+  await seedCompanionProgress(page, [{
+    id: 'lilia-bond-milestones', date: today, subject: '英語', content: 'Companion bond milestones',
+    minutes: 120, difficulty: 'normal', memo: '', companions: ['lilia']
+  }]);
+  await page.goto('/');
+  await page.evaluate(() => go('party'));
+
+  for (const milestone of milestones) {
+    if (milestone.minutes !== 120) {
+      await page.evaluate(minutes => {
+        const state = JSON.parse(localStorage.getItem('aster-data-v1'));
+        state.records.find(record => record.id === 'lilia-bond-milestones').minutes = minutes;
+        localStorage.setItem('aster-data-v1', JSON.stringify(state));
+      }, milestone.minutes);
+      await page.reload();
+      await page.evaluate(() => go('party'));
+    }
+
+    await page.locator('#partyGrid [data-action="openCompanionProfile"][data-id="lilia"]').click();
+    await page.locator('#profileTalkButton').click();
+    await expect(page.locator('#companionDialogueModal')).toHaveClass(/show/);
+    await expect(page.locator('#companionDialogueBond')).toHaveText('BOND Lv.' + milestone.level);
+    await expect(page.locator('#companionDialogueText')).toHaveText(milestone.line);
+
+    const afterMilestone = await page.evaluate(() => JSON.parse(localStorage.getItem('aster-data-v1') || '{}'));
+    expect(afterMilestone.companionBondScenes.lilia).toContain(milestone.level);
+    expect(afterMilestone.companionBondScenes.lilia.filter(level => level === milestone.level)).toHaveLength(1);
+
+    await page.locator('#companionDialogueModal .companion-dialogue-close').click();
+    await page.locator('#partyGrid [data-action="openCompanionProfile"][data-id="lilia"]').click();
+    await page.locator('#profileTalkButton').click();
+    await expect(page.locator('#companionDialogueModal')).toHaveClass(/show/);
+    await expect(page.locator('#companionDialogueText')).not.toHaveText(milestone.line);
+
+    const afterRepeat = await page.evaluate(() => JSON.parse(localStorage.getItem('aster-data-v1') || '{}'));
+    expect(afterRepeat.companionBondScenes.lilia.filter(level => level === milestone.level)).toHaveLength(1);
+    expect(afterRepeat.companionTalks.lilia).toBe(milestones.indexOf(milestone) + 1);
+    await page.locator('#companionDialogueModal .companion-dialogue-close').click();
+  }
+
+  await page.reload();
+  await page.evaluate(() => go('party'));
+  await page.locator('#partyGrid [data-action="openCompanionProfile"][data-id="lilia"]').click();
+  await page.locator('#profileTalkButton').click();
+  await expect(page.locator('#companionDialogueText')).not.toHaveText(milestones[4].line);
+  const afterReload = await page.evaluate(() => JSON.parse(localStorage.getItem('aster-data-v1') || '{}'));
+  expect(afterReload.companionBondScenes.lilia).toEqual([2, 4, 6, 8, 10]);
+  expect(afterReload.companionTalks.lilia).toBe(6);
+});
