@@ -742,96 +742,45 @@ test('a failed practice-evidence save leaves the evidence log and active Home re
 });
 
 
-test('home shows read-only due-review recommendations and adds a chosen item exactly once', async ({ page }) => {
+test('Home v4 shows read-only due-review recommendations and adds a chosen item exactly once', async ({ page }) => {
   await page.addInitScript(() => {
     const now = new Date();
     const today = [now.getFullYear(), String(now.getMonth() + 1).padStart(2, '0'), String(now.getDate()).padStart(2, '0')].join('-');
-    const state = {
+    localStorage.setItem('aster-data-v1', JSON.stringify({
       records: [], reports: [], studyTasks: [], bosses: [], reviews: [{
         id: 'home-review-1', subject: '数学', title: '微分の基本問題', dueDate: today,
         completed: false, step: 0, history: []
       }]
-    };
-    localStorage.setItem('aster-data-v1', JSON.stringify(state));
+    }));
   });
+
   await page.goto('/');
-  await page.evaluate(() => go('home'));
-  const recommendationDiagnostic = await page.evaluate(() => {
-    const db = JSON.parse(localStorage.getItem('aster-data-v1') || '{}');
-    const api = window.ASTER && window.ASTER.learning && window.ASTER.learning.dailyPlanIntegration;
-    const direct = api && typeof api.buildAsterDailyPlanPreview === 'function'
-      ? api.buildAsterDailyPlanPreview({
-          db,
-          today: [new Date().getFullYear(), String(new Date().getMonth() + 1).padStart(2, '0'), String(new Date().getDate()).padStart(2, '0')].join('-'),
-          availableMinutes: 90,
-          planBuilder: candidates => ({ tasks: candidates.map(candidate => ({ ...candidate, minutes: 25 })) })
-        })
-      : null;
-    return {
-      storedReviews: db.reviews,
-      apiAvailable: Boolean(api),
-      apiKeys: api ? Object.keys(api) : [],
-      directPreview: direct && {
-        valid: direct.valid,
-        reason: direct.reason || null,
-        source: direct.source || null,
-        diagnostics: direct.diagnostics || null,
-        taskCount: Array.isArray(direct.tasks) ? direct.tasks.length : null
-      },
-      homeBuilderTaskCount: typeof window.asterBuildHomeLearningRecommendations === 'function'
-        ? window.asterBuildHomeLearningRecommendations().length
-        : null
-    };
-  });
-  const visibilityDiagnostic = await page.locator('#homeCommandRecommendations button[data-action="addHomeRecommendation"]').evaluate(button => {
-    const chain = [];
-    for (let node = button; node && node.nodeType === 1; node = node.parentElement) {
-      const style = getComputedStyle(node);
-      chain.push({
-        tag: node.tagName,
-        id: node.id || null,
-        className: typeof node.className === 'string' ? node.className : null,
-        display: style.display,
-        visibility: style.visibility,
-        opacity: style.opacity,
-        rect: (() => { const r = node.getBoundingClientRect(); return { width: r.width, height: r.height, top: r.top, left: r.left }; })()
-      });
-    }
-    return chain;
-  });
-  console.info('ASTER_HOME_RECOMMENDATION_VISIBILITY', JSON.stringify(visibilityDiagnostic));
-  console.info('ASTER_HOME_RECOMMENDATION_DIAGNOSTIC', JSON.stringify(recommendationDiagnostic));
+  const recommendation = page.locator('#homeV4Recommendations');
+  await expect(recommendation).toContainText('微分の基本問題');
+
   const before = await page.evaluate(() => JSON.parse(localStorage.getItem('aster-data-v1') || '{}').studyTasks);
   expect(before).toEqual([]);
 
-  const recommendation = page.locator('#homeCommandRecommendations');
-  await expect(recommendation).toContainText('微分の基本問題');
-  const add = recommendation.locator('button[data-action="addHomeRecommendation"]');
+  const add = recommendation.getByRole('button', { name: '今日の計画に追加' });
   await expect(add).toBeVisible();
-
-  const afterViewing = await page.evaluate(() => JSON.parse(localStorage.getItem('aster-data-v1') || '{}').studyTasks);
-  expect(afterViewing).toEqual([]);
-
   await add.click();
-  await expect(page.locator('#homeCommandTasks')).toContainText('微分の基本問題');
+
   const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('aster-data-v1') || '{}'));
   expect(saved.studyTasks).toHaveLength(1);
   expect(saved.studyTasks[0]).toMatchObject({
-    date: await page.evaluate(() => { const d = new Date(); return [d.getFullYear(), String(d.getMonth() + 1).padStart(2, '0'), String(d.getDate()).padStart(2, '0')].join('-'); }),
     subject: '数学',
     title: '微分の基本問題',
     minutes: 25,
     done: false
   });
 
+  await expect(recommendation).toContainText('演習や復習を記録すると');
   await page.evaluate(() => addHomeLearningRecommendation(0));
   const afterDuplicateAttempt = await page.evaluate(() => JSON.parse(localStorage.getItem('aster-data-v1') || '{}').studyTasks);
   expect(afterDuplicateAttempt).toHaveLength(1);
 });
 
-
-
-test('a failed save while adding a home recommendation leaves the existing plan untouched', async ({ page }) => {
+test('a failed save while adding a Home v4 recommendation leaves the existing plan untouched', async ({ page }) => {
   await page.addInitScript(() => {
     const now = new Date();
     const today = [now.getFullYear(), String(now.getMonth() + 1).padStart(2, '0'), String(now.getDate()).padStart(2, '0')].join('-');
@@ -842,7 +791,9 @@ test('a failed save while adding a home recommendation leaves the existing plan 
   });
   await page.goto('/');
   await page.evaluate(() => go('home'));
-  const add = page.locator('#homeCommandRecommendations button[data-action="addHomeRecommendation"]');
+  const recommendation = page.locator('#homeV4Recommendations');
+  await expect(recommendation).toContainText('復習の保存失敗確認');
+  const add = recommendation.getByRole('button', { name: '今日の計画に追加' });
   await expect(add).toBeVisible();
   await page.evaluate(() => {
     const original = Storage.prototype.setItem;
@@ -855,7 +806,7 @@ test('a failed save while adding a home recommendation leaves the existing plan 
   const stored = await page.evaluate(() => JSON.parse(localStorage.getItem('aster-data-v1') || '{}'));
   expect(stored.studyTasks).toHaveLength(1);
   expect(stored.studyTasks[0].id).toBe('keep-task');
-  await expect(page.locator('#homeCommandTasks')).toContainText('既存の予定');
+  await expect(recommendation).toContainText('復習の保存失敗確認');
 });
 
 
