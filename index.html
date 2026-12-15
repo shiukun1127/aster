@@ -1454,7 +1454,7 @@ if(recommendationRoot){
   const recommendations=asterBuildHomeLearningRecommendations();
   recommendationRoot.innerHTML=recommendations.length?recommendations.map((item,index)=>{
     const reason=Array.isArray(item.reasons)&&item.reasons.length?item.reasons[0]:(item.recommendationSource==='due-review'?'期限が来た復習':'最近の演習記録');
-    return '<div class="home-cmd-row home-cmd-recommendation"><span>'+esc(item.title)+'<small>'+esc(item.subject)+' · '+Number(item.minutes||25)+'分 · '+esc(reason)+'</small></span><button type="button" class="secondary" data-action="addHomeRecommendation" data-index="'+index+'">今日の計画に追加</button></div>';
+    return '<div class="home-cmd-row home-cmd-recommendation"><span>'+esc(item.title)+'<small>'+esc(item.subject)+' · '+Number(item.minutes||25)+'分 · '+esc(reason)+'</small></span><button type="button" class="secondary" aria-label="今日の計画に追加" data-action="addHomeRecommendation" data-index="'+index+'">今日の計画に追加</button></div>';
   }).join(''):'<div class="home-cmd-empty">今のところ新しいおすすめはないよ。学習や演習を記録すると、ここに次の一歩が表示されるよ。</div>';
 }
 }
