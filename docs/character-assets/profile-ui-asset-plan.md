@@ -29,6 +29,7 @@ Visual rules:
 - Use accessible button labels in the HTML; icons are decorative and do not replace labels.
 - Review against existing app icons before runtime integration. If the app already has an equivalent icon, reuse the existing one rather than duplicating it.
 - Do not encode color in the SVG; theme it through CSS tokens.
+- External SVG `<use>` has not been verified in iOS Safari/PWA. Treat the sprite as a prototype until this is tested; inline symbols once in the app shell or reuse the existing icon artwork if needed.
 
 Example:
 ```html
@@ -50,13 +51,22 @@ A separate landscape observatory-library backdrop was generated as a visual cand
 - Not yet added to this repository branch, not in the canonical manifest, not cached by the service worker, and not approved for production.
 - Before adoption, preview at 844×390, 740×360 and 667×375. Confirm the left observatory details do not compete with the roster, the center remains sufficiently quiet behind the character, and the right side remains dark enough for text. Use CSS background positioning rather than baking panels into the image.
 
-### 4. CSS-only elements (no image generation)
+### 4. CSS-only elements and prototype
 
-Implement these with existing ASTER tokens and CSS:
-- Primary/secondary/compact/icon-only buttons and their interaction states.
-- Four tabs (人物 / 絆 / 物語 / 記録), selected roster item, badges, bond progress, story rows and honest empty states.
-- Panel borders, separators, selected outlines, subtle gradients and restrained glow.
-- Flexible decorative corner lines and frames. Use CSS borders/pseudo-elements or SVG only if needed; do not rasterize variable-size panels.
+`docs/character-assets/profile-ui-components.css` is an isolated, namespaced style prototype. It is intentionally not imported by `index.html` and does not alter runtime behavior.
+
+It defines:
+- Primary/secondary/compact/icon-only buttons and interaction states.
+- Four tabs with selected state, selected roster row, badges and bond progress.
+- Story rows, empty states, panel surfaces and separators.
+- Visible keyboard focus, reduced-motion handling and forced-colors fallbacks.
+- All rules are scoped below `.aster-profile-ui` to avoid collisions with current global styles.
+
+Implementation notes:
+- Existing main already has a single-column Lilia profile modal and several overlapping profile CSS refinements. Do not append new styles to those selectors or treat that modal as the approved three-zone screen.
+- Existing app navigation uses image artwork and existing CSS/icon conventions. Compare those before replacing or duplicating any artwork.
+- The CSS prototype is a visual component vocabulary, not a finished responsive screen. It still requires an actual DOM fixture and viewport review before runtime integration.
+- Buttons, tabs, progress bars, labels and panel geometry remain HTML/CSS. Do not rasterize variable-size UI or bake Japanese text into images.
 
 Current main tokens to reuse:
 `--bg #070a16`, `--panel #10172a`, `--panel2 #151e36`, `--line #273456`, `--blue #4c8dff`, `--cyan #a8d8ff`, `--violet #a47cff`, `--muted #91a0bf`, `--white #f3f6ff`, `--gold #f4cf83`.
@@ -68,18 +78,18 @@ Do not add a parallel palette or alter global tokens in this asset-only change.
 | Item | Format | Action | Status |
 |---|---|---|---|
 | Shared observatory background | WebP | Generate, crop-check, optimize | Candidate preview only |
-| Button bodies | HTML/CSS | Build components | Specification only |
+| Button bodies | HTML/CSS | Build components | Namespaced CSS prototype |
 | Navigation/action icons | SVG | Reuse existing where possible; sprite supplied | Prototype in branch |
-| Tabs and selected states | HTML/CSS | Build components | Specification only |
-| Frames/panel corners | CSS/SVG | Avoid raster panel art | Not needed yet |
+| Tabs and selected states | HTML/CSS | Build components | Namespaced CSS prototype |
+| Frames/panel corners | CSS/SVG | Avoid raster panel art | CSS borders/pseudo-elements preferred |
 | Character thumbnails | WebP | Derive from approved hero art | Blocked on approved hero assets |
 | Character hero portraits | Transparent PNG | Character-specific work | Separate character pipeline |
 
 ## Runtime integration gates
 
 1. Compare the icon sprite with the current app's existing icon usage; remove duplicates before integration.
-2. Confirm sprite external-use behavior in supported iOS Safari/PWA. If external `<use>` is unreliable, inline symbols once in the app shell or use existing icon implementation.
-3. Test 44px hit targets, Japanese labels, focus-visible, pressed/disabled/pending and text scaling.
+2. Confirm external SVG `<use>` behavior in supported iOS Safari/PWA or choose inline/reused icon implementation.
+3. Build a static DOM fixture using actual profile labels and realistic content; review 44px hit targets, Japanese labels, focus-visible, pressed/disabled/pending and text scaling.
 4. Place the background behind the actual three-zone profile layout and review at all three target viewports.
 5. Coordinate asset path and cache version with Issue #34 / AI⑤. Do not update Service Worker independently.
 6. Add the background to the canonical asset inventory (PR #156/#182 lineage) only after human review and successful layout checks.
@@ -87,4 +97,4 @@ Do not add a parallel palette or alter global tokens in this asset-only change.
 
 ## Current branch boundary
 
-This branch contains a first-pass SVG icon sprite and this asset plan only. The generated WebP preview remains a separate local artifact until binary transfer and review are complete. No runtime code, character assets, manifest, service-worker cache, or main branch has been changed.
+This branch contains the SVG icon sprite, this asset plan, and the isolated CSS component prototype only. The generated WebP preview remains a separate local artifact until visual review and binary transfer are complete. No runtime code, character assets, manifest, service-worker cache, or main branch has been changed.
