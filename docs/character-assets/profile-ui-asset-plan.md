@@ -107,11 +107,12 @@ This branch contains the SVG icon sprite, this asset plan, and the isolated CSS 
 It illustrates:
 - 844×390 three-zone composition: companion roster, central hero stage, right information panel.
 - 4 information tabs, favorite action, character facts, bond progress, story row and footer actions.
-- A compact-width two-column composition with a visible companion-list entry point when the roster rail is hidden.
+- 844×390 / 740×360 three-zone layout; 667×375 compact two-zone layout with a roster drawer entry point.
+- The fixture-only roster drawer demonstrates open/close, Escape, Tab focus cycling, focus return, and inert/aria-hidden handling. This is not production application behavior.
 
 Important limitations:
 - Character art is represented by a typographic placeholder; it is not an approved character asset.
 - The backdrop is a CSS placeholder; the generated WebP candidate has not yet been added to the repository.
-- The fixture is static. Tabs, buttons, and roster navigation are illustrative controls and do not have application behavior.
+- Tabs, favorite, party and story actions remain illustrative controls without application behavior. Only the fixture's roster drawer is interactive, solely to demonstrate the compact layout and keyboard behavior.
 - This is a DOM/layout fixture, not a browser-verified screenshot. Check it in the target browser at 844×390, 740×360, and 667×375 before approving any runtime implementation.
 - The narrow layout currently demonstrates a roster entry point, not a completed accessible drawer. The drawer interaction and focus management must be implemented and tested in the actual screen.
