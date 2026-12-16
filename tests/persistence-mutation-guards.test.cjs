@@ -5,9 +5,10 @@ const path = require('node:path');
 
 const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
 function sourceLine(name) {
-  const line = html.split('\n').find(value => value.startsWith('function ' + name + '('));
-  assert.ok(line, name + ' must exist in app source');
-  return line;
+  const start = html.indexOf('function ' + name + '(');
+  assert.notEqual(start, -1, name + ' must exist in app source');
+  const next = html.indexOf('\nfunction ', start + 1);
+  return html.slice(start, next === -1 ? undefined : next);
 }
 
 test('story read progress rolls back and reader opens only after a successful save', () => {
