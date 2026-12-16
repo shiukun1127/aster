@@ -27,7 +27,8 @@ test('weekly adventure summarizes saved records and opens the selected calendar 
   await page.evaluate(() => go('quest'));
 
   await expect(page.locator('#weeklyAdventureMinutes')).toHaveText('1時間15分');
-  await expect(page.locator('#weeklyAdventureDays')).toHaveText('2 / 7');
+  const expectedActiveDays = await page.evaluate(() => new Date().getDay() === 1 ? 1 : 2);
+  await expect(page.locator('#weeklyAdventureDays')).toHaveText(expectedActiveDays + ' / 7');
   await expect(page.locator('#weeklyAdventureSubjects')).toHaveText('2');
   await expect(page.locator('#weeklySubjectBreakdown .weekly-subject-row')).toHaveCount(2);
 
