@@ -52,13 +52,29 @@ test('approval is bound to the exact candidate checksum', () => {
   assert.equal(hasExactApproval(approved.record, 'b'.repeat(64)), false);
 });
 
-test('rejection cannot be mistaken for approval', () => {
+test('blocking QA errors prevent approval while warnings remain reviewable', () => {
+  const blocked = createReviewRecord({
+    ...base,
+    qa: { ...base.qa, findings: [{ code: 'transparency_not_found', severity: 'error' }] }
+  }).record;
+  const result = decideReviewRecord(blocked, 'approved', checksum, '2026-12-16T01:00:00.000Z');
+  assert.equal(result.valid, false);
+  assert.equal(result.error, 'review_qa_blocking_error');
+  const warning = createReviewRecord({
+    ...base,
+    qa: { ...base.qa, findings: [{ code: 'safe_margin_below_target', severity: 'warning' }] }
+  }).record;
+  assert.equal(decideReviewRecord(warning, 'approved', checksum, '2026-12-16T01:00:00.000Z').valid, true);
+});
+
+test('rejection cannot be mistaken for approval and terminal decisions cannot be rewritten', () => {
   const pending = createReviewRecord(base).record;
   const rejected = decideReviewRecord(pending, 'rejected', checksum, '2026-12-16T01:00:00.000Z');
   assert.equal(rejected.valid, true);
   assert.equal(rejected.record.status, 'rejected');
   assert.equal(rejected.record.approvalChecksum, null);
   assert.equal(hasExactApproval(rejected.record, checksum), false);
+  assert.equal(decideReviewRecord(rejected.record, 'approved', checksum).error, 'review_transition_invalid');
 });
 
 test('invalid decisions and malformed records are rejected', () => {
