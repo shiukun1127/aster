@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>ASTER — Character Archive UI Preview</title>
+<link rel="stylesheet" href="./profile-ui-components.css">
+<style>
+:root{font-family:Inter,"Noto Sans JP",system-ui,sans-serif;background:#070a16;color:#f3f6ff}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:grid;place-items:center;padding:0;background:radial-gradient(ellipse at 50% 0%,#263455 0%,#10172a 48%,#070a16 100%)}
+.preview{width:min(100%,844px)}
+.preview-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 10px;color:#91a0bf;font-size:11px;letter-spacing:.08em}
+.viewport{width:100%;aspect-ratio:844/390;min-height:0;max-height:none;overflow:hidden;position:relative;border:1px solid #3a4b70;border-radius:15px;background:#0a1020;box-shadow:0 28px 80px #0009}
+.scene{position:absolute;inset:0;background:
+ radial-gradient(ellipse at 50% 45%,#5b4c77 0%,#222846 28%,transparent 56%),
+ linear-gradient(90deg,#10192b,#11182a 43%,#0d1426 100%)}
+.scene:before{content:"";position:absolute;inset:0;opacity:.28;background-image:radial-gradient(#c9d7f5 1px,transparent 1.5px);background-size:37px 37px}
+.scene:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#080e1c66,transparent 35%,#070b18a8 100%)}
+.screen-topbar{position:absolute;z-index:4;inset:5px 12px auto;display:flex;align-items:center;gap:8px;height:44px;color:#c4cde0;font-size:10px}.screen-topbar .profile-button{min-height:44px;min-width:44px;padding:3px 8px}.screen-topbar .screen-title{font-size:10px;letter-spacing:.14em;color:#e2c88d}.screen-topbar .screen-index{margin-left:auto;color:#91a0bf;font-variant-numeric:tabular-nums}.profile-layout{position:absolute;inset:54px 12px 10px;display:grid;grid-template-columns:minmax(160px,176fr) minmax(260px,292fr) minmax(280px,328fr);gap:12px;min-height:0}
+.aster-profile-ui .profile-panel{padding:10px;overflow:hidden}
+.roster{display:flex;flex-direction:column;gap:8px}
+.eyebrow{font-size:9px;letter-spacing:.18em;color:#e2c88d}
+.roster-list{display:grid;gap:4px;overflow:auto;min-height:0;scrollbar-width:thin}
+.roster-item{font-size:11px;min-height:38px}.roster-item .profile-roster-name small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.roster-item .profile-roster-name small{display:block;color:#91a0bf;font-size:9px;font-weight:400;margin-top:2px}
+.hero{position:relative;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;overflow:hidden;padding:12px 12px 14px!important;background:radial-gradient(ellipse at 50% 35%,#76639b 0%,#332d54 43%,#131b30 100%)!important}
+.hero-art{position:absolute;inset:0;display:grid;place-items:center;color:#e8d9b4;font:700 18px Georgia,serif;letter-spacing:.12em;text-shadow:0 3px 18px #000}
+.hero-art:before{content:"✦";font-size:clamp(55px,10vw,110px);opacity:.28;position:absolute;top:12%}
+.hero-copy{z-index:1;width:100%;padding:12px;border:1px solid #b99a6155;border-radius:10px;background:linear-gradient(0deg,#10172aef,#10172a99);text-align:center}
+.hero-copy h1{margin:4px 0;font:700 clamp(20px,3vw,30px) Georgia,serif;color:#fff0d0;letter-spacing:.12em}
+.hero-copy p{margin:0;color:#d4c9b2;font-size:10px;line-height:1.5}
+.detail{display:flex;flex-direction:column;gap:8px;min-height:0}
+.detail-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.detail-top h2{margin:0;font-size:14px}
+.tabs-wrap{margin-top:1px}
+.tabpanel{display:flex;flex-direction:column;gap:9px;min-height:0;overflow:auto}
+.statline{display:flex;justify-content:space-between;gap:8px;color:#b7c4df;font-size:11px}
+.detail-copy{font-size:11px;color:#c4cde0;line-height:1.7;margin:0}
+.actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:auto}
+.icon-inline{display:inline-flex;width:16px;height:16px}
+.icon-inline svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+@media(max-width:740px){.viewport{aspect-ratio:740/360;min-height:0}}\n@media (min-width:701px) and (max-width:740px){.profile-layout{grid-template-columns:68px minmax(0,1fr) minmax(280px,328px);gap:10px}.roster .eyebrow{font-size:0}.roster .eyebrow::after{content:"12";font-size:10px}.profile-roster-item{grid-template-columns:40px;justify-content:center;min-height:48px;padding:3px}.profile-roster-thumb{width:40px;height:40px}.profile-roster-name,.profile-roster-item .profile-badge{display:none}}
+.mobile-roster-label{display:none}
+.roster-close{display:none}
+.roster-backdrop{display:none}
+
+@media(max-width:700px){
+ .viewport{aspect-ratio:667/375;min-height:0}
+ .profile-layout{grid-template-columns:minmax(0,1fr) minmax(205px,1.1fr);grid-template-rows:minmax(0,1fr);gap:7px;inset:54px 8px 8px}
+ .aster-profile-ui .profile-panel{padding:8px}
+ .profile-roster-item{grid-template-columns:26px minmax(0,1fr);gap:6px;padding:4px}
+ .profile-roster-thumb{width:26px;height:26px}
+ .roster-item .profile-badge{display:none}
+ .roster{position:absolute;z-index:6;top:0;bottom:0;left:0;width:min(220px,72%);display:flex;box-shadow:12px 0 32px #0009;transform:translateX(calc(-100% - 18px));transition:transform .2s ease}
+ .profile-layout.roster-open .roster{transform:translateX(0)}
+ .mobile-roster-label{display:inline-flex!important}
+ .roster-close{display:inline-flex!important;align-self:flex-end}
+ .roster-backdrop{position:absolute;z-index:5;inset:0;border:0;background:#030713b8;display:none}
+ .profile-layout.roster-open .roster-backdrop{display:block}
+ .profile-tab{font-size:10px;gap:3px;padding:5px 2px}
+ .profile-tab svg{width:14px;height:14px}
+ .profile-button{font-size:11px;min-width:72px;padding-inline:8px}
+ .profile-button--primary{min-width:90px}
+}
+@media(max-width:560px){
+ .viewport{aspect-ratio:667/375;min-height:0}
+ .profile-layout{grid-template-columns:1fr 1.05fr;grid-template-rows:minmax(0,1fr);gap:7px;inset:38px 8px 8px}
+ .hero{grid-column:1;grid-row:1}
+ .detail{grid-column:2;grid-row:1}
+ .detail-top h2{font-size:12px}
+ .detail .profile-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .detail .profile-tab{min-height:44px}
+ .detail .profile-story-row{padding:7px 4px;gap:5px}
+ .detail .profile-story-row .profile-badge{display:none}
+ .detail .profile-button{min-height:44px}
+}
+</style>
+</head>
+<body>
+<main class="preview">
+  <div class="preview-head"><span>ASTER / CHARACTER ARCHIVE — LAYOUT STUDY</span><span>STATIC DOM FIXTURE · NOT RUNTIME</span></div>
+  <section class="viewport" aria-label="Character profile layout preview">
+    <div class="scene" aria-hidden="true"></div>
+    <div class="screen-topbar aster-profile-ui">
+      <button class="profile-button profile-button--compact" type="button" aria-label="戻る">‹ 戻る</button>
+      <span class="screen-title">ASTER / COMPANION ARCHIVE</span>
+      <span class="screen-index">01 / 12</span>
+      <button class="profile-button profile-button--icon" type="button" aria-label="前の仲間">‹</button>
+      <button class="profile-button profile-button--icon" type="button" aria-label="次の仲間">›</button>
+    </div>
+    <div class="profile-layout aster-profile-ui">
+      <button class="roster-backdrop" type="button" aria-label="仲間一覧を閉じる" tabindex="-1"></button>
+      <aside class="profile-panel roster" id="companionRoster" aria-label="仲間一覧">
+        <div class="eyebrow">COMPANIONS · 12</div>
+        <button class="profile-button profile-button--icon roster-close" type="button" aria-label="仲間一覧を閉じる">×</button>
+        <div class="roster-list">
+          <button class="profile-roster-item roster-item" aria-current="true" type="button">
+            <span class="profile-roster-thumb" style="display:grid;place-items:center">✦</span>
+            <span class="profile-roster-name">リリア<small>星詠みの魔法使い</small></span>
+            <span class="profile-badge profile-badge--gold">選択中</span>
+          </button>
+          <button class="profile-roster-item roster-item" aria-current="false" type="button">
+            <span class="profile-roster-thumb" style="display:grid;place-items:center">K</span>
+            <span class="profile-roster-name">カイル<small>王国の近衛騎士</small></span>
+            
+          </button>
+          <button class="profile-roster-item roster-item" aria-current="false" type="button">
+            <span class="profile-roster-thumb" style="display:grid;place-items:center">N</span>
+            <span class="profile-roster-name">ナギ<small>風渡りの弓使い</small></span>
+            
+          </button>
+          <button class="profile-roster-item roster-item" aria-current="false" type="button">
+            <span class="profile-roster-thumb" style="display:grid;place-items:center">T</span>
+            <span class="profile-roster-name">テオ<small>旅する錬金術師</small></span>
+            
+          </button>
+          <button class="profile-roster-item roster-item" aria-current="false" type="button">
+            <span class="profile-roster-thumb" style="display:grid;place-items:center">S</span>
+            <span class="profile-roster-name">セレナ<small>月影の神官</small></span>
+            
+          </button>
+          <button class="profile-roster-item roster-item" aria-current="false" type="button">
+            <span class="profile-roster-thumb" style="display:grid;place-items:center">R</span>
+            <span class="profile-roster-name">レン<small>影を断つ剣士</small></span>
+            
+          </button>
+          <button class="profile-roster-item roster-item" aria-current="false" type="button">
+            <span class="profile-roster-thumb" style="display:grid;place-items:center">M</span>
+            <span class="profile-roster-name">ミラ<small>王立図書館の司書</small></span>
+            
+          </button>
+          <button class="profile-roster-item roster-item" aria-current="false" type="button">
+            <span class="profile-roster-thumb" style="display:grid;place-items:center">H</span>
+            <span class="profile-roster-name">ハル<small>陽だまりの吟遊詩人</small></span>
+            
+          </button>
+          <button class="profile-roster-item roster-item" aria-current="false" type="button">
+            <span class="profile-roster-thumb" style="display:grid;place-items:center">Y</span>
+            <span class="profile-roster-name">ユナ<small>水晶宮の剣姫</small></span>
+            
+          </button>
+          <button class="profile-roster-item roster-item" aria-current="false" type="button">
+            <span class="profile-roster-thumb" style="display:grid;place-items:center">N</span>
+            <span class="profile-roster-name">ノエル<small>雪原の斥候</small></span>
+            
+          </button>
+          <button class="profile-roster-item roster-item" aria-current="false" type="button">
+            <span class="profile-roster-thumb" style="display:grid;place-items:center">I</span>
+            <span class="profile-roster-name">イツキ<small>古代文字の賢者</small></span>
+            
+          </button>
+          <button class="profile-roster-item roster-item" aria-current="false" type="button">
+            <span class="profile-roster-thumb" style="display:grid;place-items:center">A</span>
+            <span class="profile-roster-name">アカリ<small>星竜の守り手</small></span>
+            
+          </button>
+        </div>
+      </aside>
+      <section class="profile-panel hero" aria-label="Selected character">
+        <div class="hero-art" aria-hidden="true">ARTWORK PLACEHOLDER</div>
+        <div class="hero-copy">
+          <div class="eyebrow">ASTRAL MAGE</div>
+          <h1>リリア</h1>
+          <p>星の古文書を集める、明るく好奇心旺盛な魔法使い。</p>
+        </div>
+      </section>
+      <section class="profile-panel detail" aria-label="Character information">
+        <div class="detail-top">
+          <button class="profile-button profile-button--compact mobile-roster-label" type="button" aria-label="仲間一覧を開く" aria-controls="companionRoster" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../../assets/profile-ui-icons.svg#profile-icon-roster"/></svg>仲間</button>
+          <h2>リリア</h2>
+          <button class="profile-button profile-button--icon" type="button" aria-label="お気に入り">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><use href="../../assets/profile-ui-icons.svg#profile-icon-heart"/></svg>
+          </button>
+        </div>
+        <div class="profile-tabs tabs-wrap" aria-label="プロフィール">
+          <button class="profile-tab is-active" type="button"><svg aria-hidden="true"><use href="../../assets/profile-ui-icons.svg#profile-icon-record"/></svg>人物</button>
+          <button class="profile-tab" type="button"><svg aria-hidden="true"><use href="../../assets/profile-ui-icons.svg#profile-icon-bond"/></svg>絆</button>
+          <button class="profile-tab" type="button"><svg aria-hidden="true"><use href="../../assets/profile-ui-icons.svg#profile-icon-story"/></svg>物語</button>
+          <button class="profile-tab" type="button"><svg aria-hidden="true"><use href="../../assets/profile-ui-icons.svg#profile-icon-talk"/></svg>記録</button>
+        </div>
+        <div class="tabpanel">
+          <div class="statline"><span>役割</span><b>星詠みの魔法使い</b></div>
+          <hr class="profile-divider">
+          <p class="detail-copy">星の古文書を集める、明るく好奇心旺盛な魔法使い。</p>
+          <div class="profile-panel" style="padding:9px">
+            <div class="statline"><span>絆レベル</span><b style="color:#f4cf83">既存データから表示</b></div>
+            <p class="detail-copy">学習記録に基づく現在の絆進捗を表示。</p>
+          </div>
+          <div class="profile-story-row">
+            <svg viewBox="0 0 24 24" style="width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8"><use href="../../assets/profile-ui-icons.svg#profile-icon-story"/></svg>
+            <span style="font-size:11px">個別エピソード ×3</span><span class="profile-badge">既存の解放・既読状態</span>
+          </div>
+        </div>
+        <div class="actions">
+          <button class="profile-button" type="button">会話する</button>
+          <button class="profile-button profile-button--primary" type="button">パーティー状態</button>
+        </div>
+      </section>
+    </div>
+  </section>
+</main>
+<script>
+(() => {
+  const layout = document.querySelector(".profile-layout");
+  const roster = document.getElementById("companionRoster");
+  const opener = document.querySelector(".mobile-roster-label");
+  const closer = document.querySelector(".roster-close");
+  const backdrop = document.querySelector(".roster-backdrop");
+  const hero = document.querySelector(".hero");
+  const detail = document.querySelector(".detail");
+  if (!layout || !roster || !opener || !closer || !backdrop || !hero || !detail) return;
+  const compact = window.matchMedia("(max-width: 700px)");
+  const setOpen = (open) => {
+    const wasOpen = layout.classList.contains("roster-open");
+    layout.classList.toggle("roster-open", open);
+    opener.setAttribute("aria-expanded", String(open));
+    roster.setAttribute("aria-hidden", String(compact.matches && !open));
+    roster.inert = compact.matches && !open;
+    roster.setAttribute("role", open && compact.matches ? "dialog" : "complementary");
+    if (open && compact.matches) roster.setAttribute("aria-modal", "true");
+    else roster.removeAttribute("aria-modal");
+    hero.inert = compact.matches && open;
+    detail.inert = compact.matches && open;
+    hero.setAttribute("aria-hidden", String(compact.matches && open));
+    detail.setAttribute("aria-hidden", String(compact.matches && open));
+    if (open && compact.matches) closer.focus();
+    else if (compact.matches && wasOpen) opener.focus();
+  };
+  const syncMode = () => {
+    const focusWasInRoster = roster.contains(document.activeElement);
+    layout.classList.remove("roster-open");
+    opener.setAttribute("aria-expanded", "false");
+    roster.setAttribute("role", "complementary");
+    roster.removeAttribute("aria-modal");
+    hero.inert = false;
+    detail.inert = false;
+    hero.removeAttribute("aria-hidden");
+    detail.removeAttribute("aria-hidden");
+    if (compact.matches) {
+      roster.setAttribute("aria-hidden", "true");
+      roster.inert = true;
+    } else {
+      roster.removeAttribute("aria-hidden");
+      roster.inert = false;
+    }
+    if (focusWasInRoster) {
+      if (compact.matches) opener.focus();
+      else roster.querySelector("button:not(.roster-close)")?.focus();
+    }
+  };
+  opener.addEventListener("click", () => setOpen(true));
+  closer.addEventListener("click", () => setOpen(false));
+  backdrop.addEventListener("click", () => setOpen(false));
+  document.addEventListener("keydown", (event) => {
+    if (!layout.classList.contains("roster-open")) return;
+    if (event.key === "Escape") { setOpen(false); return; }
+    if (event.key === "Tab") {
+      const items = [...roster.querySelectorAll("button:not(:disabled)")];
+      const first = items[0], last = items[items.length - 1];
+      if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last?.focus(); }
+      else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first?.focus(); }
+    }
+  });
+  if (compact.addEventListener) compact.addEventListener("change", syncMode);
+  else compact.addListener(syncMode);
+  syncMode();
+})();
+</script>
+</body>
+</html>
