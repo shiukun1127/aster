@@ -1,6 +1,6 @@
 (function(){
 'use strict';
-var rootId='personalProgramRoot',draft=null,days=[0,1,2,3,4,5,6],subjects=['国語','数学','英語','日本史','倫理','理科基礎','情報','その他'];
+var rootId='personalProgramRoot',draft=null,days=[0,1,2,3,4,5,6],subjects=['国語','数学','英語','日本史','倫理','理科基礎','情報'];
 function api(){return window.ASTER&&window.ASTER.learning&&window.ASTER.learning.personalProgram}
 function esc(v){return String(v==null?'':v).replace(/[&<>\"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',"'":'&#39;'}[c]})}
 function today(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
