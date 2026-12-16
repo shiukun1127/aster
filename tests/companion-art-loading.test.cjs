@@ -14,4 +14,5 @@ test('companion artwork loading priority follows the actual display surface', ()
   assert.match(resolver[0], /portraitSvg\(PARTY\.find/);
   assert.match(resolver[0], /characterArt\(ch,main\?'home-main':'home-side'\)/);
   assert.match(resolver[0], /characterArt\(ch,'mini'\)/);
+  assert.match(resolver[0], /characterArt\(ch,'legacy'\)/);
 });
