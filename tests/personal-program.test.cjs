@@ -116,3 +116,57 @@ test('rejects malformed progress evidence and keeps unknown IDs out of completio
   assert.equal(summarizePersonalProgramProgress({ program, completedTaskIds: [1], today: '2026-12-16' }).valid, false);
   assert.equal(summarizePersonalProgramProgress({ program: {}, today: '2026-12-16' }).valid, false);
 });
+
+
+test('creates ASTER study-task drafts only after confirmation and only for selected days', () => {
+  const { createApprovedStudyTaskDrafts } = require('../src/learning/personal-program');
+  const program = buildPersonalProgram({
+    startDate: '2026-12-16',
+    goals: [
+      { id: 'math', title: '数学の演習', category: 'study', subject: '数学', minutes: 30, daysOfWeek: [0, 1, 2, 3, 4, 5, 6] },
+      { id: 'walk', title: '散歩', category: 'habit', minutes: 10, daysOfWeek: [0, 1, 2, 3, 4, 5, 6] }
+    ],
+    dailyCapacityMinutes: 60
+  });
+  assert.equal(createApprovedStudyTaskDrafts({ program, dayNumbers: [1] }).valid, false);
+  const result = createApprovedStudyTaskDrafts({ program, confirmed: true, dayNumbers: [1] });
+  assert.equal(result.valid, true);
+  assert.equal(result.previewOnly, true);
+  assert.equal(result.drafts.length, 1);
+  assert.equal(result.drafts[0].date, '2026-12-16');
+  assert.equal(result.drafts[0].subject, '数学');
+  assert.equal(result.drafts[0].title, '数学の演習');
+  assert.equal(result.drafts[0].done, false);
+  assert.equal(result.skipped.length, 1);
+  assert.equal(result.requiresCallerPersistence, true);
+});
+
+test('study-task draft adapter is idempotent against already imported IDs', () => {
+  const { createApprovedStudyTaskDrafts } = require('../src/learning/personal-program');
+  const program = buildPersonalProgram({
+    startDate: '2026-12-16',
+    goals: [{ id: 'english', title: '英単語', category: 'study', subject: '英語', minutes: 20, daysOfWeek: [3] }],
+    dailyCapacityMinutes: 30
+  });
+  const first = createApprovedStudyTaskDrafts({ program, confirmed: true, dayNumbers: [1] });
+  const second = createApprovedStudyTaskDrafts({
+    program, confirmed: true, dayNumbers: [1], existingTasks: first.drafts
+  });
+  assert.equal(first.drafts.length, 1);
+  assert.equal(second.drafts.length, 0);
+  assert.match(second.skipped[0].reason, /already imported/);
+});
+
+test('study-task draft adapter limits selected days and never mutates the program', () => {
+  const { createApprovedStudyTaskDrafts } = require('../src/learning/personal-program');
+  const program = buildPersonalProgram({
+    startDate: '2026-12-16',
+    goals: [{ id: 'english', title: '英単語', category: 'study', minutes: 20, daysOfWeek: [0, 1, 2, 3, 4, 5, 6] }],
+    dailyCapacityMinutes: 30
+  });
+  const before = JSON.stringify(program);
+  assert.equal(createApprovedStudyTaskDrafts({ program, confirmed: true, dayNumbers: Array.from({ length: 15 }, (_, i) => i + 1) }).valid, false);
+  const result = createApprovedStudyTaskDrafts({ program, confirmed: true, dayNumbers: [1, 2] });
+  assert.equal(result.drafts.length, 2);
+  assert.equal(JSON.stringify(program), before);
+});
