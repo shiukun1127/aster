@@ -54,7 +54,7 @@ test('photo archive export validates generated ZIP entry count and sizes before 
   const anchor = { href: '', download: '', clicked: false, click() { this.clicked = true; }, remove() {} };
   const toasts = [];
   const context = {
-    window: { JSZip: FakeZip }, JSZip: FakeZip, planPhotoExport: planner(),
+    window: { JSZip: FakeZip }, JSZip: FakeZip, planPhotoExport: planner(), recordBackupExport() {},
     openPhotoDB: async () => {},
     photoTransaction: () => ({ getAll: () => {
       const request = {};
