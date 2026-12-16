@@ -1099,12 +1099,12 @@ body:has(#home.active) .top,body:has(#home.active) .footer,body:has(#home.active
 <section class="profile-info-panel" aria-label="プロフィール情報">
 <div class="profile-info-heading"><div><small>CHARACTER FILE</small><h2 id="profilePanelName"></h2></div><span id="profilePanelRole"></span></div>
 <nav class="profile-tabs" role="tablist" aria-label="プロフィール項目">
-<button type="button" role="tab" data-action="profileSelectTab" data-tab="person" aria-selected="true">人物</button>
-<button type="button" role="tab" data-action="profileSelectTab" data-tab="bond" aria-selected="false"><svg aria-hidden="true"><use href="#aster-profile-bond"></use></svg><span>絆</span></button>
-<button type="button" role="tab" data-action="profileSelectTab" data-tab="story" aria-selected="false"><svg aria-hidden="true"><use href="#aster-profile-story"></use></svg><span>物語</span></button>
-<button type="button" role="tab" data-action="profileSelectTab" data-tab="records" aria-selected="false"><svg aria-hidden="true"><use href="#aster-profile-record"></use></svg><span>記録</span></button>
+<button type="button" role="tab" id="profileTabPerson" data-action="profileSelectTab" data-tab="person" aria-controls="profileDetails" aria-selected="true">人物</button>
+<button type="button" role="tab" id="profileTabBond" data-action="profileSelectTab" data-tab="bond" aria-controls="profileDetails" aria-selected="false"><svg aria-hidden="true"><use href="#aster-profile-bond"></use></svg><span>絆</span></button>
+<button type="button" role="tab" id="profileTabStory" data-action="profileSelectTab" data-tab="story" aria-controls="profileDetails" aria-selected="false"><svg aria-hidden="true"><use href="#aster-profile-story"></use></svg><span>物語</span></button>
+<button type="button" role="tab" id="profileTabRecords" data-action="profileSelectTab" data-tab="records" aria-controls="profileDetails" aria-selected="false"><svg aria-hidden="true"><use href="#aster-profile-record"></use></svg><span>記録</span></button>
 </nav>
-<div class="profile-tab-content" id="profileDetails" role="tabpanel" tabindex="0"></div>
+<div class="profile-tab-content" id="profileDetails" role="tabpanel" tabindex="0" aria-labelledby="profileTabPerson"></div>
 <footer class="profile-actions">
 <button type="button" class="profile-action-button profile-favorite-button" id="profileFavoriteButton" data-action="profileToggleFavorite" aria-pressed="false"><svg aria-hidden="true"><use href="#aster-profile-star"></use></svg><span data-label>お気に入り</span></button>
 <button type="button" class="profile-action-button profile-party-button" id="profilePartyButton" data-action="profileToggleParty"><svg aria-hidden="true"><use href="#aster-profile-party-add"></use></svg><span data-label>パーティーに加える</span></button>
@@ -1550,7 +1550,7 @@ function renderCompanionProfile(){
  const roster=document.getElementById('profileRosterList'),rosterScroll=roster.scrollTop;
  roster.innerHTML=PARTY.map((item)=>{const open=total()>=item.unlock,selected=item.id===ch.id,fav=favorites.includes(item.id);return '<button type="button" class="profile-roster-item" data-action="profileSelectCompanion" data-id="'+esc(item.id)+'" aria-current="'+(selected?'true':'false')+'"><span class="profile-roster-thumb" style="--portrait:'+esc(item.cloth)+'">'+characterArt(item,'card')+'</span><span class="profile-roster-name">'+esc(item.name)+'<small>'+esc(item.job)+'</small></span><span class="profile-roster-state">'+(fav?profileIcon('star'):(!open?profileIcon('lock'):(selected?'選択中':'')))+'</span></button>'}).join('');roster.scrollTop=rosterScroll;
  document.getElementById('profileRosterCount').textContent=PARTY.filter(item=>total()>=item.unlock).length+' / '+PARTY.length+' 解放';
- document.querySelectorAll('.profile-tabs [role="tab"]').forEach(button=>button.setAttribute('aria-selected',button.dataset.tab===profileActiveTab?'true':'false'));
+ document.querySelectorAll('.profile-tabs [role="tab"]').forEach(button=>button.setAttribute('aria-selected',button.dataset.tab===profileActiveTab?'true':'false'));document.getElementById('profileDetails').setAttribute('aria-labelledby','profileTab'+profileActiveTab.charAt(0).toUpperCase()+profileActiveTab.slice(1));
  let content='';
  if(locked)content='<div class="profile-empty">この仲間はまだ出会っていないよ。<br>累計 '+fmt(ch.unlock)+' の学習で出会えるよ。</div>';
  else if(profileActiveTab==='person')content=renderProfilePerson(ch,p);
