@@ -170,3 +170,53 @@ test('study-task draft adapter limits selected days and never mutates the progra
   assert.equal(result.drafts.length, 2);
   assert.equal(JSON.stringify(program), before);
 });
+
+
+test('builds a UI-ready weekly view with task states and a compact summary', () => {
+  const { getPersonalProgramWeekView } = require('../src/learning/personal-program');
+  const program = buildPersonalProgram({
+    startDate: '2026-12-16',
+    goals: [
+      { id: 'study', title: '英単語', category: 'study', subject: '英語', minutes: 20, daysOfWeek: [0, 1, 2, 3, 4, 5, 6] },
+      { id: 'habit', title: '机を片付ける', category: 'habit', minutes: 5, daysOfWeek: [1, 3, 5] }
+    ],
+    dailyCapacityMinutes: 40,
+    restDays: [0]
+  });
+  const completed = [program.days[0].tasks[0].id];
+  const result = getPersonalProgramWeekView({ program, weekNumber: 1, completedTaskIds: completed });
+  assert.equal(result.valid, true);
+  assert.equal(result.previewOnly, true);
+  assert.equal(result.days.length, 7);
+  assert.equal(result.days[0].tasks[0].status, 'completed');
+  assert.equal(result.days[0].completed, false);
+  assert.equal(result.summary.completedTaskCount, 1);
+  assert.equal(result.summary.restDays, 1);
+  assert.equal(result.summary.taskCount, 10);
+});
+
+test('weekly view validates bounds and evidence without mutating source data', () => {
+  const { getPersonalProgramWeekView } = require('../src/learning/personal-program');
+  const program = buildPersonalProgram({
+    startDate: '2026-12-16',
+    goals: [{ id: 'daily', title: '学習', category: 'study', minutes: 20, daysOfWeek: [0, 1, 2, 3, 4, 5, 6] }],
+    dailyCapacityMinutes: 30
+  });
+  const before = JSON.stringify(program);
+  assert.equal(getPersonalProgramWeekView({ program, weekNumber: 0 }).valid, false);
+  assert.equal(getPersonalProgramWeekView({ program, weekNumber: 10 }).days.length, 3);
+  assert.equal(getPersonalProgramWeekView({ program, weekNumber: 1, completedTaskIds: [1] }).valid, false);
+  assert.equal(JSON.stringify(program), before);
+});
+
+test('weekly view rejects malformed program day and task structures', () => {
+  const { getPersonalProgramWeekView } = require('../src/learning/personal-program');
+  const program = buildPersonalProgram({
+    startDate: '2026-12-16',
+    goals: [{ id: 'daily', title: '学習', category: 'study', minutes: 20, daysOfWeek: [0, 1, 2, 3, 4, 5, 6] }],
+    dailyCapacityMinutes: 30
+  });
+  const malformed = { ...program, days: program.days.slice() };
+  malformed.days[0] = { ...malformed.days[0], tasks: [{ id: '' }] };
+  assert.equal(getPersonalProgramWeekView({ program: malformed, weekNumber: 1 }).valid, false);
+});
