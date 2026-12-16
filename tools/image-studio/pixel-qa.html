@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <title>ASTER Image Studio — Pixel QA</title>
+  <style>
+    :root{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#f3f0e8;background:#101626;font-synthesis:none}
+    *{box-sizing:border-box}
+    body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -15%,#34466c 0,#101626 58%);padding:24px}
+    main{max-width:980px;margin:0 auto}
+    header{margin-bottom:22px}
+    .eyebrow{color:#d8bc80;letter-spacing:.18em;font-size:11px;font-weight:700}
+    h1{font-size:clamp(24px,5vw,38px);margin:7px 0 8px}
+    p{line-height:1.65;color:#c5ccda}
+    .panel{border:1px solid #46516a;border-radius:18px;background:#182238eF;padding:20px;margin:16px 0;box-shadow:0 14px 40px #0003}
+    .controls{display:flex;flex-wrap:wrap;align-items:center;gap:14px}
+    input[type=file]{max-width:100%;padding:10px;border:1px solid #586680;border-radius:10px;background:#101a2b;color:#e9edf6}
+    label{display:flex;align-items:center;gap:9px;color:#e6e9f0}
+    input[type=checkbox]{width:18px;height:18px;accent-color:#d8bc80}
+    button{border:1px solid #d5b775;border-radius:10px;background:linear-gradient(135deg,#80653a,#493d31);color:#fff3d6;padding:10px 14px;font-weight:700}
+    button:disabled{opacity:.45}
+    .notice{font-size:13px;color:#aebbd0}
+    .previews{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+    .preview{min-height:180px;border-radius:12px;border:1px solid #66728a;display:grid;place-items:center;overflow:hidden;padding:12px}
+    .preview.light{background:#f5f3ed;color:#263044}
+    .preview.dark{background:#171b25;color:#f5f3ed}
+    .preview img{display:block;max-width:100%;max-height:340px;object-fit:contain}
+    .preview span{font-size:12px;opacity:.75}
+    .results{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+    .metric{border:1px solid #43516b;border-radius:12px;padding:12px;background:#111b2d}
+    .metric b{display:block;font-size:20px;color:#f2d89d}
+    .metric span{font-size:12px;color:#b9c4d6}
+    .findings{padding-left:20px;color:#f2d89d}
+    .status{font-weight:700;color:#f2d89d}
+    .error{color:#ffb5a8}
+    [hidden]{display:none!important}
+    @media(max-width:620px){body{padding:14px}.panel{padding:15px}.previews{grid-template-columns:1fr}.results{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="eyebrow">ASTER / LOCAL ASSET WORKFLOW</div>
+    <h1>Pixel Quality Check</h1>
+    <p>画像を端末内で読み込み、実際のアルファ画素・表示範囲・安全余白を検査する。ファイルは送信されず、承認や本番素材への配置も自動では行わない。</p>
+  </header>
+
+  <section class="panel">
+    <div class="controls">
+      <input id="file" type="file" accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp">
+      <label><input id="requireTransparency" type="checkbox" checked> 透過キャラクター素材として検査</label>
+      <button id="run" type="button" disabled>再検査</button>
+    </div>
+    <p class="notice">上限：8 MiB / 40 megapixels。JPEGはアルファ透過を持たない形式。安全余白の基準は画像の縦横それぞれ4%。この検査だけでキャラクターの同一性や背景への焼き込みは判定できない。</p>
+    <p id="message" class="notice" role="status">PNG・JPEG・WebPを選択してね。</p>
+  </section>
+
+  <section id="previewPanel" class="panel" hidden>
+    <h2>背景別プレビュー</h2>
+    <div class="previews">
+      <div class="preview light"><img id="lightPreview" alt="明るい背景でのローカル画像プレビュー"><span id="lightEmpty">Light</span></div>
+      <div class="preview dark"><img id="darkPreview" alt="暗い背景でのローカル画像プレビュー"><span id="darkEmpty">Dark</span></div>
+    </div>
+  </section>
+
+  <section id="resultPanel" class="panel" hidden aria-live="polite">
+    <h2>画素検査結果</h2>
+    <p id="summary" class="status"></p>
+    <div id="metrics" class="results"></div>
+    <h3>表示領域と余白</h3>
+    <p id="bounds"></p>
+    <ul id="findings" class="findings"></ul>
+    <p class="notice">結果は qa-pending のまま。透明画素の存在は確認できても、チェッカーボードの焼き込み・キャラクターの正確性・構図の適切さは人による目視確認が必要。</p>
+  </section>
+</main>
+<script src="../../src/ai-image-studio/pixel-qa.js"></script>
+<script>
+(() => {
+  const MAX_BYTES = 8 * 1024 * 1024;
+  const MAX_PIXELS = 40_000_000;
+  const fileInput = document.getElementById('file');
+  const requireTransparency = document.getElementById('requireTransparency');
+  const runButton = document.getElementById('run');
+  const message = document.getElementById('message');
+  let selectedFile = null;
+  let previewUrl = null;
+
+  const format = value => Number(value).toLocaleString('ja-JP');
+  const setMessage = (text, isError = false) => {
+    message.textContent = text;
+    message.className = isError ? 'notice error' : 'notice';
+  };
+
+  function showPreview(file) {
+    if (previewUrl) URL.revokeObjectURL(previewUrl);
+    previewUrl = URL.createObjectURL(file);
+    for (const id of ['lightPreview', 'darkPreview']) {
+      const image = document.getElementById(id);
+      image.src = previewUrl;
+      image.hidden = false;
+    }
+    document.getElementById('lightEmpty').hidden = true;
+    document.getElementById('darkEmpty').hidden = true;
+    document.getElementById('previewPanel').hidden = false;
+  }
+
+  function renderResult(result) {
+    document.getElementById('summary').textContent =
+      result.findings.length === 0 ? '機械検査上の警告なし — 人による確認は引き続き必要' :
+      '確認事項あり — ' + result.findings.length + ' 件';
+    const metrics = [
+      ['透明画素', result.transparentPixels],
+      ['半透明画素', result.semiTransparentPixels],
+      ['不透明画素', result.opaquePixels],
+      ['透明画素率', (result.transparentRatio * 100).toFixed(2) + '%'],
+      ['画像サイズ', result.width + ' × ' + result.height],
+      ['総画素数', result.pixelCount]
+    ];
+    document.getElementById('metrics').replaceChildren(...metrics.map(([label, value]) => {
+      const item = document.createElement('div');
+      item.className = 'metric';
+      const strong = document.createElement('b');
+      strong.textContent = typeof value === 'number' ? format(value) : value;
+      const caption = document.createElement('span');
+      caption.textContent = label;
+      item.append(strong, caption);
+      return item;
+    }));
+    document.getElementById('bounds').textContent = result.visibleBounds
+      ? '表示範囲：左 ' + result.margins.left + 'px / 上 ' + result.margins.top +
+        'px / 右 ' + result.margins.right + 'px / 下 ' + result.margins.bottom +
+        'px。目標余白：横 ' + result.requiredMargins.horizontal + 'px / 縦 ' +
+        result.requiredMargins.vertical + 'px。' +
+        (result.safeMargins ? ' 余白基準を満たしている。' : ' 余白基準を満たしていない。')
+      : '表示画素が見つからなかった。';
+    const labels = {
+      no_visible_pixels: '表示画素がない。画像が空、または全画素が透明。',
+      transparency_not_found: '透過を要求したが、透明画素が見つからない。',
+      visible_content_touches_edge: '表示内容が画像の端に接している。',
+      safe_margin_below_target: '表示内容の余白が設定した基準より小さい。'
+    };
+    document.getElementById('findings').replaceChildren(...result.findings.map(finding => {
+      const item = document.createElement('li');
+      item.textContent = labels[finding.code] || finding.code;
+      return item;
+    }));
+    document.getElementById('resultPanel').hidden = false;
+  }
+
+  async function inspect() {
+    if (!selectedFile) return;
+    if (selectedFile.size < 1 || selectedFile.size > MAX_BYTES) {
+      setMessage('ファイルサイズが上限（8 MiB）を超えているか、空のファイル。', true);
+      return;
+    }
+    const allowed = ['image/png', 'image/jpeg', 'image/webp'];
+    if (!allowed.includes(selectedFile.type)) {
+      setMessage('PNG・JPEG・WebPだけを検査できる。', true);
+      return;
+    }
+    if (typeof createImageBitmap !== 'function' || !window.ASTERImageStudioPixelQA) {
+      setMessage('このブラウザでは必要な画像検査機能を利用できない。', true);
+      return;
+    }
+    runButton.disabled = true;
+    setMessage('端末内で画像をデコードしている…');
+    let bitmap;
+    try {
+      bitmap = await createImageBitmap(selectedFile);
+      if (bitmap.width < 1 || bitmap.height < 1 || bitmap.width * bitmap.height > MAX_PIXELS) {
+        throw new Error('画像の画素数が上限（40 megapixels）を超えている。');
+      }
+      const canvas = document.createElement('canvas');
+      canvas.width = bitmap.width;
+      canvas.height = bitmap.height;
+      const context = canvas.getContext('2d', { willReadFrequently: true });
+      if (!context) throw new Error('Canvas 2Dを利用できない。');
+      context.clearRect(0, 0, canvas.width, canvas.height);
+      context.drawImage(bitmap, 0, 0);
+      const rgba = context.getImageData(0, 0, canvas.width, canvas.height).data;
+      const result = window.ASTERImageStudioPixelQA.analyzeDecodedRgba({
+        width: bitmap.width,
+        height: bitmap.height,
+        data: rgba,
+        requireTransparency: requireTransparency.checked,
+        safeMarginRatio: 0.04,
+        maxPixels: MAX_PIXELS
+      });
+      showPreview(selectedFile);
+      renderResult(result);
+      setMessage('検査完了。画像ファイルは端末内でのみ処理された。');
+    } catch (error) {
+      setMessage(error && error.message ? error.message : '画像を検査できなかった。', true);
+      document.getElementById('resultPanel').hidden = true;
+    } finally {
+      if (bitmap) bitmap.close();
+      runButton.disabled = false;
+    }
+  }
+
+  fileInput.addEventListener('change', () => {
+    selectedFile = fileInput.files && fileInput.files[0] || null;
+    document.getElementById('resultPanel').hidden = true;
+    if (!selectedFile) {
+      runButton.disabled = true;
+      setMessage('PNG・JPEG・WebPを選択してね。');
+      return;
+    }
+    runButton.disabled = false;
+    showPreview(selectedFile);
+    inspect();
+  });
+  runButton.addEventListener('click', inspect);
+  requireTransparency.addEventListener('change', () => {
+    if (selectedFile) inspect();
+  });
+})();
+</script>
+</body>
+</html>
