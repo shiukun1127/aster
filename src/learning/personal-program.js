@@ -325,7 +325,65 @@ function createApprovedStudyTaskDrafts({
 }
 
 
-const api = { buildPersonalProgram, summarizePersonalProgramProgress, createApprovedStudyTaskDrafts, isIsoDate, shiftIsoDate };
+/**
+ * Create a read-only seven-day UI projection from the 66-day preview.
+ * Completion evidence is supplied by the caller; this function never writes
+ * tasks, progression, EXP, coins, or quest claims.
+ */
+function getPersonalProgramWeekView({ program, weekNumber, completedTaskIds = [] } = {}) {
+  if (!program || program.valid !== true || program.previewOnly !== true ||
+      program.durationDays !== 66 || !Array.isArray(program.days) || program.days.length !== 66) {
+    return { valid: false, reason: 'program must be a valid 66-day preview' };
+  }
+  if (!Number.isInteger(weekNumber) || weekNumber < 1 || weekNumber > 10) {
+    return { valid: false, reason: 'weekNumber must be an integer from 1 to 10' };
+  }
+  if (!Array.isArray(completedTaskIds) ||
+      completedTaskIds.some(id => typeof id !== 'string' || !id.trim())) {
+    return { valid: false, reason: 'completedTaskIds must be an array of non-empty strings' };
+  }
+  const completed = new Set(completedTaskIds);
+  const knownIds = new Set();
+  const sourceDays = program.days.slice((weekNumber - 1) * 7, weekNumber * 7);
+  const days = sourceDays.map(day => {
+    if (!day || !isIsoDate(day.date) || !Array.isArray(day.tasks)) return null;
+    const tasks = day.tasks.map(task => {
+      if (!task || typeof task.id !== 'string' || !task.id.trim()) return null;
+      knownIds.add(task.id);
+      const done = completed.has(task.id);
+      return { id: task.id, goalId: task.goalId, title: task.title, category: task.category,
+        subject: task.subject || null, plannedMinutes: task.minutes, done,
+        status: done ? 'completed' : 'pending' };
+    });
+    if (tasks.some(task => task === null)) return null;
+    const completedCount = tasks.filter(task => task.done).length;
+    const qualifies = day.kind === 'active' && tasks.length > 0 &&
+      completedCount >= Math.min(2, tasks.length);
+    return { day: day.day, date: day.date, weekday: day.weekday, kind: day.kind, tasks,
+      plannedMinutes: day.plannedMinutes, completedTaskCount: completedCount,
+      taskCount: tasks.length, completed: qualifies,
+      progressPercent: tasks.length ? Math.round(completedCount / tasks.length * 100) : 0 };
+  });
+  if (!days.length || days.some(day => day === null)) {
+    return { valid: false, reason: 'program contains malformed or missing week data' };
+  }
+  const taskCount = days.reduce((sum, day) => sum + day.taskCount, 0);
+  const completedTaskCount = days.reduce((sum, day) => sum + day.completedTaskCount, 0);
+  return { valid: true, previewOnly: true, weekNumber, firstDate: days[0].date,
+    lastDate: days[days.length - 1].date, days,
+    summary: {
+      activeDays: days.filter(day => day.kind === 'active').length,
+      restDays: days.filter(day => day.kind === 'rest').length,
+      lightDays: days.filter(day => day.kind === 'light').length,
+      completedDays: days.filter(day => day.completed).length,
+      taskCount, completedTaskCount,
+      completionRate: taskCount ? Math.round(completedTaskCount / taskCount * 100) : 0
+    },
+    unknownCompletedTaskCount: [...completed].filter(id => !knownIds.has(id)).length };
+}
+
+
+const api = { buildPersonalProgram, summarizePersonalProgramProgress, createApprovedStudyTaskDrafts, getPersonalProgramWeekView, isIsoDate, shiftIsoDate };
 if (typeof module === 'object' && module && module.exports) module.exports = api;
 if (typeof globalThis !== 'undefined') {
   const aster = globalThis.ASTER || (globalThis.ASTER = {});
