@@ -451,7 +451,64 @@ function recommendPersonalProgramAdjustments({ program, weekNumber, completedTas
   };
 }
 
-const api = { buildPersonalProgram, summarizePersonalProgramProgress, createApprovedStudyTaskDrafts, getPersonalProgramWeekView, recommendPersonalProgramAdjustments, isIsoDate, shiftIsoDate };
+
+/**
+ * Build a fresh 66-day preview using only explicitly accepted weekly
+ * recommendations. The source program and supplied goals are never mutated.
+ * This is a preview only; callers must obtain confirmation before persistence.
+ */
+function buildNextProgramDraft({
+  program, goals, weekNumber, completedTaskIds = [], acceptedGoalIds = [],
+  dailyCapacityMinutes = 120, restDays = []
+} = {}) {
+  const review = recommendPersonalProgramAdjustments({ program, weekNumber, completedTaskIds });
+  if (!review.valid) return review;
+  if (weekNumber >= 10) {
+    return { valid: false, reason: 'the 66-day program has no following week' };
+  }
+  if (!Array.isArray(goals) || !Array.isArray(acceptedGoalIds) ||
+      acceptedGoalIds.some(id => typeof id !== 'string' || !id.trim()) ||
+      new Set(acceptedGoalIds).size !== acceptedGoalIds.length) {
+    return { valid: false, reason: 'goals and unique acceptedGoalIds are required' };
+  }
+
+  const recommendationById = new Map(review.recommendations.map(item => [item.goalId, item]));
+  const knownGoalIds = new Set(goals.map(goal => goal && goal.id));
+  if (acceptedGoalIds.some(id => !knownGoalIds.has(id) || !recommendationById.has(id))) {
+    return { valid: false, reason: 'acceptedGoalIds must match goals with a weekly recommendation' };
+  }
+
+  const nextStartDate = shiftIsoDate(review.weekNumber === 10
+    ? program.endDate : getPersonalProgramWeekView({ program, weekNumber }).lastDate, 1);
+  const adjustedGoals = goals.map(goal => {
+    if (!acceptedGoalIds.includes(goal.id)) return { ...goal };
+    const recommendation = recommendationById.get(goal.id);
+    const minutes = recommendation.suggestedMinutes;
+    return {
+      ...goal,
+      minutes,
+      maxMinutes: Math.max(minutes, Number.isInteger(goal.maxMinutes) ? goal.maxMinutes : minutes)
+    };
+  });
+  const preview = buildPersonalProgram({
+    startDate: nextStartDate, goals: adjustedGoals,
+    dailyCapacityMinutes, restDays, durationDays: 66
+  });
+  if (!preview.valid) return preview;
+
+  return {
+    valid: true,
+    previewOnly: true,
+    requiresUserConfirmation: true,
+    sourceWeekNumber: weekNumber,
+    startDate: nextStartDate,
+    acceptedGoalIds: acceptedGoalIds.slice(),
+    unchangedGoalIds: goals.filter(goal => !acceptedGoalIds.includes(goal.id)).map(goal => goal.id),
+    program: preview
+  };
+}
+
+const api = { buildPersonalProgram, summarizePersonalProgramProgress, createApprovedStudyTaskDrafts, getPersonalProgramWeekView, recommendPersonalProgramAdjustments, buildNextProgramDraft, isIsoDate, shiftIsoDate };
 if (typeof module === 'object' && module && module.exports) module.exports = api;
 if (typeof globalThis !== 'undefined') {
   const aster = globalThis.ASTER || (globalThis.ASTER = {});
