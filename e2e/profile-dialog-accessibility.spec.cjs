@@ -74,6 +74,15 @@ test('profile and story dialogs trap focus, restore focus, and share episode rea
   await expect(profileClose).toBeFocused();
   await expect(page.locator('#profileDetails')).toContainText('読了');
 
+  await page.evaluate(() => openCompanionStory('lilia'));
+  await expect(storyDialog).toBeVisible();
+  const rotatedState = await page.evaluate(() => JSON.parse(localStorage.getItem('aster-data-v1')));
+  expect(rotatedState.archiveStoryRead['lilia-1']).toBe(true);
+  expect(rotatedState.companionEpisodeIndex.lilia).toBe(1);
+  await page.keyboard.press('Escape');
+  await expect(storyDialog).toBeHidden();
+  await expect(profileClose).toBeFocused();
+
   await page.keyboard.press('Escape');
   await expect(page.locator('#profileModal')).toBeHidden();
   await expect(opener).toBeFocused();
