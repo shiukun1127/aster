@@ -25,5 +25,5 @@ test('profile archive keeps compact-screen refinements and reduced-motion suppor
   assert.match(html, /@media\(max-width:430px\)[\s\S]*?\.profile-actions button\{min-height:44px/);
   assert.match(html, /@media\(prefers-reduced-motion:reduce\)[\s\S]*?\.profile-archive-nav button[\s\S]*?transition:none/);
   assert.match(html, /id="profileRoster"/);
-  assert.match(html, /id="profileTabs"/);
+  assert.match(html, /class="profile-tabs"/);
 });
