@@ -38,7 +38,7 @@ test.beforeEach(async ({ page }) => {
 test('profile and story dialogs trap focus, restore focus, and share episode read state', async ({ page }) => {
   await page.goto('/');
   await page.evaluate(() => go('party'));
-  const opener = page.locator('[data-action="openCompanionProfile"][data-id="lilia"]');
+  const opener = page.locator('[data-action="openCompanionProfile"][data-id="lilia"]:visible').first();
   await expect(opener).toBeVisible();
   await opener.click();
 
