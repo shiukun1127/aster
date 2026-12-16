@@ -55,3 +55,64 @@ test('rejects invalid dates, duplicate IDs, unsafe capacities, and malformed sch
   assert.equal(buildPersonalProgram({ startDate: '2026-12-16', goals: [{ ...goals[0], daysOfWeek: [7] }] }).valid, false);
   assert.equal(buildPersonalProgram({ startDate: '2026-12-16', goals, durationDays: 30 }).valid, false);
 });
+
+
+test('summarizes progress, ignores rest days, and unlocks Life Reset-style milestones', () => {
+  const { summarizePersonalProgramProgress } = require('../src/learning/personal-program');
+  const program = buildPersonalProgram({
+    startDate: '2026-12-16',
+    goals: [{ id: 'daily', title: '今日の学習', category: 'study', minutes: 20, daysOfWeek: [0, 1, 2, 3, 4, 5, 6] }],
+    dailyCapacityMinutes: 30,
+    restDays: [0]
+  });
+  const completed = program.days.filter(day => day.kind === 'active').map(day => day.tasks[0].id);
+  const result = summarizePersonalProgramProgress({ program, completedTaskIds: completed, today: '2026-12-23' });
+  assert.equal(result.valid, true);
+  assert.equal(result.dayNumber, 8);
+  assert.equal(result.completedDayCount, 7);
+  assert.equal(result.currentStreak, 7);
+  assert.equal(result.longestStreak, 7);
+  assert.equal(result.taskCompletionRate, 100);
+  assert.equal(result.achievements.find(item => item.id === 'streak-7').unlocked, true);
+  assert.equal(result.achievements.find(item => item.id === 'program-day-7').unlocked, true);
+});
+
+test('does not count an unfinished current day as a missed day', () => {
+  const { summarizePersonalProgramProgress } = require('../src/learning/personal-program');
+  const program = buildPersonalProgram({
+    startDate: '2026-12-16',
+    goals: [{ id: 'daily', title: '今日の学習', category: 'study', minutes: 20, daysOfWeek: [0, 1, 2, 3, 4, 5, 6] }],
+    dailyCapacityMinutes: 30,
+    restDays: [0]
+  });
+  const completed = program.days.filter(day => day.kind === 'active' && day.day < 8).map(day => day.tasks[0].id);
+  const result = summarizePersonalProgramProgress({ program, completedTaskIds: completed, today: '2026-12-23' });
+  assert.equal(result.currentStreak, 6);
+  assert.equal(result.dayNumber, 8);
+});
+
+test('a missed previous active day ends the current streak without erasing the best streak', () => {
+  const { summarizePersonalProgramProgress } = require('../src/learning/personal-program');
+  const program = buildPersonalProgram({
+    startDate: '2026-12-16',
+    goals: [{ id: 'daily', title: '今日の学習', category: 'study', minutes: 20, daysOfWeek: [0, 1, 2, 3, 4, 5, 6] }],
+    dailyCapacityMinutes: 30,
+    restDays: [0]
+  });
+  const completed = program.days.filter(day => day.kind === 'active' && day.day < 7).map(day => day.tasks[0].id);
+  const result = summarizePersonalProgramProgress({ program, completedTaskIds: completed, today: '2026-12-23' });
+  assert.equal(result.currentStreak, 0);
+  assert.equal(result.longestStreak, 6);
+});
+
+test('rejects malformed progress evidence and keeps unknown IDs out of completion counts', () => {
+  const { summarizePersonalProgramProgress } = require('../src/learning/personal-program');
+  const program = buildPersonalProgram({
+    startDate: '2026-12-16',
+    goals: [{ id: 'daily', title: '今日の学習', category: 'study', minutes: 20, daysOfWeek: [0, 1, 2, 3, 4, 5, 6] }],
+    dailyCapacityMinutes: 30
+  });
+  assert.equal(summarizePersonalProgramProgress({ program, completedTaskIds: ['not-a-task'], today: '2026-12-16' }).unknownCompletedTaskCount, 1);
+  assert.equal(summarizePersonalProgramProgress({ program, completedTaskIds: [1], today: '2026-12-16' }).valid, false);
+  assert.equal(summarizePersonalProgramProgress({ program: {}, today: '2026-12-16' }).valid, false);
+});
