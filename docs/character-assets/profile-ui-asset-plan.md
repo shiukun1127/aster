@@ -397,3 +397,27 @@ Known integration blockers from the existing main audit: favorite and party memb
 This v0.1 spec fixes information hierarchy, layout proportions and behavior expectations. It does not approve final Kael portrait dimensions, generated-sheet production use, background adoption, runtime integration, favorite/party refactor, story-state changes, manifest changes or Service Worker changes.
 
 Next deliverable: update the static fixture to reflect this wireframe using canonical data only, then capture/review at 844×390, 740×360 and 667×375. Browser/device QA remains pending until actually performed.
+
+
+## 2026-12-16 — landscape fixture geometry pass
+
+Updated `profile-ui-preview.html` to match the approved viewport ratios and zone proportions more closely:
+
+- Preview frame is capped at 844 CSS px so the primary fixture can be reviewed at its intended 844×390 size instead of silently expanding to a wider 1120px canvas.
+- The 844×390 layout now uses the specified 24 / 36 / 40 roster, hero and information-column ratio, with the two 10px inter-column gaps and 12px outer inset retained.
+- At the 740px breakpoint the frame switches to the 740:360 ratio while retaining the three-zone layout.
+- At the 700px compact breakpoint the frame switches to 667:375 and the roster becomes the drawer, leaving the hero and information panel as the two visible columns.
+- The top-bar controls now retain 44px minimum hit height even though their visual chrome remains compact.
+- The center-stage symbol is explicitly labeled as an artwork placeholder; it must not be mistaken for approved character art.
+
+### Source-level verification
+
+Re-fetched the updated fixture from the design branch and confirmed:
+- 12 roster entries remain present.
+- The 844:390, 740:360 and 667:375 aspect-ratio rules are present.
+- The primary 24:36:40 grid proportions are present.
+- The preview still declares itself a static, non-runtime fixture.
+
+### Verification boundary
+
+This is a source-level geometry pass only. No screenshot capture, real-browser rendering, touch test, screen-reader test, or physical iPhone Safari/PWA test has been performed. The 740px three-column minimum-width fit and the 667px drawer transition remain visual QA gates. No runtime application files, main branch, manifest, or Service Worker were changed.
