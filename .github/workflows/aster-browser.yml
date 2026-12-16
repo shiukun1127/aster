@@ -1,8 +1,19 @@
 name: ASTER browser journeys
 
 on:
+  push:
+    branches:
+      - main
+      - 'feat/**'
+    paths:
+      - 'index.html'
+      - 'sw.js'
+      - 'manifest.json'
+      - 'e2e/**'
+      - 'playwright.config.cjs'
+      - '.github/workflows/aster-browser.yml'
   pull_request:
-    branches: [main]
+    branches: [main, 'feat/**']
     paths:
       - 'index.html'
       - 'sw.js'
