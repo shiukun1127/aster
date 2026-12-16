@@ -30,7 +30,7 @@ test('counts transparent, semi-transparent and opaque pixels separately', () => 
   assert.equal(result.transparentRatio, 0.25);
 });
 
-test('finds visible-content bounds and accepts the configured safe margin', () => {
+test('accepts the Uint8ClampedArray returned by browser Canvas ImageData', () => {\n  const data = new Uint8ClampedArray(rgba(2, 2));\n  const result = analyzeDecodedRgba({ width: 2, height: 2, data });\n  assert.equal(result.opaquePixels, 4);\n});\n\ntest('finds visible-content bounds and accepts the configured safe margin', () => {
   const width = 100;
   const height = 100;
   const data = rgba(width, height, 0);
