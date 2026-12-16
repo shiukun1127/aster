@@ -227,7 +227,8 @@ test('weekly review recommends only small, evidence-based changes and leaves res
   });
   const before = JSON.stringify(program);
   const weekTasks = program.days.slice(0, 7).flatMap(day => day.tasks);
-  const completed = weekTasks.filter(task => task.goalId === 'strong' || task.goalId === 'hard').slice(0, 4).map(task => task.id);
+  const completed = weekTasks.filter(task => task.goalId === 'strong').map(task => task.id)
+    .concat(weekTasks.filter(task => task.goalId === 'hard').slice(0, 2).map(task => task.id));
   const result = recommendPersonalProgramAdjustments({
     program, weekNumber: 1, completedTaskIds: completed
   });
