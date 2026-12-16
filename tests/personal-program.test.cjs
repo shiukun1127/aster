@@ -212,3 +212,44 @@ test('weekly view supports the short final week and rejects invalid evidence or 
   malformed.days[0] = { ...malformed.days[0], tasks: [{ id: '' }] };
   assert.equal(getPersonalProgramWeekView({ program: malformed, weekNumber: 1 }).valid, false);
 });
+
+
+test('weekly review recommends only small, evidence-based changes and leaves rest days neutral', () => {
+  const { recommendPersonalProgramAdjustments } = require('../src/learning/personal-program');
+  const program = buildPersonalProgram({
+    startDate: '2026-12-16',
+    goals: [
+      { id: 'strong', title: '英単語', category: 'study', minutes: 20, daysOfWeek: [1, 2, 3, 4, 5, 6] },
+      { id: 'hard', title: '数学', category: 'study', minutes: 30, daysOfWeek: [1, 2, 3, 4, 5, 6] }
+    ],
+    dailyCapacityMinutes: 60,
+    restDays: [0]
+  });
+  const before = JSON.stringify(program);
+  const weekTasks = program.days.slice(0, 7).flatMap(day => day.tasks);
+  const completed = weekTasks.filter(task => task.goalId === 'strong' || task.goalId === 'hard').slice(0, 4).map(task => task.id);
+  const result = recommendPersonalProgramAdjustments({
+    program, weekNumber: 1, completedTaskIds: completed
+  });
+  assert.equal(result.valid, true);
+  assert.equal(result.previewOnly, true);
+  assert.equal(result.requiresUserConfirmation, true);
+  assert.equal(result.recommendations.find(item => item.goalId === 'strong').action, 'increase');
+  assert.equal(result.recommendations.find(item => item.goalId === 'strong').suggestedMinutes, 22);
+  assert.equal(result.recommendations.find(item => item.goalId === 'hard').action, 'reduce');
+  assert.equal(result.recommendations.find(item => item.goalId === 'hard').suggestedMinutes, 27);
+  assert.equal(JSON.stringify(program), before);
+});
+
+test('weekly review asks for more evidence when a goal has fewer than four tasks', () => {
+  const { recommendPersonalProgramAdjustments } = require('../src/learning/personal-program');
+  const program = buildPersonalProgram({
+    startDate: '2026-12-16',
+    goals: [{ id: 'rare', title: '週2回の復習', category: 'study', minutes: 20, daysOfWeek: [1, 4] }],
+    dailyCapacityMinutes: 30,
+    restDays: [0, 6]
+  });
+  const result = recommendPersonalProgramAdjustments({ program, weekNumber: 1 });
+  assert.equal(result.recommendations[0].action, 'gather-evidence');
+  assert.equal(result.recommendations[0].suggestedMinutes, 20);
+});
