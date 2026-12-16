@@ -18,6 +18,7 @@ function harness(data, validationError = null) {
   const toasts = [];
   const context = {
     db: data,
+    recordBackupExport() {},
     validateBackup(value) {
       if (validationError) throw new Error(validationError);
       if (!value || !Array.isArray(value.records) || !Array.isArray(value.reports) || !Array.isArray(value.bosses)) {
