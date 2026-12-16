@@ -1,6 +1,6 @@
-const CACHE='aster-shell-v84';
+const CACHE='aster-shell-v85';
 const CACHE_PREFIX='aster-shell-';
-const FILES=['./','./index.html','./manifest.json','./icon.svg','./assets/home-scenes.webp','./assets/lilia.webp','./vendor/jszip-3.10.1.min.js'];
+const FILES=['./','./index.html','./manifest.json','./icon.svg','./assets/home-scenes.webp','./assets/lilia.webp','./assets/profile-scenes/archive-ambient.svg','./vendor/jszip-3.10.1.min.js'];
 
 self.addEventListener('install',event=>{
   event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(FILES)));
