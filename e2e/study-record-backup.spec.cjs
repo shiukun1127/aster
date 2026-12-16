@@ -11,7 +11,7 @@ test.beforeEach(async ({ page }) => {
 });
 
 async function createStudyRecord(page, content = 'ブラウザ回帰テスト') {
-  await page.evaluate(() => go('records'));
+  await page.evaluate(() => go('record'));
   const today = await page.evaluate(() => {
     const d = new Date();
     return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
@@ -37,7 +37,7 @@ test('study record survives a full browser reload', async ({ page }) => {
   expect(storedBeforeReload.records[0].minutes).toBe(45);
 
   await page.reload();
-  await page.evaluate(() => go('records'));
+  await page.evaluate(() => go('record'));
   await expect(page.locator('#recordList')).toContainText('ブラウザ回帰テスト');
   const storedAfterReload = await page.evaluate(() => JSON.parse(localStorage.getItem('aster-data-v1')));
   expect(storedAfterReload.records[0].id).toBe(storedBeforeReload.records[0].id);
@@ -63,7 +63,7 @@ test('JSON backup exports and restores a saved study record', async ({ page }) =
   page.once('dialog', dialog => dialog.accept());
   await page.locator('#importFile').setInputFiles(backupPath);
   await expect(page.locator('#toast')).toContainText('バックアップを安全に復元したよ', { timeout: 5000 });
-  await page.evaluate(() => go('records'));
+  await page.evaluate(() => go('record'));
   await expect(page.locator('#recordList')).toContainText('バックアップ往復テスト');
 });
 
@@ -87,6 +87,6 @@ test('malformed backup is rejected without replacing the current local dataset',
   const stored = await page.evaluate(() => JSON.parse(localStorage.getItem('aster-data-v1')));
   expect(stored.records).toHaveLength(1);
   expect(stored.records[0].content).toBe('保護対象の既存記録');
-  await page.evaluate(() => go('records'));
+  await page.evaluate(() => go('record'));
   await expect(page.locator('#recordList')).toContainText('保護対象の既存記録');
 });
