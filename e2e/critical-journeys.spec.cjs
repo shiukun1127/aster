@@ -777,3 +777,36 @@ test('home task and review actions keep hostile persisted IDs inert', async ({ p
   await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('aster-data-v1')).reviews[0].dueDate > new Date().toISOString().slice(0, 10))).toBe(true);
   expect(await page.evaluate(() => window.__asterInjected || null)).toBeNull();
 });
+
+
+test('portrait home fills iPhone viewport, keeps controls separated, and opens the canonical Lilia prologue', async ({ page }) => {
+  for (const viewport of [{ width: 390, height: 844 }, { width: 375, height: 667 }]) {
+    await page.setViewportSize(viewport);
+    await page.goto('/');
+    await page.evaluate(() => go('home'));
+
+    const home = page.locator('.aster-home-v4');
+    await expect(home).toBeVisible();
+    const bounds = await home.boundingBox();
+    expect(bounds.x).toBeCloseTo(0, 0);
+    expect(bounds.y).toBeCloseTo(0, 0);
+    expect(bounds.width).toBeCloseTo(viewport.width, 0);
+    expect(bounds.height).toBeCloseTo(viewport.height, 0);
+
+    await expect(page.locator('#orientationLock')).toBeHidden();
+    const selectors = ['.aster-v4-event', '.aster-v4-dialogue', '.aster-v4-recommendations', '.home-mobile-actions', '.aster-v4-bottom'];
+    const boxes = await Promise.all(selectors.map(selector => page.locator(selector).boundingBox()));
+    for (let i = 0; i < boxes.length; i++) expect(boxes[i], selectors[i]).not.toBeNull();
+    for (let i = 0; i < boxes.length - 1; i++) {
+      expect(boxes[i].y + boxes[i].height, selectors[i] + ' must not overlap ' + selectors[i + 1])
+        .toBeLessThanOrEqual(boxes[i + 1].y + 2);
+    }
+    await expect(page.locator('.home-mobile-actions')).toBeVisible();
+    await expect(page.locator('.aster-v4-recommendations')).toBeVisible();
+    await page.screenshot({ path: 'test-results/portrait-home-' + viewport.width + 'x' + viewport.height + '.png', fullPage: true });
+    await page.getByRole('button', { name: /物語を読む/ }).click();
+    await expect(page.locator('#liliaPrologueModal')).toHaveClass(/show/);
+    await page.keyboard.press('Escape');
+    await expect(page.locator('#liliaPrologueModal')).not.toHaveClass(/show/);
+  }
+});
