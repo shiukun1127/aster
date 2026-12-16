@@ -31,5 +31,7 @@ jobs:
         with:
           node-version: 22
           package-manager-cache: false
+      - name: Run AI Image Studio focused tests
+        run: npm run test:ai-image-studio
       - name: Run regression suite
         run: npm test
