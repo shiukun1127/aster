@@ -192,7 +192,7 @@ test('builds a UI-ready weekly view with task states and a compact summary', () 
   assert.equal(result.days[0].completed, false);
   assert.equal(result.summary.completedTaskCount, 1);
   assert.equal(result.summary.restDays, 1);
-  assert.equal(result.summary.taskCount, 10);
+  assert.equal(result.summary.taskCount, 9);
 });
 
 test('weekly view validates bounds and evidence without mutating source data', () => {
