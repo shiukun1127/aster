@@ -483,12 +483,10 @@ function buildNextProgramDraft({
   const adjustedGoals = goals.map(goal => {
     if (!acceptedGoalIds.includes(goal.id)) return { ...goal };
     const recommendation = recommendationById.get(goal.id);
-    const minutes = recommendation.suggestedMinutes;
-    return {
-      ...goal,
-      minutes,
-      maxMinutes: Math.max(minutes, Number.isInteger(goal.maxMinutes) ? goal.maxMinutes : minutes)
-    };
+    const minutes = Number.isInteger(goal.maxMinutes)
+      ? Math.min(recommendation.suggestedMinutes, goal.maxMinutes)
+      : recommendation.suggestedMinutes;
+    return { ...goal, minutes };
   });
   const preview = buildPersonalProgram({
     startDate: nextStartDate, goals: adjustedGoals,
