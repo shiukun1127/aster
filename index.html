@@ -1192,7 +1192,7 @@ body:has(#home.active) .top,body:has(#home.active) .footer,body:has(#home.active
  <div class="map-region-kicker" id="mapRegionKicker">SELECTED REGION</div>
  <h3 id="mapRegionTitle">はじまりの村</h3>
  <p id="mapRegionDescription">旅の最初の拠点。今日の小さな一歩をここから記録しよう。</p>
- <div class="map-region-meta"><span id="mapRegionState">CURRENT AREA</span><span id="mapRegionProgress">学習記録 0件</span><span id="mapRegionSubjects">科目 0 / 7</span></div>
+ <div class="map-region-meta"><span id="mapRegionState">CURRENT AREA</span><span id="mapRegionProgress">累計学習 0分</span><span id="mapRegionSubjects">科目 0 / 7</span><span id="mapRegionLatest">最終記録 —</span></div>
  <div class="map-region-footer"><small id="mapRegionHint">このエリアの案内を選択中</small><button class="secondary" id="mapRegionAction" type="button" onclick="openSelectedMapStage()">このエリアへ進む ↗</button></div>
 </article>
 <div class="panel map-reward"><h3>旅の記録</h3><div class="big" id="mapProgressText">0 / 50時間</div><div class="bar"><i id="journeyBar" style="width:0%"></i></div><p class="notice">休む日があっても冒険は失敗にならない。積み上げた経験は消えないよ。</p></div>
@@ -1802,7 +1802,7 @@ function selectMapStage(id,scroll=false){
  const subjects=new Set(records.map(r=>r.subject).filter(Boolean)).size;
  const put=(id,value)=>{const el=document.getElementById(id);if(el)el.textContent=value};
  put('mapRegionKicker',stage.kicker);put('mapRegionTitle',stage.title);put('mapRegionDescription',stage.description);
- put('mapRegionState',unlocked?'DISCOVERED AREA':'LOCKED AREA');put('mapRegionProgress','関連記録 '+records.length+'件');put('mapRegionSubjects','科目 '+subjects+' / 7');put('mapRegionHint',unlocked?stage.hint:(stage.threshold>hours?'解放まであと '+Math.ceil((stage.threshold-hours)*60)+' 分の学習':'本番日を迎えると道がひらくよ'));
+ const regionMinutes=records.reduce((sum,r)=>sum+(Number(r.minutes)||0),0),latest=records.map(r=>r.date).filter(Boolean).sort().at(-1);put('mapRegionState',unlocked?'DISCOVERED AREA':'LOCKED AREA');put('mapRegionProgress','累計学習 '+fmt(regionMinutes));put('mapRegionSubjects','科目 '+subjects+' / 7');put('mapRegionLatest','最終記録 '+(latest||'—'));put('mapRegionHint',unlocked?stage.hint:(stage.threshold>hours?'解放まであと '+Math.ceil((stage.threshold-hours)*60)+' 分の学習':'本番日を迎えると道がひらくよ'));
  const action=document.getElementById('mapRegionAction');if(action){action.disabled=!unlocked;action.textContent=unlocked?stage.actionLabel+' ↗':'まだ進めない';action.style.opacity=unlocked?'1':'.55'}
  if(scroll){const panel=document.getElementById('mapRegionDetail');if(panel)panel.scrollIntoView({behavior:'smooth',block:'nearest'})}
 }
