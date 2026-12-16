@@ -922,8 +922,14 @@ body:has(#home.active) .top,body:has(#home.active) .footer,body:has(#home.active
 .profile-roster button .roster-mark{width:28px;height:28px;flex:0 0 28px;display:grid;place-items:center;border-radius:50%;background:#273456;color:#f4cf83}
 .profile-roster button .roster-copy{display:flex;flex-direction:column;gap:2px;min-width:0}.profile-roster button small{color:#91a0bf;font-size:9px}.profile-roster button.locked{opacity:.5}
 .profile-stage{position:relative;display:flex;flex-direction:column;min-width:0;min-height:0;overflow:hidden;border:1px solid #273456;border-radius:14px;background:#10182a}
-.profile-stage .profile-portrait{flex:1;min-height:0;height:auto;margin:0;position:relative;background-size:cover;background-position:center}
-.profile-stage .profile-portrait:after{z-index:2}.profile-stage .profile-portrait .character-art-image{width:100%;height:100%;object-fit:contain;object-position:center bottom}
+.profile-stage .profile-portrait{flex:1;min-height:0;height:auto;margin:0;position:relative;overflow:hidden;background:#10182a}
+.profile-stage .profile-portrait:after{z-index:3;pointer-events:none}
+.profile-stage-backdrop{position:absolute;inset:0;z-index:0;overflow:hidden;background:radial-gradient(ellipse at 50% 34%,#31405c 0%,#18243a 54%,#10182a 100%)}
+.profile-stage-backdrop img{width:100%;height:100%;display:block;object-fit:cover;object-position:center;opacity:.82}
+.profile-stage-character{position:absolute;inset:0;z-index:1;display:flex;align-items:flex-end;justify-content:center;min-width:0;min-height:0}
+.profile-stage-character>.character-art-image{width:100%;height:100%;object-fit:contain;object-position:center bottom}
+.profile-stage-character>svg{display:block;width:100%;height:100%;max-height:100%;object-fit:contain}
+.profile-stage-character .profile-art-kicker{position:absolute;z-index:2;top:14px;left:12px;right:12px;text-align:center;color:#f4cf83;font-size:9px;letter-spacing:.16em;pointer-events:none}
 .profile-stage .profile-identity{flex:0 0 auto;margin:0;padding:10px 12px 12px;text-align:center;background:linear-gradient(180deg,#10182a00,#10182a)}
 .profile-stage .profile-identity h2{font-size:25px;margin:3px 0}.profile-stage .profile-identity small{font-size:9px;letter-spacing:.12em;color:#f4cf83}.profile-stage .profile-identity b{font-size:10px;color:#a8d8ff}
 .profile-info-column{display:flex;flex-direction:column;min-width:0;min-height:0}
@@ -1612,7 +1618,7 @@ function openCompanionProfile(id){
  const ch=PARTY.find(x=>x.id===id),p=COMPANION_PROFILES[id];if(!ch||!p)return;
  const locked=total()<ch.unlock,modal=document.getElementById('profileModal');modal.dataset.characterId=id;
  document.getElementById('profileRole').textContent=ch.role;document.getElementById('profileName').textContent=ch.name;document.getElementById('profileJob').textContent=ch.job;
- const portrait=document.getElementById('profilePortrait');portrait.innerHTML=ch.id==='lilia'?characterArt(ch,'profile'):portraitSvg(ch);portrait.style.setProperty('--portrait',ch.cloth);
+ const portrait=document.getElementById('profilePortrait');portrait.dataset.characterId=id;portrait.style.setProperty('--portrait',ch.cloth);portrait.innerHTML='<div class="profile-stage-backdrop" aria-hidden="true"><img src="./assets/profile-scenes/archive-ambient.svg" alt="" loading="eager" decoding="async"></div><div class="profile-stage-character">'+(ch.id==='lilia'?characterArt(ch,'profile'):portraitSvg(ch))+'</div>';
  document.getElementById('profileQuote').textContent=p.voice;
  document.getElementById('profileDetails').innerHTML='<div class="profile-detail-grid">'+[['人物紹介',p.title],['生い立ち',p.origin],['性格',p.personality],['大切にしていること',p.belief],['服装・外見',p.appearance],['得意分野',p.strength],['ちょっと苦手',p.flaw],['好きなもの',p.likes],['年齢・誕生日',p.age+' ／ '+p.birthday],['種族・故郷',p.race+' ／ '+p.home],['日常の癖',p.habit],['苦手なもの',p.dislikes],['秘密',p.secret],['夢',p.dream],['話し方',p.voiceStyle],['テーマカラー',p.palette],['仲間との関係',p.relationships],['成長テーマ',p.growth]].map(([k,v])=>'<section class="profile-detail"><small>'+esc(k)+'</small><p>'+esc(v??'')+'</p></section>').join('')+'</div>';
  const bond=companionBond(id);
