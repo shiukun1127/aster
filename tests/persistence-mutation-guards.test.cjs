@@ -10,22 +10,32 @@ function sourceLine(name) {
   return line;
 }
 
+function sourceBlock(name) {
+  const start = html.indexOf('function ' + name + '(');
+  assert.notEqual(start, -1, name + ' must exist in app source');
+  const next = html.indexOf('\nfunction ', start + 1);
+  return html.slice(start, next === -1 ? html.length : next);
+}
+
 test('story read progress rolls back and does not open after a failed save', () => {
   const line = sourceLine('openStory');
   assert.match(line, /if\(!save\(\)\)\{if\(previousRead===undefined\)delete db\.storyRead;else db\.storyRead=previousRead;return\}/);
   assert.ok(line.indexOf('if(!save())') < line.indexOf("getElementById('storyModal')"));
 });
 
-test('archive episode read progress rolls back and does not open after a failed save', () => {
+test('archive episode entry delegates to the shared atomic story opener', () => {
   const line = sourceLine('openArchiveEpisode');
-  assert.match(line, /if\(!save\(\)\)\{if\(previousRead===undefined\)delete db\.archiveStoryRead;else db\.archiveStoryRead=previousRead;return\}/);
-  assert.ok(line.indexOf('if(!save())') < line.indexOf("getElementById('storyModal')"));
+  assert.match(line, /openCompanionEpisode\(id,ep\)/);
+  assert.match(line, /total\(\)<ep\.unlock/);
 });
 
-test('companion episode cursor rolls back and does not advance after a failed save', () => {
+test('companion episode cursor and read progress roll back together after a failed save', () => {
   const line = sourceLine('openCompanionStory');
-  assert.match(line, /if\(!save\(\)\)\{if\(previousIndex===undefined\)delete db\.companionEpisodeIndex;else db\.companionEpisodeIndex=previousIndex;return\}/);
-  assert.ok(line.indexOf('if(!save())') < line.indexOf("getElementById('storyModal')"));
+  const shared = sourceBlock('openCompanionEpisode');
+  assert.match(line, /openCompanionEpisode\(id,ep,nextIndex\[id\]\)/);
+  assert.match(shared, /previousRead===undefined\)delete db\.archiveStoryRead/);
+  assert.match(shared, /previousIndex===undefined\)delete db\.companionEpisodeIndex/);
+  assert.ok(shared.indexOf('if(!save())') < shared.indexOf("getElementById('storyEyebrow')"));
 });
 
 test('companion dialogue counters and bond scenes roll back after a failed save', () => {
