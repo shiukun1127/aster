@@ -23,7 +23,7 @@
     if (!Number.isSafeInteger(maxPixels) || maxPixels < 1 || pixelCount > maxPixels) {
       throw new RangeError('pixel_qa_pixel_limit_exceeded');
     }
-    if (!(data instanceof Uint8Array) || data.length !== pixelCount * 4) {
+    if (!(data instanceof Uint8Array) && !(data instanceof Uint8ClampedArray) || data.length !== pixelCount * 4) {
       throw new TypeError('pixel_qa_rgba_data_invalid');
     }
     if (!Number.isInteger(alphaThreshold) || alphaThreshold < 0 || alphaThreshold > 254) {
