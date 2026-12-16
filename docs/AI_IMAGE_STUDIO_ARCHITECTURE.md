@@ -98,12 +98,14 @@ The audit is read-only. It must not automatically delete, rename, overwrite, or 
 - [x] Add a pure decoded-RGBA QA function that counts transparent/opaque/semi-transparent pixels, finds visible-content bounds, and checks configurable safe margins.
 - [x] Connect a browser-side local decoder/canvas to supply decoded RGBA pixels to the QA function. A standalone local utility is available at `tools/image-studio/pixel-qa.html`; it uses File API, `createImageBitmap`, and Canvas without uploading image bytes.
 - [ ] Detect baked checkerboards using a separately validated heuristic; do not infer this from alpha counts alone. The current tool explicitly does not claim to detect baked checkerboards.
-- [ ] Keep imported candidates in a dedicated review/quarantine area, never directly in production assets.
+- [x] Keep imported candidates in a dedicated local review workspace; image bytes remain in memory only and are never copied into production assets.
 
 ### Slice C — review and preview
-- Show candidate and target-surface previews.
-- Display QA results and source/provenance.
-- Require explicit human approval for the exact checksum.
+- [x] Add an unlinked, standalone local review workspace at `tools/image-studio/review.html`.
+- [x] Show light/dark previews, dimensions, byte size, target surface, source/provenance, QA findings, and SHA-256.
+- [x] Keep only review metadata in the browser ledger; never persist candidate image bytes.
+- [x] Require an explicit human decision bound to the exact checksum; blocking QA errors prevent approval.
+- [ ] Add separately validated baked-checkerboard detection; do not infer it from alpha counts.
 
 ### Slice D — controlled staging
 - Stage only explicitly approved candidate checksums on a dedicated branch.
