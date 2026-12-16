@@ -45,20 +45,20 @@ test('failed persistence rolls completion state back exactly', () => {
 });
 
 test('closing the story reader early does not mark an episode completed', () => {
-  const close = html.match(/function closeStory\\(e,completed=false\\)\\{[\\s\\S]*?\\n/);
+  const close = html.match(/function closeStory\(e,completed=false\)\{[\s\S]*?\n/);
   assert.ok(close, 'story reader close handler must exist');
-  assert.match(close[0], /if\\(!completed\\|\\|!id\\)return/);
+  assert.match(close[0], /if\(!completed\|\|!id\)return/);
   assert.doesNotMatch(close[0], /markCompanionEpisodeCompleted/);
 });
 
 test('the explicit reader-end action commits completion with rollback on save failure', () => {
-  assert.match(html, /function finishStoryReader\\(\\)\\{closeStory\\(null,true\\)\\}/);
-  const close = html.match(/function closeStory\\(e,completed=false\\)\\{[\\s\\S]*?\\n/);
+  assert.match(html, /function finishStoryReader\(\)\{closeStory\(null,true\)\}/);
+  const close = html.match(/function closeStory\(e,completed=false\)\{[\s\S]*?\n/);
   assert.ok(close);
   assert.match(close[0], /markCompanionEpisodeCompleted/);
   assert.match(close[0], /rollbackCompanionEpisodeCompleted/);
-  assert.match(close[0], /save\\(\\)/);
-  assert.match(html, /class="story-reader-done" onclick="finishStoryReader\\(\\)"/);
+  assert.match(close[0], /save\(\)/);
+  assert.match(html, /class="story-reader-done" onclick="finishStoryReader\(\)"/);
 });
 
 test('completion ledger is registered and validates boolean episode flags', () => {
