@@ -1114,7 +1114,7 @@ body:has(#home.active) .top,body:has(#home.active) .footer,body:has(#home.active
 </section>
 </div>
 </article>
-</div><div class="story-backdrop" id="storyModal" onclick="closeStory(event)"><article class="story-book"><div class="eyebrow" id="storyEyebrow">ASTER CHRONICLE</div><h2 id="storyTitle">星を辿る旅</h2><div class="story-divider">✦　✧　✦</div><p id="storyText"></p><button onclick="closeStory()">本を閉じる</button></article></div><div class="levelup-backdrop" id="levelupModal" onclick="closeLevelUp(event)"><div class="levelup-card"><div class="levelup-spark">✦</div><div class="eyebrow">LEVEL UP</div><h2>LEVEL <span id="levelupNumber">02</span></h2><p>新しい力が目覚めた！<br>ここまでの積み重ねが、君を強くした。</p><button onclick="closeLevelUp()">冒険を続ける</button></div></div>
+</div><div class="story-backdrop" id="storyModal" onclick="closeStory(event)"><article class="story-book" role="dialog" aria-modal="true" aria-labelledby="storyTitle"><div class="eyebrow" id="storyEyebrow">ASTER CHRONICLE</div><h2 id="storyTitle">星を辿る旅</h2><div class="story-divider">✦　✧　✦</div><p id="storyText"></p><button onclick="closeStory()">本を閉じる</button></article></div><div class="levelup-backdrop" id="levelupModal" onclick="closeLevelUp(event)"><div class="levelup-card"><div class="levelup-spark">✦</div><div class="eyebrow">LEVEL UP</div><h2>LEVEL <span id="levelupNumber">02</span></h2><p>新しい力が目覚めた！<br>ここまでの積み重ねが、君を強くした。</p><button onclick="closeLevelUp()">冒険を続ける</button></div></div>
 <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
 <script>
 const SUBJECTS=[['国語','#ff7894'],['数学','#65a5ff'],['英語','#b28aff'],['日本史','#e7b76c'],['倫理','#72d3c2'],['理科基礎','#91b77c'],['情報','#a9a8ff']];
@@ -1408,7 +1408,8 @@ const STORY_CHAPTERS=[
 ];
 function renderStory(){let el=document.getElementById('storyChapters');if(!el)return;el.innerHTML=STORY_CHAPTERS.map(c=>{let open=total()>=c.unlock,read=(db.storyRead||[]).includes(c.id);return '<div class="story-chapter '+(open?'':'locked')+'"><div class="chapter-art">'+(open?c.icon:'🔒')+'</div><div><b>'+c.name+'</b><small>'+(open?(read?'読了 · '+c.requirement:'解放済み · '+c.requirement):c.requirement+'で解放')+'</small></div><button '+(!open?'disabled':'')+' data-action="openStory" data-id="'+esc(c.id)+'">'+(read?'読み返す':open?'読む':'未解放')+'</button></div>'}).join('')}
 function openStory(id){let c=STORY_CHAPTERS.find(x=>x.id===id);if(!c||total()<c.unlock)return;const previousRead=db.storyRead,nextRead=Array.isArray(previousRead)?previousRead.slice():[];if(!nextRead.includes(id)){nextRead.push(id);db.storyRead=nextRead;if(!save()){if(previousRead===undefined)delete db.storyRead;else db.storyRead=previousRead;return}renderStory()}document.getElementById('storyEyebrow').textContent=c.eyebrow;document.getElementById('storyTitle').textContent=c.name;document.getElementById('storyText').textContent=c.text;document.getElementById('storyModal').classList.add('show')}
-function closeStory(e){if(e&&e.target!==e.currentTarget)return;let m=document.getElementById('storyModal');if(m)m.classList.remove('show')}
+let storyReturnFocus=null;
+function closeStory(e){if(e&&e.target!==e.currentTarget)return;let m=document.getElementById('storyModal');if(m)m.classList.remove('show');const target=storyReturnFocus;storyReturnFocus=null;if(target&&target.isConnected&&typeof target.focus==='function')target.focus({preventScroll:true})}
 
 
 const TUTORIAL_STEPS=[
@@ -1499,9 +1500,28 @@ akari:[
 {id:'akari-2',title:'飛べない日の約束',unlock:180,eyebrow:'AKARI — EPISODE 02',text:'ルクスの翼が成長し、初めての長距離飛行に挑む日。ところが強い風にあおられ、ルクスは途中で地面に降りてしまった。\n\n「もう一回いけるよ！」とアカリは言いかけ、ルクスの不安そうな目に気づいて口を閉じた。\n\n「ごめん。飛びたいかどうかは、ルクスが決めていいんだった」\n\n彼女は風が弱まるまで、隣で草を編みながら待った。\n\n夕方、ルクスは自分から翼を広げた。短い距離を飛んで、アカリの肩に戻ってくる。\n\n「今日はここまで。すごい一歩だったね」\n\nアカリは笑った。遠くへ飛ぶことだけが、成長じゃないと知ったから。'},
 {id:'akari-3',title:'空を分け合う仲間たち',unlock:600,eyebrow:'AKARI — EPISODE 03',text:'竜たちを集めて軍の輸送に使おうとする領主が、風見竜牧場を訪れた。竜たちの力を示せば、牧場を守れるかもしれない。けれどアカリは、その条件を受け入れなかった。\n\n「この子たちは誰かの持ち物じゃない。飛ぶことも、休むことも、自分で選ぶんだ」\n\n一人では守りきれないと気づいた彼女は、仲間たちに助けを求めた。牧場の人々は竜の世話を分担し、町の職人は安全な休息地を整え、旅人たちは各地に竜の保護区をつくる計画を広めた。\n\n夜、ルクスは仲間たちの頭上をゆっくり旋回した。\n\n「守るって、ひとりで抱えることじゃなかったんだね」\n\nアカリは星空を見上げる。\n\n「いつか、どの竜も自分の空を選べるようにしよう。私たちなら、きっとできるよ」'}
 ]};function renderStoryArchive(){let root=document.getElementById('storyArchive');if(!root)return;root.innerHTML=PARTY.map(ch=>{let episodes=COMPANION_EPISODES[ch.id]||[],open=total()>=ch.unlock;return '<article class="archive-character"><div class="archive-character-head"><div class="archive-avatar">'+(ch.id==='lilia'?characterArt(ch,'card'):portraitSvg(ch))+'</div><div><b>'+esc(ch.name)+'</b><small>'+esc(ch.job)+' · '+(open?'出会い済み':'未発見の仲間')+'</small></div></div>'+episodes.map((ep,i)=>{let unlocked=open&&total()>=ep.unlock,read=!!(db.archiveStoryRead&&db.archiveStoryRead[ep.id]);return '<div class="archive-episode '+(unlocked?'':'locked')+'"><div><b>'+esc(ep.title)+'</b><div class="episode-state">'+(unlocked?(read?profileIcon('check')+' 読了':'✦ 解放済み'):profileIcon('lock')+' 累計 '+fmt(ep.unlock)+' で解放')+'</div></div><button type="button" class="secondary" '+(!unlocked?'disabled':'')+' data-action="openArchiveEpisode" data-id="'+esc(ch.id)+'" data-index="'+Number(i)+'">'+(unlocked?(read?'読み返す':'読む'):'未解放')+'</button></div>'}).join('')+'</article>'}).join('')}
-function openArchiveEpisode(id,index){let ch=PARTY.find(x=>x.id===id),ep=(COMPANION_EPISODES[id]||[])[index];if(!ch||!ep||total()<ch.unlock||total()<ep.unlock)return;const previousRead=db.archiveStoryRead,nextRead=previousRead&&typeof previousRead==='object'&&!Array.isArray(previousRead)?{...previousRead}:{};if(!nextRead[ep.id]){nextRead[ep.id]=true;db.archiveStoryRead=nextRead;if(!save()){if(previousRead===undefined)delete db.archiveStoryRead;else db.archiveStoryRead=previousRead;return}renderStoryArchive()}document.getElementById('storyEyebrow').textContent=ep.eyebrow;document.getElementById('storyTitle').textContent=ep.title;document.getElementById('storyText').textContent=ep.text;document.getElementById('storyModal').classList.add('show');if(document.getElementById('profileModal')?.classList.contains('show'))renderCompanionProfile()}
+function openCompanionEpisode(id,ep,rotationIndex){
+ const previousRead=db.archiveStoryRead,previousIndex=db.companionEpisodeIndex;
+ const readMap=previousRead&&typeof previousRead==='object'&&!Array.isArray(previousRead)?{...previousRead}:{};
+ const indexMap=previousIndex&&typeof previousIndex==='object'&&!Array.isArray(previousIndex)?{...previousIndex}:{};
+ const needsRead=!readMap[ep.id],needsRotation=Number.isInteger(rotationIndex);
+ if(needsRead)readMap[ep.id]=true;if(needsRotation)indexMap[id]=rotationIndex;
+ if(needsRead||needsRotation){db.archiveStoryRead=readMap;if(needsRotation)db.companionEpisodeIndex=indexMap;
+  if(!save()){
+   if(previousRead===undefined)delete db.archiveStoryRead;else db.archiveStoryRead=previousRead;
+   if(needsRotation){if(previousIndex===undefined)delete db.companionEpisodeIndex;else db.companionEpisodeIndex=previousIndex}
+   return false;
+  }
+  renderStoryArchive();
+ }
+ const modal=document.getElementById('storyModal');storyReturnFocus=document.activeElement;
+ document.getElementById('storyEyebrow').textContent=ep.eyebrow;document.getElementById('storyTitle').textContent=ep.title;document.getElementById('storyText').textContent=ep.text;
+ modal.classList.add('show');const closeButton=modal.querySelector('button');if(closeButton)closeButton.focus({preventScroll:true});
+ if(document.getElementById('profileModal')?.classList.contains('show'))renderCompanionProfile();return true;
+}
+function openArchiveEpisode(id,index){const ch=PARTY.find(x=>x.id===id),ep=(COMPANION_EPISODES[id]||[])[index];if(!ch||!ep||total()<ch.unlock||total()<ep.unlock)return;openCompanionEpisode(id,ep)}
 
-let profileSelectedId='lilia',profileActiveTab='person';
+let profileSelectedId='lilia',profileActiveTab='person',profileReturnFocus=null;
 function profileFavorites(){if(!Array.isArray(db.companionFavorites))db.companionFavorites=[];return db.companionFavorites}
 function profileSelectCompanion(id){if(!PARTY.some(ch=>ch.id===id))return;profileSelectedId=id;document.getElementById('profileLayout').classList.remove('roster-open');renderCompanionProfile()}
 function profileMove(delta){let index=PARTY.findIndex(ch=>ch.id===profileSelectedId);if(index<0)index=0;profileSelectCompanion(PARTY[(index+delta+PARTY.length)%PARTY.length].id)}
@@ -1565,11 +1585,12 @@ function renderCompanionProfile(){
 }
 function openCompanionProfile(id){
  const modal=document.getElementById('profileModal'),wasOpen=modal.classList.contains('show');if(!PARTY.some(ch=>ch.id===id))return;
+ if(!wasOpen)profileReturnFocus=document.activeElement;
  profileSelectedId=id;if(!wasOpen)profileActiveTab='person';modal.classList.add('show');profileCloseRoster();renderCompanionProfile();
+ const closeButton=modal.querySelector('[data-action="closeProfile"]');if(closeButton)closeButton.focus({preventScroll:true});
 }
-function closeProfile(e){if(e&&e.target!==e.currentTarget)return;document.getElementById('profileModal').classList.remove('show');profileCloseRoster()}
-function openCompanionStory(id){let ch=PARTY.find(x=>x.id===id),episodes=COMPANION_EPISODES[id]||[];if(!ch||total()<ch.unlock)return;let unlocked=episodes.filter(ep=>total()>=ep.unlock);if(!unlocked.length){toast('この子の物語は準備中だよ');return}const previousIndex=db.companionEpisodeIndex,nextIndex=previousIndex&&typeof previousIndex==='object'&&!Array.isArray(previousIndex)?{...previousIndex}:{};let ep=unlocked[Math.min(unlocked.length-1,Number(nextIndex[id])||0)];nextIndex[id]=((Number(nextIndex[id])||0)+1)%unlocked.length;db.companionEpisodeIndex=nextIndex;if(!save()){if(previousIndex===undefined)delete db.companionEpisodeIndex;else db.companionEpisodeIndex=previousIndex;return}document.getElementById('storyEyebrow').textContent=ep.eyebrow;document.getElementById('storyTitle').textContent=ep.title;document.getElementById('storyText').textContent=ep.text;document.getElementById('storyModal').classList.add('show')}
-function closeProfile(e){if(e&&e.target!==e.currentTarget)return;document.getElementById('profileModal').classList.remove('show')}
+function closeProfile(e){if(e&&e.target!==e.currentTarget)return;const modal=document.getElementById('profileModal');modal.classList.remove('show');profileCloseRoster();const target=profileReturnFocus;profileReturnFocus=null;if(target&&target.isConnected&&typeof target.focus==='function')target.focus({preventScroll:true})}
+function openCompanionStory(id){let ch=PARTY.find(x=>x.id===id),episodes=COMPANION_EPISODES[id]||[];if(!ch||total()<ch.unlock)return;let unlocked=episodes.filter(ep=>total()>=ep.unlock);if(!unlocked.length){toast('この子の物語は準備中だよ');return}const previousIndex=db.companionEpisodeIndex,nextIndex=previousIndex&&typeof previousIndex==='object'&&!Array.isArray(previousIndex)?{...previousIndex}:{};let index=Math.min(unlocked.length-1,Number(nextIndex[id])||0),ep=unlocked[index];nextIndex[id]=(index+1)%unlocked.length;openCompanionEpisode(id,ep,nextIndex[id])}
 function partyMembers(){if(!Array.isArray(db.partyMembers))db.partyMembers=[db.favoriteCompanion||'lilia'];db.partyMembers=db.partyMembers.filter((id,i,a)=>PARTY.some(ch=>ch.id===id)&&a.indexOf(id)===i).slice(0,3);if(!db.partyMembers.length)db.partyMembers=['lilia'];return db.partyMembers}
 function companionBond(id){let minutes=db.records.filter(r=>Array.isArray(r.companions)&&r.companions.includes(id)).reduce((a,r)=>a+(Number(r.minutes)||0),0),level=Math.min(10,Math.floor(minutes/120)+1),progress=level>=10?120:minutes%120;return {minutes,level,progress,percent:level>=10?100:Math.round(progress/120*100)}}
 function togglePartyMember(id){let ch=PARTY.find(x=>x.id===id);if(!ch||total()<ch.unlock)return;let previous=JSON.stringify(db),members=partyMembers();if(members.includes(id)){if(members.length===1){toast('パーティーには最低1人必要だよ');return}db.partyMembers=members.filter(x=>x!==id);if(db.favoriteCompanion===id)db.favoriteCompanion=db.partyMembers[0]}else{if(members.length>=3){toast('パーティーは最大3人まで！先に誰かと交代しよう');return}db.partyMembers=[...members,id]}if(!save()){db=JSON.parse(previous);return}renderParty();if(document.getElementById('profileModal')?.classList.contains('show'))renderCompanionProfile();toast(db.partyMembers.includes(id)?ch.name+'が仲間に加わった！':'編成を変更したよ ✦')}
@@ -1850,8 +1871,22 @@ if(profileHeroStage){
  profileHeroStage.addEventListener('pointercancel',()=>{profileHeroPointerStart=null});
 }
 document.addEventListener('keydown',event=>{
- if(event.key!=='Escape')return;
+ const story=document.getElementById('storyModal');
+ if(story?.classList.contains('show')){
+  if(event.key==='Escape'){event.preventDefault();closeStory()}
+  if(event.key==='Tab'){
+   const dialog=story.querySelector('[role="dialog"]'),items=[...dialog.querySelectorAll('button:not([disabled]),a[href],input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])')].filter(el=>el.getClientRects().length&&getComputedStyle(el).visibility!=='hidden');
+   if(items.length){const first=items[0],last=items[items.length-1];if(event.shiftKey&&(document.activeElement===first||!dialog.contains(document.activeElement))){event.preventDefault();last.focus()}else if(!event.shiftKey&&(document.activeElement===last||!dialog.contains(document.activeElement))){event.preventDefault();first.focus()}}
+  }
+  return;
+ }
  const modal=document.getElementById('profileModal');if(!modal||!modal.classList.contains('show'))return;
- const layout=document.getElementById('profileLayout');if(layout.classList.contains('roster-open'))profileCloseRoster();else closeProfile();
+ if(event.key==='Escape'){event.preventDefault();const layout=document.getElementById('profileLayout');if(layout.classList.contains('roster-open'))profileCloseRoster();else closeProfile();return}
+ if(event.key!=='Tab')return;
+ const dialog=modal.querySelector('[role="dialog"]'),items=[...dialog.querySelectorAll('button:not([disabled]),a[href],input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])')].filter(el=>el.getClientRects().length&&getComputedStyle(el).visibility!=='hidden');
+ if(!items.length){event.preventDefault();return}
+ const first=items[0],last=items[items.length-1];
+ if(event.shiftKey&&(document.activeElement===first||!dialog.contains(document.activeElement))){event.preventDefault();last.focus()}
+ else if(!event.shiftKey&&(document.activeElement===last||!dialog.contains(document.activeElement))){event.preventDefault();first.focus()}
 });
 </script></body></html>
