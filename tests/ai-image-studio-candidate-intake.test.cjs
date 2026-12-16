@@ -37,7 +37,7 @@ test('rejects extension and binary-signature mismatches', () => {
 
 test('rejects empty and oversized files', () => {
   assert.throws(() => inspectLocalImageCandidate({ filename: 'empty.png', bytes: Buffer.alloc(0) }), /candidate_size_invalid/);
-  assert.throws(() => inspectLocalImageCandidate({ filename: 'large.png', bytes: PNG_1PX, maxBytes: 1024 }), /candidate_max_bytes_invalid/);
+  assert.throws(() => inspectLocalImageCandidate({ filename: 'large.png', bytes: Buffer.concat([PNG_1PX, Buffer.alloc(1024)]), maxBytes: 1024 }), /candidate_size_invalid/);
 });
 
 test('does not mutate the supplied bytes', () => {
