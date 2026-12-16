@@ -1,0 +1,728 @@
+{
+  "schemaVersion": 1,
+  "updatedAt": "2026-12-13",
+  "status": "inventory-only; no new binary assets are committed by this manifest",
+  "rules": {
+    "sourceUrlsAreNeverRuntimePaths": true,
+    "transparentCharacterCutouts": "one file per character and pose; never combine irregular transparent figures into a sheet",
+    "spriteSheets": "only uniform square-grid UI assets when required by the renderer",
+    "originalArt": "preserve source pixels; do not redesign faces, hair, costume, palette, or signature accessories",
+    "offlineReadyRequires": "local file exists, manifest points to it, service-worker cache policy is registered, and offline test passes"
+  },
+  "characters": [
+    {
+      "characterId": "lilia",
+      "name": "リリア",
+      "sourceIssue": 10,
+      "sourceStatus": "visually-reviewed",
+      "assets": [
+        {
+          "assetId": "character.lilia.full_body.official_v1",
+          "kind": "fullBody",
+          "sourceAttachment": "b34935f6-d7ca-4e50-afbc-c5887f4e4392",
+          "sourceUrl": "https://github.com/user-attachments/assets/b34935f6-d7ca-4e50-afbc-c5887f4e4392",
+          "sourceDimensions": [
+            832,
+            1248
+          ],
+          "mimeType": "image/png",
+          "alphaMode": "has-transparency",
+          "plannedPath": "assets/characters/lilia/full-body.png",
+          "localizationStatus": "pending",
+          "approvalStatus": "reference-confirmed",
+          "intendedUses": [
+            "profile",
+            "character-detail"
+          ]
+        },
+        {
+          "assetId": "character.lilia.chibi.star_wand_v1",
+          "kind": "chibi",
+          "sourceAttachment": "c7d04d1c-77c5-499d-bcc5-89dcbc135859",
+          "sourceUrl": "https://github.com/user-attachments/assets/c7d04d1c-77c5-499d-bcc5-89dcbc135859",
+          "sourceDimensions": [
+            1331,
+            1181
+          ],
+          "mimeType": "image/png",
+          "alphaMode": "has-transparency",
+          "plannedPath": "assets/characters/lilia/chibi-star-wand.png",
+          "localizationStatus": "pending",
+          "approvalStatus": "candidate-review-required",
+          "intendedUses": [
+            "home-sub",
+            "party-card",
+            "reward"
+          ],
+          "visualAssessment": {
+            "reviewedAt": "2026-12-13",
+            "dimensions": [
+              1331,
+              1181
+            ],
+            "alphaMode": "has-transparency",
+            "composition": "closer upper-body / portrait-like chibi framing; wand and face prominent",
+            "selection": "candidate for portrait-like small reactions; not the first choice for a full-body home-sub slot",
+            "uiFitStatus": "not-tested"
+          }
+        },
+        {
+          "assetId": "character.lilia.chibi.front_v1",
+          "kind": "chibi",
+          "sourceAttachment": "a92bced6-f84c-42d4-a381-3c3151af444e",
+          "sourceUrl": "https://github.com/user-attachments/assets/a92bced6-f84c-42d4-a381-3c3151af444e",
+          "sourceDimensions": [
+            1216,
+            1293
+          ],
+          "mimeType": "image/png",
+          "alphaMode": "has-transparency",
+          "plannedPath": "assets/characters/lilia/chibi-front.png",
+          "localizationStatus": "pending",
+          "approvalStatus": "candidate-review-required",
+          "intendedUses": [
+            "home-sub",
+            "party-card",
+            "reward"
+          ],
+          "visualAssessment": {
+            "reviewedAt": "2026-12-13",
+            "dimensions": [
+              1216,
+              1293
+            ],
+            "alphaMode": "has-transparency",
+            "composition": "full-body chibi with feet visible, front-facing cheerful pose, holding star wand",
+            "selection": "stronger reuse-first candidate for full-body home-sub, party-card, and reward placement",
+            "uiFitStatus": "not-tested"
+          }
+        }
+      ]
+    },
+    {
+      "characterId": "kael",
+      "name": "カイル",
+      "sourceIssue": 16,
+      "sourceStatus": "reference-confirmed",
+      "assets": [
+        {
+          "assetId": "character.kael.full_body.official_v1",
+          "kind": "fullBody",
+          "sourceAttachment": "31984668-a6f7-43b9-80f3-2e5a551a75b1",
+          "sourceUrl": "https://github.com/user-attachments/assets/31984668-a6f7-43b9-80f3-2e5a551a75b1",
+          "sourceDimensions": [
+            1024,
+            1536
+          ],
+          "mimeType": "image/png",
+          "alphaMode": "has-transparency",
+          "plannedPath": "assets/characters/kael/full-body.png",
+          "localizationStatus": "pending",
+          "approvalStatus": "reference-confirmed",
+          "intendedUses": [
+            "profile",
+            "character-detail",
+            "home-main"
+          ],
+          "sourceAudit": {
+            "sourceFile": "31984668-a6f7-43b9-80f3-2e5a551a75b1.png",
+            "byteSize": 1931918,
+            "decodedMode": "RGBA",
+            "hasTransparentPixels": true,
+            "auditedRevision": "983770c65da6433267e00aa5eb0806b16431ab17"
+          }
+        },
+        {
+          "assetId": "character.kael.chibi.uploaded_v1",
+          "kind": "chibi",
+          "sourceAttachment": "6e38e928-5fc3-4fe6-88fd-425da7e07568",
+          "sourceUrl": "https://github.com/user-attachments/assets/6e38e928-5fc3-4fe6-88fd-425da7e07568",
+          "sourceDimensions": [
+            1024,
+            1024
+          ],
+          "mimeType": "image/png",
+          "alphaMode": "rgba-alpha-channel-verified",
+          "generatedOutput": null,
+          "generatedDimensions": null,
+          "generatedMimeType": null,
+          "generatedAlphaMode": null,
+          "plannedPath": "assets/characters/kael/chibi-v1.png",
+          "localizationStatus": "source-attached-not-localized",
+          "approvalStatus": "human-review-required",
+          "intendedUses": [
+            "home-sub",
+            "party-card",
+            "reward"
+          ],
+          "poseDescription": "Upright formal full-body chibi, distinct from official standing art.",
+          "visualAssessment": {
+            "reviewedAt": "2026-12-13",
+            "alphaChannel": "RGBA; alpha range 0–255; transparent pixels and all four transparent corners verified from downloaded Issue #16 attachment.",
+            "thumbnailReview": "Reviewed at 64×64 on light and dark backgrounds; silhouette, face, cape, and armor remain distinguishable. Fine costume details naturally reduce at this size.",
+            "edgeReview": "No obvious baked checkerboard or large matte fringe in thumbnail composite; final edge inspection on actual UI background remains required.",
+            "uiFitStatus": "thumbnail-preview-reviewed; in-app surface test pending"
+          }
+        }
+      ]
+    },
+    {
+      "characterId": "nagi",
+      "name": "ナギ",
+      "sourceIssue": 17,
+      "sourceStatus": "reference-confirmed",
+      "assets": [
+        {
+          "assetId": "character.nagi.full_body.official_v1",
+          "kind": "fullBody",
+          "sourceAttachment": "df779948-167e-4393-ab6f-c412f2640019",
+          "sourceUrl": "https://github.com/user-attachments/assets/df779948-167e-4393-ab6f-c412f2640019",
+          "sourceDimensions": [
+            1024,
+            1536
+          ],
+          "mimeType": "image/png",
+          "alphaMode": "has-transparency",
+          "plannedPath": "assets/characters/nagi/full-body.png",
+          "localizationStatus": "pending",
+          "approvalStatus": "reference-confirmed",
+          "intendedUses": [
+            "profile",
+            "character-detail",
+            "home-main"
+          ],
+          "alternateSources": [
+            {
+              "sourceAttachment": "bdc77ac9-7e5f-4f52-a61b-757345845932",
+              "sourceUrl": "https://github.com/user-attachments/assets/bdc77ac9-7e5f-4f52-a61b-757345845932",
+              "sourceIssue": 17,
+              "sourceStatus": "alternate-source-listed-in-issue-not-retrieved-in-pr66-audit",
+              "dimensions": null,
+              "alphaMode": "unknown",
+              "notes": "Issue #17 lists this as a second full-body image. PR #66's source audit identifies it as Nagi's alternate pose and states it was not retrieved in that audit; retain separately without assuming metadata or production suitability."
+            }
+          ],
+          "notes": "Primary full-body source selected from the retrieved and metadata-inspected Issue #17 source recorded in PR #66. Issue #17 also lists a second full-body attachment; it is retained under alternateSources pending retrieval and visual verification.",
+          "sourceAudit": {
+            "sourceFile": "df779948-167e-4393-ab6f-c412f2640019.png",
+            "byteSize": 2214475,
+            "decodedMode": "RGBA",
+            "hasTransparentPixels": true,
+            "auditedRevision": "983770c65da6433267e00aa5eb0806b16431ab17"
+          }
+        },
+        {
+          "assetId": "character.nagi.chibi.wave_v1",
+          "kind": "chibi",
+          "sourceAttachment": null,
+          "sourceUrl": null,
+          "sourceDimensions": null,
+          "mimeType": "image/png",
+          "alphaMode": "generated-prototype",
+          "generatedOutput": null,
+          "generatedDimensions": [
+            1254,
+            1254
+          ],
+          "generatedMimeType": "image/png",
+          "generatedAlphaMode": "opaque-rgb-checkerboard-baked-in",
+          "plannedPath": "assets/characters/nagi/chibi-wave-v1.png",
+          "localizationStatus": "generated-locally-background-not-transparent",
+          "approvalStatus": "not-production-eligible",
+          "intendedUses": [
+            "home-sub",
+            "party-card",
+            "reward"
+          ],
+          "poseDescription": "Full-body wave with the other hand holding the vine-wrapped bow; distinct from official standing pose.",
+          "notes": "The generated image visually preserves the dark green hair, green eyes, gold floral hair ornament, forest-green botanical cloak, white shirt, leather straps, quiver, and ornate floral bow. The checkerboard pattern is baked into RGB pixels and alpha is absent; do not use as a transparent character asset or commit as production art.",
+          "generationRecord": "Local generation prototype; source file is not committed or available at a repository path. RGB checkerboard is baked into pixels; not eligible as transparent production art."
+        },
+        {
+          "assetId": "character.nagi.chibi.wave_v2",
+          "kind": "chibi",
+          "sourceAttachment": null,
+          "sourceUrl": null,
+          "sourceDimensions": null,
+          "mimeType": "image/png",
+          "alphaMode": "generated-prototype",
+          "generatedOutput": null,
+          "generatedDimensions": [
+            1254,
+            1254
+          ],
+          "generatedMimeType": "image/png",
+          "generatedAlphaMode": "rgba-transparent-verified",
+          "transparentCornerAlpha": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "plannedPath": "assets/characters/nagi/chibi-wave-v2.png",
+          "localizationStatus": "generated-locally-not-committed",
+          "approvalStatus": "human-review-required",
+          "intendedUses": [
+            "home-sub",
+            "party-card",
+            "reward"
+          ],
+          "poseDescription": "Full-body open-hand wave with ornate floral bow held upright in the other hand; distinct from official standing pose.",
+          "notes": "Second generation corrects v1: actual RGBA with all four corner alpha values 0. Inspect edge fringe and silhouette at target sizes before production approval.",
+          "generationRecord": "Local generation prototype; source file is not committed or available at a repository path. RGBA alpha verified; edge QA and human approval remain required."
+        },
+        {
+          "assetId": "character.nagi.chibi.uploaded_v1",
+          "kind": "chibi",
+          "sourceAttachment": "b7fe31d6-8511-4880-ba49-5b972be8ef28",
+          "sourceUrl": "https://github.com/user-attachments/assets/b7fe31d6-8511-4880-ba49-5b972be8ef28",
+          "sourceDimensions": [
+            1254,
+            1254
+          ],
+          "mimeType": "image/png",
+          "alphaMode": "rgba-transparent-verified",
+          "plannedPath": "assets/characters/nagi/chibi-uploaded-v1.png",
+          "localizationStatus": "source-attached-not-localized",
+          "approvalStatus": "human-review-required",
+          "intendedUses": [
+            "home-sub",
+            "party-card",
+            "reward"
+          ],
+          "poseDescription": "Full-body energetic wink and open-hand reach; holds ornate floral bow upright.",
+          "visualAssessment": {
+            "reviewedAt": "2026-12-13",
+            "alphaChannel": "RGBA; alpha range 0–255; transparent pixels and all four transparent corners verified from downloaded Issue #17 attachment.",
+            "thumbnailReview": "Reviewed at 64×64 on light and dark backgrounds; face and energetic pose remain recognizable. Bow and extended hand make the silhouette wide; reserve sufficient horizontal space.",
+            "edgeReview": "No obvious baked checkerboard or large matte fringe in thumbnail composite; fine floral details and edge quality need final in-app inspection.",
+            "uiFitStatus": "thumbnail-preview-reviewed; in-app surface test pending"
+          }
+        }
+      ]
+    },
+    {
+      "characterId": "theo",
+      "name": "テオ",
+      "sourceIssue": 18,
+      "sourceStatus": "reference-confirmed",
+      "assets": [
+        {
+          "assetId": "character.theo.full_body.official_v1",
+          "kind": "fullBody",
+          "sourceAttachment": "f31ea95d-8f2e-437e-a32d-cc70da719246",
+          "sourceUrl": "https://github.com/user-attachments/assets/f31ea95d-8f2e-437e-a32d-cc70da719246",
+          "sourceDimensions": [
+            832,
+            1248
+          ],
+          "mimeType": "image/png",
+          "alphaMode": "has-transparency",
+          "plannedPath": "assets/characters/theo/full-body.png",
+          "localizationStatus": "pending",
+          "approvalStatus": "reference-confirmed",
+          "intendedUses": [
+            "profile",
+            "character-detail",
+            "home-main"
+          ],
+          "sourceAudit": {
+            "sourceFile": "f31ea95d-8f2e-437e-a32d-cc70da719246.png",
+            "byteSize": 1769733,
+            "decodedMode": "RGBA",
+            "hasTransparentPixels": true,
+            "auditedRevision": "983770c65da6433267e00aa5eb0806b16431ab17"
+          }
+        }
+      ]
+    },
+    {
+      "characterId": "serena",
+      "name": "セレナ",
+      "sourceIssue": 19,
+      "sourceStatus": "reference-confirmed",
+      "assets": [
+        {
+          "assetId": "character.serena.full_body.official_v1",
+          "kind": "fullBody",
+          "sourceAttachment": "c0d58719-27ff-4ab7-ad7f-1619bd92a27e",
+          "sourceUrl": "https://github.com/user-attachments/assets/c0d58719-27ff-4ab7-ad7f-1619bd92a27e",
+          "sourceDimensions": [
+            1024,
+            1536
+          ],
+          "mimeType": "image/png",
+          "alphaMode": "opaque",
+          "plannedPath": "assets/characters/serena/full-body.png",
+          "localizationStatus": "pending",
+          "approvalStatus": "reference-confirmed",
+          "intendedUses": [
+            "profile",
+            "character-detail",
+            "home-main"
+          ],
+          "sourceAudit": {
+            "sourceFile": "c0d58719-27ff-4ab7-ad7f-1619bd92a27e.png",
+            "byteSize": 2142015,
+            "decodedMode": "RGB",
+            "hasTransparentPixels": false,
+            "auditedRevision": "983770c65da6433267e00aa5eb0806b16431ab17"
+          }
+        },
+        {
+          "assetId": "character.serena.chibi.uploaded_v1",
+          "kind": "chibi",
+          "sourceAttachment": "2a481014-6fbd-49f6-a450-f0981f07e82e",
+          "sourceUrl": "https://github.com/user-attachments/assets/2a481014-6fbd-49f6-a450-f0981f07e82e",
+          "sourceDimensions": [
+            1024,
+            1024
+          ],
+          "mimeType": "image/png",
+          "alphaMode": "rgba-alpha-channel-verified",
+          "plannedPath": "assets/characters/serena/chibi-uploaded-v1.png",
+          "localizationStatus": "source-attached-not-localized",
+          "approvalStatus": "on-hold-edge-margin-review-required",
+          "intendedUses": [
+            "home-sub",
+            "party-card",
+            "reward"
+          ],
+          "visualAssessment": {
+            "reviewedAt": "2026-12-13",
+            "alphaChannel": "RGBA; alpha range 0–255; all four corners alpha 0.",
+            "edgeReview": "Alpha bounding box (2,0,877,1007) touches top edge and leaves only 2 px at left; safe-margin gate failed.",
+            "uiFitStatus": "not-eligible-for-ui-review-until-safe-margins"
+          }
+        }
+      ]
+    },
+    {
+      "characterId": "ren",
+      "name": "レン",
+      "sourceIssue": 20,
+      "sourceStatus": "reference-confirmed",
+      "assets": [
+        {
+          "assetId": "character.ren.full_body.official_v1",
+          "kind": "fullBody",
+          "sourceAttachment": "d2b82e2d-5cb2-4119-9a14-b4b4fae62e8f",
+          "sourceUrl": "https://github.com/user-attachments/assets/d2b82e2d-5cb2-4119-9a14-b4b4fae62e8f",
+          "sourceDimensions": [
+            832,
+            1248
+          ],
+          "mimeType": "image/png",
+          "alphaMode": "has-transparency",
+          "plannedPath": "assets/characters/ren/full-body.png",
+          "localizationStatus": "pending",
+          "approvalStatus": "reference-confirmed",
+          "intendedUses": [
+            "profile",
+            "character-detail",
+            "home-main"
+          ],
+          "sourceAudit": {
+            "sourceFile": "d2b82e2d-5cb2-4119-9a14-b4b4fae62e8f.png",
+            "byteSize": 1698217,
+            "decodedMode": "RGBA",
+            "hasTransparentPixels": true,
+            "auditedRevision": "983770c65da6433267e00aa5eb0806b16431ab17"
+          }
+        },
+        {
+          "assetId": "character.ren.chibi.uploaded_v1",
+          "kind": "chibi",
+          "sourceAttachment": "b1a44ab8-4780-4f30-8cd8-d96f4754e0e1",
+          "sourceUrl": "https://github.com/user-attachments/assets/b1a44ab8-4780-4f30-8cd8-d96f4754e0e1",
+          "sourceDimensions": [
+            1254,
+            1254
+          ],
+          "mimeType": "image/png",
+          "alphaMode": "rgba-alpha-channel-verified",
+          "plannedPath": "assets/characters/ren/chibi-uploaded-v1.png",
+          "localizationStatus": "source-attached-not-localized",
+          "approvalStatus": "on-hold-edge-margin-review-required",
+          "intendedUses": [
+            "home-sub",
+            "party-card",
+            "reward"
+          ],
+          "visualAssessment": {
+            "reviewedAt": "2026-12-13",
+            "alphaChannel": "RGBA; all four corners alpha 0, but non-zero alpha reaches canvas edge.",
+            "edgeReview": "Fails safe-margin gate; keep on hold and request a re-export with transparent padding.",
+            "uiFitStatus": "not-eligible-for-ui-review-until-safe-margins"
+          }
+        }
+      ]
+    },
+    {
+      "characterId": "mira",
+      "name": "ミラ",
+      "sourceIssue": 21,
+      "sourceStatus": "reference-confirmed",
+      "assets": [
+        {
+          "assetId": "character.mira.full_body.official_v1",
+          "kind": "fullBody",
+          "sourceAttachment": "d18ff374-47d5-42aa-ad6a-90470ce70a5c",
+          "sourceUrl": "https://github.com/user-attachments/assets/d18ff374-47d5-42aa-ad6a-90470ce70a5c",
+          "sourceDimensions": [
+            1024,
+            1536
+          ],
+          "mimeType": "image/png",
+          "alphaMode": "opaque",
+          "plannedPath": "assets/characters/mira/full-body.png",
+          "localizationStatus": "pending",
+          "approvalStatus": "reference-confirmed",
+          "intendedUses": [
+            "profile",
+            "character-detail",
+            "home-main"
+          ],
+          "sourceAudit": {
+            "sourceFile": "d18ff374-47d5-42aa-ad6a-90470ce70a5c.png",
+            "byteSize": 1617142,
+            "decodedMode": "RGB",
+            "hasTransparentPixels": false,
+            "auditedRevision": "983770c65da6433267e00aa5eb0806b16431ab17"
+          }
+        }
+      ]
+    },
+    {
+      "characterId": "haru",
+      "name": "ハル",
+      "sourceIssue": 22,
+      "sourceStatus": "reference-confirmed",
+      "assets": [
+        {
+          "assetId": "character.haru.full_body.official_v1",
+          "kind": "fullBody",
+          "sourceAttachment": "decc3ddc-2f69-49dd-a2fc-9b67cd13b67c",
+          "sourceUrl": "https://github.com/user-attachments/assets/decc3ddc-2f69-49dd-a2fc-9b67cd13b67c",
+          "sourceDimensions": [
+            832,
+            1248
+          ],
+          "mimeType": "image/png",
+          "alphaMode": "has-transparency",
+          "plannedPath": "assets/characters/haru/full-body.png",
+          "localizationStatus": "pending",
+          "approvalStatus": "reference-confirmed",
+          "intendedUses": [
+            "profile",
+            "character-detail",
+            "home-main"
+          ],
+          "sourceAudit": {
+            "sourceFile": "decc3ddc-2f69-49dd-a2fc-9b67cd13b67c.png",
+            "byteSize": 1918812,
+            "decodedMode": "RGBA",
+            "hasTransparentPixels": true,
+            "auditedRevision": "983770c65da6433267e00aa5eb0806b16431ab17"
+          }
+        }
+      ]
+    },
+    {
+      "characterId": "yuna",
+      "name": "ユナ",
+      "sourceIssue": 23,
+      "sourceStatus": "reference-confirmed",
+      "assets": [
+        {
+          "assetId": "character.yuna.full_body.official_v1",
+          "kind": "fullBody",
+          "sourceAttachment": "cd10db5a-794a-444f-a890-2ad1591eeaad",
+          "sourceUrl": "https://github.com/user-attachments/assets/cd10db5a-794a-444f-a890-2ad1591eeaad",
+          "sourceDimensions": [
+            832,
+            1248
+          ],
+          "mimeType": "image/png",
+          "alphaMode": "has-transparency",
+          "plannedPath": "assets/characters/yuna/full-body.png",
+          "localizationStatus": "pending",
+          "approvalStatus": "reference-confirmed",
+          "intendedUses": [
+            "profile",
+            "character-detail",
+            "home-main"
+          ],
+          "sourceAudit": {
+            "sourceFile": "cd10db5a-794a-444f-a890-2ad1591eeaad.png",
+            "byteSize": 1827459,
+            "decodedMode": "RGBA",
+            "hasTransparentPixels": true,
+            "auditedRevision": "983770c65da6433267e00aa5eb0806b16431ab17"
+          }
+        }
+      ]
+    },
+    {
+      "characterId": "noel",
+      "name": "ノエル",
+      "sourceIssue": 24,
+      "sourceStatus": "reference-confirmed",
+      "assets": [
+        {
+          "assetId": "character.noel.full_body.official_v1",
+          "kind": "fullBody",
+          "sourceAttachment": "54159a61-8935-47b1-87de-60dcd878e936",
+          "sourceUrl": "https://github.com/user-attachments/assets/54159a61-8935-47b1-87de-60dcd878e936",
+          "sourceDimensions": [
+            832,
+            1248
+          ],
+          "mimeType": "image/png",
+          "alphaMode": "has-transparency",
+          "plannedPath": "assets/characters/noel/full-body.png",
+          "localizationStatus": "pending",
+          "approvalStatus": "reference-confirmed",
+          "intendedUses": [
+            "profile",
+            "character-detail",
+            "home-main"
+          ],
+          "sourceAudit": {
+            "sourceFile": "54159a61-8935-47b1-87de-60dcd878e936.png",
+            "byteSize": 1827198,
+            "decodedMode": "RGBA",
+            "hasTransparentPixels": true,
+            "auditedRevision": "983770c65da6433267e00aa5eb0806b16431ab17"
+          }
+        }
+      ]
+    },
+    {
+      "characterId": "itsuki",
+      "name": "イツキ",
+      "sourceIssue": 25,
+      "sourceStatus": "reference-confirmed",
+      "assets": [
+        {
+          "assetId": "character.itsuki.full_body.official_v1",
+          "kind": "fullBody",
+          "sourceAttachment": "9c8c55d9-ca5e-42c8-bb70-94689168062e",
+          "sourceUrl": "https://github.com/user-attachments/assets/9c8c55d9-ca5e-42c8-bb70-94689168062e",
+          "sourceDimensions": [
+            1024,
+            1536
+          ],
+          "mimeType": "image/png",
+          "alphaMode": "has-transparency",
+          "plannedPath": "assets/characters/itsuki/full-body.png",
+          "localizationStatus": "pending",
+          "approvalStatus": "reference-confirmed",
+          "intendedUses": [
+            "profile",
+            "character-detail",
+            "home-main"
+          ],
+          "notes": "Retrieved from Issue #25 and visually inspected on 2026-12-13; preserve the brown tied-back hair, glasses, green cloak, cream shirt, dark layered clothing, and book as identity anchors."
+        },
+        {
+          "assetId": "character.itsuki.chibi.uploaded_v1",
+          "kind": "chibi",
+          "sourceAttachment": "e45df48f-8c25-4fe5-97d9-e8212066f54c",
+          "sourceUrl": "https://github.com/user-attachments/assets/e45df48f-8c25-4fe5-97d9-e8212066f54c",
+          "sourceDimensions": [
+            896,
+            1097
+          ],
+          "mimeType": "image/png",
+          "alphaMode": "rgba-alpha-channel-verified",
+          "plannedPath": "assets/characters/itsuki/chibi-v1.png",
+          "localizationStatus": "source-attached-not-localized",
+          "approvalStatus": "human-review-required",
+          "intendedUses": [
+            "home-sub",
+            "party-card",
+            "reward"
+          ],
+          "visualAssessment": {
+            "reviewedAt": "2026-12-13",
+            "alphaChannel": "RGBA; alpha range 0–255; transparent pixels and all four transparent corners verified from downloaded Issue #25 attachment.",
+            "thumbnailReview": "Reviewed at 64×64 on light and dark backgrounds; hair, glasses/face, book, and cloak remain broadly recognizable, though book and clothing details soften at this size.",
+            "edgeReview": "No obvious baked checkerboard or large matte fringe in thumbnail composite; inspect gray matte risk against actual UI backgrounds before approval.",
+            "uiFitStatus": "thumbnail-preview-reviewed; in-app surface test pending"
+          }
+        }
+      ]
+    },
+    {
+      "characterId": "akari",
+      "name": "アカリ",
+      "sourceIssue": 26,
+      "sourceStatus": "reference-confirmed",
+      "assets": [
+        {
+          "assetId": "character.akari.full_body.official_v1",
+          "kind": "fullBody",
+          "sourceAttachment": "8fd00146-5335-4f64-92d0-7ffca73d5997",
+          "sourceUrl": "https://github.com/user-attachments/assets/8fd00146-5335-4f64-92d0-7ffca73d5997",
+          "sourceDimensions": [
+            832,
+            1248
+          ],
+          "mimeType": "image/png",
+          "alphaMode": "has-transparency",
+          "plannedPath": "assets/characters/akari/full-body.png",
+          "localizationStatus": "pending",
+          "approvalStatus": "reference-confirmed",
+          "intendedUses": [
+            "profile",
+            "character-detail",
+            "home-main"
+          ],
+          "sourceAudit": {
+            "sourceFile": "8fd00146-5335-4f64-92d0-7ffca73d5997.png",
+            "byteSize": 1877311,
+            "decodedMode": "RGBA",
+            "hasTransparentPixels": true,
+            "auditedRevision": "983770c65da6433267e00aa5eb0806b16431ab17"
+          }
+        }
+      ]
+    }
+  ],
+  "currentMainAssets": [
+    {
+      "assetId": "character.lilia.legacy_shared_v1",
+      "path": "assets/lilia.webp",
+      "kind": "legacyCharacterArt",
+      "existsOnMain": true,
+      "currentUses": [
+        "home-party",
+        "party-card",
+        "profile"
+      ],
+      "sourceStatus": "existing-local-file",
+      "replaceOnlyAfterSurfaceComparison": true
+    },
+    {
+      "assetId": "ui.home_scenes.legacy_v1",
+      "path": "assets/home-scenes.webp",
+      "kind": "ui-scene-art",
+      "existsOnMain": true,
+      "sourceStatus": "existing-local-file"
+    }
+  ],
+  "notes": [
+    "The 10 non-Lilia chibi specifications in PR #76 are planning records only; no generated chibi binaries exist in main.",
+    "Lilia's two chibi candidates are existing source attachments and must be visually tested before any new chibi generation.",
+    "Serena and Mira official full-body references are opaque RGB; do not register them as transparent cutouts or remove backgrounds automatically.",
+    "Alpha classifications for the other eight non-Lilia references are based on the correction documented in PR #64, not the provisional table in PR #43.",
+    "No source attachment URL in this manifest is a production runtime URL.",
+    "Lilia's two existing SD candidates were downloaded and visually re-inspected on 2026-12-13. The front-facing candidate (#11) is the stronger full-body option for small full-character slots; the star-wand candidate (#10) is more tightly framed and may suit portrait-like reaction placement. Neither has been UI-fit tested or registered for production.",
+    "User-provided chibi attachments were located in the individual character Issues on 2026-12-13: Kael #16 (1024×1024 RGBA), Nagi #17 (1254×1254 RGBA), and Itsuki #25 (896×1097 RGBA). Alpha channels and transparent pixels were verified from the downloaded attachments. They are source-attached candidates, not yet localized, UI-tested, or production-approved.",
+    "Nagi wave_v1/v2 are local generation prototypes, not source attachments. Their workstation output paths are intentionally not stored in repository metadata; neither is a committed production asset.",
+    "Downloaded and visually reviewed the Issue #16/#17/#25 user-provided SD PNGs on 2026-12-13. RGBA alpha range and transparent corners were verified programmatically. 64px thumbnail previews were checked on light and dark backgrounds; these checks do not replace in-app UI or final edge QA, and all three remain human-review candidates.",
+    "Nagi Issue #17 contains two full-body attachments. PR #66's retrieved source audit identifies df779948-167e-4393-ab6f-c412f2640019 as the inspected primary portrait and bdc77ac9-7e5f-4f52-a61b-757345845932 as an alternate that was not retrieved in that audit. The canonical manifest now separates these sources and leaves the alternate's dimensions/alpha unknown until inspected.",
+    "PR #66 source-registry reconciliation: all 10 overlapping primary full-body records (Kael, Nagi, Theo, Serena, Ren, Mira, Haru, Yuna, Noel, Akari) match this manifest on source URL and dimensions. The manifest now carries PR #66's source filename, byte size, decoded mode, alpha-presence finding, and audited revision as nested sourceAudit metadata. PR #66 remains separately stacked on PR #64; no branch retargeting or dependency change is implied."
+  ]
+}
