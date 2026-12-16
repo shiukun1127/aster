@@ -5,7 +5,7 @@ const path = require('node:path');
 const vm = require('node:vm');
 
 const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
-const match = html.match(/async function clearPhotos\\(\\)\\{[^\\n]*\\}/);
+const match = html.match(/async function clearPhotos\(\)\{[^\n]*\}/);
 assert.ok(match, 'clearPhotos must exist');
 
 function harness(outcome) {
