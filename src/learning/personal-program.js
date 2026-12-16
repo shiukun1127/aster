@@ -239,7 +239,91 @@ function summarizePersonalProgramProgress({ program, completedTaskIds = [], toda
   };
 }
 
-const api = { buildPersonalProgram, summarizePersonalProgramProgress, isIsoDate, shiftIsoDate };
+/**
+ * Convert only explicitly selected program study tasks into drafts matching
+ * ASTER's existing db.studyTasks shape. This helper never writes to storage.
+ *
+ * The caller must pass confirmed:true after showing the preview and receiving
+ * an affirmative user action. Only explicitly selected day numbers are
+ * included, preventing accidental insertion of all 66 days at once.
+ */
+function createApprovedStudyTaskDrafts({
+  program,
+  confirmed = false,
+  dayNumbers = [],
+  existingTasks = [],
+  createdAt
+} = {}) {
+  if (confirmed !== true) return { valid: false, reason: 'explicit user confirmation is required' };
+  if (!program || program.valid !== true || program.previewOnly !== true ||
+      program.durationDays !== 66 || !Array.isArray(program.days) || program.days.length !== 66) {
+    return { valid: false, reason: 'program must be a valid 66-day preview' };
+  }
+  if (!Array.isArray(dayNumbers) || dayNumbers.length < 1 || dayNumbers.length > 14 ||
+      dayNumbers.some(day => !Number.isInteger(day) || day < 1 || day > 66) ||
+      new Set(dayNumbers).size !== dayNumbers.length) {
+    return { valid: false, reason: 'select 1 to 14 unique day numbers from 1 to 66' };
+  }
+  if (!Array.isArray(existingTasks) || existingTasks.some(task =>
+    !task || typeof task !== 'object' || typeof task.id !== 'string')) {
+    return { valid: false, reason: 'existingTasks must contain task objects with IDs' };
+  }
+  if (createdAt !== undefined && (typeof createdAt !== 'string' || createdAt.length > 80)) {
+    return { valid: false, reason: 'createdAt must be a string up to 80 characters' };
+  }
+
+  const existingIds = new Set(existingTasks.map(task => task.id));
+  const selected = new Set(dayNumbers);
+  const drafts = [];
+  const skipped = [];
+  for (const day of program.days) {
+    if (!selected.has(day.day)) continue;
+    if (!Array.isArray(day.tasks)) return { valid: false, reason: 'program contains malformed tasks' };
+    for (const task of day.tasks) {
+      if (task.category !== 'study') {
+        skipped.push({ taskId: task.id, reason: 'non-study goals need the habit/quest UI, not the study-record planner' });
+        continue;
+      }
+      const id = 'aster-' + task.id;
+      if (existingIds.has(id)) {
+        skipped.push({ taskId: task.id, reason: 'already imported' });
+        continue;
+      }
+      const title = String(task.title || '').trim();
+      const subject = String(task.subject || 'その他').trim();
+      const minutes = Number(task.minutes);
+      if (!title || title.length > 200 || !subject || subject.length > 80 ||
+          !Number.isInteger(minutes) || minutes < 1 || minutes > 1440) {
+        return { valid: false, reason: 'program contains a study task incompatible with ASTER studyTasks' };
+      }
+      drafts.push({
+        id,
+        date: day.date,
+        subject,
+        title,
+        minutes,
+        done: false,
+        ...(createdAt ? { createdAt } : {}),
+        programDay: day.day,
+        programGoalId: task.goalId,
+        recommendationSource: 'personal-program-66'
+      });
+      existingIds.add(id);
+    }
+  }
+  return {
+    valid: true,
+    confirmed: true,
+    previewOnly: true,
+    drafts,
+    skipped,
+    selectedDayNumbers: [...selected].sort((a, b) => a - b),
+    requiresCallerPersistence: true
+  };
+}
+
+
+const api = { buildPersonalProgram, summarizePersonalProgramProgress, createApprovedStudyTaskDrafts, isIsoDate, shiftIsoDate };
 if (typeof module === 'object' && module && module.exports) module.exports = api;
 if (typeof globalThis !== 'undefined') {
   const aster = globalThis.ASTER || (globalThis.ASTER = {});
