@@ -404,11 +404,13 @@ Next deliverable: update the static fixture to reflect this wireframe using cano
 Updated `profile-ui-preview.html` to match the approved viewport ratios and zone proportions more closely:
 
 - Preview frame is capped at 844 CSS px so the primary fixture can be reviewed at its intended 844×390 size instead of silently expanding to a wider 1120px canvas.
-- The 844×390 layout now uses the specified 24 / 36 / 40 roster, hero and information-column ratio, with the two 10px inter-column gaps and 12px outer inset retained.
-- At the 740px breakpoint the frame switches to the 740:360 ratio while retaining the three-zone layout.
-- At the 700px compact breakpoint the frame switches to 667:375 and the roster becomes the drawer, leaving the hero and information panel as the two visible columns.
-- The top-bar controls now retain 44px minimum hit height even though their visual chrome remains compact.
+- This earlier 24 / 36 / 40 ratio was superseded after re-reading the user's approved Issue #32 / #237 Phase 2 arithmetic. The fixture now uses the approved 176 / 292 / 328px column proportions at the 844px reference width, with 12px outer gutters and 12px gaps (176 + 292 + 328 + 24 + 24 = 844).
+- The header reserves 44px plus a 10px separation before the content region; the content remains bounded above the bottom safe inset.
+- At 740×360, the roster collapses to a 68px thumbnail rail while the information panel retains a 280px minimum; the remaining width goes to the hero.
+- At 667×375, the roster becomes the drawer, leaving the hero and information panel as the two visible columns.
+- Top-bar controls retain 44px minimum hit targets.
 - The center-stage symbol is explicitly labeled as an artwork placeholder; it must not be mistaken for approved character art.
+- The exact grid is still a CSS fixture proposal; safe-area-adjusted usable width and actual browser rendering must be verified before freezing it.
 
 ### Source-level verification
 
@@ -421,3 +423,26 @@ Re-fetched the updated fixture from the design branch and confirmed:
 ### Verification boundary
 
 This is a source-level geometry pass only. No screenshot capture, real-browser rendering, touch test, screen-reader test, or physical iPhone Safari/PWA test has been performed. The 740px three-column minimum-width fit and the 667px drawer transition remain visual QA gates. No runtime application files, main branch, manifest, or Service Worker were changed.
+
+
+## 2026-12-16 — approved geometry reconciliation and art-pilot preflight
+
+Re-read the approval recorded in Issue #237 comment 7750746226 and the Phase 2 arithmetic in comment 7750751976. The previously documented 24:36:40 ratio was not the approved numeric grid and is superseded.
+
+### Adopted reference arithmetic
+- 844px outer width = 12px left gutter + 176px roster + 12px gap + 292px hero + 12px gap + 328px information + 12px right gutter.
+- Header target: 44px touch-safe row; content begins after the header/separation and ends above the bottom inset.
+- 740px: 68px compact roster rail, then flexible hero, then information panel with 280px minimum.
+- 667px: roster drawer; hero and information remain side-by-side.
+- Main palette is reused through existing root tokens: `--bg`, `--panel`, `--panel2`, `--line`, `--blue`, `--cyan`, `--violet`, `--muted`, `--white`, `--gold`. No global theme changes.
+
+### Art source findings — no premature production approval
+- Existing main `assets/lilia.webp` remains the only localized character-specific profile image. It must be compared visually against the Lilia candidate before deciding the hero's final scale/baseline.
+- Lilia's current profile candidate recorded in Issue #237 comment 7751717846 is 1086×1448 RGBA with 19.95% fully transparent pixels, but part of its silhouette reaches the canvas edge. It is a candidate, not a production-approved hero.
+- Kael's official source reference in Issue #16 is 1024×1536 RGBA with very small top/bottom margins. It is an identity reference, not a ready-made profile crop. The second source attachment is explicitly chibi and must not be used as the hero.
+- The candidate PNGs referenced in Issue comments are not present in this active working container, so no fresh alpha/edge/crop inspection is claimed here. The approved Kael pilot remains blocked until its actual export is available for inspection.
+
+### Verification performed
+- Re-fetched the updated fixture and confirmed the 176:292:328 grid, 68px 740px rail, 667px drawer, and 44px header/touch targets in source.
+- No runtime `index.html`, main branch, manifest, Service Worker, or binary art file changed.
+- No screenshot/browser/device QA was performed; responsive behavior remains unverified in a real browser.
