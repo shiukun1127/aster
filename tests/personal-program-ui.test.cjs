@@ -62,6 +62,7 @@ test('66-day route exposes a navigable weekly progress view from the shared lear
   assert.match(ui, /getPersonalProgramWeekView/);
   assert.match(ui, /data-program-action="week-prev"/);
   assert.match(ui, /data-program-action="week-next"/);
+  assert.match(ui, /data-program-action="week-current"/);
   assert.match(ui, /program-week-grid/);
   assert.match(engine, /function getPersonalProgramWeekView/);
 });
