@@ -785,6 +785,15 @@ body:has(#home.active) .top,body:has(#home.active) .footer,body:has(#home.active
 @media(max-width:700px){.profile-roster-open{display:block}.profile-archive-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.profile-roster{display:none}.profile-archive-shell.roster-open .profile-roster{display:flex;position:absolute;z-index:8;top:58px;bottom:12px;left:12px;width:190px;padding:8px;border:1px solid #52617e;border-radius:12px;background:#10172a;box-shadow:0 12px 30px #000b}.profile-hero-column{min-height:0}.profile-hero-column .profile-portrait svg{height:82%}}
 @media(max-width:560px){.profile-archive-shell{width:100%;height:100dvh;max-height:100dvh;border-radius:0}.profile-archive-grid{gap:7px;padding:7px}.profile-info-column .profile-identity h2{font-size:18px}.profile-actions{flex-wrap:wrap}.profile-actions button{font-size:9px}.profile-hero-caption h2{font-size:19px}}
 @media(prefers-reduced-motion:reduce){.profile-archive-shell *{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+/* Character portrait and environment are independent render layers. */
+.profile-hero-column{isolation:isolate}
+.profile-hero-backdrop{z-index:0;background-size:cover;background-position:center;background-repeat:no-repeat;transition:background-image .18s ease}
+.profile-hero-backdrop:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#080d1b16 0%,transparent 38%,#080d1b55 100%),radial-gradient(ellipse at 50% 35%,transparent 20%,#070a1680 100%)}
+.profile-hero-column .profile-portrait{z-index:1;pointer-events:none}
+.profile-hero-column .profile-portrait .character-art-image{width:94%;height:91%;max-width:100%;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 12px 22px #050914bb)}
+.profile-hero-column .profile-portrait svg{filter:drop-shadow(0 12px 22px #050914bb)}
+.profile-hero-caption{z-index:3}
 </style></head>
 <body><main class="shell">
 <header class="top"><div><div class="brand">ASTER</div><div class="eyebrow">受験の旅路 / 2027</div></div><button class="iconbtn" onclick="go('settings')" aria-label="設定">⚙</button></header>
@@ -1140,7 +1149,7 @@ document.getElementById('profilePosition').textContent=String(idx+1).padStart(2,
 document.getElementById('profileRoster').innerHTML=PARTY.map(x=>{let open=total()>=x.unlock;return '<button type="button" '+(!open?'disabled':'')+' aria-current="'+(x.id===id)+'" onclick="openCompanionProfile(\''+x.id+'\')"><span class="roster-mark">'+esc(x.mark||'✦')+'</span><span class="roster-name">'+esc(x.name)+'</span></button>'}).join('');
 document.getElementById('profileRole').textContent=ch.role;document.getElementById('profileName').textContent=ch.name;document.getElementById('profileJob').textContent=ch.job;
 document.getElementById('profileInfoRole').textContent=ch.role;document.getElementById('profileInfoName').textContent=ch.name;document.getElementById('profileInfoJob').textContent=ch.job;
-let art=document.getElementById('profilePortrait');art.innerHTML=ch.id==='lilia'?characterArt(ch,'profile'):portraitSvg(ch);art.style.setProperty('--portrait',ch.cloth||'#263456');
+let art=document.getElementById('profilePortrait');art.innerHTML=characterArt(ch,'profile');art.style.setProperty('--portrait',ch.cloth||'#263456');let scene=document.querySelector('.profile-hero-backdrop');if(scene){scene.style.backgroundImage=profileScene(ch)+',linear-gradient(180deg,#0a102055 0%,#080d1b22 58%,#080d1bdc 100%)';scene.dataset.scene=ch.id;}
 document.getElementById('profileQuote').textContent=p.voice||ch.desc||'';
 let tabNames={person:'人物',bond:'絆',story:'物語',records:'記録'};
 for(let key of Object.keys(tabNames)){let b=document.getElementById('profileTab-'+key);b.classList.toggle('active',key===activeProfileTab);b.setAttribute('aria-selected',String(key===activeProfileTab));b.tabIndex=key===activeProfileTab?0:-1;}
@@ -1180,7 +1189,34 @@ akari:{2:'ここまで来たね！小さな一歩だって、ちゃんと冒険�
 };
 function talkCompanion(id){let ch=PARTY.find(x=>x.id===id);if(!ch||total()<ch.unlock)return;let bond=companionBond(id),seen=db.companionBondScenes||{},levels=[2,4,6,8,10],next=levels.find(v=>bond.level>=v&&!(seen[id]||[]).includes(v));let line;if(next){line=(BOND_SCENES[id]||{})[next]||ch.lines[(next/2-1)%ch.lines.length];db.companionBondScenes=db.companionBondScenes||{};db.companionBondScenes[id]=db.companionBondScenes[id]||[];db.companionBondScenes[id].push(next)}else{let n=(db.companionTalks||{})[id]||0;line=ch.lines[n%ch.lines.length];db.companionTalks=db.companionTalks||{};db.companionTalks[id]=n+1}if(!save())return;toast(ch.name+'「'+line+'」')}
 
-function characterArt(ch,kind='full'){return ch.id==='lilia'?'<img class="character-art-image lilia-art-'+kind+'" src="./assets/lilia.webp" alt="リリア｜星を信じる見習い魔法使い" loading="eager" onerror="this.onerror=null;this.outerHTML=portraitSvg(PARTY.find(x=>x.id===\'lilia\'))">':portraitSvg(ch)}
+const CHARACTER_ART_ASSETS=Object.freeze({lilia:'./assets/lilia.webp'});
+const CHARACTER_PROFILE_SCENES=Object.freeze({
+lilia:'./assets/profile-scenes/lilia.svg',
+kael:'./assets/profile-scenes/kael.svg',
+nagi:'./assets/profile-scenes/nagi.svg',
+theo:'./assets/profile-scenes/theo.svg',
+serena:'./assets/profile-scenes/serena.svg',
+ren:'./assets/profile-scenes/ren.svg',
+mira:'./assets/profile-scenes/mira.svg',
+haru:'./assets/profile-scenes/haru.svg',
+yuna:'./assets/profile-scenes/yuna.svg',
+noel:'./assets/profile-scenes/noel.svg',
+itsuki:'./assets/profile-scenes/itsuki.svg',
+akari:'./assets/profile-scenes/akari.svg'
+});
+function characterArt(ch,kind='full'){
+ if(!ch)return '';
+ const src=CHARACTER_ART_ASSETS[ch.id];
+ if(!src)return portraitSvg(ch);
+ const legacyClass=ch.id==='lilia'?' lilia-art-'+kind:'';
+ const alt=esc(ch.name+'｜'+ch.job);
+ const loading=kind==='full'?'eager':'lazy';
+ return '<img class="character-art-image character-art-'+kind+legacyClass+'" src="'+src+'" alt="'+alt+'" loading="'+loading+'" decoding="async" onerror="this.onerror=null;this.outerHTML=portraitSvg(PARTY.find(x=>x.id===\''+ch.id+'\'))">';
+}
+function profileScene(ch){
+ const src=CHARACTER_PROFILE_SCENES[ch?.id];
+ return src?'url("'+src+'")':'none';
+}
 function renderHomeParty(){let el=document.getElementById('homePartyScene');if(!el)return;let ids=partyMembers(),lead=PARTY.find(x=>x.id===(ids.includes(db.favoriteCompanion)?db.favoriteCompanion:ids[0]))||PARTY.find(x=>x.id===ids[0])||PARTY[0],others=ids.filter(id=>id!==lead.id).map(id=>PARTY.find(x=>x.id===id)).filter(Boolean);let slots=[others[0]||null,lead,others[1]||null];el.innerHTML=slots.map((ch,i)=>{if(!ch)return '<button class="home-hero-character side empty" onclick="go(\'party\')" aria-label="仲間を編成する"><span class="hero-empty-mark">＋</span><span class="hero-empty-label">仲間を選ぶ</span></button>';let main=i===1;return '<button class="home-hero-character '+(main?'leader':'side side-'+i)+'" onclick="openCompanionProfile(&quot;'+ch.id+'&quot;)"><span class="hero-character-art">'+characterArt(ch)+'</span><span class="hero-character-name">'+ch.name+(main?' <small>MAIN</small>':'')+'</span></button>'}).join('');let mini=document.getElementById('homePartyMini');if(mini)mini.innerHTML=ids.slice(0,3).map(id=>{let ch=PARTY.find(x=>x.id===id);return ch?'<button type="button" onclick="openCompanionProfile(&quot;'+ch.id+'&quot;)" aria-label="'+ch.name+'">'+characterArt(ch)+'</button>':''}).join('');let speaker=document.getElementById('homeSpeaker');if(speaker)speaker.textContent=lead.name;let d=document.getElementById('homeDialogue');if(d){let lines=homeDialogueLines(lead);let n=(db.homeDialogueIndex||0)%lines.length;d.textContent='「'+lines[n]+'」'}let slotsLegacy=document.querySelector('.aster-v4-party-slots');if(slotsLegacy){slotsLegacy.innerHTML=Array.from({length:3},(_,i)=>{let id=ids[i],ch=PARTY.find(x=>x.id===id);if(!ch)return '<button type="button" class="aster-v9-party-slot empty" onclick="go(\'party\')" aria-label="仲間を編成する">＋<small>ADD</small></button>';return '<button type="button" class="aster-v9-party-slot" onclick="openCompanionProfile(&quot;'+ch.id+'&quot;)" aria-label="'+ch.name+'">'+characterArt(ch)+'<small>'+ch.name+'</small></button>'}).join('')}let leaderTag=document.querySelector('.aster-v4-party>b');if(leaderTag)leaderTag.textContent='✦ パーティー '+ids.length+'/3 ✦';}
 function homeDialogueLines(ch){let tm=mins(iso(new Date())),goal=Number(db.goal)||180,ids=partyMembers(),other=PARTY.find(x=>x.id!==ch.id&&ids.includes(x.id));if(other){let pairs={lilia:{kael:'リリア「カイル、星図の続き見て！」 カイル「まずは足元を見ろ。転ぶぞ。」',nagi:'リリア「この星、森の向こうにも続いてるかな？」 ナギ「行って確かめようよ！」'},kael:{lilia:'カイル「リリア、古文書を広げすぎだ。」 リリア「だって新しい発見だよ！」',ren:'カイル「手順を確認する。」 レン「確認した。問題ない。」'},nagi:{lilia:'ナギ「森に新しい道ができたよ！」 リリア「星図にも書き足そう！」',noel:'ナギ「風が気持ちいいね！」 ノエル「雪原の風も悪くないよ。」'},theo:{lilia:'テオ「新発明の栞だ！」 リリア「わあ、星の形！」'},serena:{kael:'セレナ「少し休みましょう。」 カイル「……そうだな。」'},ren:{kael:'レン「無駄のない手順だ。」 カイル「お前に言われるとはな。」'},mira:{lilia:'ミラ「発見は記録してこそ知識になるわ。」 リリア「はいっ！」'},haru:{nagi:'ハル「森の風に合わせて一曲！」 ナギ「手拍子なら任せて！」'},yuna:{ren:'ユナ「勝負する？」 レン「今は勉強の話をしろ。」'},noel:{nagi:'ノエル「雪の足跡がきれいだね。」 ナギ「風が消す前に描いておこう！」'},itsuki:{mira:'イツキ「問いの立て方がよい。」 ミラ「答えへの道筋も整理しましょう。」'},akari:{haru:'アカリ「今日も冒険だー！」 ハル「じゃあ主題歌を作ろう！」'}};let line=pairs[ch.id]?.[other.id];if(line)return [line];}if(tm>=goal)return ['今日の目標達成！ここまでの努力、ちゃんと見届けたよ。','すごい一日だったね。今夜は胸を張って休もう！','積み重ねた時間が、ちゃんと力になっているよ。'];if(tm>0)return ['いい調子！今日の一歩が、地図の先を照らしているよ。','ここまで進めたね。次はどの景色を見に行こう？','焦らず一問ずつ。私たちはちゃんと前に進んでるよ。'];return ['おかえり！今日はどんな冒険にする？','小さな一歩からで大丈夫。私たちも一緒だよ。','準備はできてるよ。君のペースで出発しよう！']}
 function homePartyTalk(){let ids=partyMembers(),lead=PARTY.find(x=>x.id===(db.favoriteCompanion||ids[0]))||PARTY[0];db.homeDialogueIndex=(db.homeDialogueIndex||0)+1;let lines=homeDialogueLines(lead);document.getElementById('homeSpeaker').textContent=lead.name;document.getElementById('homeDialogue').textContent='「'+lines[db.homeDialogueIndex%lines.length]+'」';save()}
