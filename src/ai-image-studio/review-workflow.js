@@ -46,7 +46,10 @@
           transparentPixels: Number(input.qa.transparentPixels) || 0,
           transparentRatio: Number(input.qa.transparentRatio) || 0,
           safeMargins: input.qa.safeMargins === true,
-          findings: input.qa.findings.map(item => String(item.code || item).slice(0, 80))
+          findings: input.qa.findings.map(item => ({
+            code: String(item.code || item).slice(0, 80),
+            severity: item.severity === 'error' ? 'error' : 'warning'
+          }))
         },
         status: 'qa-pending',
         approvalChecksum: null,
@@ -63,8 +66,9 @@
     }
     if (checksum !== record.sha256) return { valid: false, error: 'review_checksum_mismatch' };
     if (!['approved', 'rejected'].includes(decision)) return { valid: false, error: 'review_decision_invalid' };
-    if (record.status !== 'qa-pending' && record.status !== 'approved' && record.status !== 'rejected') {
-      return { valid: false, error: 'review_transition_invalid' };
+    if (record.status !== 'qa-pending') return { valid: false, error: 'review_transition_invalid' };
+    if (decision === 'approved' && record.qa?.findings?.some(item => item.severity === 'error')) {
+      return { valid: false, error: 'review_qa_blocking_error' };
     }
     const timestamp = reviewedAt || new Date().toISOString();
     if (!Number.isFinite(Date.parse(timestamp))) return { valid: false, error: 'review_timestamp_invalid' };
