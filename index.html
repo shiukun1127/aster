@@ -928,6 +928,17 @@ body:has(#home.active) .top,body:has(#home.active) .footer,body:has(#home.active
 .profile-roster button[aria-current="true"] .roster-avatar{border-color:#f4cf83;box-shadow:0 0 0 1px #f4cf8355}
 .profile-roster button.locked .roster-avatar{filter:grayscale(.7)}
 .profile-roster button .roster-copy{display:flex;flex-direction:column;gap:2px;min-width:0}.profile-roster button small{color:#91a0bf;font-size:9px}.profile-roster button.locked{opacity:.5}
+.profile-roster-tools{position:sticky;top:0;z-index:4;display:grid;gap:7px;padding:2px 0 8px;background:#0d1424}
+.profile-roster-search{display:flex;align-items:center;gap:7px;min-height:36px;padding:0 10px;border:1px solid #34435f;border-radius:10px;background:#121d31;color:#dce6f5}
+.profile-roster-search span{font-size:17px;color:#e4c27e}
+.profile-roster-search input{width:100%;min-width:0;border:0;outline:0;background:transparent;color:#f4f6fb;font:inherit;font-size:11px}
+.profile-roster-search input::placeholder{color:#8796b0}
+.profile-roster-filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+.profile-roster-filters button{min-height:29px;justify-content:center;padding:4px 6px;border:1px solid #2c3a55;border-radius:8px;background:#111b2e;color:#aebbd0;font-size:10px}
+.profile-roster-filters button[aria-pressed="true"]{border-color:#c9a96b;background:#3a3040;color:#ffe6ad}
+.profile-roster-list{display:flex;flex-direction:column;gap:6px}
+.profile-roster-empty{margin:8px 2px;color:#9caac1;font-size:10px;text-align:center}
+@media(max-width:760px){.profile-roster-tools{position:sticky;top:0}}
 .profile-stage{position:relative;display:flex;flex-direction:column;min-width:0;min-height:0;overflow:hidden;border:1px solid #273456;border-radius:14px;background:#10182a}
 .profile-stage .profile-portrait{flex:1;min-height:0;height:auto;margin:0;position:relative;overflow:hidden;background:#10182a}
 .profile-stage .profile-portrait:after{z-index:3;pointer-events:none}
@@ -1177,7 +1188,7 @@ body:has(#home.active) .top,body:has(#home.active) .footer,body:has(#home.active
 <aside id="storageSafetyNotice" role="alert" style="display:none;position:fixed;z-index:99999;left:12px;right:12px;top:12px;max-width:560px;margin:auto;padding:16px;border:1px solid #e7b76c;border-radius:14px;background:#201b2b;color:#fff;box-shadow:0 12px 40px #0008"><b style="display:block;margin-bottom:8px">ASTER データ保護</b><p id="storageSafetyMessage" style="margin:0 0 12px;font-size:13px;line-height:1.6"></p><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" onclick="downloadPreservedStorageData()">元データを保存</button><button type="button" onclick="location.reload()">最新データを読み込む</button></div></aside><div class="toast" id="toast"></div><div class="tutorial-backdrop" id="tutorialModal"><article class="tutorial-card"><div class="tutorial-top"><span>✦ ASTER FIELD GUIDE</span><span id="tutorialCount">01 / 05</span></div><h2 id="tutorialTitle">ようこそ、冒険者！</h2><p id="tutorialText"></p><div class="tutorial-step" id="tutorialHint"></div><div class="tutorial-actions"><button class="skip" onclick="closeTutorial(true)">あとで</button><button id="tutorialPrev" onclick="moveTutorial(-1)">戻る</button><button id="tutorialNext" onclick="moveTutorial(1)">次へ →</button></div></article></div><div class="profile-backdrop" id="profileModal" onclick="closeProfile(event)"><article class="profile-sheet profile-archive-shell" role="dialog" aria-modal="true" aria-label="仲間プロフィール">
 <header class="profile-archive-top"><div><small>ASTER CHARACTER ARCHIVE</small><b>COMPANION ARCHIVE</b></div><nav class="profile-archive-nav" aria-label="仲間の移動"><button type="button" id="profilePrevButton" data-action="profileNavigate" data-direction="-1" aria-label="前の仲間">‹</button><span id="profilePosition" aria-live="polite">01 / 12</span><button type="button" id="profileNextButton" data-action="profileNavigate" data-direction="1" aria-label="次の仲間">›</button></nav><button type="button" class="profile-close" data-action="closeProfileDialog" aria-label="閉じる">×</button></header>
 <div class="profile-archive-grid">
-<aside class="profile-roster" id="profileRoster" aria-label="仲間一覧"></aside>
+<aside class="profile-roster" id="profileRoster" aria-label="仲間一覧"><div class="profile-roster-tools"><label class="profile-roster-search"><span aria-hidden="true">⌕</span><input id="profileRosterSearch" type="search" placeholder="仲間を検索" autocomplete="off" aria-label="仲間を名前や役割で検索"></label><div class="profile-roster-filters" role="group" aria-label="仲間の絞り込み"><button type="button" data-action="profileRosterFilter" data-filter="all" aria-pressed="true">すべて</button><button type="button" data-action="profileRosterFilter" data-filter="party" aria-pressed="false">編成中</button><button type="button" data-action="profileRosterFilter" data-filter="favorite" aria-pressed="false">お気に入り</button><button type="button" data-action="profileRosterFilter" data-filter="unlocked" aria-pressed="false">出会い済み</button></div></div><div class="profile-roster-list" id="profileRosterList"></div><p class="profile-roster-empty" id="profileRosterEmpty" hidden>条件に合う仲間はいないよ。</p></aside>
 <section class="profile-stage"><div class="profile-portrait" id="profilePortrait"><span class="profile-art-kicker">✦ ASTER CHARACTER ARCHIVE ✦</span></div><div class="profile-identity"><small id="profileRole"></small><h2 id="profileName"></h2><b id="profileJob"></b></div></section>
 <section class="profile-info-column"><blockquote id="profileQuote"></blockquote>
 <nav class="profile-tabs" role="tablist" aria-label="プロフィール情報">
@@ -1637,6 +1648,29 @@ initProfileSwipeNavigation();
 const PROFILE_ARCHIVE_ASSETS={kael:{portrait:'./assets/characters/kael/profile.png',scene:'./assets/profile-scenes/kael.webp'},nagi:{portrait:'./assets/characters/nagi/profile.png',scene:'./assets/profile-scenes/nagi.webp'},lilia:{portrait:'./assets/characters/lilia/profile.png',scene:'./assets/profile-scenes/lilia.webp'},theo:{portrait:'./assets/characters/theo/profile.png',scene:'./assets/profile-scenes/theo.webp'},ren:{portrait:'./assets/characters/ren/profile.png',scene:'./assets/profile-scenes/ren.webp'},mira:{portrait:'./assets/characters/mira/profile.png',scene:'./assets/profile-scenes/mira.webp'},haru:{portrait:'./assets/characters/haru/profile.png',scene:'./assets/profile-scenes/haru.webp'},yuna:{portrait:'./assets/characters/yuna/profile.png',scene:'./assets/profile-scenes/yuna.webp'},serena:{portrait:'./assets/characters/serena/profile.png',scene:'./assets/profile-scenes/serena.webp'},noel:{portrait:'./assets/characters/noel/profile.png',scene:'./assets/profile-scenes/noel.webp'},itsuki:{portrait:'./assets/characters/itsuki/profile.png',scene:'./assets/profile-scenes/itsuki.webp'},akari:{portrait:'./assets/characters/akari/profile.png',scene:'./assets/profile-scenes/akari.webp'}};
 function profileArchiveArt(ch,kind='profile'){if(kind==='roster')return characterArt(ch,'roster');const asset=PROFILE_ARCHIVE_ASSETS[ch.id];if(!asset)return characterArt(ch,'profile');return '<img class="character-art-image profile-archive-character-profile" data-profile-character="'+esc(ch.id)+'" src="'+asset.portrait+'" alt="'+esc(ch.name)+'" loading="eager" decoding="async">'}
 document.addEventListener('error',event=>{const image=event.target;if(!(image instanceof HTMLImageElement))return;if(image.matches('img[data-profile-character]')){const ch=PARTY.find(member=>member.id===image.dataset.profileCharacter);if(ch){image.replaceWith(document.createRange().createContextualFragment(portraitSvg(ch)));return}}if(image.matches('img[data-profile-scene]')){image.removeAttribute('data-profile-scene');image.src='./assets/profile-scenes/archive-ambient.svg'}},true);
+let profileRosterFilter='all',profileRosterQuery='';
+function renderProfileRoster(activeId){
+ const list=document.getElementById('profileRosterList');if(!list)return;
+ const members=partyMembers(),favorites=profileFavorites(),query=profileRosterQuery.trim().toLocaleLowerCase();
+ const visible=PARTY.filter(member=>{
+  const unlocked=total()>=member.unlock;
+  if(profileRosterFilter==='party'&&!members.includes(member.id))return false;
+  if(profileRosterFilter==='favorite'&&!favorites.includes(member.id))return false;
+  if(profileRosterFilter==='unlocked'&&!unlocked)return false;
+  const haystack=[member.name,member.role,member.job,member.desc].join(' ').toLocaleLowerCase();
+  return !query||haystack.includes(query);
+ });
+ list.innerHTML=visible.map(member=>{const isLocked=total()<member.unlock;return '<button type="button" data-action="openCompanionProfile" data-id="'+esc(member.id)+'" aria-current="'+String(member.id===activeId)+'" class="'+(isLocked?'locked':'')+'" aria-label="'+esc(member.name)+'"><span class="roster-avatar" aria-hidden="true">'+profileArchiveArt(member,'roster')+'</span><span class="roster-copy"><b>'+esc(member.name)+'</b><small>'+esc(member.role)+'</small></span></button>'}).join('');
+ const empty=document.getElementById('profileRosterEmpty');if(empty)empty.hidden=visible.length>0;
+ document.querySelectorAll('.profile-roster-filters [data-filter]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.filter===profileRosterFilter)));
+ const search=document.getElementById('profileRosterSearch');if(search&&search.value!==profileRosterQuery)search.value=profileRosterQuery;
+}
+function setProfileRosterFilter(filter){if(!['all','party','favorite','unlocked'].includes(filter))return;profileRosterFilter=filter;renderProfileRoster(document.getElementById('profileModal')?.dataset.characterId||'')}
+function initProfileRosterSearch(){
+ const search=document.getElementById('profileRosterSearch');if(!search||search.dataset.ready==='true')return;
+ search.dataset.ready='true';search.addEventListener('input',()=>{profileRosterQuery=search.value;renderProfileRoster(document.getElementById('profileModal')?.dataset.characterId||'')});
+}
+initProfileRosterSearch();
 function openCompanionProfile(id){
  const ch=PARTY.find(x=>x.id===id),p=COMPANION_PROFILES[id];if(!ch||!p)return;
  const locked=total()<ch.unlock,modal=document.getElementById('profileModal'),wasOpen=modal.classList.contains('show');if(!wasOpen)profileReturnFocus=document.activeElement;modal.dataset.characterId=id;
@@ -1651,7 +1685,7 @@ function openCompanionProfile(id){
  const records=(Array.isArray(db.records)?db.records:[]).filter(r=>Array.isArray(r.companions)&&r.companions.includes(id)).sort((a,b)=>String(b.date||b.day||'').localeCompare(String(a.date||a.day||'')));
  document.getElementById('profileRecordsPanel').innerHTML=records.length?records.map(r=>'<div class="profile-archive-row"><div><b>'+esc(r.subject||r.title||r.topic||'学習記録')+'</b><small>'+esc(r.date||r.day||'日付未記録')+'</small></div><strong>'+Math.max(0,Number(r.minutes)||0)+'分</strong></div>').join(''):'<div class="profile-archive-empty">この仲間と一緒に取り組んだ学習記録はまだないよ。記録時に仲間を選ぶと、ここに残るよ。</div>';
  const currentIndex=PARTY.findIndex(member=>member.id===id),position=document.getElementById('profilePosition'),previousButton=document.getElementById('profilePrevButton'),nextButton=document.getElementById('profileNextButton');if(position)position.textContent=String(currentIndex+1).padStart(2,'0')+' / '+String(PARTY.length).padStart(2,'0');if(previousButton)previousButton.disabled=currentIndex<=0;if(nextButton)nextButton.disabled=currentIndex<0||currentIndex>=PARTY.length-1;
- const roster=document.getElementById('profileRoster');roster.innerHTML=PARTY.map(member=>{const isLocked=total()<member.unlock;return '<button type="button" data-action="openCompanionProfile" data-id="'+esc(member.id)+'" aria-current="'+String(member.id===id)+'" class="'+(isLocked?'locked':'')+'" aria-label="'+esc(member.name)+'"><span class="roster-avatar" aria-hidden="true">'+profileArchiveArt(member,'roster')+'</span><span class="roster-copy"><b>'+esc(member.name)+'</b><small>'+esc(member.role)+'</small></span></button>'}).join('');
+ renderProfileRoster(id);
  const fav=document.getElementById('profileAction');fav.dataset.id=id;fav.textContent=db.favoriteCompanion===id?'★ ホーム表示中':'ホームの表示キャラにする';fav.disabled=locked||!partyMembers().includes(id);const favoriteButton=document.getElementById('profileFavoriteButton'),isFavorite=profileFavorites().includes(id);favoriteButton.setAttribute('aria-pressed',String(isFavorite));favoriteButton.textContent=isFavorite?'★ お気に入り済み':'☆ お気に入り';favoriteButton.disabled=locked;
  const party=document.getElementById('profilePartyAction'),members=partyMembers();party.dataset.id=id;party.dataset.action='togglePartyMember';party.textContent=members.includes(id)?'✓ パーティーから外す':'＋ パーティーに加える';party.disabled=locked||(members.includes(id)?members.length<=1:members.length>=3);
  const talk=document.getElementById('profileTalkAction');talk.dataset.id=id;talk.dataset.action='talkCompanion';talk.disabled=locked;
@@ -1948,6 +1982,7 @@ document.addEventListener('click',event=>{
     case 'profileTab': event.preventDefault(); if(typeof control.dataset.tab==='string')setProfileArchiveTab(control.dataset.tab); break;
     case 'profileToggleFavorite': event.preventDefault(); profileToggleFavorite(); break;
     case 'profileNavigate': event.preventDefault(); navigateCompanionProfile(Number(control.dataset.direction)); break;
+    case 'profileRosterFilter': event.preventDefault(); if(typeof control.dataset.filter==='string')setProfileRosterFilter(control.dataset.filter); break;
     case 'closeProfileDialog': event.preventDefault(); closeProfile(); break;
     case 'openArchiveEpisode': event.preventDefault(); if(typeof id==='string'&&Number.isInteger(Number(control.dataset.index)))openArchiveEpisode(id,Number(control.dataset.index)); break;
     case 'togglePartyMember': event.preventDefault(); if(typeof id==='string')togglePartyMember(id); break;
