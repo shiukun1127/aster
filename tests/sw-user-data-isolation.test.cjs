@@ -21,9 +21,6 @@ function serviceWorkerHarness(cacheNames) {
       async open(name) { opened.push(name); return cache; },
       async match() { return undefined; },
     },
-    URL,
-    Response,
-    fetch: async () => new Response('ok'),
   };
   vm.runInNewContext(source, context, { filename: 'sw.js' });
   return { listeners, deleted, opened };
@@ -57,7 +54,7 @@ test('service worker install populates the versioned app shell cache', async () 
 });
 
 test('service worker update code does not clear browser-owned user data stores', () => {
-  assert.doesNotMatch(source, /localStorage\\s*\\.\\s*(clear|removeItem)\\s*\\(/);
-  assert.doesNotMatch(source, /indexedDB\\s*\\.\\s*deleteDatabase\\s*\\(/);
-  assert.match(source, /key\\.startsWith\\(CACHE_PREFIX\\)&&key!==CACHE/);
+  assert.doesNotMatch(source, /localStorage\s*\.\s*(clear|removeItem)\s*\(/);
+  assert.doesNotMatch(source, /indexedDB\s*\.\s*deleteDatabase\s*\(/);
+  assert.match(source, /key\.startsWith\(CACHE_PREFIX\)&&key!==CACHE/);
 });
