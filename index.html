@@ -845,7 +845,7 @@ body:has(#home.active) .top,body:has(#home.active) .footer,body:has(#home.active
 .profile-icon-defs{position:absolute;width:0;height:0;overflow:hidden}
 .profile-top-button,.profile-roster-open{min-width:44px;min-height:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;gap:7px;cursor:pointer;transition:background .16s ease,border-color .16s ease,transform .16s ease,filter .16s ease}
 .profile-top-button svg,.profile-roster-open svg,.profile-tabs button svg,.profile-action-button svg,.profile-roster-state svg{width:19px;height:19px;flex:0 0 auto;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.profile-roster-open{padding:0 11px;font-size:11px}
+.profile-roster-open{display:none;padding:0 11px;font-size:11px}
 .profile-top-button:active,.profile-roster-open:active,.profile-tabs button:active,.profile-action-button:active{transform:translateY(1px);filter:brightness(1.16)}
 .profile-top-button:focus-visible,.profile-roster-open:focus-visible,.profile-tabs button:focus-visible,.profile-action-button:focus-visible,.profile-roster-item:focus-visible,.profile-story-row button:focus-visible{outline:2px solid #a8d8ff;outline-offset:2px}
 .profile-tabs button{display:flex;align-items:center;justify-content:center;gap:5px;min-width:0;min-height:44px;padding:6px 4px;font-size:12px}
@@ -864,6 +864,16 @@ body:has(#home.active) .top,body:has(#home.active) .footer,body:has(#home.active
 .profile-roster-thumb .character-art-image{object-fit:cover;object-position:center 24%}
 .profile-hero-art .character-art-image{object-fit:contain;object-position:center bottom}
 .party-favorite-label{display:inline-block;margin-top:5px;padding:3px 6px;border:1px solid #d9bb7766;border-radius:6px;color:#f0d79f;background:#493c2c88;font-size:9px;letter-spacing:.04em}
+
+/* Responsive overrides must follow the shared control rules above. */
+@media(max-width:740px) and (min-width:668px){
+ .profile-tabs button{font-size:10px}
+}
+@media(max-width:667px){
+ .profile-roster-open{display:inline-flex;font-size:10px}
+ .profile-tabs button{font-size:9px}
+ .profile-action-button{font-size:8px}
+}
 </style></head>
 <body><main class="shell">
 <header class="top"><div><div class="brand">ASTER</div><div class="eyebrow">受験の旅路 / 2027</div></div><button class="iconbtn" onclick="go('settings')" aria-label="設定">⚙</button></header>
