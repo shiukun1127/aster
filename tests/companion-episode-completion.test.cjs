@@ -59,6 +59,7 @@ test('the explicit reader-end action commits completion with rollback on save fa
   assert.match(close[0], /rollbackCompanionEpisodeCompleted/);
   assert.match(close[0], /save\(\)/);
   assert.match(html, /class="story-reader-done" onclick="finishStoryReader\(\)"/);
+  assert.match(html, /const done=book\.querySelector\('\.story-reader-done'\);if\(done\)done\.disabled=percent<100/);
 });
 
 test('completion ledger is registered and validates boolean episode flags', () => {
