@@ -3,12 +3,14 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
+const practiceEvidence = require('../src/learning/practice-evidence.js');
 
 const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
 const match = html.match(/function validateStoredCollections\(data\)\{[\s\S]*?\n\}/);
 assert.ok(match, 'validateStoredCollections helper must exist');
 const validate = vm.runInNewContext(`${match[0]}; validateStoredCollections`, {
   iso: d => [d.getFullYear(), String(d.getMonth()+1).padStart(2,'0'), String(d.getDate()).padStart(2,'0')].join('-'),
+  ASTER: { learning: { practiceEvidence } },
 });
 
 const valid = {
@@ -99,7 +101,8 @@ test('persisted state registry covers every db property referenced by the app', 
   const referencedSet = new Set([...html.matchAll(/\bdb\.([A-Za-z_$][\w$]*)/g)].map(match => match[1]));
   referencedSet.add('created'); // initialized in blank() and retained in persisted state
   const referenced = [...referencedSet].sort();
-  assert.deepEqual(registered, referenced, 'update the registry whenever db.<field> usage changes');
+  assert.deepEqual(registered.filter(field => referencedSet.has(field)), referenced, 'every db.<field> must be registered');
+  assert.ok(registered.includes('practiceEvents'), 'optional practiceEvents must be registered explicitly');
   const validator = html.match(/function validateStoredCollections\(data\)\{[\s\S]*?\n\}/)?.[0] || '';
   for (const field of registered) {
     assert.ok(
@@ -131,4 +134,67 @@ test('validates the optional creation timestamp without rejecting legacy omissio
   assert.equal(validate({}), true);
   assert.throws(() => validate({ created: 'not-a-date' }), /invalid created/);
   assert.throws(() => validate({ created: 42 }), /invalid created/);
+});
+
+
+function validPracticeEvent(id) {
+  return {
+    id, date: '2026-12-14', occurredAt: '2026-12-14T10:00:00.000Z',
+    subject: '英語', questionCount: 1, correctCount: 1,
+    retryCount: 0, hintCount: 0, curriculumRefs: [],
+  };
+}
+
+test('legacy state without practiceEvents remains valid and is not mutated', () => {
+  const legacy = { records: [], reports: [], bosses: [] };
+  const before = JSON.stringify(legacy);
+  assert.equal(validate(legacy), true);
+  assert.equal(Object.hasOwn(legacy, 'practiceEvents'), false);
+  assert.equal(JSON.stringify(legacy), before);
+});
+
+test('stored-state validator accepts exactly 10000 canonical practice events', () => {
+  const events = Array.from({ length: 10000 }, (_, index) => validPracticeEvent('event-' + index));
+  assert.equal(validate({ practiceEvents: events }), true);
+});
+
+test('stored-state validator rejects malformed, duplicate, sparse, and over-cap practice events', () => {
+  assert.throws(() => validate({ practiceEvents: [validPracticeEvent('bad'), { id: 'broken' }] }), /invalid practiceEvents/);
+  assert.throws(() => validate({ practiceEvents: [validPracticeEvent('same'), validPracticeEvent('same')] }), /invalid practiceEvents/);
+  const sparse = [];
+  sparse.length = 1;
+  assert.throws(() => validate({ practiceEvents: sparse }), /invalid practiceEvents/);
+  const overCap = Array.from({ length: 10001 }, (_, index) => validPracticeEvent('event-' + index));
+  assert.throws(() => validate({ practiceEvents: overCap }), /invalid practiceEvents/);
+});
+
+test('canonical practice evidence module loads before inline code and attaches its browser API', () => {
+  const moduleTag = '<script src="./src/learning/practice-evidence.js"></script>';
+  const inlineTag = '<script>';
+  const moduleIndex = html.indexOf(moduleTag);
+  const inlineIndex = html.indexOf(inlineTag, moduleIndex + moduleTag.length);
+  assert.ok(moduleIndex >= 0 && inlineIndex > moduleIndex, 'canonical validator script must load before app inline code');
+  const moduleSource = fs.readFileSync(path.join(__dirname, '..', 'src/learning/practice-evidence.js'), 'utf8');
+  const browserContext = {};
+  vm.runInNewContext(moduleSource, browserContext);
+  assert.equal(typeof browserContext.ASTER.learning.practiceEvidence.validatePracticeEvents, 'function');
+});
+
+
+test('malformed persisted practiceEvents preserve the original raw payload for recovery', () => {
+  const storedMatch = html.match(/function validateStoredCollections\(data\)\{[\s\S]*?\n\}/);
+  const normalizeMatch = html.match(/function normalizeLegacyStoryRead\(data\)\{[\s\S]*?\n\}/);
+  const parseMatch = html.match(/function parseStoredState\(raw,defaults\)\{[\s\S]*?\n\}/);
+  assert.ok(storedMatch && normalizeMatch && parseMatch, 'stored-state recovery helpers must exist');
+  const context = {
+    ASTER: { learning: { practiceEvidence } },
+    iso: d => [d.getFullYear(), String(d.getMonth()+1).padStart(2,'0'), String(d.getDate()).padStart(2,'0')].join('-'),
+  };
+  vm.runInNewContext([storedMatch[0], normalizeMatch[0], parseMatch[0]].join('\n'), context);
+  const parse = vm.runInNewContext('parseStoredState', context);
+  const raw = JSON.stringify({ records: [], reports: [], bosses: [], practiceEvents: [{ id: 'invalid' }] });
+  const result = parse(raw, { records: [], reports: [], bosses: [] });
+  assert.equal(result.recovery, true);
+  assert.equal(result.raw, raw);
+  assert.equal(result.state.records.length, 0);
 });
