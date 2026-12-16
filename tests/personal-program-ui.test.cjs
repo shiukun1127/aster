@@ -56,3 +56,12 @@ test('non-study completion uses existing reward accounting and has no missed-day
   assert.match(ui, /休息日/);
   assert.doesNotMatch(ui, /penalty|罰則|未達ペナルティ/);
 });
+
+test('66-day route exposes a navigable weekly progress view from the shared learning projection', () => {
+  assert.match(ui, /function renderWeekProgress/);
+  assert.match(ui, /getPersonalProgramWeekView/);
+  assert.match(ui, /data-program-action="week-prev"/);
+  assert.match(ui, /data-program-action="week-next"/);
+  assert.match(ui, /program-week-grid/);
+  assert.match(engine, /function getPersonalProgramWeekView/);
+});
