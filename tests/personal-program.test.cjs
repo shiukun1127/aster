@@ -254,3 +254,36 @@ test('weekly review asks for more evidence when a goal has fewer than four tasks
   assert.equal(result.recommendations[0].action, 'gather-evidence');
   assert.equal(result.recommendations[0].suggestedMinutes, 20);
 });
+
+
+test('next program draft applies only explicitly accepted weekly recommendations', () => {
+  const { buildNextProgramDraft } = require('../src/learning/personal-program');
+  const goals = [
+    { id: 'strong', title: '英単語', category: 'study', minutes: 20, daysOfWeek: [1, 2, 3, 4, 5, 6], maxMinutes: 50 },
+    { id: 'steady', title: '古文', category: 'study', minutes: 15, daysOfWeek: [1, 2, 3, 4, 5, 6], maxMinutes: 40 }
+  ];
+  const program = buildPersonalProgram({ startDate: '2026-12-16', goals, dailyCapacityMinutes: 60, restDays: [0] });
+  const weekTasks = program.days.slice(0, 7).flatMap(day => day.tasks);
+  const completedTaskIds = weekTasks.filter(task => task.goalId === 'strong').map(task => task.id);
+  const before = JSON.stringify({ goals, program });
+  const result = buildNextProgramDraft({
+    program, goals, weekNumber: 1, completedTaskIds,
+    acceptedGoalIds: ['strong'], dailyCapacityMinutes: 60, restDays: [0]
+  });
+  assert.equal(result.valid, true);
+  assert.equal(result.previewOnly, true);
+  assert.equal(result.requiresUserConfirmation, true);
+  assert.equal(result.startDate, '2026-12-23');
+  assert.deepEqual(result.acceptedGoalIds, ['strong']);
+  assert.equal(result.program.days[1].tasks.find(task => task.goalId === 'strong').minutes, 22);
+  assert.equal(result.program.days[1].tasks.find(task => task.goalId === 'steady').minutes, 15);
+  assert.equal(JSON.stringify({ goals, program }), before);
+});
+
+test('next program draft rejects unknown accepted goals and does not allow a week after day 66', () => {
+  const { buildNextProgramDraft } = require('../src/learning/personal-program');
+  const goals = [{ id: 'g1', title: '復習', category: 'study', minutes: 20, daysOfWeek: [1, 2, 3, 4, 5, 6] }];
+  const program = buildPersonalProgram({ startDate: '2026-12-16', goals, dailyCapacityMinutes: 30 });
+  assert.equal(buildNextProgramDraft({ program, goals, weekNumber: 1, acceptedGoalIds: ['missing'] }).valid, false);
+  assert.equal(buildNextProgramDraft({ program, goals, weekNumber: 10 }).valid, false);
+});
