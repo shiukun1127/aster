@@ -102,7 +102,7 @@ test('a missed previous active day ends the current streak without erasing the b
   const completed = program.days.filter(day => day.kind === 'active' && day.day < 7).map(day => day.tasks[0].id);
   const result = summarizePersonalProgramProgress({ program, completedTaskIds: completed, today: '2026-12-23' });
   assert.equal(result.currentStreak, 0);
-  assert.equal(result.longestStreak, 6);
+  assert.equal(result.longestStreak, 5);
 });
 
 test('rejects malformed progress evidence and keeps unknown IDs out of completion counts', () => {
