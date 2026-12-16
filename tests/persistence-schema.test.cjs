@@ -21,7 +21,7 @@ const valid = {
   reviews: [{ id: 'v1', subject: '日本史', title: '古代史', dueDate: '2026-12-14', step: 1, completed: false, history: [{ date: '2026-12-13', dueDate: '2026-12-13' }] }],
   mistakes: [{ id: 'm1', subject: '数学', title: '微分', dueDate: '2026-12-14', error: '符号ミス', solution: '導関数を確認', completed: false }],
   curricula: [{ id: 'c1', subject: '英語', name: 'LEAP', units: [{ id: 'u1', name: 'Section 1', done: true }] }],
-  inventory: ['badge-1'], partyMembers: ['lilia'], storyRead: ['chapter-1'],
+  inventory: ['badge-1'], partyMembers: ['lilia'], companionFavorites: ['kael'], storyRead: ['chapter-1'],
   claimed: { quest1: { exp: 10, coins: 5 } }, equipped: { badge: null, cloak: null, title: null, head: null },
   mockTargets: { 英語: 80 }, archiveStoryRead: { 'lilia-1': true },
   companionEpisodeIndex: { lilia: 1 }, companionTalks: { lilia: 3 }, companionBondScenes: { lilia: [2, 4] },
@@ -197,4 +197,13 @@ test('malformed persisted practiceEvents preserve the original raw payload for r
   assert.equal(result.recovery, true);
   assert.equal(result.raw, raw);
   assert.equal(result.state.records.length, 0);
+});
+
+
+test('companion favorites are optional, unique, and restricted to known companions', () => {
+  assert.equal(validate({ companionFavorites: ['lilia', 'kael'] }), true);
+  assert.equal(validate({}), true);
+  assert.throws(() => validate({ companionFavorites: ['lilia', 'lilia'] }), /invalid companionFavorites/);
+  assert.throws(() => validate({ companionFavorites: ['unknown'] }), /invalid companionFavorites/);
+  assert.throws(() => validate({ companionFavorites: 'lilia' }), /invalid companionFavorites/);
 });
