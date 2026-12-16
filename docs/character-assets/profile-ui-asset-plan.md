@@ -446,3 +446,39 @@ Re-read the approval recorded in Issue #237 comment 7750746226 and the Phase 2 a
 - Re-fetched the updated fixture and confirmed the 176:292:328 grid, 68px 740px rail, 667px drawer, and 44px header/touch targets in source.
 - No runtime `index.html`, main branch, manifest, Service Worker, or binary art file changed.
 - No screenshot/browser/device QA was performed; responsive behavior remains unverified in a real browser.
+
+## 2026-12-16 — canonical character-art registry and runtime dependency reconciliation
+
+This profile design branch must consume the existing character-art work rather than create a second identity system.
+
+### Canonical ownership and current evidence
+
+- PR #156 is the proposed canonical character-art inventory: `docs/character-assets/asset-manifest.json`, with stable `assetId`, `characterId`, source provenance, planned local path, localization state, approval state and intended uses. It remains Draft/open and inventory-only.
+- PR #182 is a Draft/open correction stacked on PR #156. Read the corrected manifest and usage matrix together; do not treat the older PR #156 head alone as the final audit.
+- PR #172 is the shared runtime portrait resolver proposal. It remains Draft/open and explicitly held for reconciliation against the #159 persistence/app-shell baseline. Its resolver is not evidence that the profile hero or all 12 characters are production-integrated.
+- Issue #34 owns local asset localization, Service Worker/cache policy and offline verification. The profile UI branch must not independently edit the Service Worker or introduce a competing cache list.
+- Main currently has only `assets/lilia.webp` as a character-specific local image. The other companions still use the existing generic portrait fallback in the audited main path. Do not infer local availability from an Issue attachment or manifest `plannedPath`.
+
+### Profile renderer contract
+
+1. Resolve character identity from the existing `PARTY` stable ID. Do not key art by display name, roster index, or a new profile-only ID.
+2. Resolve art through the eventual shared `characterArt()` / `CHARACTER_ART_ASSETS` owner once PR #172 is reconciled and integrated. The profile screen must not add its own hard-coded per-character URL map.
+3. Treat manifest `plannedPath` as planning metadata until the exact binary is committed and its manifest localization/approval state is updated. Never load `sourceUrl` or GitHub user-attachment URLs at runtime.
+4. Keep image role explicit: profile hero uses the character's approved full-body asset; roster thumbnails may use a separately approved crop/chibi. Never silently substitute a different character or a chibi for a missing hero.
+5. Respect source presentation: transparent RGBA art may be layered over the stage; opaque RGB art must retain its background and be displayed as a contained framed image. Do not strip or fake transparency.
+6. On missing, undecodable or unapproved art, keep the existing identity-safe placeholder/fallback and preserve the rest of the profile screen. Record the failure for QA; do not silently mark the asset approved.
+7. Keep the shared observatory background separate from character identity and from the canonical character manifest until its ownership, approval, file path and cache class are accepted. The generated candidate is not yet a repository asset or production background.
+
+### Integration sequence and gates
+
+- [ ] Reconcile PR #156 with PR #182 and establish the corrected canonical manifest revision before consuming its keys.
+- [ ] Reconcile PR #172 with the accepted #159 baseline; preserve its shared resolver ownership and avoid overlapping edits to `index.html`.
+- [ ] For the first profile hero pilot, use one character only after the exact local binary, visual identity, alpha/background behavior, crop margins and target-container fit have been reviewed. Do not bulk-enable the 12 roster.
+- [ ] Update the canonical manifest only when the binary is actually committed; record exact path, format, dimensions, alpha mode, approval and intended surface.
+- [ ] Coordinate required-vs-lazy asset cache class with Issue #34. Required profile shell assets and optional large scene art must not be treated as one undifferentiated precache group.
+- [ ] Verify missing-file fallback, online load, fresh-install first load, and offline display after the approved cache lifecycle is implemented.
+- [ ] Run combined profile/party/home regression only against a green, synchronized test baseline. The currently recorded main test baseline is red due to missing `src/learning/practice-evidence.js` imports; do not claim profile QA passes until that is resolved or the profile test scope is independently runnable.
+
+### Explicit non-goals for this branch
+
+No runtime resolver, `index.html`, manifest, binary character art, Service Worker, cache list, save schema or backup migration is changed here. This is a cross-PR integration contract and sequencing update only.
