@@ -1784,14 +1784,14 @@ renderBossStrategy();renderMockTrend();renderMockTargets();
 let analysis=document.getElementById('bossAnalysis'),latest=db.bosses.slice().sort((a,b)=>b.date.localeCompare(a.date))[0];
 if(analysis){let entries=latest?Object.entries(latest.subjectScores||{}):[];analysis.innerHTML=entries.length?entries.map(([s,v])=>{let pct=Math.min(100,Math.max(0,Number(v)));return '<div class="analysis-row"><b>'+esc(s)+'</b><div class="analysis-track"><i style="width:'+pct+'%"></i></div><b>'+pct+'%</b></div>'}).join(''):'<div class="empty">模試登録時に科目別得点を入れると、ここに最新結果の一覧が出るよ。</div>'}
 document.getElementById('bossList').innerHTML=db.bosses.slice().sort((a,b)=>b.date.localeCompare(a.date)).map(b=>'<div class="item"><div class="itemtop"><div><b>'+esc(b.name)+'</b><div class="small">'+b.date+' · '+esc(b.judge||'判定なし')+'</div></div><div class="score">'+b.score+'<span class="small"> / '+b.full+'</span></div></div><div class="bar"><i style="width:'+b.score/b.full*100+'%"></i></div><div class="small">'+Math.round(b.score/b.full*100)+'% · '+esc(b.memo||'')+'</div><div class="itemactions"><button class="secondary danger" data-action="deleteBoss" data-id="'+esc(b.id)+'">削除</button></div></div>').join('')||'<div class="empty">まだボス戦の記録がありません</div>'}
-let selectedMapStageId='stage0';
+let selectedMapStageId=null;
 const MAP_STAGE_GUIDE=[
  {id:'stage0',kicker:'AREA 01 · THE BEGINNING',title:'はじまりの村',description:'旅の最初の拠点。まずは机に向かった時間を記録し、学びの習慣を育てよう。短い学習でも、ここに確かな足跡が残る。',hint:'今日の学習を記録して、旅の足跡を残そう。',action:'record',actionLabel:'勉強を記録する',threshold:0},
  {id:'stage1',kicker:'AREA 02 · FOREST OF KNOWLEDGE',title:'知識の森',description:'7つの科目を巡る知識の森。科目ごとの学習時間を見直し、まだ歩いていない小径を見つけよう。',hint:'クエストで次の学習目標を確認しよう。',action:'quest',actionLabel:'クエストを見る',threshold:10},
  {id:'stage2',kicker:'AREA 03 · STARLIGHT PLAINS',title:'星明かりの平原',description:'積み重ねた知識を、時間を測った演習や復習につなげる場所。日ごとの記録を見渡して、次の一歩を決めよう。',hint:'学習カレンダーで日々の歩みを振り返ろう。',action:'calendar',actionLabel:'学習カレンダーを開く',threshold:30},
- {id:'stage3',kicker:'GREAT TRIAL · COMMON TEST',title:'共通テストの門',description:'これまでの準備を本番で発揮する大きな試練。模試の結果や科目ごとの課題を整理して、落ち着いて備えよう。',hint:'模試の記録を整理して、試練に備えよう。',action:'boss',actionLabel:'模試・ボス記録を見る',threshold:30,date:'2027-01-16'},
- {id:'stage4',kicker:'AREA 04 · MOUNTAIN OF TRIALS',title:'試練の山脈',description:'北大二次へ向けて、記述・読解・論述の力を磨く道。ここから先も、今日できることを一つずつ積み上げよう。',hint:'次の学習を記録して、山道を進もう。',action:'record',actionLabel:'勉強を記録する',threshold:30,date:'2027-01-16'},
- {id:'stage5',kicker:'FINAL DESTINATION · HOKKAIDO UNIVERSITY',title:'北の星、北海道大学',description:'長い旅の先にある目的地。到達した日だけでなく、ここまで続けてきたすべての記録が旅の証になる。',hint:'実績・勲章でこれまでの歩みを見返そう。',action:'achievements',actionLabel:'実績・勲章を見る',threshold:60,date:'2027-02-27'}
+ {id:'stage3',kicker:'GREAT TRIAL · COMMON TEST',title:'共通テストの門',description:'これまでの準備を本番で発揮する大きな試練。模試の結果や科目ごとの課題を整理して、落ち着いて備えよう。',hint:'模試の記録を整理して、試練に備えよう。',action:'boss',actionLabel:'模試・ボス記録を見る',threshold:0,date:'2027-01-16'},
+ {id:'stage4',kicker:'AREA 04 · MOUNTAIN OF TRIALS',title:'試練の山脈',description:'北大二次へ向けて、記述・読解・論述の力を磨く道。ここから先も、今日できることを一つずつ積み上げよう。',hint:'次の学習を記録して、山道を進もう。',action:'record',actionLabel:'勉強を記録する',threshold:0,date:'2027-01-16'},
+ {id:'stage5',kicker:'FINAL DESTINATION · HOKKAIDO UNIVERSITY',title:'北の星、北海道大学',description:'長い旅の先にある目的地。到達した日だけでなく、ここまで続けてきたすべての記録が旅の証になる。',hint:'実績・勲章でこれまでの歩みを見返そう。',action:'achievements',actionLabel:'実績・勲章を見る',threshold:0,date:'2027-02-27'}
 ];
 function selectMapStage(id,scroll=false){
  const stage=MAP_STAGE_GUIDE.find(x=>x.id===id);if(!stage)return;
