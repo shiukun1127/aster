@@ -40,12 +40,12 @@ test('profile and story dialogs trap focus, restore focus, and share episode rea
 
   await page.keyboard.press('Shift+Tab');
   await expect.poll(() => page.evaluate(() => {
-    const dialog = document.querySelector('#profileModal [role="dialog]');
+    const dialog = document.querySelector('#profileModal [role="dialog"]');
     return !!dialog && dialog.contains(document.activeElement);
   })).toBe(true);
 
   await page.evaluate(() => {
-    const dialog = document.querySelector('#profileModal [role="dialog]');
+    const dialog = document.querySelector('#profileModal [role="dialog"]');
     const items = [...dialog.querySelectorAll('button:not([disabled]),a[href],input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])')]
       .filter(el => el.getClientRects().length && getComputedStyle(el).visibility !== 'hidden');
     items[items.length - 1].focus();
