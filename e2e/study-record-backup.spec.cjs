@@ -66,3 +66,27 @@ test('JSON backup exports and restores a saved study record', async ({ page }) =
   await page.evaluate(() => go('records'));
   await expect(page.locator('#recordList')).toContainText('バックアップ往復テスト');
 });
+
+test('malformed backup is rejected without replacing the current local dataset', async ({ page }) => {
+  await page.goto('/');
+  await createStudyRecord(page, '保護対象の既存記録');
+  await page.evaluate(() => go('settings'));
+
+  const invalidBackup = {
+    records: [{ id: 'broken-record', date: 'not-a-date', subject: '数学', content: '壊れた記録', minutes: 45 }],
+    reports: [],
+    bosses: []
+  };
+  await page.locator('#importFile').setInputFiles({
+    name: 'invalid-backup.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify(invalidBackup))
+  });
+  await expect(page.locator('#toast')).toContainText('復元できないファイル', { timeout: 5000 });
+
+  const stored = await page.evaluate(() => JSON.parse(localStorage.getItem('aster-data-v1')));
+  expect(stored.records).toHaveLength(1);
+  expect(stored.records[0].content).toBe('保護対象の既存記録');
+  await page.evaluate(() => go('records'));
+  await expect(page.locator('#recordList')).toContainText('保護対象の既存記録');
+});
