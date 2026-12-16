@@ -1714,11 +1714,12 @@ function openQuestDay(day){selectedDate=day;let parts=day.split('-').map(Number)
 function renderWeeklyAdventure(){
  const start=weekStart(),startDate=new Date(start+'T12:00:00'),today=iso(new Date());
  const days=Array.from({length:7},(_,i)=>{const d=new Date(startDate);d.setDate(d.getDate()+i);return iso(d)});
- const rows=days.map(date=>({date,minutes:mins(date)})),totalMinutes=rows.reduce((a,x)=>a+x.minutes,0);
+ const rows=days.map(date=>({date,minutes:date>today?0:mins(date)})),totalMinutes=rows.reduce((a,x)=>a+x.minutes,0);
  const activeDays=rows.filter(x=>x.minutes>0).length;
- const subjects=new Set(db.records.filter(r=>r.date>=days[0]&&r.date<=days[6]).map(r=>r.subject));
+ const completedRecords=db.records.filter(r=>r.date>=days[0]&&r.date<=today);
+ const subjects=new Set(completedRecords.map(r=>r.subject));
  const subjectTotals=new Map();
- db.records.filter(r=>r.date>=days[0]&&r.date<=days[6]).forEach(r=>subjectTotals.set(r.subject,(subjectTotals.get(r.subject)||0)+r.minutes));
+ completedRecords.forEach(r=>subjectTotals.set(r.subject,(subjectTotals.get(r.subject)||0)+r.minutes));
 
  const fmt=n=>n>=60?Math.floor(n/60)+'時間'+(n%60?String(n%60)+'分':''):n+'分';
  const range=document.getElementById('weeklyAdventureRange');
