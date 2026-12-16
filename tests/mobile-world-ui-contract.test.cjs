@@ -95,3 +95,29 @@ test('quest reward celebration respects mobile safe areas and reduced motion', (
   has(/@media\(prefers-reduced-motion:reduce\)\{\.quest-reward-backdrop,\.quest-reward-card\{transition:none\}/,
     'reward animation respects reduced-motion preferences');
 });
+
+test('story reader has accessible chapter navigation and reading progress', () => {
+  has(/id="storyModal" onclick="closeStory\(event\)"/, 'story modal backdrop remains dismissible');
+  has(/role="dialog" aria-modal="true" aria-labelledby="storyTitle" aria-describedby="storyText"/,
+    'story reader declares dialog semantics');
+  has(/id="storyReadingBar"/, 'story reader includes a progress indicator');
+  has(/function updateStoryReadingProgress\(\)/, 'reading progress follows scroll position');
+  has(/function navigateStoryChapter\(direction\)/, 'reader can move between chapters');
+  has(/function renderStoryReaderNavigation\(\)[\s\S]*?total\(\)<next\.unlock/,
+    'next chapter stays locked until its existing study-time requirement is met');
+  has(/function closeStory\(e\)[\s\S]*?storyReturnFocus\.focus\(\)/,
+    'closing the story reader restores focus');
+});
+
+test('story reader supports keyboard navigation and mobile reading layout', () => {
+  has(/event\.key==='Escape'\)\{event\.preventDefault\(\);closeStory\(\)/,
+    'Escape closes the reader');
+  has(/if\(event\.shiftKey&&document\.activeElement===first\)/,
+    'keyboard focus is contained at the first control');
+  has(/\.story-book\{width:100%;max-height:91dvh/,
+    'story reader uses a mobile full-width sheet');
+  has(/calc\(18px \+ env\(safe-area-inset-bottom\)\)/,
+    'story reader respects the iPhone bottom safe area');
+  has(/@media\(prefers-reduced-motion:reduce\)\{\.story-reading-progress i\{transition:none\}\}/,
+    'reading progress respects reduced-motion settings');
+});
