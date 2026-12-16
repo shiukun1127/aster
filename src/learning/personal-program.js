@@ -21,6 +21,7 @@ function validateGoal(goal, index) {
   if (typeof goal.id !== 'string' || !goal.id.trim() || goal.id.length > 80) return prefix + '.id must be a non-empty string up to 80 characters';
   if (typeof goal.title !== 'string' || !goal.title.trim() || goal.title.length > 100) return prefix + '.title must be a non-empty string up to 100 characters';
   if (!CATEGORIES.has(goal.category)) return prefix + '.category is unsupported';
+  if (goal.subject !== undefined && (typeof goal.subject !== 'string' || !goal.subject.trim() || goal.subject.length > 80)) return prefix + '.subject must be a non-empty string up to 80 characters';
   if (!Number.isInteger(goal.minutes) || goal.minutes < 1 || goal.minutes > 360) return prefix + '.minutes must be an integer from 1 to 360';
   if (!Array.isArray(goal.daysOfWeek) || goal.daysOfWeek.length < 1 || goal.daysOfWeek.some(day => !Number.isInteger(day) || day < 0 || day > 6)) {
     return prefix + '.daysOfWeek must contain weekday numbers from 0 to 6';
