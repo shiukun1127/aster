@@ -9,6 +9,7 @@ on:
       - "foundation/**"
       - "improve/**"
       - "chore/**"
+      - "feat/**"
   workflow_dispatch:
 
 permissions:
