@@ -6,7 +6,7 @@ const vm = require('node:vm');
 
 const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
 const keyMatch = html.match(/const BACKUP_STATUS_KEY='([^']+)'/);
-const helperMatch = html.match(/const BACKUP_STATUS_KEY='[^']+';[\\s\\S]*?function renderBackupStatus\\(\\)\\{[^\\n]*\\}/);
+const helperMatch = html.match(/const BACKUP_STATUS_KEY='[^']+';[\s\S]*?function renderBackupStatus\(\)\{[^\n]*\}/);
 assert.ok(keyMatch && helperMatch, 'backup status helpers must exist');
 const key = keyMatch[1];
 
