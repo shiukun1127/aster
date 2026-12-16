@@ -248,3 +248,152 @@ The generated sheets contain several repeated examples. Treat them as references
 - [ ] Canonical manifest and Service Worker ownership are agreed before any production asset is registered.
 
 Status: design mapping only. No generated crop, runtime integration, manifest update, Service Worker change, save-data change, or main-branch modification is claimed by this section.
+
+
+## 2026-12-16 — Landscape profile wireframe specification v0.1
+
+This measurable layout proposal follows Issue #32, the profile UX source of truth. It does not approve final hero-art canvas dimensions.
+
+### 1. Shared frame
+
+- Primary viewport: 844×390 CSS px landscape; secondary: 740×360 and 667×375.
+- Preserve the app's landscape orientation lock and global navigation. Do not create a portrait-first replacement.
+- Apply safe-area insets to the outer shell. The measurements below are nominal content-box targets after safe-area padding.
+- No whole-screen scrolling. Only the roster list and right tab body scroll independently.
+
+### 2. Primary 844×390 geometry
+
+| Region | Target | Notes |
+|---|---:|---|
+| Outer horizontal inset | 12 px each side | Respect safe-area padding |
+| Top bar | 34 px high | Back, archive title, selected index, previous/next |
+| Gap below top bar | 6 px | Separate navigation from content |
+| Main content | Remaining height, nominally 338 px | No page-level vertical scroll |
+| Main column gap | 10 px | Consistent between zones |
+| Left roster | 24% usable width | Nominal 192 px |
+| Center hero | 36% | Nominal 288 px |
+| Right information | 40% | Nominal 320 px |
+| Panel inner padding | 10–12 px | Keep Japanese text clear of borders |
+| Panel radius | 12 px | Reuse existing prototype |
+
+Width calculation: 844 − 24 px outer inset − 20 px gaps = 800 px usable width. Nominal columns are 192 / 288 / 320 px. These are design targets, not browser-verified results.
+
+### 3. Zone hierarchy
+
+#### Top bar
+- Back control with accessible name 「仲間一覧へ戻る」.
+- Small ASTER / COMPANION ARCHIVE eyebrow.
+- Current index such as 01 / 12, derived from the selected PARTY index.
+- Previous/next controls synchronized with the selected roster row.
+- Back restores the originating roster context, including scroll position and any active filter.
+
+#### Left roster rail
+- Header: COMPANIONS and live count 12.
+- Twelve compact rows; each has a 32–36 px thumbnail, live character name, and optional role only if legible.
+- Row hit target at least 44–48 px high.
+- Selected row uses at least two visual cues, not color alone.
+- Locked characters follow the existing unlock rule and do not reveal locked profile content.
+- Load thumbnails only; never preload twelve full-size hero portraits.
+- At 667×375, replace the squeezed rail with an accessible drawer opened by a visible 「仲間」 control. The drawer is modal only while open; focus enters, remains contained, Escape closes, and focus returns to the opener.
+
+#### Center hero stage
+- Layer order: shared atmosphere → optional low-contrast decoration → selected character transparent PNG → optional subtle foreground accent.
+- Keep the face-safe area quiet. No tabs, controls, long copy or dense text over the face/torso focal area.
+- Prefer keeping name/title in the right panel to avoid duplicate identity text.
+- States: approved character art, character-specific placeholder, image-load fallback. Never substitute another character's art.
+- Final portrait dimensions, baseline, object-position and transparent padding remain unfrozen until Kael's approved pilot is placed in the actual 844×390 view.
+
+#### Right information panel
+- Header: character name, epithet/title, role, favorite toggle.
+- Intro/voice line: one or two lines from canonical data; omit if absent, do not invent.
+- Four tabs: 人物 / 絆 / 物語 / 記録. Each has a minimum 44 px hit height and distinct selected/focus/pressed states.
+- Tab body scrolls independently; tab switching must not move the hero or resize the screen.
+- Bottom actions: talk only when existing talk is available; party action reflects membership; live party count x/3. Do not duplicate favorite if it is already in the header.
+
+### 4. Responsive rules
+
+| Viewport | Layout | Behavior |
+|---|---|---|
+| 844×390 | Three columns 24/36/40 | All zones visible; roster scrolls independently |
+| 740×360 | Retain three columns if minimums fit | Reduce gaps/padding before text size or hit targets |
+| 667×375 | Two columns: hero + information | Roster becomes a drawer; never squeeze three columns |
+| Desktop | Same hierarchy with wider max-width | Avoid excessive text width or portrait stretching |
+
+At 740×360, if the roster cannot retain a usable thumbnail/name row, use the compact drawer rather than reducing controls below 44 px. Avoid a second responsive architecture.
+
+### 5. Four tab wireframes
+
+**人物**
+1. One concise intro from canonical PARTY.desc / approved profile data.
+2. Two or three high-value facts from existing COMPANION_PROFILES fields, such as origin, belief or strength.
+3. Remaining facts may be placed in collapsible groups only when present.
+4. Exclude visual, palette, asset notes and production metadata from player-facing biography.
+5. Omit missing fields; never fill gaps with invented facts.
+
+**絆**
+1. Current level and progress heading.
+2. CSS progress track driven by companionBond(id), with actual current amount and next threshold.
+3. Short explanation of which companion-associated study records contribute.
+4. No associated minutes: show a neutral zero/empty state, not a penalty.
+5. Milestones only from existing bond-scene state. Do not add rewards or currencies.
+6. Preserve the current level cap of 10.
+
+**物語**
+1. Three existing episode rows from COMPANION_EPISODES[id].
+2. Each row shows episode title/number, lock state, read/unread state, and open/replay action.
+3. Locked rows do not expose story body or spoiler text.
+4. Unlocked rows use the shared story reader path and the same db.storyRead state as the archive.
+5. Preserve return-to-profile and selected character/tab context.
+
+**記録**
+1. Read-only data from records whose companions array explicitly includes the selected character ID.
+2. Any total must state its period and source; avoid charts when data is sparse.
+3. Legacy records without companions remain unattributed.
+4. No matching records: honest empty state, never infer a character association from subject or time.
+
+### 6. Interaction contract
+
+| Action | Source | Expected response | Guard |
+|---|---|---|---|
+| Select roster row | selected PARTY id/index | Hero, identity, tabs and actions update together | Preserve roster scroll; respect unlock |
+| Previous/next | selected index | Same result as roster selection | Consistent boundary behavior |
+| Change tab | local selected tab | Only tab body and selected styling change | Proposed default: reset to 人物 on character change |
+| Favorite | db.favoriteCompanion | On/off state and accessible pressed state | Must be independent of party membership |
+| Party add/remove | existing party membership | Action label and x/3 count update | Preserve max 3 and current minimum-one rule |
+| Talk | existing talkCompanion(id) | Open existing conversation | No dead button when unavailable |
+| Open story | canonical episode/unlock data | Existing story reader | Shared read-state path; replay remains |
+| Back | originating view state | Return to roster | Preserve scroll/filter/selection |
+| Roster drawer | local UI state | Accessible modal overlay | Focus containment, Escape, inert background, focus return |
+
+Known integration blockers from the existing main audit: favorite and party membership are coupled in chooseCompanion() / togglePartyMember(), and home rendering assumes favorite is a party member. The profile story path also does not currently share the archive's db.storyRead update path. Do not hide these issues in the visual prototype; AI⑤ must coordinate the behavior changes before runtime integration.
+
+### 7. Visual hierarchy
+
+- Eyebrow: 9–10 px, tracking 0.12–0.16em.
+- Character name: 22–28 px; allow wrapping.
+- Epithet: 12–14 px; role/metadata: 10–12 px.
+- Body: 12–14 px, line-height 1.55–1.7.
+- Roster name: 12–13 px; optional role 9–10 px.
+- Buttons: 44 px minimum hit height; icon-only 44×44 px; glyph 18–20 px.
+- Adjacent actions: 6–8 px gap.
+- Reserve gold for selected/current/important states. Keep default panel edges restrained.
+- Reuse main tokens: #070a16, #10172a, #151e36, #273456, #4c8dff, #a8d8ff, #a47cff, #91a0bf, #f3f6ff, #f4cf83. Do not create a parallel palette.
+
+### 8. Required visual fixtures
+
+- [ ] Default Lilia / 人物 using canonical data only.
+- [ ] Kael selected with character-specific placeholder until pilot art is approved.
+- [ ] 絆: zero records, intermediate progress and level-cap state.
+- [ ] 物語: locked, unlocked-unread and read/replay.
+- [ ] 記録: no attributed records and a real attributed record only if one exists in the fixture.
+- [ ] Favorite on/off.
+- [ ] Party add/remove, full 3/3 and minimum-one guard.
+- [ ] Locked character, missing art and image-load error.
+- [ ] 667×375 roster drawer open/closed.
+- [ ] Loading and error states without dead controls.
+
+### 9. Approval boundary and next deliverable
+
+This v0.1 spec fixes information hierarchy, layout proportions and behavior expectations. It does not approve final Kael portrait dimensions, generated-sheet production use, background adoption, runtime integration, favorite/party refactor, story-state changes, manifest changes or Service Worker changes.
+
+Next deliverable: update the static fixture to reflect this wireframe using canonical data only, then capture/review at 844×390, 740×360 and 667×375. Browser/device QA remains pending until actually performed.
