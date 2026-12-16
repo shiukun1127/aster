@@ -12,6 +12,7 @@ test.beforeEach(async ({ page }) => {
 
 async function createStudyRecord(page, content = 'ブラウザ回帰テスト') {
   await page.evaluate(() => go('record'));
+  await expect(page.locator('#rDate')).toBeVisible();
   const today = await page.evaluate(() => {
     const d = new Date();
     return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
