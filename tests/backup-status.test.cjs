@@ -58,7 +58,7 @@ test('backup status is restored and clearly labels the operation as an export re
 
 test('unavailable or malformed metadata never blocks the underlying export flow', () => {
   const malformed = harness('{not-json');
-  assert.match(malformed.elements.jsonBackupStatus.textContent, '');
+  assert.equal(malformed.elements.jsonBackupStatus.textContent, '');
   malformed.context.renderBackupStatus();
   assert.match(malformed.elements.jsonBackupStatus.textContent, /まだ書き出し操作はない/);
   const failed = harness(null, true);
