@@ -1507,7 +1507,7 @@ function renderCompanionProfile(){
  else if(profileActiveTab==='story')content=renderProfileStory(ch.id,ch);
  else if(profileActiveTab==='records')content=renderProfileRecords(ch.id);
  document.getElementById('profileDetails').innerHTML=content;
- const favButton=document.getElementById('profileFavoriteButton');favButton.setAttribute('aria-pressed',String(isFavorite));favButton.textContent=isFavorite?'★ お気に入り済み':'☆ お気に入り';
+ const favButton=document.getElementById('profileFavoriteButton');favButton.setAttribute('aria-pressed',String(isFavorite));favButton.textContent=isFavorite?'★ お気に入り済み':'☆ お気に入り';favButton.disabled=locked;
  const partyButton=document.getElementById('profilePartyButton');partyButton.textContent=inParty?'✓ パーティーから外す':'＋ パーティーに加える';partyButton.disabled=locked||(!inParty&&members.length>=3);
  document.getElementById('profileTalkButton').disabled=locked;
  document.getElementById('profileActionNote').textContent=locked?'出会いまで '+fmt(ch.unlock-total())+' の学習が必要だよ。':'パーティー '+members.length+' / 3 人 · お気に入りと編成は別々に管理';
