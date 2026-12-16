@@ -1,8 +1,8 @@
 # ASTER Image Studio — Local-first asset production
 
-> Status: local-first foundation.
+> Status: local-first foundation plus decoded-pixel QA slice.
 > Tracking: Issue #242.
-> Branch: `feat/ai-image-studio-foundation-20261216`.
+> Foundation: `feat/ai-image-studio-foundation-20261216`.\n> Pixel QA: `feat/ai-image-studio-pixel-qa-20261216` (stacked on the foundation PR).
 > No paid image-generation API, provider credentials, or autonomous generation is part of this workflow.
 
 ## 1. Product boundary
@@ -81,7 +81,7 @@ Keep these source states separate:
 
 Report runtime references without files, manifest entries with missing files, unreferenced files, duplicate checksums/conflicting IDs, candidate/production mismatches, and offline/cache references requiring coordination with Issue #34.
 
-The audit is read-only. It must not automatically delete, rename, overwrite, or adopt files.
+The audit is read-only. It must not automatically delete, rename, overwrite, or adopt files.\n\nThe pixel-QA page is a standalone local utility, not yet linked from the ASTER app navigation. It rejects files over 8 MiB or 40 megapixels, decodes the selected file in the browser, and reports measurements only. It never approves, stages, uploads, or writes candidate files.
 
 ## 7. Implementation sequence
 
@@ -96,8 +96,8 @@ The audit is read-only. It must not automatically delete, rename, overwrite, or 
 - [x] Validate extension/signature agreement, byte size, PNG/JPEG/WebP header structure, dimensions, declared alpha-channel metadata, and configurable pixel-count limits.
 - [x] Compute SHA-256 and return a `qa-pending` record without writing or mutating the source bytes.
 - [x] Add a pure decoded-RGBA QA function that counts transparent/opaque/semi-transparent pixels, finds visible-content bounds, and checks configurable safe margins.
-- [ ] Connect a browser-side local decoder/canvas to supply decoded RGBA pixels to the QA function.
-- [ ] Detect baked checkerboards using a separately validated heuristic; do not infer this from alpha counts alone.
+- [x] Connect a browser-side local decoder/canvas to supply decoded RGBA pixels to the QA function. A standalone local utility is available at `tools/image-studio/pixel-qa.html`; it uses File API, `createImageBitmap`, and Canvas without uploading image bytes.
+- [ ] Detect baked checkerboards using a separately validated heuristic; do not infer this from alpha counts alone. The current tool explicitly does not claim to detect baked checkerboards.
 - [ ] Keep imported candidates in a dedicated review/quarantine area, never directly in production assets.
 
 ### Slice C — review and preview
