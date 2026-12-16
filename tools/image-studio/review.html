@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>ASTER Image Studio — Candidate Review</title>
+<style>
+:root{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#edf1fa;background:#0c1425;font-synthesis:none}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -20%,#2d3d62 0,#0c1425 60%);padding:22px}
+main{max-width:1120px;margin:auto}
+header{margin-bottom:18px}.eyebrow{font-size:11px;letter-spacing:.18em;color:#dfc58d;font-weight:800}
+h1{font-size:clamp(25px,4vw,38px);margin:6px 0}.lead,.muted{color:#b8c4d8;line-height:1.65}
+.panel{background:#17243a;border:1px solid #40516d;border-radius:16px;padding:18px;margin:14px 0;box-shadow:0 12px 32px #0003}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+label{display:grid;gap:6px;font-size:13px;color:#d5deed}
+input,select,textarea{width:100%;min-height:42px;border:1px solid #526581;border-radius:9px;background:#0f1a2d;color:#f3f6fc;padding:9px;font:inherit}
+input[type=file]{padding:8px}
+button{min-height:44px;border-radius:10px;padding:10px 16px;border:1px solid #d5b878;background:#5c4a2f;color:#fff2d4;font-weight:750;cursor:pointer}
+button:disabled{opacity:.4;cursor:not-allowed}.secondary{background:#1c2c46;border-color:#60728e;color:#e5edf9}.danger{border-color:#b97d78;background:#482c35;color:#ffe1dc}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.previews{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.preview{height:300px;border-radius:12px;display:grid;place-items:center;overflow:hidden;padding:10px}
+.light{background:#f2f1eb;color:#243047}.dark{background:#111722;color:#e8edf8}
+.preview img{max-width:100%;max-height:100%;object-fit:contain}.preview span{font-size:12px}
+.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+.metric{background:#101a2c;border:1px solid #394c69;border-radius:10px;padding:11px}.metric b{display:block;font-size:18px;color:#e7ce9b}.metric span{font-size:11px;color:#aebbd0}
+.status{font-weight:800;color:#e8d19f}.error{color:#ffb4aa}.ok{color:#a9d9bf}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:9px;border-bottom:1px solid #3b4a63;vertical-align:top}th{color:#e5d1a8}
+code{overflow-wrap:anywhere;color:#c8d9f4}.notice{font-size:12px;color:#aab8ce;line-height:1.6}
+[hidden]{display:none!important}
+@media(max-width:700px){body{padding:12px}.panel{padding:14px}.grid,.previews{grid-template-columns:1fr}.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.preview{height:220px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="eyebrow">ASTER / LOCAL-FIRST ASSET WORKFLOW</div>
+<h1>Candidate Review Workspace</h1>
+<p class="lead">画像候補を端末内で検査し、用途・出所・SHA-256・プレビューをひとまとめにして確認する場所。画像データは送信も保存もせず、メタデータと審査結果だけをこのブラウザに記録する。</p>
+</header>
+
+<section class="panel">
+<h2>01 / Candidate intake</h2>
+<div class="grid">
+<label>画像ファイル（PNG / JPEG / WebP・8 MiB以下）
+<input id="file" type="file" accept="image/png,image/jpeg,image/webp">
+</label>
+<label>Asset ID（安定した識別子）
+<input id="assetId" maxlength="160" value="companion.profile.hero" autocomplete="off">
+</label>
+<label>アセット分類
+<select id="category">
+<option value="character-profile">キャラクター・プロフィール</option><option value="character-sd">キャラクター・SD</option><option value="character-expression">キャラクター・表情</option><option value="background">背景</option><option value="event-illustration">イベントイラスト</option><option value="ui-decoration">UI装飾</option>
+</select>
+</label>
+<label>使用先
+<select id="surface">
+<option value="profile">プロフィール</option><option value="character-detail">キャラクター詳細</option><option value="party-card">仲間カード</option><option value="home-main">ホーム・メイン</option><option value="home-sub">ホーム・サブ</option><option value="story-dialogue">ストーリー会話</option><option value="story-scene">ストーリーシーン</option><option value="event">イベント</option><option value="collection">コレクション</option><option value="ui">UI</option>
+</select>
+</label>
+<label>出所・参照情報（必須）
+<input id="source" maxlength="500" placeholder="例：Issue #10 / 添付画像の識別情報">
+</label>
+<label>透過を必須にする
+<select id="transparency"><option value="yes">必須（キャラクター切り抜き）</option><option value="no">不要（背景・UI等）</option></select>
+</label>
+</div>
+<div class="actions"><button id="inspect" disabled>端末内で検査する</button><button id="clear" class="secondary" type="button">選択をクリア</button></div>
+<p id="message" class="notice" role="status">画像を選ぶと、ファイル情報とプレビューを準備できるよ。</p>
+</section>
+
+<section id="previewPanel" class="panel" hidden>
+<h2>02 / Target preview</h2>
+<p class="muted">同じ画像を明暗の異なる背景で表示。キャラクターの同一性・表情・衣装の正しさは数値検査では判定しないため、必ず目視で確認する。</p>
+<div class="previews"><div class="preview light"><img id="lightPreview" alt="明るい背景での候補プレビュー"><span id="lightEmpty">Light</span></div><div class="preview dark"><img id="darkPreview" alt="暗い背景での候補プレビュー"><span id="darkEmpty">Dark</span></div></div>
+</section>
+
+<section id="qaPanel" class="panel" hidden>
+<h2>03 / Deterministic QA</h2>
+<p id="qaSummary" class="status"></p><div id="metrics" class="metrics"></div>
+<ul id="findings"></ul><p id="checksum" class="notice"></p>
+<div class="actions"><button id="approve" disabled>このSHA-256の候補を承認</button><button id="reject" class="danger" disabled>この候補を却下</button></div>
+<p class="notice">承認はこの候補の正確なSHA-256にだけ結び付く。ファイルを編集・再書き出しした場合は別候補として再検査が必要。承認しても本番素材へのコピー、manifest更新、Service Worker変更は行わない。</p>
+</section>
+
+<section class="panel">
+<h2>04 / Review ledger</h2>
+<p class="notice">保存されるのはファイル名・用途・出所・寸法・SHA-256・QA結果・審査状態だけ。画像バイナリは保存しない。ブラウザのサイトデータ消去で台帳も消えるため、必要ならJSONを書き出して保管すること。</p>
+<div class="actions"><button id="export" class="secondary" type="button">台帳JSONを書き出す</button><button id="clearLedger" class="secondary" type="button">この端末の台帳を消去</button></div>
+<div style="overflow-x:auto"><table><thead><tr><th>Asset ID / ファイル</th><th>使用先</th><th>SHA-256</th><th>状態</th><th>審査日時</th></tr></thead><tbody id="ledger"><tr><td colspan="5">まだ候補はありません。</td></tr></tbody></table></div>
+</section>
+<p class="notice">このツールはローカルレビュー専用。自動生成API・外部送信・本番配置・自動承認・自動マージ機能は持たない。</p>
+</main>
+<script src="../../src/ai-image-studio/pixel-qa.js"></script>
+<script src="../../src/ai-image-studio/review-workflow.js"></script>
+<script>
+(() => {
+  'use strict';
+  const MAX_BYTES = 8 * 1024 * 1024;
+  const MAX_PIXELS = 40_000_000;
+  const STORE_KEY = 'aster-image-studio-review-ledger-v1';
+  const $ = id => document.getElementById(id);
+  let selectedFile = null;
+  let currentRecord = null;
+  let previewUrl = null;
+  let memoryLedger = [];
+
+  function readLedger() {
+    try {
+      const value = JSON.parse(localStorage.getItem(STORE_KEY) || '[]');
+      return Array.isArray(value) ? value.filter(item => item && item.schemaVersion === 1) : [];
+    } catch (_) { return memoryLedger; }
+  }
+  function writeLedger(items) {
+    memoryLedger = items;
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(items)); return true; }
+    catch (_) { return false; }
+  }
+  function setMessage(message, error = false) {
+    $('message').textContent = message;
+    $('message').className = error ? 'notice error' : 'notice';
+  }
+  function updateLedger(record) {
+    const items = readLedger();
+    const index = items.findIndex(item => item.assetId === record.assetId && item.sha256 === record.sha256);
+    if (index >= 0) items[index] = record; else items.unshift(record);
+    writeLedger(items);
+    renderLedger();
+  }
+  function renderLedger() {
+    const items = readLedger();
+    const body = $('ledger');
+    if (!items.length) { body.innerHTML = '<tr><td colspan="5">まだ候補はありません。</td></tr>'; return; }
+    body.replaceChildren(...items.slice(0, 100).map(item => {
+      const tr = document.createElement('tr');
+      const cells = [
+        item.assetId + ' / ' + item.filename,
+        item.intendedSurface,
+        item.sha256,
+        item.status,
+        item.reviewedAt || '未審査'
+      ];
+      cells.forEach((value, index) => {
+        const td = document.createElement('td');
+        td.textContent = value;
+        if (index === 2) { const code = document.createElement('code'); code.textContent = value; td.replaceChildren(code); }
+        tr.append(td);
+      });
+      return tr;
+    }));
+  }
+  function clearPreview() {
+    if (previewUrl) URL.revokeObjectURL(previewUrl);
+    previewUrl = null;
+    $('lightPreview').removeAttribute('src'); $('darkPreview').removeAttribute('src');
+    $('previewPanel').hidden = true; $('qaPanel').hidden = true;
+  }
+  async function sha256(file) {
+    const bytes = await file.arrayBuffer();
+    const digest = await crypto.subtle.digest('SHA-256', bytes);
+    return [...new Uint8Array(digest)].map(value => value.toString(16).padStart(2, '0')).join('');
+  }
+  async function inspect() {
+    const file = selectedFile;
+    currentRecord = null;
+    $('approve').disabled = true; $('reject').disabled = true;
+    $('qaPanel').hidden = true;
+    if (!file) return;
+    if (file.size < 1 || file.size > MAX_BYTES) { setMessage('ファイルサイズが不正、または8 MiBを超えている。', true); return; }
+    if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type)) { setMessage('PNG・JPEG・WebPだけを選択できる。', true); return; }
+    if (!crypto.subtle || typeof createImageBitmap !== 'function' || !window.ASTERImageStudioPixelQA || !window.ASTERImageStudioReviewWorkflow) {
+      setMessage('このブラウザでは必要なローカル検査機能を利用できない。', true); return;
+    }
+    $('inspect').disabled = true;
+    setMessage('端末内でデコード・SHA-256・透過画素を検査中…');
+    let bitmap;
+    try {
+      bitmap = await createImageBitmap(file);
+      if (bitmap.width < 1 || bitmap.height < 1 || bitmap.width * bitmap.height > MAX_PIXELS) throw new Error('40 megapixelsを超える画像は検査できない。');
+      const canvas = document.createElement('canvas');
+      canvas.width = bitmap.width; canvas.height = bitmap.height;
+      const context = canvas.getContext('2d', { willReadFrequently: true });
+      if (!context) throw new Error('Canvas 2Dを利用できない。');
+      context.clearRect(0, 0, canvas.width, canvas.height);
+      context.drawImage(bitmap, 0, 0);
+      const pixels = context.getImageData(0, 0, canvas.width, canvas.height).data;
+      const qa = window.ASTERImageStudioPixelQA.analyzeDecodedRgba({
+        width: bitmap.width, height: bitmap.height, data: pixels,
+        requireTransparency: $('transparency').value === 'yes',
+        safeMarginRatio: 0.04, maxPixels: MAX_PIXELS
+      });
+      const checksum = await sha256(file);
+      if (previewUrl) URL.revokeObjectURL(previewUrl);
+      previewUrl = URL.createObjectURL(file);
+      $('lightPreview').src = previewUrl; $('darkPreview').src = previewUrl;
+      $('lightEmpty').hidden = true; $('darkEmpty').hidden = true; $('previewPanel').hidden = false;
+      const result = window.ASTERImageStudioReviewWorkflow.createReviewRecord({
+        assetId: $('assetId').value.trim(), category: $('category').value,
+        intendedSurface: $('surface').value, filename: file.name, sha256: checksum,
+        source: $('source').value, byteLength: file.size, width: bitmap.width, height: bitmap.height,
+        qa: { transparentPixels: qa.transparentPixels, transparentRatio: qa.transparentRatio, safeMargins: qa.safeMargins, findings: qa.findings }
+      });
+      if (!result.valid) throw new Error('入力を確認してね：' + result.errors.join(', '));
+      currentRecord = result.record;
+      const metrics = [
+        ['画像サイズ', bitmap.width + ' × ' + bitmap.height],
+        ['容量', (file.size / 1024).toFixed(1) + ' KiB'],
+        ['透明画素率', (qa.transparentRatio * 100).toFixed(2) + '%'],
+        ['安全余白', qa.safeMargins ? '基準内' : '要確認']
+      ];
+      $('metrics').replaceChildren(...metrics.map(([name, value]) => {
+        const item = document.createElement('div'); item.className = 'metric';
+        const b = document.createElement('b'); b.textContent = value;
+        const span = document.createElement('span'); span.textContent = name;
+        item.append(b, span); return item;
+      }));
+      $('qaSummary').textContent = qa.findings.length ? '自動検査で確認事項あり。目視レビューが必要。' : '自動検査上の警告なし。目視レビューは必須。';
+      $('findings').replaceChildren(...qa.findings.map(finding => {
+        const li = document.createElement('li');
+        li.textContent = finding.code + ' (' + finding.severity + ')'; return li;
+      }));
+      $('checksum').textContent = 'SHA-256: ' + checksum;
+      $('qaPanel').hidden = false;
+      $('approve').disabled = false; $('reject').disabled = false;
+      setMessage('検査完了。画像は送信されず、まだ承認もされていない。');
+    } catch (error) {
+      setMessage(error && error.message ? error.message : '候補を検査できなかった。', true);
+      clearPreview();
+    } finally {
+      if (bitmap) bitmap.close();
+      $('inspect').disabled = false;
+    }
+  }
+  function decide(decision) {
+    if (!currentRecord) return;
+    const result = window.ASTERImageStudioReviewWorkflow.decideReviewRecord(currentRecord, decision, currentRecord.sha256);
+    if (!result.valid) { setMessage('審査状態を更新できなかった：' + result.error, true); return; }
+    currentRecord = result.record;
+    updateLedger(currentRecord);
+    $('approve').disabled = true; $('reject').disabled = true;
+    $('qaSummary').textContent = decision === 'approved' ? 'このSHA-256の候補を承認した。' : 'この候補を却下した。';
+    $('qaSummary').className = decision === 'approved' ? 'status ok' : 'status error';
+    setMessage(decision === 'approved' ? '候補を承認台帳に記録した。ファイルは本番配置されていない。' : '却下を台帳に記録した。');
+  }
+  $('file').addEventListener('change', () => {
+    selectedFile = $('file').files && $('file').files[0] || null;
+    clearPreview(); currentRecord = null;
+    $('inspect').disabled = !selectedFile;
+    setMessage(selectedFile ? 'ファイルを選択したよ。入力情報を確認して検査してね。' : '画像を選ぶと、ファイル情報とプレビューを準備できるよ。');
+  });
+  $('inspect').addEventListener('click', inspect);
+  $('approve').addEventListener('click', () => decide('approved'));
+  $('reject').addEventListener('click', () => decide('rejected'));
+  $('clear').addEventListener('click', () => {
+    selectedFile = null; currentRecord = null; $('file').value = ''; $('inspect').disabled = true;
+    clearPreview(); setMessage('選択をクリアした。台帳は保持されている。');
+  });
+  $('export').addEventListener('click', () => {
+    const blob = new Blob([JSON.stringify({ schemaVersion: 1, exportedAt: new Date().toISOString(), records: readLedger() }, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob); const link = document.createElement('a');
+    link.href = url; link.download = 'aster-image-review-ledger.json'; link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  });
+  $('clearLedger').addEventListener('click', () => {
+    if (!confirm('このブラウザに保存した審査台帳を削除する？')) return;
+    writeLedger([]); renderLedger(); setMessage('この端末の審査台帳を消去した。');
+  });
+  renderLedger();
+})();
+</script>
+</body>
+</html>
