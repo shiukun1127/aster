@@ -37,7 +37,7 @@ test('study record survives a full browser reload', async ({ page }) => {
   expect(storedBeforeReload.records).toHaveLength(1);
   expect(storedBeforeReload.records[0].minutes).toBe(45);
 
-  await page.reload();
+  await page.reload({ waitUntil: 'domcontentloaded' });
   await page.evaluate(() => go('record'));
   await expect(page.locator('#recordList')).toContainText('ブラウザ回帰テスト');
   const storedAfterReload = await page.evaluate(() => JSON.parse(localStorage.getItem('aster-data-v1')));
@@ -59,7 +59,7 @@ test('JSON backup exports and restores a saved study record', async ({ page }) =
   expect(backup.records[0].content).toBe('バックアップ往復テスト');
 
   await page.evaluate(() => localStorage.removeItem('aster-data-v1'));
-  await page.reload();
+  await page.reload({ waitUntil: 'domcontentloaded' });
   await page.evaluate(() => go('settings'));
   page.once('dialog', dialog => dialog.accept());
   await page.locator('#importFile').setInputFiles(backupPath);
