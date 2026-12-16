@@ -48,7 +48,7 @@ test('closing the story reader early does not mark an episode completed', () => 
   const close = html.match(/function closeStory\(e,completed=false\)\{[\s\S]*?\n/);
   assert.ok(close, 'story reader close handler must exist');
   assert.match(close[0], /if\(!completed\|\|!id\)return/);
-  assert.doesNotMatch(close[0], /markCompanionEpisodeCompleted/);
+  assert.ok(close[0].indexOf('if(!completed||!id)return') < close[0].indexOf('markCompanionEpisodeCompleted'));
 });
 
 test('the explicit reader-end action commits completion with rollback on save failure', () => {
