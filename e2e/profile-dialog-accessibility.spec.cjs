@@ -22,6 +22,14 @@ test.beforeEach(async ({ page }) => {
         minutes: 600,
         difficulty: 'normal',
         companions: ['lilia']
+      }, {
+        id: 'profile-other-companion',
+        date,
+        subject: '英語',
+        content: 'カイルの学習記録',
+        minutes: 120,
+        difficulty: 'normal',
+        companions: ['kael']
       }]
     }));
   });
@@ -83,7 +91,31 @@ test('profile and story dialogs trap focus, restore focus, and share episode rea
   await expect(storyDialog).toBeHidden();
   await expect(profileClose).toBeFocused();
 
+  await page.locator('#profileModal [data-tab="records"]').click();
+  await expect(page.locator('#profileDetails')).toContainText('プロフィール回帰テスト');
+  await expect(page.locator('#profileDetails')).not.toContainText('カイルの学習記録');
+
   await page.keyboard.press('Escape');
   await expect(page.locator('#profileModal')).toBeHidden();
   await expect(opener).toBeFocused();
+});
+
+test('favorites remain independent from the three-person party and home leader', async ({ page }) => {
+  await page.goto('/');
+  const state = await page.evaluate(() => {
+    profileSelectCompanion('kael');
+    profileToggleFavorite();
+    togglePartyMember('kael');
+    togglePartyMember('nagi');
+    togglePartyMember('theo'); // rejected: the party is already full
+    chooseCompanion('theo'); // rejected: not a party member
+    chooseCompanion('kael');
+    togglePartyMember('kael'); // removing the leader selects a remaining member
+    togglePartyMember('lilia');
+    togglePartyMember('nagi'); // rejected: the party must retain one member
+    return JSON.parse(localStorage.getItem('aster-data-v1'));
+  });
+  expect(state.companionFavorites).toEqual(['kael']);
+  expect(state.partyMembers).toEqual(['nagi']);
+  expect(state.favoriteCompanion).toBe('nagi');
 });
