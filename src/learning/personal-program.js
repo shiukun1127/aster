@@ -383,7 +383,74 @@ function getPersonalProgramWeekView({ program, weekNumber, completedTaskIds = []
 }
 
 
-const api = { buildPersonalProgram, summarizePersonalProgramProgress, createApprovedStudyTaskDrafts, getPersonalProgramWeekView, isIsoDate, shiftIsoDate };
+
+
+/**
+ * Recommend a gentle next-week adjustment from one completed program week.
+ * Suggestions are previews only: no schedule, task, EXP, or persistence writes.
+ * Rest/light days are excluded from the evidence; at least four scheduled
+ * tasks per goal are required before suggesting a change.
+ */
+function recommendPersonalProgramAdjustments({ program, weekNumber, completedTaskIds = [] } = {}) {
+  const week = getPersonalProgramWeekView({ program, weekNumber, completedTaskIds });
+  if (!week.valid) return week;
+
+  const byGoal = new Map();
+  for (const day of week.days) {
+    // Rest and light days are neutral and contribute no negative evidence.
+    if (day.kind !== 'active') continue;
+    for (const task of day.tasks) {
+      if (!task.goalId) continue;
+      const row = byGoal.get(task.goalId) || {
+        goalId: task.goalId, title: task.title, category: task.category,
+        plannedTasks: 0, completedTasks: 0, plannedMinutes: 0
+      };
+      row.plannedTasks += 1;
+      row.completedTasks += task.done ? 1 : 0;
+      row.plannedMinutes += task.plannedMinutes;
+      byGoal.set(task.goalId, row);
+    }
+  }
+
+  const recommendations = [...byGoal.values()].map(row => {
+    const completionRate = row.plannedTasks
+      ? Math.round(row.completedTasks / row.plannedTasks * 100) : 0;
+    const averageMinutes = row.plannedTasks
+      ? Math.round(row.plannedMinutes / row.plannedTasks) : 0;
+    let action = 'maintain';
+    let suggestedMinutes = averageMinutes;
+    let reason = '今週の記録をもう少し集めてから調整するよ。';
+
+    if (row.plannedTasks < 4) {
+      action = 'gather-evidence';
+      reason = '予定数が4回未満なので、負担を決めつけず次週も様子を見るよ。';
+    } else if (completionRate >= 85) {
+      action = 'increase';
+      suggestedMinutes = averageMinutes + Math.max(1, Math.min(5, Math.round(averageMinutes * 0.1)));
+      reason = '予定の85%以上に取り組めたので、次週は少しだけ上げる案。';
+    } else if (completionRate < 40) {
+      action = 'reduce';
+      suggestedMinutes = Math.max(1, averageMinutes - Math.max(1, Math.min(5, Math.round(averageMinutes * 0.1))));
+      reason = '予定の40%未満だったので、次週は続けやすい量に下げる案。';
+    }
+
+    return {
+      goalId: row.goalId, title: row.title, category: row.category,
+      plannedTasks: row.plannedTasks, completedTasks: row.completedTasks,
+      completionRate, averageMinutes, action, suggestedMinutes, reason
+    };
+  });
+
+  return {
+    valid: true,
+    previewOnly: true,
+    requiresUserConfirmation: true,
+    weekNumber,
+    recommendations,
+    note: 'これは提案のみ。予定は自動変更されず、休息日や軽めの日は未達として扱わない。'
+  };
+}
+\nconst api = { buildPersonalProgram, summarizePersonalProgramProgress, createApprovedStudyTaskDrafts, getPersonalProgramWeekView, recommendPersonalProgramAdjustments, isIsoDate, shiftIsoDate };
 if (typeof module === 'object' && module && module.exports) module.exports = api;
 if (typeof globalThis !== 'undefined') {
   const aster = globalThis.ASTER || (globalThis.ASTER = {});
