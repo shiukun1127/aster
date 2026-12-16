@@ -10,15 +10,19 @@ test.beforeEach(async ({ page }) => {
     monday.setDate(monday.getDate() - ((monday.getDay() + 6) % 7));
     const mondayDate = iso(monday);
     const todayDate = iso(today);
+    const sunday = new Date(monday);
+    sunday.setDate(sunday.getDate() + 6);
+    const records = [
+      { id: 'weekly-math', date: mondayDate, subject: '数学', content: '週間ログ検証', minutes: 40 },
+      { id: 'weekly-history', date: todayDate, subject: '日本史', content: '週間ログ検証', minutes: 35 }
+    ];
+    const tomorrow = new Date(today);
+    tomorrow.setDate(tomorrow.getDate() + 1);
+    if (tomorrow <= sunday) records.push({ id: 'weekly-future', date: iso(tomorrow), subject: '倫理', content: '未来日の記録は集計しない', minutes: 90 });
 
     localStorage.setItem('aster-tutorial-complete', '1');
     localStorage.setItem('aster-tutorial-seen', '1');
-    localStorage.setItem('aster-data-v1', JSON.stringify({
-      records: [
-        { id: 'weekly-math', date: mondayDate, subject: '数学', content: '週間ログ検証', minutes: 40 },
-        { id: 'weekly-history', date: todayDate, subject: '日本史', content: '週間ログ検証', minutes: 35 }
-      ]
-    }));
+    localStorage.setItem('aster-data-v1', JSON.stringify({ records }));
   });
 });
 
