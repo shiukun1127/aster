@@ -1,0 +1,97 @@
+'use strict';
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+
+function has(pattern, message) {
+  assert.match(html, pattern, message);
+}
+
+test('portrait home shortcuts route to existing ASTER destinations', () => {
+  has(/class="home-mobile-actions"/, 'mobile shortcut group exists');
+  has(/onclick="go\('party'\)"/, 'companion shortcut routes to party');
+  has(/onclick="startCampfireScene\(\)"/, 'story shortcut opens the playable scene');
+  has(/onclick="go\('record'\)"/, 'study shortcut routes to the record page');
+});
+
+test('home does not render the global navigation over its own illustrated navigation', () => {
+  has(/body:has\(#home\.active\) \.aster-image-nav\{display:none!important\}/,
+    'global navigation is hidden while the dedicated home navigation is active');
+  has(/<nav class="aster-v4-bottom" aria-label="メインメニュー">/,
+    'home keeps its own illustrated navigation');
+  has(/<nav class="nav aster-image-nav" aria-label="メインナビゲーション">/,
+    'other pages keep the global navigation');
+});
+
+test('global navigation keeps all six primary mobile destinations', () => {
+  for (const page of ['home', 'party', 'record', 'quest', 'map', 'shop']) {
+    has(new RegExp('data-page="' + page + '"'), page + ' navigation entry exists');
+  }
+});
+
+test('mobile companion roster and profile use responsive surfaces', () => {
+  has(/\.party-grid\{grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/,
+    'companion cards use a two-column mobile grid');
+  has(/\.profile-sheet\{width:100%;max-height:94dvh/,
+    'profile sheet fits the mobile viewport');
+  has(/env\(safe-area-inset-bottom\)/,
+    'mobile surfaces respect the bottom safe area');
+});
+
+test('talking to a companion opens the illustrated conversation sheet', () => {
+  has(/id="companionDialogueModal"/, 'conversation dialog exists');
+  has(/function showCompanionDialogue\(ch,line,bond\)/, 'conversation presenter exists');
+  has(/function talkCompanion\(id\)[\s\S]*?showCompanionDialogue\(ch,line,bond\)/,
+    'existing companion dialogue is presented in the conversation UI');
+  has(/id="companionDialoguePortrait"/, 'conversation includes the character portrait');
+  has(/id="companionDialogueBond"/, 'conversation includes bond level');
+});
+
+test('conversation and story sheets can be dismissed accessibly', () => {
+  has(/function closeCompanionDialogue\(event\)/, 'conversation close handler exists');
+  has(/event\.key==='Escape'.*closeCompanionDialogue\(\)/, 'conversation supports Escape dismissal');
+  has(/aria-modal="true" aria-labelledby="companionDialogueName"/,
+    'conversation declares modal semantics');
+  has(/aria-modal="true" aria-labelledby="campfireTitle"/,
+    'campfire story declares modal semantics');
+});
+
+test('quest, study, and story surfaces have compact-screen rules', () => {
+  has(/#quest>\.section h2/, 'quest heading has a mobile treatment');
+  has(/\.timer-controls\{display:grid;grid-template-columns:1fr 1fr;/, 'timer actions reflow for mobile');
+  has(/\.story-book\{width:100%;max-height:91dvh/,
+    'story book becomes a mobile bottom sheet');
+  has(/\.campfire-card\{width:100%;max-height:92dvh/,
+    'playable campfire scene becomes a mobile bottom sheet');
+});
+
+test('reduced-motion preferences are respected', () => {
+  has(/@media\(prefers-reduced-motion:reduce\)/,
+    'reduced-motion media query exists');
+});
+
+test('claiming a quest opens an accessible reward celebration after saving', () => {
+  has(/id="questRewardModal" role="presentation"/, 'quest reward backdrop exists');
+  has(/role="dialog" aria-modal="true" aria-labelledby="questRewardTitle"/,
+    'reward celebration exposes accessible dialog semantics');
+  has(/id="questRewardExp"/, 'reward shows experience gained');
+  has(/id="questRewardCoins"/, 'reward shows coins gained');
+  has(/function showQuestReward\(exp,coins\)/, 'reward presenter exists');
+  has(/function questClaim\(key,q\)[\s\S]*?if\(!save\(\)\)\{db=JSON\.parse\(previous\);return\}render\(\);showQuestReward\(q\.exp,q\.coins\)/,
+    'celebration only opens after the existing save succeeds');
+  has(/function closeQuestReward\(event\)/, 'reward dialog can be dismissed');
+  has(/event\.key==='Escape'.*closeQuestReward\(\)/, 'reward dialog supports Escape dismissal');
+});
+
+test('quest reward celebration respects mobile safe areas and reduced motion', () => {
+  has(/\.quest-reward-backdrop\{align-items:end;padding:0\}/,
+    'reward becomes a bottom sheet on mobile');
+  has(/calc\(20px \+ env\(safe-area-inset-bottom\)\)/,
+    'reward close action clears the iPhone home indicator');
+  has(/@media\(prefers-reduced-motion:reduce\)\{\.quest-reward-backdrop,\.quest-reward-card\{transition:none\}/,
+    'reward animation respects reduced-motion preferences');
+});
