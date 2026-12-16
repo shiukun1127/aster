@@ -30,7 +30,13 @@ test('counts transparent, semi-transparent and opaque pixels separately', () => 
   assert.equal(result.transparentRatio, 0.25);
 });
 
-test('accepts the Uint8ClampedArray returned by browser Canvas ImageData', () => {\n  const data = new Uint8ClampedArray(rgba(2, 2));\n  const result = analyzeDecodedRgba({ width: 2, height: 2, data });\n  assert.equal(result.opaquePixels, 4);\n});\n\ntest('finds visible-content bounds and accepts the configured safe margin', () => {
+test('accepts the Uint8ClampedArray returned by browser Canvas ImageData', () => {
+  const data = new Uint8ClampedArray(rgba(2, 2));
+  const result = analyzeDecodedRgba({ width: 2, height: 2, data });
+  assert.equal(result.opaquePixels, 4);
+});
+
+test('finds visible-content bounds and accepts the configured safe margin', () => {
   const width = 100;
   const height = 100;
   const data = rgba(width, height, 0);
@@ -82,7 +88,9 @@ test('reports an empty decoded image without inventing visible bounds', () => {
 
 test('does not auto-approve a candidate even when deterministic checks pass', () => {
   const data = rgba(10, 10, 0);
-  for (let y = 2; y < 8; y++) for (let x = 2; x < 8; x++) paint(data, 10, x, y, 255);
+  for (let y = 2; y < 8; y++) {
+    for (let x = 2; x < 8; x++) paint(data, 10, x, y, 255);
+  }
   const result = analyzeDecodedRgba({ width: 10, height: 10, data, requireTransparency: true });
   assert.equal(result.reviewStatus, 'qa-pending');
   assert.equal(result.humanReviewRequired, true);
