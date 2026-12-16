@@ -903,6 +903,12 @@ body:has(#home.active) .top,body:has(#home.active) .footer,body:has(#home.active
 .map-region-footer small{color:#b6c1d3;font-size:10px}
 .map-region-footer button{flex:0 0 auto}
 @media(max-width:420px){.map-region-detail{padding:13px}.map-region-detail h3{font-size:18px}.map-region-footer{align-items:stretch;flex-direction:column}.map-region-footer button{width:100%}}
+
+/* Profile scene layer: keep the environment independent from character foreground art. */
+.profile-portrait{isolation:isolate;background-image:url('./assets/profile-scenes/archive-ambient.svg'),radial-gradient(circle at 50% 30%,var(--portrait),#182434 78%);background-size:cover,auto;background-position:center;background-repeat:no-repeat}
+.profile-portrait:before{content:"";position:absolute;inset:0;z-index:0;background:linear-gradient(180deg,#080d1810 0%,transparent 48%,#080d18a8 100%);pointer-events:none}
+.profile-portrait .character-art-image{position:relative;z-index:1;width:100%;height:100%;max-width:100%;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 12px 22px #050914bb)}
+.profile-portrait svg{position:relative;z-index:1;filter:drop-shadow(0 12px 22px #050914bb)}
 </style></head>
 <body><main class="shell">
 <header class="top"><div><div class="brand">ASTER</div><div class="eyebrow">受験の旅路 / 2027</div></div><button class="iconbtn" onclick="go('settings')" aria-label="設定">⚙</button></header>
