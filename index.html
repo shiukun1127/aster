@@ -874,6 +874,9 @@ body:has(#home.active) .top,body:has(#home.active) .footer,body:has(#home.active
  .profile-tabs button{font-size:9px}
  .profile-action-button{font-size:8px}
 }
+/* Hidden modal backdrops must leave the accessibility tree when closed. */
+.profile-backdrop:not(.show),.story-backdrop:not(.show){visibility:hidden}
+.profile-backdrop.show,.story-backdrop.show{visibility:visible}
 </style></head>
 <body><main class="shell">
 <header class="top"><div><div class="brand">ASTER</div><div class="eyebrow">受験の旅路 / 2027</div></div><button class="iconbtn" onclick="go('settings')" aria-label="設定">⚙</button></header>
@@ -1893,5 +1896,5 @@ document.addEventListener('keydown',event=>{
  const first=items[0],last=items[items.length-1];
  if(event.shiftKey&&(document.activeElement===first||!dialog.contains(document.activeElement))){event.preventDefault();last.focus()}
  else if(!event.shiftKey&&(document.activeElement===last||!dialog.contains(document.activeElement))){event.preventDefault();first.focus()}
-},true);
+});
 </script></body></html>
