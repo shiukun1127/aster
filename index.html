@@ -987,6 +987,25 @@ body:has(#home.active) .top,body:has(#home.active) .footer,body:has(#home.active
 }
 @media(prefers-reduced-motion:reduce){.companion-dialogue-backdrop{transition:none}}
 
+
+/* Interactive world map */
+.map-node{cursor:pointer;transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease}
+.map-node:hover{transform:translateX(3px)}
+.map-node:focus-visible{outline:2px solid #f1d18b;outline-offset:3px}
+.map-node.selected{border-color:#e4c47d;box-shadow:0 0 0 2px #e4c47d33,0 8px 24px #0004}
+.map-node.locked{cursor:default}
+.map-region-detail{position:relative;overflow:hidden;margin:14px 0;padding:16px;border:1px solid #8b7958;border-radius:17px;background:radial-gradient(circle at 100% 0,#4c4260aa,transparent 45%),linear-gradient(135deg,#222d3d,#151e2e)}
+.map-region-detail:before{content:"";position:absolute;inset:0 auto 0 0;width:3px;background:linear-gradient(#e8ce91,#8d78c4)}
+.map-region-kicker{font-size:9px;letter-spacing:.18em;color:#d5bd84}
+.map-region-detail h3{margin:5px 0 7px;color:#f4e4c2;font:600 20px Georgia,serif}
+.map-region-detail p{margin:0;color:#c0cada;font-size:12px;line-height:1.8}
+.map-region-meta{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.map-region-meta span{padding:5px 8px;border:1px solid #52617a;border-radius:999px;color:#d8e0ef;font-size:10px}
+.map-region-footer{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:13px}
+.map-region-footer small{color:#b6c1d3;font-size:10px}
+.map-region-footer button{flex:0 0 auto}
+@media(max-width:420px){.map-region-detail{padding:13px}.map-region-detail h3{font-size:18px}.map-region-footer{align-items:stretch;flex-direction:column}.map-region-footer button{width:100%}}
+
 </style></head>
 <body><main class="shell">
 <header class="top"><div><div class="brand">ASTER</div><div class="eyebrow">受験の旅路 / 2027</div></div><button class="iconbtn" onclick="go('settings')" aria-label="設定">⚙</button></header>
@@ -1162,13 +1181,20 @@ body:has(#home.active) .top,body:has(#home.active) .footer,body:has(#home.active
 <div class="map-intro"><div><small>現在の冒険者レベル</small><b>LV. <span id="mapLevel">1</span></b></div><div><small>旅で重ねた時間</small><b id="journeyHours">0h</b></div></div>
 <div class="world-map">
  <div class="map-route"></div>
- <div class="map-node active" id="stage0"><span class="node-icon">⌂</span><div><small>AREA 01 · THE BEGINNING</small><b>はじまりの村</b><p>学習の習慣を育てる場所。毎日の記録が旅の最初の一歩。</p><em>最初の一歩を踏み出そう</em></div><span class="node-state">START</span></div>
- <div class="map-node" id="stage1"><span class="node-icon">♧</span><div><small>AREA 02 · FOREST OF KNOWLEDGE</small><b>知識の森</b><p>7つの科目を巡り、知識のかけらを集める。</p><em>累計 10時間で道がひらく</em></div><span class="node-state">LOCKED</span></div>
- <div class="map-node" id="stage2"><span class="node-icon">⌘</span><div><small>AREA 03 · STARLIGHT PLAINS</small><b>星明かりの平原</b><p>毎日の修行を積み、共通テストへの力を蓄える。</p><em>累計 30時間で道がひらく</em></div><span class="node-state">LOCKED</span></div>
- <div class="map-node boss-node" id="stage3"><span class="node-icon">⚔</span><div><small>GREAT TRIAL · 2027.01.16</small><b>共通テストの門</b><p>これまでの積み重ねをぶつける大きな試練。</p><em>本番の日に挑戦</em></div><span class="node-state">FUTURE</span></div>
- <div class="map-node" id="stage4"><span class="node-icon">♜</span><div><small>AREA 04 · MOUNTAIN OF TRIALS</small><b>試練の山脈</b><p>北大二次に向けて、思考と表現を磨く。</p><em>共通テスト後に旅は続く</em></div><span class="node-state">FUTURE</span></div>
- <div class="map-node boss-node final-node" id="stage5"><span class="node-icon">★</span><div><small>FINAL DESTINATION · 2027.02.27</small><b>北の星、北海道大学</b><p>長い旅の先にある、君自身が選んだ目的地。</p><em>FINAL DESTINATION</em></div><span class="node-state">FUTURE</span></div>
+ <div class="map-node active" id="stage0" role="button" tabindex="0" aria-label="エリアを選択" onclick="selectMapStage('stage0')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();selectMapStage('stage0')}"><span class="node-icon">⌂</span><div><small>AREA 01 · THE BEGINNING</small><b>はじまりの村</b><p>学習の習慣を育てる場所。毎日の記録が旅の最初の一歩。</p><em>最初の一歩を踏み出そう</em></div><span class="node-state">START</span></div>
+ <div class="map-node" id="stage1" role="button" tabindex="0" aria-label="エリアを選択" onclick="selectMapStage('stage1')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();selectMapStage('stage1')}"><span class="node-icon">♧</span><div><small>AREA 02 · FOREST OF KNOWLEDGE</small><b>知識の森</b><p>7つの科目を巡り、知識のかけらを集める。</p><em>累計 10時間で道がひらく</em></div><span class="node-state">LOCKED</span></div>
+ <div class="map-node" id="stage2" role="button" tabindex="0" aria-label="エリアを選択" onclick="selectMapStage('stage2')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();selectMapStage('stage2')}"><span class="node-icon">⌘</span><div><small>AREA 03 · STARLIGHT PLAINS</small><b>星明かりの平原</b><p>毎日の修行を積み、共通テストへの力を蓄える。</p><em>累計 30時間で道がひらく</em></div><span class="node-state">LOCKED</span></div>
+ <div class="map-node boss-node" id="stage3" role="button" tabindex="0" aria-label="エリアを選択" onclick="selectMapStage('stage3')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();selectMapStage('stage3')}"><span class="node-icon">⚔</span><div><small>GREAT TRIAL · 2027.01.16</small><b>共通テストの門</b><p>これまでの積み重ねをぶつける大きな試練。</p><em>本番の日に挑戦</em></div><span class="node-state">FUTURE</span></div>
+ <div class="map-node" id="stage4" role="button" tabindex="0" aria-label="エリアを選択" onclick="selectMapStage('stage4')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();selectMapStage('stage4')}"><span class="node-icon">♜</span><div><small>AREA 04 · MOUNTAIN OF TRIALS</small><b>試練の山脈</b><p>北大二次に向けて、思考と表現を磨く。</p><em>共通テスト後に旅は続く</em></div><span class="node-state">FUTURE</span></div>
+ <div class="map-node boss-node final-node" id="stage5" role="button" tabindex="0" aria-label="エリアを選択" onclick="selectMapStage('stage5')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();selectMapStage('stage5')}"><span class="node-icon">★</span><div><small>FINAL DESTINATION · 2027.02.27</small><b>北の星、北海道大学</b><p>長い旅の先にある、君自身が選んだ目的地。</p><em>FINAL DESTINATION</em></div><span class="node-state">FUTURE</span></div>
 </div>
+<article class="map-region-detail" id="mapRegionDetail" aria-live="polite">
+ <div class="map-region-kicker" id="mapRegionKicker">SELECTED REGION</div>
+ <h3 id="mapRegionTitle">はじまりの村</h3>
+ <p id="mapRegionDescription">旅の最初の拠点。今日の小さな一歩をここから記録しよう。</p>
+ <div class="map-region-meta"><span id="mapRegionState">CURRENT AREA</span><span id="mapRegionProgress">学習記録 0件</span><span id="mapRegionSubjects">科目 0 / 7</span></div>
+ <div class="map-region-footer"><small id="mapRegionHint">このエリアの案内を選択中</small><button class="secondary" id="mapRegionAction" type="button" onclick="openSelectedMapStage()">このエリアへ進む ↗</button></div>
+</article>
 <div class="panel map-reward"><h3>旅の記録</h3><div class="big" id="mapProgressText">0 / 50時間</div><div class="bar"><i id="journeyBar" style="width:0%"></i></div><p class="notice">休む日があっても冒険は失敗にならない。積み上げた経験は消えないよ。</p></div>
 <div class="section"><h2>ASTER CHRONICLE</h2><span class="pill">旅の物語</span></div><div id="storyChapters" class="story-chapters"></div><div class="section"><h2>宝箱の探索</h2><span class="pill">累計修行の節目</span></div><div class="treasure-grid" id="treasureGrid"></div><div class="panel map-reward"><h3>次に解放されるもの</h3><div id="nextUnlock" class="small">最初の冒険を記録しよう。</div></div>
 </section><section id="achievements" class="page"><div class="section"><h2>実績・勲章</h2><span class="pill">コレクション</span></div><div id="achievementSummary" class="small" style="margin:0 0 10px"></div><div id="achievementList" class="list"></div></section>
@@ -1758,7 +1784,30 @@ renderBossStrategy();renderMockTrend();renderMockTargets();
 let analysis=document.getElementById('bossAnalysis'),latest=db.bosses.slice().sort((a,b)=>b.date.localeCompare(a.date))[0];
 if(analysis){let entries=latest?Object.entries(latest.subjectScores||{}):[];analysis.innerHTML=entries.length?entries.map(([s,v])=>{let pct=Math.min(100,Math.max(0,Number(v)));return '<div class="analysis-row"><b>'+esc(s)+'</b><div class="analysis-track"><i style="width:'+pct+'%"></i></div><b>'+pct+'%</b></div>'}).join(''):'<div class="empty">模試登録時に科目別得点を入れると、ここに最新結果の一覧が出るよ。</div>'}
 document.getElementById('bossList').innerHTML=db.bosses.slice().sort((a,b)=>b.date.localeCompare(a.date)).map(b=>'<div class="item"><div class="itemtop"><div><b>'+esc(b.name)+'</b><div class="small">'+b.date+' · '+esc(b.judge||'判定なし')+'</div></div><div class="score">'+b.score+'<span class="small"> / '+b.full+'</span></div></div><div class="bar"><i style="width:'+b.score/b.full*100+'%"></i></div><div class="small">'+Math.round(b.score/b.full*100)+'% · '+esc(b.memo||'')+'</div><div class="itemactions"><button class="secondary danger" data-action="deleteBoss" data-id="'+esc(b.id)+'">削除</button></div></div>').join('')||'<div class="empty">まだボス戦の記録がありません</div>'}
-function renderMap(){let hours=total()/60,l=levelInfo(),toCommon=dayDiff('2027-01-16'),toHokudai=dayDiff('2027-02-27');let open=[true,hours>=10,hours>=30,toCommon<=0,toCommon<0,toHokudai<=0];let current=[hours<10,hours>=10&&hours<30,hours>=30&&toCommon>0,toCommon===0,toCommon<0&&toHokudai>0,toHokudai<=0];let ids=['stage0','stage1','stage2','stage3','stage4','stage5'];ids.forEach((id,i)=>{let el=document.getElementById(id);if(!el)return;el.classList.toggle('unlocked',open[i]);el.classList.toggle('current',current[i]);let state=el.querySelector('.node-state');if(state)state.textContent=current[i]?'CURRENT':open[i]?'DISCOVERED':'LOCKED'});let read=(db.storyRead||[]).length,chapters=STORY_CHAPTERS.length;document.getElementById('mapLevel').textContent=l.lv;document.getElementById('journeyHours').textContent=fmt(total());document.getElementById('journeyBar').style.width=Math.min(100,hours/60*100)+'%';document.getElementById('mapProgressText').textContent=Math.floor(hours)+' / 60時間';let next=hours<10?'次は「知識の森」。累計10時間で解放。':hours<30?'次は「星明かりの平原」。累計30時間で解放。':hours<60?'次は「北天の山脈」。累計60時間で物語の最終章が解放。':toCommon>0?'物語の山脈まで到達！共通テストの日まで、自分のペースで準備を続けよう。':toHokudai>0?'共通テストの門を越えた。ここからは北大二次へ向かう旅。':'北の星に到着。ここまでの歩みを誇りに思おう。';document.getElementById('nextUnlock').textContent=next+' 物語 '+read+'/'+chapters+'章読了。'}
+let selectedMapStageId='stage0';
+const MAP_STAGE_GUIDE=[
+ {id:'stage0',kicker:'AREA 01 · THE BEGINNING',title:'はじまりの村',description:'旅の最初の拠点。まずは机に向かった時間を記録し、学びの習慣を育てよう。短い学習でも、ここに確かな足跡が残る。',hint:'今日の学習を記録して、旅の足跡を残そう。',action:'record',actionLabel:'勉強を記録する',threshold:0},
+ {id:'stage1',kicker:'AREA 02 · FOREST OF KNOWLEDGE',title:'知識の森',description:'7つの科目を巡る知識の森。科目ごとの学習時間を見直し、まだ歩いていない小径を見つけよう。',hint:'クエストで次の学習目標を確認しよう。',action:'quest',actionLabel:'クエストを見る',threshold:10},
+ {id:'stage2',kicker:'AREA 03 · STARLIGHT PLAINS',title:'星明かりの平原',description:'積み重ねた知識を、時間を測った演習や復習につなげる場所。日ごとの記録を見渡して、次の一歩を決めよう。',hint:'学習カレンダーで日々の歩みを振り返ろう。',action:'calendar',actionLabel:'学習カレンダーを開く',threshold:30},
+ {id:'stage3',kicker:'GREAT TRIAL · COMMON TEST',title:'共通テストの門',description:'これまでの準備を本番で発揮する大きな試練。模試の結果や科目ごとの課題を整理して、落ち着いて備えよう。',hint:'模試の記録を整理して、試練に備えよう。',action:'boss',actionLabel:'模試・ボス記録を見る',threshold:30,date:'2027-01-16'},
+ {id:'stage4',kicker:'AREA 04 · MOUNTAIN OF TRIALS',title:'試練の山脈',description:'北大二次へ向けて、記述・読解・論述の力を磨く道。ここから先も、今日できることを一つずつ積み上げよう。',hint:'次の学習を記録して、山道を進もう。',action:'record',actionLabel:'勉強を記録する',threshold:30,date:'2027-01-16'},
+ {id:'stage5',kicker:'FINAL DESTINATION · HOKKAIDO UNIVERSITY',title:'北の星、北海道大学',description:'長い旅の先にある目的地。到達した日だけでなく、ここまで続けてきたすべての記録が旅の証になる。',hint:'実績・勲章でこれまでの歩みを見返そう。',action:'achievements',actionLabel:'実績・勲章を見る',threshold:60,date:'2027-02-27'}
+];
+function selectMapStage(id,scroll=false){
+ const stage=MAP_STAGE_GUIDE.find(x=>x.id===id);if(!stage)return;
+ selectedMapStageId=id;
+ document.querySelectorAll('.map-node').forEach(el=>{const selected=el.id===id;el.classList.toggle('selected',selected);el.setAttribute('aria-pressed',String(selected))});
+ const hours=total()/60,unlocked=hours>=stage.threshold&&(stage.id!=='stage3'||dayDiff(stage.date)<=0)&&(stage.id!=='stage4'||dayDiff(stage.date)<0)&&(stage.id!=='stage5'||dayDiff(stage.date)<=0);
+ const records=stage.id==='stage0'?db.records:stage.id==='stage1'?db.records.filter(r=>SUBJECTS.some(([name])=>name===r.subject)):stage.id==='stage2'?db.records.filter(r=>r.date>=iso(new Date(Date.now()-6*86400000))):db.records;
+ const subjects=new Set(records.map(r=>r.subject).filter(Boolean)).size;
+ const put=(id,value)=>{const el=document.getElementById(id);if(el)el.textContent=value};
+ put('mapRegionKicker',stage.kicker);put('mapRegionTitle',stage.title);put('mapRegionDescription',stage.description);
+ put('mapRegionState',unlocked?'DISCOVERED AREA':'LOCKED AREA');put('mapRegionProgress','関連記録 '+records.length+'件');put('mapRegionSubjects','科目 '+subjects+' / 7');put('mapRegionHint',unlocked?stage.hint:(stage.threshold>hours?'解放まであと '+Math.ceil((stage.threshold-hours)*60)+' 分の学習':'本番日を迎えると道がひらくよ'));
+ const action=document.getElementById('mapRegionAction');if(action){action.disabled=!unlocked;action.textContent=unlocked?stage.actionLabel+' ↗':'まだ進めない';action.style.opacity=unlocked?'1':'.55'}
+ if(scroll){const panel=document.getElementById('mapRegionDetail');if(panel)panel.scrollIntoView({behavior:'smooth',block:'nearest'})}
+}
+function openSelectedMapStage(){const stage=MAP_STAGE_GUIDE.find(x=>x.id===selectedMapStageId);if(!stage)return;const hours=total()/60;if(hours<stage.threshold||(stage.id==='stage3'&&dayDiff(stage.date)>0)||(stage.id==='stage4'&&dayDiff(stage.date)>=0)||(stage.id==='stage5'&&dayDiff(stage.date)>0))return toast('このエリアはまだ解放されていないよ');go(stage.action)}
+function renderMap(){let hours=total()/60,l=levelInfo(),toCommon=dayDiff('2027-01-16'),toHokudai=dayDiff('2027-02-27');let open=[true,hours>=10,hours>=30,toCommon<=0,toCommon<0,toHokudai<=0];let current=[hours<10,hours>=10&&hours<30,hours>=30&&toCommon>0,toCommon===0,toCommon<0&&toHokudai>0,toHokudai<=0];let ids=['stage0','stage1','stage2','stage3','stage4','stage5'];ids.forEach((id,i)=>{let el=document.getElementById(id);if(!el)return;el.classList.toggle('unlocked',open[i]);el.classList.toggle('current',current[i]);el.classList.toggle('locked',!open[i]);let state=el.querySelector('.node-state');if(state)state.textContent=current[i]?'CURRENT':open[i]?'DISCOVERED':'LOCKED'});let read=(db.storyRead||[]).length,chapters=STORY_CHAPTERS.length;document.getElementById('mapLevel').textContent=l.lv;document.getElementById('journeyHours').textContent=fmt(total());document.getElementById('journeyBar').style.width=Math.min(100,hours/60*100)+'%';document.getElementById('mapProgressText').textContent=Math.floor(hours)+' / 60時間';let next=hours<10?'次は「知識の森」。累計10時間で解放。':hours<30?'次は「星明かりの平原」。累計30時間で解放。':hours<60?'次は「北天の山脈」。累計60時間で物語の最終章が解放。':toCommon>0?'物語の山脈まで到達！共通テストの日まで、自分のペースで準備を続けよう。':toHokudai>0?'共通テストの門を越えた。ここからは北大二次へ向かう旅。':'北の星に到着。ここまでの歩みを誇りに思おう。';document.getElementById('nextUnlock').textContent=next+' 物語 '+read+'/'+chapters+'章読了。';let preferred=ids[current.findIndex(Boolean)]||ids[open.lastIndexOf(true)]||'stage0';if(!MAP_STAGE_GUIDE.some(x=>x.id===selectedMapStageId))selectedMapStageId=preferred;selectMapStage(selectedMapStageId)}
 function editBoss(id){let b=db.bosses.find(x=>x.id===id);if(!b)return;go('boss');bossId.value=b.id;bossName.value=b.name;bossDate.value=b.date;bossJudge.value=b.judge||'';bossScore.value=b.score;bossFull.value=b.full;bossMemo.value=b.memo||'';SUBJECTS.forEach(([name],i)=>{let el=document.getElementById('bs_'+i);if(el)el.value=(b.subjectScores||{})[name]??''});document.getElementById('bossForm').scrollIntoView({behavior:'smooth',block:'start'});toast('模試結果を編集モードにしたよ')}
 function deleteBoss(id){if(!confirm('この模試結果を削除する？'))return;let previous=db.bosses;db.bosses=db.bosses.filter(b=>b.id!==id);if(!save()){db.bosses=previous;return}render();toast('模試結果を削除したよ')}
 function achievementDefs(){let l=levelInfo(),st=streak();return [{id:'first',name:'初めての記録',desc:'初めて勉強を記録',done:db.records.length>0,exp:25,coins:10},{id:'10h',name:'10 HOURS',desc:'累計10時間',done:total()>=600,exp:40,coins:15},{id:'100h',name:'100 HOURS',desc:'累計100時間',done:total()>=6000,exp:120,coins:50},{id:'streak7',name:'7 DAY 連続学習',desc:'連続7日勉強',done:st.best>=7,exp:80,coins:30},{id:'allsubjects',name:'全科目制覇',desc:'全7科目を学習',done:new Set(db.records.map(r=>r.subject)).size===7,exp:100,coins:40},{id:'mock',name:'MOCK BATTLE',desc:'模試結果を登録',done:db.bosses.length>0,exp:50,coins:20},{id:'explorer',name:'EXPLORER',desc:'レベル3に到達',done:l.lv>=3,exp:60,coins:20},{id:'scholar',name:'SCHOLAR',desc:'レベル6に到達',done:l.lv>=6,exp:90,coins:35},{id:'strategist',name:'STRATEGIST',desc:'レベル12に到達',done:l.lv>=12,exp:150,coins:60},{id:'master',name:'MASTER',desc:'レベル20に到達',done:l.lv>=20,exp:250,coins:100},{id:'hokkaido',name:'HOKKAIDO CHALLENGER',desc:'レベル30に到達',done:l.lv>=30,exp:400,coins:160}]}
