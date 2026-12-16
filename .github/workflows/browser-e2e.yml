@@ -1,6 +1,9 @@
 name: Browser regression
 
 on:
+  push:
+    branches:
+      - beta/first-usable-personal-beta-20261216
   pull_request:
   workflow_dispatch:
 
