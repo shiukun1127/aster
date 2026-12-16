@@ -92,10 +92,11 @@ The audit is read-only. It must not automatically delete, rename, overwrite, or 
 - Audit manifest, repository files, and runtime references without mutation.
 
 ### Slice B — local candidate intake
-- Accept user-selected image files only.
-- Validate format, signature, byte size, dimensions, and transparency where required.
-- Compute a checksum and retain original bytes unchanged.
-- Keep candidates in a review/quarantine area, never directly in production assets.
+- [x] Accept user-selected image bytes only through a local inspection function.
+- [x] Validate extension/signature agreement, byte size, PNG/JPEG/WebP header structure, dimensions, declared alpha-channel metadata, and configurable pixel-count limits.
+- [x] Compute SHA-256 and return a `qa-pending` record without writing or mutating the source bytes.
+- [ ] Decode pixels to verify actual transparency, detect baked checkerboards, and measure safe margins. Header metadata alone cannot prove any of these.
+- [ ] Keep imported candidates in a dedicated review/quarantine area, never directly in production assets.
 
 ### Slice C — review and preview
 - Show candidate and target-surface previews.
