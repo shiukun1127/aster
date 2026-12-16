@@ -766,7 +766,7 @@ body:has(#home.active) .top,body:has(#home.active) .footer,body:has(#home.active
 .profile-roster-name{display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;font-weight:700}
 .profile-roster-name small{display:block;margin-top:3px;overflow:hidden;text-overflow:ellipsis;color:#8fa1bf;font-size:8px;font-weight:400}
 .profile-roster-state{color:#d8bc7d;font-size:8px;white-space:nowrap}
-.profile-hero-stage{position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden;background:radial-gradient(ellipse at 50% 28%,#75649b 0%,#3b3a61 32%,#1a2742 68%,#101a30 100%);isolation:isolate}
+.profile-hero-stage{position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden;touch-action:pan-y;background:radial-gradient(ellipse at 50% 28%,#75649b 0%,#3b3a61 32%,#1a2742 68%,#101a30 100%);isolation:isolate}
 .profile-hero-stage:before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(circle at 50% 38%,#fff4cf22,transparent 30%),linear-gradient(0deg,#091326e8,transparent 48%);pointer-events:none}
 .profile-stage-stars{position:absolute;inset:0;opacity:.35;background-image:radial-gradient(#e8d9b8 1px,transparent 1.5px),radial-gradient(#b9d5ff 1px,transparent 1.5px);background-size:37px 37px,61px 61px;background-position:0 0,17px 22px;pointer-events:none}
 .profile-hero-art{position:absolute;inset:3% 0 13%;display:flex;align-items:center;justify-content:center;min-height:0}
@@ -1066,7 +1066,7 @@ body:has(#home.active) .top,body:has(#home.active) .footer,body:has(#home.active
 <symbol id="aster-profile-record" viewBox="0 0 24 24"><path d="M4.5 19.5V12M10 19.5V5M15.5 19.5V9M21 19.5V3.5"/></symbol>
 </svg>
 <div class="profile-backdrop" id="profileModal" onclick="closeProfile(event)">
-<article class="profile-archive" aria-label="仲間プロフィール">
+<article class="profile-archive" role="dialog" aria-modal="true" aria-labelledby="profilePanelName" aria-label="仲間プロフィール">
 <header class="profile-topbar">
 <button class="profile-top-button" type="button" data-action="closeProfile" aria-label="戻る"><svg aria-hidden="true"><use href="#aster-profile-back"></use></svg></button>
 <button class="profile-roster-open" type="button" data-action="profileToggleRoster"><svg aria-hidden="true"><use href="#aster-profile-roster"></use></svg><span>仲間一覧</span></button>
@@ -1488,7 +1488,7 @@ akari:[
 {id:'akari-1',title:'星竜が降ってきた夜',unlock:0,eyebrow:'AKARI — EPISODE 01',text:'風見竜牧場の屋根に、小さな星が落ちてきた。駆けつけたアカリが見つけたのは、翼をすぼめて震える白銀の竜だった。\n\n「大丈夫。ここは怖い場所じゃないよ」\n\nアカリは手を伸ばしかけて、途中で止めた。相手が近づいてくるまで、地面に座って待つ。\n\nやがて竜は鼻先を彼女の手に寄せた。アカリはその額にそっと触れ、「ルクス」と名付けた。\n\n「この子がどこから来たのかは、まだわからない。でも、帰る場所を見つけるまでは、ここを居場所にしていい」\n\nその夜から、牧場には小さな星明かりが灯るようになった。'},
 {id:'akari-2',title:'飛べない日の約束',unlock:180,eyebrow:'AKARI — EPISODE 02',text:'ルクスの翼が成長し、初めての長距離飛行に挑む日。ところが強い風にあおられ、ルクスは途中で地面に降りてしまった。\n\n「もう一回いけるよ！」とアカリは言いかけ、ルクスの不安そうな目に気づいて口を閉じた。\n\n「ごめん。飛びたいかどうかは、ルクスが決めていいんだった」\n\n彼女は風が弱まるまで、隣で草を編みながら待った。\n\n夕方、ルクスは自分から翼を広げた。短い距離を飛んで、アカリの肩に戻ってくる。\n\n「今日はここまで。すごい一歩だったね」\n\nアカリは笑った。遠くへ飛ぶことだけが、成長じゃないと知ったから。'},
 {id:'akari-3',title:'空を分け合う仲間たち',unlock:600,eyebrow:'AKARI — EPISODE 03',text:'竜たちを集めて軍の輸送に使おうとする領主が、風見竜牧場を訪れた。竜たちの力を示せば、牧場を守れるかもしれない。けれどアカリは、その条件を受け入れなかった。\n\n「この子たちは誰かの持ち物じゃない。飛ぶことも、休むことも、自分で選ぶんだ」\n\n一人では守りきれないと気づいた彼女は、仲間たちに助けを求めた。牧場の人々は竜の世話を分担し、町の職人は安全な休息地を整え、旅人たちは各地に竜の保護区をつくる計画を広めた。\n\n夜、ルクスは仲間たちの頭上をゆっくり旋回した。\n\n「守るって、ひとりで抱えることじゃなかったんだね」\n\nアカリは星空を見上げる。\n\n「いつか、どの竜も自分の空を選べるようにしよう。私たちなら、きっとできるよ」'}
-]};function renderStoryArchive(){let root=document.getElementById('storyArchive');if(!root)return;root.innerHTML=PARTY.map(ch=>{let episodes=COMPANION_EPISODES[ch.id]||[],open=total()>=ch.unlock;return '<article class="archive-character"><div class="archive-character-head"><div class="archive-avatar">'+(ch.id==='lilia'?characterArt(ch,'card'):portraitSvg(ch))+'</div><div><b>'+esc(ch.name)+'</b><small>'+esc(ch.job)+' · '+(open?'出会い済み':'未発見の仲間')+'</small></div></div>'+episodes.map((ep,i)=>{let unlocked=open&&total()>=ep.unlock,read=!!(db.archiveStoryRead&&db.archiveStoryRead[ep.id]);return '<div class="archive-episode '+(unlocked?'':'locked')+'"><div><b>'+esc(ep.title)+'</b><div class="episode-state">'+(unlocked?(read?'✓ 読了':'✦ 解放済み'):'🔒 累計 '+fmt(ep.unlock)+' で解放')+'</div></div><button type="button" class="secondary" '+(!unlocked?'disabled':'')+' data-action="openArchiveEpisode" data-id="'+esc(ch.id)+'" data-index="'+Number(i)+'">'+(unlocked?(read?'読み返す':'読む'):'未解放')+'</button></div>'}).join('')+'</article>'}).join('')}
+]};function renderStoryArchive(){let root=document.getElementById('storyArchive');if(!root)return;root.innerHTML=PARTY.map(ch=>{let episodes=COMPANION_EPISODES[ch.id]||[],open=total()>=ch.unlock;return '<article class="archive-character"><div class="archive-character-head"><div class="archive-avatar">'+(ch.id==='lilia'?characterArt(ch,'card'):portraitSvg(ch))+'</div><div><b>'+esc(ch.name)+'</b><small>'+esc(ch.job)+' · '+(open?'出会い済み':'未発見の仲間')+'</small></div></div>'+episodes.map((ep,i)=>{let unlocked=open&&total()>=ep.unlock,read=!!(db.archiveStoryRead&&db.archiveStoryRead[ep.id]);return '<div class="archive-episode '+(unlocked?'':'locked')+'"><div><b>'+esc(ep.title)+'</b><div class="episode-state">'+(unlocked?(read?profileIcon('check')+' 読了':'✦ 解放済み'):profileIcon('lock')+' 累計 '+fmt(ep.unlock)+' で解放')+'</div></div><button type="button" class="secondary" '+(!unlocked?'disabled':'')+' data-action="openArchiveEpisode" data-id="'+esc(ch.id)+'" data-index="'+Number(i)+'">'+(unlocked?(read?'読み返す':'読む'):'未解放')+'</button></div>'}).join('')+'</article>'}).join('')}
 function openArchiveEpisode(id,index){let ch=PARTY.find(x=>x.id===id),ep=(COMPANION_EPISODES[id]||[])[index];if(!ch||!ep||total()<ch.unlock||total()<ep.unlock)return;const previousRead=db.archiveStoryRead,nextRead=previousRead&&typeof previousRead==='object'&&!Array.isArray(previousRead)?{...previousRead}:{};if(!nextRead[ep.id]){nextRead[ep.id]=true;db.archiveStoryRead=nextRead;if(!save()){if(previousRead===undefined)delete db.archiveStoryRead;else db.archiveStoryRead=previousRead;return}renderStoryArchive()}document.getElementById('storyEyebrow').textContent=ep.eyebrow;document.getElementById('storyTitle').textContent=ep.title;document.getElementById('storyText').textContent=ep.text;document.getElementById('storyModal').classList.add('show');if(document.getElementById('profileModal')?.classList.contains('show'))renderCompanionProfile()}
 
 let profileSelectedId='lilia',profileActiveTab='person';
@@ -1823,6 +1823,22 @@ document.addEventListener('change',event=>{
 });
 
 
+// Touch swipe on the hero stage switches the selected companion without loading the full roster.
+let profileHeroPointerStart=null;
+const profileHeroStage=document.getElementById('profileHeroStage');
+if(profileHeroStage){
+ profileHeroStage.addEventListener('pointerdown',event=>{
+  if(event.pointerType!=='touch')return;
+  profileHeroPointerStart={x:event.clientX,y:event.clientY};
+ });
+ profileHeroStage.addEventListener('pointerup',event=>{
+  if(!profileHeroPointerStart)return;
+  const dx=event.clientX-profileHeroPointerStart.x,dy=event.clientY-profileHeroPointerStart.y;
+  profileHeroPointerStart=null;
+  if(Math.abs(dx)>=56&&Math.abs(dx)>Math.abs(dy)*1.25)profileMove(dx<0?1:-1);
+ });
+ profileHeroStage.addEventListener('pointercancel',()=>{profileHeroPointerStart=null});
+}
 document.addEventListener('keydown',event=>{
  if(event.key!=='Escape')return;
  const modal=document.getElementById('profileModal');if(!modal||!modal.classList.contains('show'))return;
