@@ -1089,12 +1089,12 @@ body:has(#home.active) .top,body:has(#home.active) .footer,body:has(#home.active
 <div class="map-intro"><div><small>現在の冒険者レベル</small><b>LV. <span id="mapLevel">1</span></b></div><div><small>旅で重ねた時間</small><b id="journeyHours">0h</b></div></div>
 <div class="world-map">
  <div class="map-route"></div>
- <div class="map-node active" id="stage0" role="button" tabindex="0" aria-label="エリアを選択" onclick="selectMapStage('stage0')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();selectMapStage('stage0')}"><span class="node-icon">⌂</span><div><small>AREA 01 · THE BEGINNING</small><b>はじまりの村</b><p>学習の習慣を育てる場所。毎日の記録が旅の最初の一歩。</p><em>最初の一歩を踏み出そう</em></div><span class="node-state">START</span></div>
- <div class="map-node" id="stage1" role="button" tabindex="0" aria-label="エリアを選択" onclick="selectMapStage('stage1')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();selectMapStage('stage1')}"><span class="node-icon">♧</span><div><small>AREA 02 · FOREST OF KNOWLEDGE</small><b>知識の森</b><p>7つの科目を巡り、知識のかけらを集める。</p><em>累計 10時間で道がひらく</em></div><span class="node-state">LOCKED</span></div>
- <div class="map-node" id="stage2" role="button" tabindex="0" aria-label="エリアを選択" onclick="selectMapStage('stage2')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();selectMapStage('stage2')}"><span class="node-icon">⌘</span><div><small>AREA 03 · STARLIGHT PLAINS</small><b>星明かりの平原</b><p>毎日の修行を積み、共通テストへの力を蓄える。</p><em>累計 30時間で道がひらく</em></div><span class="node-state">LOCKED</span></div>
- <div class="map-node boss-node" id="stage3" role="button" tabindex="0" aria-label="エリアを選択" onclick="selectMapStage('stage3')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();selectMapStage('stage3')}"><span class="node-icon">⚔</span><div><small>GREAT TRIAL · 2027.01.16</small><b>共通テストの門</b><p>これまでの積み重ねをぶつける大きな試練。</p><em>本番の日に挑戦</em></div><span class="node-state">FUTURE</span></div>
- <div class="map-node" id="stage4" role="button" tabindex="0" aria-label="エリアを選択" onclick="selectMapStage('stage4')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();selectMapStage('stage4')}"><span class="node-icon">♜</span><div><small>AREA 04 · MOUNTAIN OF TRIALS</small><b>試練の山脈</b><p>北大二次に向けて、思考と表現を磨く。</p><em>共通テスト後に旅は続く</em></div><span class="node-state">FUTURE</span></div>
- <div class="map-node boss-node final-node" id="stage5" role="button" tabindex="0" aria-label="エリアを選択" onclick="selectMapStage('stage5')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();selectMapStage('stage5')}"><span class="node-icon">★</span><div><small>FINAL DESTINATION · 2027.02.27</small><b>北の星、北海道大学</b><p>長い旅の先にある、君自身が選んだ目的地。</p><em>FINAL DESTINATION</em></div><span class="node-state">FUTURE</span></div>
+ <div class="map-node active" id="stage0" role="button" tabindex="0" aria-label="エリアを選択" data-action="selectMapStage" data-stage="stage0" aria-pressed="false"><span class="node-icon">⌂</span><div><small>AREA 01 · THE BEGINNING</small><b>はじまりの村</b><p>学習の習慣を育てる場所。毎日の記録が旅の最初の一歩。</p><em>最初の一歩を踏み出そう</em></div><span class="node-state">START</span></div>
+ <div class="map-node" id="stage1" role="button" tabindex="0" aria-label="エリアを選択" data-action="selectMapStage" data-stage="stage1" aria-pressed="false"><span class="node-icon">♧</span><div><small>AREA 02 · FOREST OF KNOWLEDGE</small><b>知識の森</b><p>7つの科目を巡り、知識のかけらを集める。</p><em>累計 10時間で道がひらく</em></div><span class="node-state">LOCKED</span></div>
+ <div class="map-node" id="stage2" role="button" tabindex="0" aria-label="エリアを選択" data-action="selectMapStage" data-stage="stage2" aria-pressed="false"><span class="node-icon">⌘</span><div><small>AREA 03 · STARLIGHT PLAINS</small><b>星明かりの平原</b><p>毎日の修行を積み、共通テストへの力を蓄える。</p><em>累計 30時間で道がひらく</em></div><span class="node-state">LOCKED</span></div>
+ <div class="map-node boss-node" id="stage3" role="button" tabindex="0" aria-label="エリアを選択" data-action="selectMapStage" data-stage="stage3" aria-pressed="false"><span class="node-icon">⚔</span><div><small>GREAT TRIAL · 2027.01.16</small><b>共通テストの門</b><p>これまでの積み重ねをぶつける大きな試練。</p><em>本番の日に挑戦</em></div><span class="node-state">FUTURE</span></div>
+ <div class="map-node" id="stage4" role="button" tabindex="0" aria-label="エリアを選択" data-action="selectMapStage" data-stage="stage4" aria-pressed="false"><span class="node-icon">♜</span><div><small>AREA 04 · MOUNTAIN OF TRIALS</small><b>試練の山脈</b><p>北大二次に向けて、思考と表現を磨く。</p><em>共通テスト後に旅は続く</em></div><span class="node-state">FUTURE</span></div>
+ <div class="map-node boss-node final-node" id="stage5" role="button" tabindex="0" aria-label="エリアを選択" data-action="selectMapStage" data-stage="stage5" aria-pressed="false"><span class="node-icon">★</span><div><small>FINAL DESTINATION · 2027.02.27</small><b>北の星、北海道大学</b><p>長い旅の先にある、君自身が選んだ目的地。</p><em>FINAL DESTINATION</em></div><span class="node-state">FUTURE</span></div>
 </div>
 <article class="map-region-detail" id="mapRegionDetail" aria-live="polite">
  <div class="map-region-kicker" id="mapRegionKicker">SELECTED REGION</div>
@@ -1655,7 +1655,7 @@ function renderWeeklyAdventure(){
  if(subjectsNode)subjectsNode.textContent=String(subjects.size);
  const grid=document.getElementById('weeklyAdventureDaysGrid');
  if(grid)grid.innerHTML=rows.map((row,i)=>{const d=new Date(row.date+'T12:00:00'),label=['月','火','水','木','金','土','日'][i],future=row.date>today;
-  return '<button type="button" class="weekly-adventure-day '+(row.minutes?'is-active ':'')+(row.date===today?'is-today ':'')+(future?'is-future':'')+'" '+(future?'disabled ':'')+'aria-label="'+row.date+'、'+(row.minutes?fmt(row.minutes)+'勉強':'学習記録なし')+'" onclick="openQuestDay(\''+row.date+'\')"><small>'+label+'</small><b>'+(row.minutes?fmt(row.minutes):'—')+'</b><i aria-hidden="true"></i></button>'
+  return '<button type="button" class="weekly-adventure-day '+(row.minutes?'is-active ':'')+(row.date===today?'is-today ':'')+(future?'is-future':'')+'" '+(future?'disabled ':'')+'aria-label="'+row.date+'、'+(row.minutes?fmt(row.minutes)+'勉強':'学習記録なし')+'" data-action="openQuestDay" data-date="'+row.date+'"><small>'+label+'</small><b>'+(row.minutes?fmt(row.minutes):'—')+'</b><i aria-hidden="true"></i></button>'
  }).join('');
  const breakdown=document.getElementById('weeklySubjectBreakdown');
  if(breakdown){
@@ -1809,11 +1809,13 @@ document.addEventListener('change',event=>{
 });
 
 document.addEventListener('click',event=>{
-  const control=event.target.closest('button[data-action]');
+  const control=event.target.closest('button[data-action],.map-node[data-action]');
   if(!control)return;
   const action=control.dataset.action,id=control.dataset.id;
   const courseId=control.dataset.courseId,unitId=control.dataset.unitId;
   switch(action){
+    case 'selectMapStage': event.preventDefault(); if(typeof control.dataset.stage==='string')selectMapStage(control.dataset.stage); break;
+    case 'openQuestDay': event.preventDefault(); if(typeof control.dataset.date==='string')openQuestDay(control.dataset.date); break;
     case 'buyItem': event.preventDefault(); if(typeof id==='string')buyItem(id); break;
     case 'equipItem': event.preventDefault(); if(typeof id==='string')equipItem(id); break;
     case 'openStory': event.preventDefault(); if(typeof id==='string')openStory(id); break;
@@ -1856,6 +1858,12 @@ document.addEventListener('click',event=>{
     case 'planCurriculumUnit': event.preventDefault(); if(typeof courseId==='string'&&typeof unitId==='string')planCurriculumUnit(courseId,unitId); break;
     case 'reviewCurriculumUnit': event.preventDefault(); if(typeof courseId==='string'&&typeof unitId==='string')reviewCurriculumUnit(courseId,unitId); break;
   }
+});
+document.addEventListener('keydown',event=>{
+  const node=event.target.closest('.map-node[data-action="selectMapStage"]');
+  if(!node||!['Enter',' '].includes(event.key))return;
+  event.preventDefault();
+  if(typeof node.dataset.stage==='string')selectMapStage(node.dataset.stage);
 });
 document.addEventListener('change',event=>{
   const control=event.target.closest('[data-action="toggleCurriculumUnit"],[data-action="toggleStudyTask"]');
