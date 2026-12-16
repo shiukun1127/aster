@@ -450,7 +450,8 @@ function recommendPersonalProgramAdjustments({ program, weekNumber, completedTas
     note: 'これは提案のみ。予定は自動変更されず、休息日や軽めの日は未達として扱わない。'
   };
 }
-\nconst api = { buildPersonalProgram, summarizePersonalProgramProgress, createApprovedStudyTaskDrafts, getPersonalProgramWeekView, recommendPersonalProgramAdjustments, isIsoDate, shiftIsoDate };
+
+const api = { buildPersonalProgram, summarizePersonalProgramProgress, createApprovedStudyTaskDrafts, getPersonalProgramWeekView, recommendPersonalProgramAdjustments, isIsoDate, shiftIsoDate };
 if (typeof module === 'object' && module && module.exports) module.exports = api;
 if (typeof globalThis !== 'undefined') {
   const aster = globalThis.ASTER || (globalThis.ASTER = {});
