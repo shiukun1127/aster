@@ -95,7 +95,9 @@ The audit is read-only. It must not automatically delete, rename, overwrite, or 
 - [x] Accept user-selected image bytes only through a local inspection function.
 - [x] Validate extension/signature agreement, byte size, PNG/JPEG/WebP header structure, dimensions, declared alpha-channel metadata, and configurable pixel-count limits.
 - [x] Compute SHA-256 and return a `qa-pending` record without writing or mutating the source bytes.
-- [ ] Decode pixels to verify actual transparency, detect baked checkerboards, and measure safe margins. Header metadata alone cannot prove any of these.
+- [x] Add a pure decoded-RGBA QA function that counts transparent/opaque/semi-transparent pixels, finds visible-content bounds, and checks configurable safe margins.
+- [ ] Connect a browser-side local decoder/canvas to supply decoded RGBA pixels to the QA function.
+- [ ] Detect baked checkerboards using a separately validated heuristic; do not infer this from alpha counts alone.
 - [ ] Keep imported candidates in a dedicated review/quarantine area, never directly in production assets.
 
 ### Slice C — review and preview
