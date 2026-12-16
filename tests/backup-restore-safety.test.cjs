@@ -3,6 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
+const practiceEvidence = require('../src/learning/practice-evidence.js');
 
 const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
 const match = html.match(/function commitBackupRestore\(x\)\{[^\n]*\}/);
@@ -86,4 +87,41 @@ test('stored reviews, backup validation, and export share the 0-4 review lifecyc
   assert.throws(() => validateStored(payload(5)), /invalid reviews/);
   assert.throws(() => validateBackup(payload(5)), /invalid reviews/);
   assert.throws(() => serializeBackup(payload(5)), /invalid reviews/);
+});
+
+
+test('backup import validation rejects malformed practiceEvents before live state can change', () => {
+  const storedMatch = html.match(/function validateStoredCollections\(data\)\{[\s\S]*?\n\}/);
+  const backupMatch = html.match(/function validateBackup\(x\)\{[^\n]*\}/);
+  assert.ok(storedMatch && backupMatch, 'stored and backup validators must exist');
+  const original = { records: [{ id: 'keep' }], reports: [], bosses: [], goal: 180 };
+  const rawStorage = JSON.stringify(original);
+  let commitAttempted = false;
+  const context = {
+    ASTER: { learning: { practiceEvidence } },
+    SUBJECTS: [['国語'], ['数学'], ['英語'], ['日本史'], ['倫理'], ['理科基礎'], ['情報']],
+    PARTY: [], SHOP_ITEMS: [], db: original,
+    localStorage: { value: rawStorage, getItem() { return this.value; }, setItem(_key, value) { this.value = value; } },
+    commitBackupRestore() { commitAttempted = true; },
+    iso: date => {
+      const d = new Date(date);
+      return [d.getFullYear(), String(d.getMonth()+1).padStart(2,'0'), String(d.getDate()).padStart(2,'0')].join('-');
+    },
+  };
+  vm.runInNewContext([storedMatch[0], backupMatch[0]].join('\n'), context);
+  const validateBackup = vm.runInNewContext('validateBackup', context);
+  const event = {
+    date: '2026-12-14', occurredAt: '2026-12-14T10:00:00.000Z', subject: '英語',
+    questionCount: 1, correctCount: 1, retryCount: 0, hintCount: 0, curriculumRefs: [],
+  };
+  const exactCap = Array.from({ length: 10000 }, (_, i) => ({ ...event, id: 'import-cap-' + i }));
+  assert.doesNotThrow(() => validateBackup({ records: [], reports: [], bosses: [], practiceEvents: exactCap }));
+  const invalid = { records: [], reports: [], bosses: [], practiceEvents: [{ id: 'broken' }] };
+  assert.throws(() => {
+    validateBackup(invalid);
+    context.commitBackupRestore(invalid);
+  }, /invalid practiceEvents/);
+  assert.equal(commitAttempted, false);
+  assert.deepEqual(context.db, original);
+  assert.equal(context.localStorage.value, rawStorage);
 });
