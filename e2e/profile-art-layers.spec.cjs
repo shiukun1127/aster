@@ -34,3 +34,16 @@ test('profile stage renders separate cached backdrop and character foreground la
   });
   expect(Number(layerOrder[0])).toBeLessThan(Number(layerOrder[1]));
 });
+
+test('profile-only hero artwork is not reused for roster thumbnails', async ({ page }) => {
+  await page.goto('/');
+  const art = await page.evaluate(() => {
+    const kael = PARTY.find(member => member.id === 'kael');
+    return {
+      hero: profileArchiveArt(kael, 'profile'),
+      roster: profileArchiveArt(kael, 'roster')
+    };
+  });
+  expect(art.hero).toContain('./assets/characters/kael/profile.png');
+  expect(art.roster).not.toContain('./assets/characters/kael/profile.png');
+});
