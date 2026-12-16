@@ -23,7 +23,7 @@ test.beforeEach(async ({ page }) => {
 test('profile favorites remain independent from party membership and Home leader', async ({ page }) => {
   await page.goto('/');
   await page.evaluate(() => go('party'));
-  await page.locator('[data-action="openCompanionProfile"][data-id="kael"]').first().click();
+  await page.locator('#partyGrid [data-action="openCompanionProfile"][data-id="kael"]').click();
   const favorite = page.locator('#profileFavoriteButton');
   await expect(favorite).toBeEnabled();
   await favorite.click();
