@@ -52,7 +52,7 @@ test('the approved prologue plays in the app and records the existing chapter re
 
   const stored = await page.evaluate(() => JSON.parse(localStorage.getItem('aster-data-v1') || '{}'));
   expect(stored.storyRead).toContain('prologue');
-  await page.locator('#storyModal .story-book button').click();
+  await page.locator('#storyModal .story-reader-close').click();
   await expect(page.locator('#storyModal')).not.toHaveClass(/show/);
 });
 
