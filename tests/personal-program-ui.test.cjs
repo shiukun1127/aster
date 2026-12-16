@@ -13,6 +13,8 @@ test('66-day program is reachable from the Home and app menu', () => {
   assert.match(html, /<section id="program" class="page">/);
   assert.match(html, /onclick="go\('program'\)"/);
   assert.match(html, /menuGo\('program'\)/);
+  assert.match(html, /id="homeProgramDay"/);
+  assert.match(ui, /function updateHomeLink/);
   assert.match(html, /src="\.\/src\/ux\/personal-program-ui\.js"/);
 });
 
