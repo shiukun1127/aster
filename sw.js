@@ -1,6 +1,6 @@
 const CACHE='aster-shell-v85';
 const CACHE_PREFIX='aster-shell-';
-const FILES=['./','./index.html','./manifest.json','./icon.svg','./assets/home-scenes.webp','./assets/lilia.webp','./assets/profile-scenes/archive-ambient.svg','./assets/characters/kael/profile.png','./assets/profile-scenes/kael.webp','./assets/characters/nagi/profile.png','./assets/profile-scenes/nagi.webp','./assets/characters/lilia/profile.png','./assets/profile-scenes/lilia.webp','./assets/characters/theo/profile.png','./assets/profile-scenes/theo.webp','./assets/characters/ren/profile.png','./assets/profile-scenes/ren.webp','./assets/characters/mira/profile.png','./assets/profile-scenes/mira.webp','./assets/characters/haru/profile.png','./assets/profile-scenes/haru.webp','./assets/characters/yuna/profile.png','./assets/profile-scenes/yuna.webp','./vendor/jszip-3.10.1.min.js'];
+const FILES=['./','./index.html','./manifest.json','./icon.svg','./assets/home-scenes.webp','./assets/lilia.webp','./assets/profile-scenes/archive-ambient.svg','./vendor/jszip-3.10.1.min.js'];
 
 self.addEventListener('install',event=>{
   event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(FILES)));
