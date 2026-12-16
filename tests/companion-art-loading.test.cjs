@@ -12,7 +12,9 @@ test('companion artwork loading priority follows the actual display surface', ()
   assert.match(resolver[0], /decoding="async"/);
   assert.match(resolver[0], /fetchpriority="high"/);
   assert.match(resolver[0], /portraitSvg\(PARTY\.find/);
-  assert.match(resolver[0], /characterArt\(ch,main\?'home-main':'home-side'\)/);
-  assert.match(resolver[0], /characterArt\(ch,'mini'\)/);
-  assert.match(resolver[0], /characterArt\(ch,'legacy'\)/);
+
+  const homeRenderer = html.slice(html.indexOf('function renderHomeParty'), html.indexOf('function homeDialogueLines'));
+  assert.match(homeRenderer, /characterArt\(ch,main\?'home-main':'home-side'\)/);
+  assert.match(homeRenderer, /characterArt\(ch,'mini'\)/);
+  assert.match(homeRenderer, /characterArt\(ch,'legacy'\)/);
 });
