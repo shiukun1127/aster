@@ -840,6 +840,25 @@ body:has(#home.active) .top,body:has(#home.active) .footer,body:has(#home.active
 }
 @media(prefers-reduced-motion:reduce){.profile-backdrop,.profile-roster-panel{transition:none}}
 
+
+/* Profile archive controls: native buttons with inline SVG glyphs. */
+.profile-icon-defs{position:absolute;width:0;height:0;overflow:hidden}
+.profile-top-button,.profile-roster-open{min-width:44px;min-height:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;gap:7px;cursor:pointer;transition:background .16s ease,border-color .16s ease,transform .16s ease,filter .16s ease}
+.profile-top-button svg,.profile-roster-open svg,.profile-tabs button svg,.profile-action-button svg,.profile-roster-state svg{width:19px;height:19px;flex:0 0 auto;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.profile-roster-open{padding:0 11px;font-size:11px}
+.profile-top-button:active,.profile-roster-open:active,.profile-tabs button:active,.profile-action-button:active{transform:translateY(1px);filter:brightness(1.16)}
+.profile-top-button:focus-visible,.profile-roster-open:focus-visible,.profile-tabs button:focus-visible,.profile-action-button:focus-visible,.profile-roster-item:focus-visible,.profile-story-row button:focus-visible{outline:2px solid #a8d8ff;outline-offset:2px}
+.profile-tabs button{display:flex;align-items:center;justify-content:center;gap:5px;min-width:0;min-height:44px;padding:6px 4px;font-size:12px}
+.profile-tabs button svg{width:17px;height:17px}
+.profile-action-button{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;font-size:11px;cursor:pointer}
+.profile-action-button svg{width:18px;height:18px}
+.profile-action-button:disabled{cursor:not-allowed;filter:saturate(.55);opacity:.58}
+.profile-favorite-button[aria-pressed="true"] svg{fill:#f4cf8340;stroke:#f4cf83}
+.profile-roster-item{min-height:52px;cursor:pointer}
+.profile-roster-state{display:inline-flex;align-items:center;justify-content:center;min-width:18px}
+.profile-roster-state svg{width:15px;height:15px}
+@media(hover:hover){.profile-top-button:hover,.profile-roster-open:hover,.profile-tabs button:hover:not([aria-selected="true"]),.profile-action-button:hover:not(:disabled){border-color:#c7ad79;filter:brightness(1.08)}}
+@media(prefers-reduced-motion:reduce){.profile-top-button,.profile-roster-open,.profile-tabs button,.profile-action-button{transition:none}}
 </style></head>
 <body><main class="shell">
 <header class="top"><div><div class="brand">ASTER</div><div class="eyebrow">受験の旅路 / 2027</div></div><button class="iconbtn" onclick="go('settings')" aria-label="設定">⚙</button></header>
@@ -1025,15 +1044,31 @@ body:has(#home.active) .top,body:has(#home.active) .footer,body:has(#home.active
 <button type="button" data-page="map" onclick="go('map')" aria-label="マップ" title="マップ"><img src="https://github.com/user-attachments/assets/63d08815-49a2-4378-95fa-3a66e49da4a7" alt="マップ"></button>
 <button type="button" data-page="shop" onclick="go('shop')" aria-label="ショップ" title="ショップ"><img src="https://github.com/user-attachments/assets/49be5dae-78f6-416c-9cb8-e2e7e161f546" alt="ショップ"></button>
 </nav><div id="asterMenu" class="aster-menu" onclick="if(event.target===this)toggleMenu(false)"><div class="aster-menu-panel"><div class="aster-menu-head"><b>ASTER MENU</b><button onclick="toggleMenu(false)">✕</button></div><div class="aster-menu-grid"><button onclick="menuGo('home')"><img src="https://github.com/user-attachments/assets/0ef81d59-2460-4082-ba68-df8792d1dd44" alt=""><span>ホーム</span></button><button onclick="menuGo('record')"><img src="https://github.com/user-attachments/assets/ef30d208-eac0-4b94-9e9b-5d32650752fb" alt=""><span>勉強記録</span></button><button onclick="menuGo('quest')"><img src="https://github.com/user-attachments/assets/1d8a79f4-2c7b-458a-a467-2cbb9d6a5cdc" alt=""><span>クエスト</span></button><button onclick="menuGo('status')"><img src="https://github.com/user-attachments/assets/f4e81afd-dcdc-4ad2-b100-9dc56dcc6ba1" alt=""><span>ステータス</span></button><button onclick="menuGo('calendar')"><img src="https://github.com/user-attachments/assets/c50c799e-ecbd-4751-9a70-f0a9b34a676b" alt=""><span>カレンダー</span></button><button onclick="menuGo('party')"><img src="https://github.com/user-attachments/assets/5cdbb148-ef4a-4585-95e9-4bb73cfe2f9d" alt=""><span>仲間</span></button><button onclick="menuGo('map')"><img src="https://github.com/user-attachments/assets/63d08815-49a2-4378-95fa-3a66e49da4a7" alt=""><span>冒険マップ</span></button><button onclick="menuGo('shop')"><img src="https://github.com/user-attachments/assets/49be5dae-78f6-416c-9cb8-e2e7e161f546" alt=""><span>ショップ</span></button><button onclick="menuGo('settings')"><img src="https://github.com/user-attachments/assets/1c74a354-4949-4fc8-b0c8-7edaa277de02" alt=""><span>設定</span></button></div></div></div><div class="orientation-lock" id="orientationLock"><div class="rotate-symbol">▱<span>↻</span></div><b>ASTERは横画面で冒険しよう</b><p>端末を横向きにすると、星の世界が広がるよ。</p></div>
-<aside id="storageSafetyNotice" role="alert" style="display:none;position:fixed;z-index:99999;left:12px;right:12px;top:12px;max-width:560px;margin:auto;padding:16px;border:1px solid #e7b76c;border-radius:14px;background:#201b2b;color:#fff;box-shadow:0 12px 40px #0008"><b style="display:block;margin-bottom:8px">ASTER データ保護</b><p id="storageSafetyMessage" style="margin:0 0 12px;font-size:13px;line-height:1.6"></p><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" onclick="downloadPreservedStorageData()">元データを保存</button><button type="button" onclick="location.reload()">最新データを読み込む</button></div></aside><div class="toast" id="toast"></div><div class="tutorial-backdrop" id="tutorialModal"><article class="tutorial-card"><div class="tutorial-top"><span>✦ ASTER FIELD GUIDE</span><span id="tutorialCount">01 / 05</span></div><h2 id="tutorialTitle">ようこそ、冒険者！</h2><p id="tutorialText"></p><div class="tutorial-step" id="tutorialHint"></div><div class="tutorial-actions"><button class="skip" onclick="closeTutorial(true)">あとで</button><button id="tutorialPrev" onclick="moveTutorial(-1)">戻る</button><button id="tutorialNext" onclick="moveTutorial(1)">次へ →</button></div></article></div><div class="profile-backdrop" id="profileModal" onclick="closeProfile(event)">
+<aside id="storageSafetyNotice" role="alert" style="display:none;position:fixed;z-index:99999;left:12px;right:12px;top:12px;max-width:560px;margin:auto;padding:16px;border:1px solid #e7b76c;border-radius:14px;background:#201b2b;color:#fff;box-shadow:0 12px 40px #0008"><b style="display:block;margin-bottom:8px">ASTER データ保護</b><p id="storageSafetyMessage" style="margin:0 0 12px;font-size:13px;line-height:1.6"></p><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" onclick="downloadPreservedStorageData()">元データを保存</button><button type="button" onclick="location.reload()">最新データを読み込む</button></div></aside><div class="toast" id="toast"></div><div class="tutorial-backdrop" id="tutorialModal"><article class="tutorial-card"><div class="tutorial-top"><span>✦ ASTER FIELD GUIDE</span><span id="tutorialCount">01 / 05</span></div><h2 id="tutorialTitle">ようこそ、冒険者！</h2><p id="tutorialText"></p><div class="tutorial-step" id="tutorialHint"></div><div class="tutorial-actions"><button class="skip" onclick="closeTutorial(true)">あとで</button><button id="tutorialPrev" onclick="moveTutorial(-1)">戻る</button><button id="tutorialNext" onclick="moveTutorial(1)">次へ →</button></div></article></div><svg class="profile-icon-defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<symbol id="aster-profile-back" viewBox="0 0 24 24"><path d="M15 18 9 12l6-6M9 12h11"/></symbol>
+<symbol id="aster-profile-chevron-left" viewBox="0 0 24 24"><path d="m14.5 18-6-6 6-6"/></symbol>
+<symbol id="aster-profile-chevron-right" viewBox="0 0 24 24"><path d="m9.5 18 6-6-6-6"/></symbol>
+<symbol id="aster-profile-roster" viewBox="0 0 24 24"><rect x="3.5" y="4" width="7" height="7" rx="2"/><rect x="13.5" y="4" width="7" height="7" rx="2"/><rect x="3.5" y="13" width="7" height="7" rx="2"/><path d="M15 15h5M15 18h5"/></symbol>
+<symbol id="aster-profile-heart" viewBox="0 0 24 24"><path d="M20.2 8.8c0 4.1-8.2 10-8.2 10s-8.2-5.9-8.2-10A4.3 4.3 0 0 1 12 6.2a4.3 4.3 0 0 1 8.2 2.6Z"/></symbol>
+<symbol id="aster-profile-party-add" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3.5 19c.5-3.1 2.4-4.7 5.5-4.7 2.2 0 3.8.8 4.7 2.4M18 8v7M14.5 11.5h7"/></symbol>
+<symbol id="aster-profile-party-remove" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3.5 19c.5-3.1 2.4-4.7 5.5-4.7 2.2 0 3.8.8 4.7 2.4M14.5 11.5h7"/></symbol>
+<symbol id="aster-profile-talk" viewBox="0 0 24 24"><path d="M4 5.5h16v11H10l-5 3v-3H4zM8 10h8M8 13.5h5"/></symbol>
+<symbol id="aster-profile-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v2"/></symbol>
+<symbol id="aster-profile-check" viewBox="0 0 24 24"><path d="m5 12.5 4.2 4.2L19.5 6.5"/></symbol>
+<symbol id="aster-profile-star" viewBox="0 0 24 24"><path d="m12 3 2.7 5.5 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1-4.4-4.3 6.1-.9Z"/></symbol>
+<symbol id="aster-profile-bond" viewBox="0 0 24 24"><path d="M12 20s-7.5-4.8-7.5-10A4.2 4.2 0 0 1 12 7.7 4.2 4.2 0 0 1 19.5 10c0 5.2-7.5 10-7.5 10Z"/><path d="m9.5 12.5 1.7 1.7 3.5-3.8"/></symbol>
+<symbol id="aster-profile-story" viewBox="0 0 24 24"><path d="M5 4.5h10a3 3 0 0 1 3 3v12H8a3 3 0 0 1-3-3zM18 8.5h1a2 2 0 0 1 2 2v9h-3M8.5 9h6M8.5 12.5h6"/></symbol>
+<symbol id="aster-profile-record" viewBox="0 0 24 24"><path d="M4.5 19.5V12M10 19.5V5M15.5 19.5V9M21 19.5V3.5"/></symbol>
+</svg>
+<div class="profile-backdrop" id="profileModal" onclick="closeProfile(event)">
 <article class="profile-archive" aria-label="仲間プロフィール">
 <header class="profile-topbar">
-<button class="profile-top-button" type="button" data-action="closeProfile" aria-label="戻る">‹</button>
-<button class="profile-roster-open" type="button" data-action="profileToggleRoster">仲間一覧</button>
+<button class="profile-top-button" type="button" data-action="closeProfile" aria-label="戻る"><svg aria-hidden="true"><use href="#aster-profile-back"></use></svg></button>
+<button class="profile-roster-open" type="button" data-action="profileToggleRoster"><svg aria-hidden="true"><use href="#aster-profile-roster"></use></svg><span>仲間一覧</span></button>
 <div class="profile-brand"><small>ASTER / COMPANION ARCHIVE</small><strong>仲間図鑑</strong></div>
 <span class="profile-index" id="profileIndex">01 / 12</span>
-<button class="profile-top-button" type="button" data-action="profileMove" data-delta="-1" aria-label="前の仲間">‹</button>
-<button class="profile-top-button" type="button" data-action="profileMove" data-delta="1" aria-label="次の仲間">›</button>
+<button class="profile-top-button" type="button" data-action="profileMove" data-delta="-1" aria-label="前の仲間"><svg aria-hidden="true"><use href="#aster-profile-chevron-left"></use></svg></button>
+<button class="profile-top-button" type="button" data-action="profileMove" data-delta="1" aria-label="次の仲間"><svg aria-hidden="true"><use href="#aster-profile-chevron-right"></use></svg></button>
 </header>
 <div class="profile-layout" id="profileLayout">
 <button class="profile-roster-scrim" type="button" data-action="profileCloseRoster" aria-label="仲間一覧を閉じる"></button>
@@ -1050,15 +1085,15 @@ body:has(#home.active) .top,body:has(#home.active) .footer,body:has(#home.active
 <div class="profile-info-heading"><div><small>CHARACTER FILE</small><h2 id="profilePanelName"></h2></div><span id="profilePanelRole"></span></div>
 <nav class="profile-tabs" role="tablist" aria-label="プロフィール項目">
 <button type="button" role="tab" data-action="profileSelectTab" data-tab="person" aria-selected="true">人物</button>
-<button type="button" role="tab" data-action="profileSelectTab" data-tab="bond" aria-selected="false">絆</button>
-<button type="button" role="tab" data-action="profileSelectTab" data-tab="story" aria-selected="false">物語</button>
-<button type="button" role="tab" data-action="profileSelectTab" data-tab="records" aria-selected="false">記録</button>
+<button type="button" role="tab" data-action="profileSelectTab" data-tab="bond" aria-selected="false"><svg aria-hidden="true"><use href="#aster-profile-bond"></use></svg><span>絆</span></button>
+<button type="button" role="tab" data-action="profileSelectTab" data-tab="story" aria-selected="false"><svg aria-hidden="true"><use href="#aster-profile-story"></use></svg><span>物語</span></button>
+<button type="button" role="tab" data-action="profileSelectTab" data-tab="records" aria-selected="false"><svg aria-hidden="true"><use href="#aster-profile-record"></use></svg><span>記録</span></button>
 </nav>
 <div class="profile-tab-content" id="profileDetails" role="tabpanel" tabindex="0"></div>
 <footer class="profile-actions">
-<button type="button" class="profile-action-button profile-favorite-button" id="profileFavoriteButton" data-action="profileToggleFavorite" aria-pressed="false">☆ お気に入り</button>
-<button type="button" class="profile-action-button profile-party-button" id="profilePartyButton" data-action="profileToggleParty">＋ パーティーに加える</button>
-<button type="button" class="profile-action-button profile-talk-button" id="profileTalkButton" data-action="profileTalk">会話する</button>
+<button type="button" class="profile-action-button profile-favorite-button" id="profileFavoriteButton" data-action="profileToggleFavorite" aria-pressed="false"><svg aria-hidden="true"><use href="#aster-profile-star"></use></svg><span data-label>お気に入り</span></button>
+<button type="button" class="profile-action-button profile-party-button" id="profilePartyButton" data-action="profileToggleParty"><svg aria-hidden="true"><use href="#aster-profile-party-add"></use></svg><span data-label>パーティーに加える</span></button>
+<button type="button" class="profile-action-button profile-talk-button" id="profileTalkButton" data-action="profileTalk"><svg aria-hidden="true"><use href="#aster-profile-talk"></use></svg><span>会話する</span></button>
 <small id="profileActionNote" role="status"></small>
 </footer>
 </section>
@@ -1489,6 +1524,7 @@ function renderProfileRecords(id){
  if(!records.length)return '<div class="profile-empty">この仲間と一緒に記録された学習履歴はまだないよ。<br>勉強記録をつけるときにパーティーに編成してね。</div>';
  return '<div class="profile-record-list">'+records.slice(0,30).map(r=>'<article class="profile-record-row"><b>'+esc(r.content)+'</b><div class="profile-record-meta"><span>'+esc(r.date)+'</span><span>'+esc(r.subject)+'</span><span>'+Number(r.minutes||0)+' 分</span></div></article>').join('')+'</div>';
 }
+function profileIcon(name){const allowed={star:'star',lock:'lock',check:'check'};if(!Object.prototype.hasOwnProperty.call(allowed,name))return '';return '<svg aria-hidden="true" viewBox="0 0 24 24"><use href="#aster-profile-'+allowed[name]+'"></use></svg>'}
 function renderCompanionProfile(){
  const ch=PARTY.find(x=>x.id===profileSelectedId),p=COMPANION_PROFILES[profileSelectedId];if(!ch||!p)return;
  const locked=total()<ch.unlock,index=PARTY.findIndex(x=>x.id===ch.id),members=partyMembers(),favorites=profileFavorites(),isFavorite=favorites.includes(ch.id),inParty=members.includes(ch.id);
@@ -1497,7 +1533,7 @@ function renderCompanionProfile(){
  const portrait=document.getElementById('profilePortrait');portrait.innerHTML=characterArt(ch,'profile');document.getElementById('profileHeroStage').style.setProperty('--portrait',ch.cloth);
  document.getElementById('profileQuote').textContent=locked?'出会ったとき、この子の言葉を聞けるよ。':(p.voice||ch.desc);
  const roster=document.getElementById('profileRosterList'),rosterScroll=roster.scrollTop;
- roster.innerHTML=PARTY.map((item)=>{const open=total()>=item.unlock,selected=item.id===ch.id,fav=favorites.includes(item.id);return '<button type="button" class="profile-roster-item" data-action="profileSelectCompanion" data-id="'+esc(item.id)+'" aria-current="'+(selected?'true':'false')+'"><span class="profile-roster-thumb" style="--portrait:'+esc(item.cloth)+'">'+characterArt(item,'card')+'</span><span class="profile-roster-name">'+esc(item.name)+'<small>'+esc(item.job)+'</small></span><span class="profile-roster-state">'+(fav?'★':(!open?'🔒':(selected?'選択中':'')))+'</span></button>'}).join('');roster.scrollTop=rosterScroll;
+ roster.innerHTML=PARTY.map((item)=>{const open=total()>=item.unlock,selected=item.id===ch.id,fav=favorites.includes(item.id);return '<button type="button" class="profile-roster-item" data-action="profileSelectCompanion" data-id="'+esc(item.id)+'" aria-current="'+(selected?'true':'false')+'"><span class="profile-roster-thumb" style="--portrait:'+esc(item.cloth)+'">'+characterArt(item,'card')+'</span><span class="profile-roster-name">'+esc(item.name)+'<small>'+esc(item.job)+'</small></span><span class="profile-roster-state">'+(fav?profileIcon('star'):(!open?profileIcon('lock'):(selected?'選択中':'')))+'</span></button>'}).join('');roster.scrollTop=rosterScroll;
  document.getElementById('profileRosterCount').textContent=PARTY.filter(item=>total()>=item.unlock).length+' / '+PARTY.length+' 解放';
  document.querySelectorAll('.profile-tabs [role="tab"]').forEach(button=>button.setAttribute('aria-selected',button.dataset.tab===profileActiveTab?'true':'false'));
  let content='';
@@ -1507,8 +1543,8 @@ function renderCompanionProfile(){
  else if(profileActiveTab==='story')content=renderProfileStory(ch.id,ch);
  else if(profileActiveTab==='records')content=renderProfileRecords(ch.id);
  document.getElementById('profileDetails').innerHTML=content;
- const favButton=document.getElementById('profileFavoriteButton');favButton.setAttribute('aria-pressed',String(isFavorite));favButton.textContent=isFavorite?'★ お気に入り済み':'☆ お気に入り';favButton.disabled=locked;
- const partyButton=document.getElementById('profilePartyButton');partyButton.textContent=inParty?'✓ パーティーから外す':'＋ パーティーに加える';partyButton.disabled=locked||(!inParty&&members.length>=3);
+ const favButton=document.getElementById('profileFavoriteButton');favButton.setAttribute('aria-pressed',String(isFavorite));favButton.querySelector('[data-label]').textContent=isFavorite?'お気に入り済み':'お気に入り';favButton.disabled=locked;
+ const partyButton=document.getElementById('profilePartyButton');partyButton.querySelector('use').setAttribute('href',inParty?'#aster-profile-party-remove':'#aster-profile-party-add');partyButton.querySelector('[data-label]').textContent=inParty?'パーティーから外す':'パーティーに加える';partyButton.disabled=locked||(!inParty&&members.length>=3);
  document.getElementById('profileTalkButton').disabled=locked;
  document.getElementById('profileActionNote').textContent=locked?'出会いまで '+fmt(ch.unlock-total())+' の学習が必要だよ。':'パーティー '+members.length+' / 3 人 · お気に入りと編成は別々に管理';
 }
