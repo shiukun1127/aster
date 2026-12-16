@@ -68,7 +68,7 @@ test('photo UI updates only after the IndexedDB deletion transaction commits', a
   await operation;
   assert.equal(h.mode, 'readwrite');
   assert.equal(h.clearCalled, true);
-  assert.deepEqual(h.context.photoItems, []);
+  assert.equal(h.context.photoItems.length, 0);
   assert.equal(h.renderCount, 1);
   assert.match(h.status.textContent, /削除したよ/);
   assert.ok(h.toasts.includes('写真を削除したよ'));
