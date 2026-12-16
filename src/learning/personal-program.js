@@ -139,7 +139,107 @@ function buildPersonalProgram({
   };
 }
 
-const api = { buildPersonalProgram, isIsoDate, shiftIsoDate };
+
+/**
+ * Summarize a 66-day program against explicit completed task IDs.
+ *
+ * This is deliberately a projection over the preview and existing completion
+ * evidence. It does not award EXP, mutate tasks, or persist streak state.
+ * Rest/light days do not break a streak. An unfinished current day is not
+ * treated as a miss until the next day, and no missed day causes a penalty.
+ */
+function summarizePersonalProgramProgress({ program, completedTaskIds = [], today } = {}) {
+  if (!program || typeof program !== 'object' || program.valid !== true ||
+      program.durationDays !== 66 || !Array.isArray(program.days) || program.days.length !== 66) {
+    return { valid: false, reason: 'program must be a valid 66-day personal program' };
+  }
+  if (!isIsoDate(today)) return { valid: false, reason: 'today must be a valid ISO date' };
+  if (!Array.isArray(completedTaskIds) ||
+      completedTaskIds.some(id => typeof id !== 'string' || !id.trim())) {
+    return { valid: false, reason: 'completedTaskIds must be an array of non-empty strings' };
+  }
+
+  const completed = new Set(completedTaskIds);
+  const validTaskIds = new Set();
+  const dayRows = [];
+  let plannedTaskCount = 0;
+  let completedTaskCount = 0;
+  let completedDayCount = 0;
+  let currentStreak = 0;
+  let longestStreak = 0;
+  let streak = 0;
+
+  for (const day of program.days) {
+    if (!day || !isIsoDate(day.date) || !Array.isArray(day.tasks)) {
+      return { valid: false, reason: 'program contains a malformed day' };
+    }
+    const tasks = day.tasks;
+    for (const task of tasks) {
+      if (!task || typeof task.id !== 'string' || !task.id.trim()) {
+        return { valid: false, reason: 'program contains a malformed task' };
+      }
+      validTaskIds.add(task.id);
+    }
+    if (day.date > today) continue;
+
+    const doneCount = tasks.filter(task => completed.has(task.id)).length;
+    plannedTaskCount += tasks.length;
+    completedTaskCount += doneCount;
+    const qualifies = day.kind === 'active' && tasks.length > 0 &&
+      doneCount >= Math.min(2, tasks.length);
+    if (qualifies) completedDayCount += 1;
+    dayRows.push({ ...day, completedTaskCount: doneCount, completed: qualifies });
+
+    // Rest and intentionally light days preserve the streak without requiring
+    // a task. An incomplete current day remains open until tomorrow.
+    if (day.kind === 'rest' || day.kind === 'light') continue;
+    if (day.date === today && !qualifies) continue;
+    if (qualifies) {
+      streak += 1;
+      longestStreak = Math.max(longestStreak, streak);
+      currentStreak = streak;
+    } else {
+      streak = 0;
+      currentStreak = 0;
+    }
+  }
+
+  const lastDay = dayRows.length ? dayRows[dayRows.length - 1] : null;
+  const elapsedDays = dayRows.length;
+  const dayNumber = today < program.startDate ? 0 : Math.min(66,
+    Math.floor((new Date(today + 'T00:00:00.000Z').getTime() -
+      new Date(program.startDate + 'T00:00:00.000Z').getTime()) / 86400000) + 1);
+  const completedProgramDays = new Set(dayRows.filter(day => day.completed).map(day => day.day));
+  const milestones = [
+    { id: 'first-step', title: '最初の一歩', type: 'completed-days', threshold: 1, unlocked: completedDayCount >= 1 },
+    { id: 'streak-7', title: '7日間の継続', type: 'streak', threshold: 7, unlocked: longestStreak >= 7 },
+    { id: 'streak-14', title: '14日間の継続', type: 'streak', threshold: 14, unlocked: longestStreak >= 14 },
+    { id: 'streak-33', title: '33日間の継続', type: 'streak', threshold: 33, unlocked: longestStreak >= 33 },
+    { id: 'streak-66', title: '66日間の継続', type: 'streak', threshold: 66, unlocked: longestStreak >= 66 },
+    { id: 'program-day-7', title: '第1週の到達', type: 'program-day', threshold: 7, unlocked: completedProgramDays.has(7) },
+    { id: 'program-day-33', title: '折り返し地点', type: 'program-day', threshold: 33, unlocked: completedProgramDays.has(33) },
+    { id: 'program-day-66', title: '66日プログラム完走', type: 'program-day', threshold: 66, unlocked: completedProgramDays.has(66) }
+  ];
+
+  return {
+    valid: true,
+    previewOnly: true,
+    dayNumber,
+    elapsedDays,
+    remainingDays: Math.max(0, 66 - dayNumber),
+    completedDayCount,
+    plannedTaskCount,
+    completedTaskCount,
+    taskCompletionRate: plannedTaskCount ? Math.round(completedTaskCount / plannedTaskCount * 100) : 0,
+    currentStreak,
+    longestStreak,
+    achievements: milestones,
+    lastObservedDate: lastDay ? lastDay.date : null,
+    unknownCompletedTaskCount: [...completed].filter(id => !validTaskIds.has(id)).length
+  };
+}
+
+const api = { buildPersonalProgram, summarizePersonalProgramProgress, isIsoDate, shiftIsoDate };
 if (typeof module === 'object' && module && module.exports) module.exports = api;
 if (typeof globalThis !== 'undefined') {
   const aster = globalThis.ASTER || (globalThis.ASTER = {});
