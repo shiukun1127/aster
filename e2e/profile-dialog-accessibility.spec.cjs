@@ -78,7 +78,10 @@ test('profile and story dialogs trap focus, restore focus, and share episode rea
 
   await page.keyboard.press('Tab');
   await expect(page.locator('#storyModal button')).toBeFocused();
+  // Escape must dismiss the topmost story dialog before the profile dialog.
   await page.keyboard.press('Escape');
+  await expect(page.locator('#storyModal')).not.toHaveClass(/show/);
+  await expect(page.locator('#storyModal')).toHaveCSS('visibility', 'hidden');
   await expect(storyDialog).toBeHidden();
   await expect(profileClose).toBeFocused();
   await expect(page.locator('#profileDetails')).toContainText('読了');
